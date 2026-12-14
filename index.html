@@ -29,7 +29,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a backyard chase game with a numbered daily run, bones to earn and treat crates full of dog hats and bunny outfits, like tag with a pack of dogs you can customize, chasing a rabbit named Cotton. Dodge hurdles, jump, sprint and pounce to catch Cotton as fast as you can. Sunny, rainy, windy and snowy days change the obstacles, with relaxing music and barking dogs. Grab golden carrots, chain streaks for zoomies, spot silly sky gags like a caped super pup, a UFO and a dog-flown banner plane, race a ghost of your best run and earn badges that unlock new dogs. A daily trivia game: 10 questions a day, answer fast so the dogs can catch the bunny. Has Normal, Hard and Pro modes and a shared leaderboard of the fastest catch times." />
-  <link rel="stylesheet" href="styles.css?v=57311e80" />
+  <link rel="stylesheet" href="styles.css?v=71d654a1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -304,6 +304,8 @@
       <div id="titlePanel" class="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center sm:justify-between gap-2 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-3 sm:px-5 sm:py-3.5 shadow-2xl pointer-events-auto">
 
 
+        <button id="yardBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🏡 Backyard</button>
+
         <button id="cratesBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🎁 Crates</button>
 
         <button id="customizeBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🐕 Customize</button>
@@ -314,6 +316,37 @@
         <button id="lbTitleBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🏆 Board</button>
 
         <button id="startChaseBtn" type="button" class="btn-pop w-full sm:w-auto px-8 py-3 rounded-2xl font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-xl shadow-emerald-500/30 cursor-pointer">▶ PLAY TODAY\'S CHASE</button>
+      </div>
+    </div>
+
+    <!-- ==================== BACKYARD (play with the pups) ==================== -->
+    <div id="yardUI" class="hidden-ui absolute inset-0 z-20 pointer-events-none flex flex-col justify-between">
+      <div id="yardTop" class="pointer-events-auto flex items-start justify-between gap-2 p-2 sm:p-3">
+        <button id="yardBack" type="button" class="btn-pop px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">← Back</button>
+        <div class="px-3 py-1.5 rounded-2xl bg-slate-900/75 backdrop-blur border border-white/15 text-white text-center shadow">
+          <div class="font-display text-base sm:text-lg font-bold leading-tight">🏡 Backyard</div>
+          <div class="text-[11px] text-slate-300 font-semibold leading-tight">Tap a pup to pet · tap grass to throw</div>
+        </div>
+        <button id="yardDress" type="button" class="btn-pop px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">🎀 Dress up</button>
+      </div>
+      <div id="yardDock" class="pointer-events-auto p-2 sm:p-3">
+        <div class="mx-auto max-w-lg flex items-center justify-center gap-2 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-2.5 shadow-2xl">
+          <button id="yardName" type="button" class="btn-pop flex-1 min-w-0 truncate px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">✏️ Rename</button>
+          <button id="yardTreat" type="button" class="btn-pop flex-1 px-3 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🍪 Treat</button>
+          <button id="yardThrow" type="button" class="btn-pop flex-1 px-3 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🎾 Throw</button>
+        </div>
+      </div>
+    </div>
+    <div id="nameModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="w-full max-w-xs bg-slate-900/95 border border-white/15 rounded-3xl p-4 text-white shadow-2xl">
+        <h2 class="font-display text-xl font-bold mb-1">✏️ Rename your pup</h2>
+        <p id="nameWho" class="text-xs text-slate-300 mb-3"></p>
+        <input id="nameInput" type="text" maxlength="14" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-white font-bold text-base outline-none focus:border-emerald-400" />
+        <div class="flex gap-2 mt-3">
+          <button id="nameReset" type="button" class="btn-pop px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Use original</button>
+          <button id="nameSave" type="button" class="btn-pop flex-1 px-3 py-2 rounded-xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 cursor-pointer">Save name</button>
+        </div>
+        <button id="nameCancel" type="button" class="btn-pop w-full mt-2 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white cursor-pointer">Cancel</button>
       </div>
     </div>
 
@@ -488,6 +521,7 @@
           <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Extras</div>
             <div>🎁 Finish the daily chase and you get a <b>free treat crate</b> full of hats and outfits. Earn <b>bones</b> for extra crates, and unlock new pups with <b>badges</b>.</div>
+            <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names.</div>
             <div>🔥 Play every day to build your <b>streak</b>.</div>
           </div>
         </div>
@@ -1399,6 +1433,7 @@
           e.preventDefault(); onStart(); return;
         }
         if (game.mode === 'quiz') { const n = parseInt(e.key, 10); if (n >= 1 && n <= 4) { e.preventDefault(); answerQuiz(n - 1); } return; }
+        if (game.mode === 'yard') { if (e.code === 'Escape' && !document.querySelector('#dogModal:not(.hidden-ui), #nameModal:not(.hidden-ui)')) $('yardBack').click(); return; }
         if (game.mode === 'intro_cutscene' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
           e.preventDefault(); beginQuiz(false); return;
         }
@@ -2308,6 +2343,9 @@
         mocha:    { name: 'Mocha',    base: 'annie', t: { h: 22, ss: 0.5, lm: 1, la: 0.2 } },
         ollie:    { name: 'Ollie',    base: 'ollie', t: { h: 24, ss: 0.62, lm: 1, la: 0.3 } }
       };
+      // players can rename their pups in the backyard (only they see the names)
+      (() => { let nm = {}; try { nm = JSON.parse(localStorage.getItem('dcDogNames') || '{}') || {}; } catch (e) {}
+        Object.keys(DOGS).forEach((id) => { DOGS[id].orig = DOGS[id].name; if (typeof nm[id] === 'string' && nm[id].trim()) DOGS[id].name = nm[id].trim().slice(0, 14); }); })();
       const COAT = {
         teddy: new Set(['#f8ebd4', '#e6c394', '#d3a672', '#e8c99e', '#d4a774', '#cfa472', '#edd0a6', '#cfa97b']),
         ollie: null,
@@ -2684,14 +2722,56 @@
         ollie: { hx: 2, hy: -18, hs: 0.92, hr: -0.08, nx: -6, ny: 22, ns: 1.05, mx: 24, my: 15 }
       };
       // hat: drawn last, so it sits on top of the head and ears
+      const yardHold = {};   // backyard: what each pup has in its mouth right now (null = nothing) while playing fetch
       function dogAcc(base) {
         const o = outfit[curDog], f = FIT[base] || FIT.annie;
-        if (o && o.toy && ITEM[o.toy]) { ctx.save(); ctx.translate(f.mx, f.my); drawToy(o.toy); ctx.restore(); }
+        if (HQ) hqHead(base);
+        const toy = curDog in yardHold ? yardHold[curDog] : (o && o.toy);
+        if (toy && ITEM[toy]) { ctx.save(); ctx.translate(f.mx, f.my); drawToy(toy); ctx.restore(); }
         const hat = o && o.hat && ITEM[o.hat] ? o.hat : (HOLIDAY ? 'santa' : null); if (!hat) return;
         ctx.save(); ctx.translate(f.hx, f.hy); ctx.rotate(f.hr); ctx.scale(f.hs, f.hs); drawHat(hat, 0); ctx.restore();
       }
       // neckwear: drawn first, so the head and chin overlap it like a real collar
+      // backyard detail, drawn in head space (S2 head scale): chest fluff behind the head, fur/gloss/whisker dots on top
+      const HQC = {
+        teddy: { coat: '#e6c394', light: '#fcf6eb', ink: '#5c4028', nose: [34, 3], dots: '#cdb79b', tuft: [[-2, -27], [5, -30], [12, -27]] },
+        annie: { coat: '#1d2026', light: '#f8fafc', ink: '#0b0c0f', nose: [32, 3], dots: '#a3aab5', tuft: [[-4, -24], [3, -27], [10, -24]] },
+        ollie: { coat: '#1d2026', light: '#f8fafc', ink: '#0b0c0f', nose: [32, 3], dots: '#a3aab5', tuft: [[-4, -24], [3, -27], [10, -24]] }
+      };
+      function hqChest(base) {
+        const c = HQC[base] || HQC.annie;
+        ctx.save(); ctx.fillStyle = c.light; ctx.strokeStyle = 'rgba(60, 45, 35, 0.35)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        [[2, 22, 7], [10, 26, 7.5], [18, 22, 7], [7, 31, 6], [15, 31, 6]].forEach(([x, y, r]) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+        ctx.fill();
+        ctx.beginPath(); [[3, 35], [9, 37], [15, 36]].forEach(([x, y]) => { ctx.moveTo(x - 2, y - 4); ctx.quadraticCurveTo(x, y, x + 2, y - 4); }); ctx.stroke();
+        ctx.restore();
+      }
+      function hqHead(base) {
+        const c = HQC[base] || HQC.annie, t = game.time;
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        // a soft little tuft on top of the head that bounces
+        const sway = Math.sin(t * 3 + base.length) * 0.08;
+        ctx.save(); ctx.translate(c.tuft[1][0], c.tuft[1][1] + 6); ctx.rotate(sway); ctx.translate(-c.tuft[1][0], -c.tuft[1][1] - 6);
+        ctx.fillStyle = c.coat; ctx.strokeStyle = c.ink; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(c.tuft[0][0] - 3, c.tuft[0][1] + 6);
+        c.tuft.forEach(([x, y], i) => { ctx.quadraticCurveTo(x - 4, y - 2, x + (i === 1 ? 1 : 0), y - 5); ctx.quadraticCurveTo(x + 2, y, x + 4, y + 4); });
+        ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+        // glossy shine across the head
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(4, -4, 17, Math.PI * 1.12, Math.PI * 1.42); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(4, -4, 13, Math.PI * 1.18, Math.PI * 1.3); ctx.stroke();
+        // fur texture flicks on the cheek
+        ctx.strokeStyle = base === 'teddy' ? 'rgba(124, 82, 46, 0.35)' : 'rgba(255, 255, 255, 0.16)'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); [[-14, 2], [-10, 8], [-16, -6], [-6, 12]].forEach(([x, y]) => { ctx.moveTo(x, y); ctx.quadraticCurveTo(x - 2, y + 2, x - 5, y + 1.5); }); ctx.stroke();
+        // whisker dots and a shiny nose
+        ctx.fillStyle = c.dots; [[20, 4], [24, 2.5], [23, 7], [27, 6]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 0.95, 0, Math.PI * 2); ctx.fill(); });
+        const [nx2, ny2] = c.nose;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.beginPath(); ctx.ellipse(nx2 - 1.6, ny2 - 1.6, 2, 1.1, -0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)'; ctx.beginPath(); ctx.arc(nx2 + 1.8, ny2 + 0.6, 0.8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
       function dogNeck(base) {
+        if (HQ) hqChest(base);
         const o = outfit[curDog]; if (!o || !o.neck || !ITEM[o.neck]) return;
         const f = FIT[base] || FIT.annie;
         ctx.save(); ctx.translate(f.nx, f.ny); ctx.scale(f.ns, f.ns); drawNeck(o.neck, 0); ctx.restore();
@@ -2879,6 +2959,7 @@
       try { const s = JSON.parse(localStorage.getItem('catchPack')); if (s && DOGS[s.lead] && DOGS[s.rear] && s.lead !== s.rear) pack = { lead: s.lead, rear: s.rear }; } catch (e) {}
       if (!dogUnlocked(pack.lead) || !dogUnlocked(pack.rear)) pack = { lead: 'teddy', rear: 'annie' };
       let curMap = null, curDog = null;
+      let HQ = false;   // backyard close-ups: extra detail (glossy eyes, fur tufts, chest fluff, nose shine)
       function hexHsl(hex) {
         const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
         const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0;
@@ -2977,15 +3058,36 @@
       // big expressive cartoon eyes; mood: normal | happy | wow | sad | confused | worried | closed | tired
       function cuteEyes(ex, ey, mood, t, ink, o = {}) {
         ctx.save(); ctx.lineCap = 'round'; const li = o.lineInk || ink;
-        const blush = () => { ctx.fillStyle = 'rgba(251, 113, 133, 0.38)'; ctx.beginPath(); ctx.ellipse(ex - 6, ey + 11, 5.5, 3.2, 0, 0, Math.PI * 2); ctx.fill(); };
+        const blush = () => {
+          if (HQ) {
+            const g = ctx.createRadialGradient(ex - 5, ey + 11, 0.5, ex - 5, ey + 11, 7.5);
+            g.addColorStop(0, 'rgba(251, 113, 133, 0.6)'); g.addColorStop(1, 'rgba(251, 113, 133, 0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(ex - 5, ey + 11, 8, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)'; ctx.beginPath(); ctx.arc(ex - 7, ey + 9.5, 1, 0, Math.PI * 2); ctx.fill();
+            return;
+          }
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.38)'; ctx.beginPath(); ctx.ellipse(ex - 6, ey + 11, 5.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+        };
         const brow = (x0, y0, x1, y1) => { ctx.strokeStyle = li; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(ex + x0, ey + y0); ctx.lineTo(ex + x1, ey + y1); ctx.stroke(); };
         const ball = (r, look) => {
           if (o.sclera) { ctx.fillStyle = o.sclera; ctx.beginPath(); ctx.ellipse(ex + (look || 0) * 0.5, ey, r * 1.12, r * 1.25, 0, 0, Math.PI * 2); ctx.fill(); }
           ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(ex + (look || 0), ey, r * 0.86, r, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex + 1.8 + (look || 0), ey - r * 0.42, r * 0.36, 0, Math.PI * 2); ctx.fill();
+          if (HQ) {                                                    // warm brown iris, deep pupil, glossy reflections
+            const ix = ex + (look || 0), g = ctx.createRadialGradient(ix, ey + r * 0.35, r * 0.1, ix, ey + r * 0.2, r * 0.95);
+            g.addColorStop(0, '#a8662e'); g.addColorStop(0.55, '#5a3416'); g.addColorStop(1, 'rgba(20, 12, 8, 0)');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(ix, ey, r * 0.78, r * 0.92, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0b0705'; ctx.beginPath(); ctx.ellipse(ix, ey - r * 0.05, r * 0.42, r * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.ellipse(ix, ey + r * 0.08, r * 0.6, r * 0.7, 0, 0.35, Math.PI - 0.35); ctx.stroke();
+          }
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex + 1.8 + (look || 0), ey - r * 0.42, r * (HQ ? 0.42 : 0.36), 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(ex - 1.6 + (look || 0), ey + r * 0.4, r * 0.16, 0, Math.PI * 2); ctx.fill();
+          if (HQ) { ctx.beginPath(); ctx.arc(ex - 2.2 + (look || 0), ey - r * 0.5, r * 0.13, 0, Math.PI * 2); ctx.fill(); }
         };
-        if (mood === 'happy') { ctx.strokeStyle = li; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.arc(ex, ey + 2, 6.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); blush(); }
+        if (mood === 'happy') {
+          ctx.strokeStyle = li; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.arc(ex, ey + 2, 6.5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+          if (HQ) { ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(ex + 5.6, ey - 1.6); ctx.lineTo(ex + 8.6, ey - 4.2); ctx.moveTo(ex + 3.2, ey - 3.6); ctx.lineTo(ex + 5, ey - 7); ctx.stroke(); }
+          blush();
+        }
         else if (mood === 'wow') {
           ball(7.2);
           ctx.fillStyle = '#ffffff'; ctx.save(); ctx.translate(ex + 2, ey - 2.5); ctx.rotate(t * 2); ctx.beginPath();
@@ -4065,6 +4167,323 @@
         }
       }
 
+      // ==================== BACKYARD: hang out with the pups ====================
+      // pet them, toss their toy, hand out treats (a few a day) and give them new names. Just for fun: no bones, no scores.
+      const Y = { dogs: [], sel: 0, toy: null, treat: null, rest: null, pet: -1, petAt: 0, cam: null, xmin: 220, xmax: 980, ymax: 612 };
+      const YG0 = 478, YG1 = 612, TREATS_PER_DAY = 5;
+      const yRand = (a, b) => a + Math.random() * (b - a);
+      const yPick = (a) => a[Math.floor(Math.random() * a.length)];
+      const ySc = (y) => Math.min(1.45, 0.8 + ((y - YG0) / (YG1 - YG0)) * 0.24);   // further down the lawn = closer to you
+      const toyOf = (id) => (outfit[id] && outfit[id].toy && ITEM[outfit[id].toy] ? outfit[id].toy : 'ball');
+      const yBark = (id) => { const b = DOGS[id] && DOGS[id].base; if (b === 'teddy') sfx.barkTeddy(); else sfx.barkAnnie(); };
+      const treatsLeft = () => { const t = load('dcTreats', null); return t && t.day === dayKey() ? Math.max(0, TREATS_PER_DAY - (t.n || 0)) : TREATS_PER_DAY; };
+      const useTreat = () => { const day = dayKey(), t = load('dcTreats', null); store('dcTreats', { day, n: (t && t.day === day ? t.n || 0 : 0) + 1 }); };
+      const loveOf = (id) => (load('dcLove', {})[id] || 0);
+      const addLove = (id, n) => { const L2 = load('dcLove', {}); L2[id] = (L2[id] || 0) + n; store('dcLove', L2); };
+      const busy = (d) => ['fetch', 'return', 'treat', 'waitTreat', 'eat'].includes(d.st);
+      function say(d, text, dur = 1.6) { d.bubble = text; d.bubbleT = dur; }
+
+      function yardDogs() {
+        const ids = [pack.lead, pack.rear];
+        Object.keys(DOGS).forEach((id) => { if (!ids.includes(id) && dogUnlocked(id)) ids.push(id); });
+        return ids.slice(0, 5);
+      }
+      function enterYard() {
+        ensureAudio();
+        game.mode = 'yard'; game.quizRun = false;
+        game.weatherActive = HOLIDAY; if (HOLIDAY) game.weather = 'snow';
+        hide(ui.titleOverlay); hide(ui.endCardOverlay); hide(ui.topHud); hide(ui.bottomDock);
+        show($('yardUI'));
+        const ids = yardDogs();
+        Y.dogs = ids.map((id, i) => ({
+          id, x: 600 + (i - (ids.length - 1) / 2) * (view.fit ? 85 : 150), y: (view.fit ? 600 : 520) + (i % 2) * 70, face: i < ids.length / 2 ? 1 : -1,
+          st: 'idle', pose: 'sit', timer: 0.8 + Math.random() * 2, tx: 0, ty: 0, spd: 0, stride: Math.random() * 6,
+          jump: 0, vj: 0, happyT: 0, bubble: '', bubbleT: 0, pets: 0, munchT: 0
+        }));
+        Y.sel = 0; Y.toy = null; Y.treat = null; Y.rest = null; Y.pet = -1; Y.place = true;
+        for (const k in yardHold) delete yardHold[k];
+        if (Y.dogs[0]) say(Y.dogs[0], 'Play with us! 🐾', 2.2);
+        yardUI();
+      }
+      function leaveYard() {
+        hide($('yardUI')); hide($('nameModal'));
+        for (const k in yardHold) delete yardHold[k];
+        if (window.dcSyncPush) window.dcSyncPush();
+        goToTitle();
+      }
+      function yardUI() {
+        const d = Y.dogs[Y.sel]; if (!d) return;
+        $('yardName').textContent = `✏️ Name`; $('yardName').title = `Rename ${DOGS[d.id].name}`;
+        const n = treatsLeft();
+        $('yardTreat').textContent = n ? `🍪 Treat (${n})` : '🍪 Jar empty';
+        $('yardTreat').classList.toggle('opacity-50', !n);
+        $('yardThrow').textContent = `${ITEM[toyOf(d.id)].icon} Throw`;
+      }
+      function selectDog(i) { if (i === Y.sel || !Y.dogs[i]) return; Y.sel = i; yardUI(); }
+      function walkTo(d, x, y, spd, st) {
+        d.tx = Math.max(Y.xmin, Math.min(Y.xmax, x)); d.ty = Math.max(YG0, Math.min(Y.ymax, y)); d.spd = spd; d.st = st;
+      }
+      const handPos = () => ({ x: (Y.xmin + Y.xmax) / 2, y: Y.ymax + 30 });
+
+      // ---- play ----
+      function petDog(i) {
+        const d = Y.dogs[i]; if (!d) return;
+        selectDog(i);
+        const now = game.time; if (now - Y.petAt < 0.16) return; Y.petAt = now;
+        const sc = ySc(d.y);
+        for (let k = 0; k < 2; k++) addParticle(d.x + d.face * 14 * sc + yRand(-22, 22), d.y - 105 * sc + d.jump, yRand(-30, 30), yRand(-90, -60), 0, '', 1.0, 'heart', 0);
+        d.happyT = 1.6;
+        if (!busy(d)) {
+          if (d.st === 'walk') d.st = 'idle';
+          if (d.pose !== 'lounge') d.pose = 'sit';
+          d.st = 'idle'; d.timer = Math.max(d.timer, 1.8);
+        }
+        d.pets++;
+        if (d.pets % 3 === 0) addLove(d.id, 1);
+        if (d.pets % 8 === 0) { yBark(d.id); say(d, yPick(d.pose === 'lounge' ? ['Belly rubs!! 💕', 'Right there!', 'Don’t stop 🥹'] : ['Hehe! 💕', 'More pets pls!', 'Good human!', 'Best day ever!', 'I love you!'])); }
+      }
+      function throwToy(wx, wy) {
+        if (Y.toy) return;
+        const i = Y.sel, d = Y.dogs[i]; if (!d) return;
+        if (busy(d)) { say(d, 'One sec! 🍪', 1); return; }
+        const h = handPos(), tx = Math.max(Y.xmin + 10, Math.min(Y.xmax - 10, wx)), ty = Math.max(YG0, Math.min(Y.ymax, wy));
+        const id = toyOf(d.id);
+        Y.rest = null;
+        yardHold[d.id] = null;                                   // the toy leaves the pup's mouth...
+        Y.toy = { id, sx: h.x, sy: h.y, tx, ty, x: h.x, y: h.y, z: 70, T: 0, dur: 0.55 + Math.hypot(tx - h.x, ty - h.y) / 1500, st: 'air', rot: 0, dog: i };
+        noiseHit(0, 0.32, 0.1, 'bandpass', 500, 1700, 0.8);
+        d.pose = 'sit'; walkTo(d, tx - Math.sign(tx - d.x || 1) * 40 * ySc(ty), ty, 330, 'fetch');
+        say(d, yPick(['!!!', 'Mine!', 'Got it!', 'Wheee!']), 1.1);
+        if (Math.random() < 0.6) yBark(d.id);
+        // the other pups join in for a few steps
+        Y.dogs.forEach((o, j) => { if (j !== i && !busy(o) && Math.random() < 0.5) { walkTo(o, o.x + (tx - o.x) * 0.35, o.y + (ty - o.y) * 0.35, 220, 'walk'); } });
+      }
+      function giveTreat() {
+        const i = Y.sel, d = Y.dogs[i]; if (!d || Y.treat) return;
+        if (!treatsLeft()) { toast('🍪 The treat jar refills tomorrow. They’ll still take pets!'); return; }
+        if (busy(d)) { say(d, 'Treat?! 👀', 1); return; }
+        useTreat(); yardUI();
+        const h = handPos(), tx = Math.max(Y.xmin, Math.min(Y.xmax, d.x + d.face * 95 * ySc(d.y))), ty = Math.max(YG0, Math.min(Y.ymax, d.y + 6));
+        Y.treat = { sx: h.x, sy: h.y, tx, ty, x: h.x, y: h.y, z: 70, T: 0, dur: 0.6, st: 'air', rot: 0, dog: i };
+        sfx.boing();
+        d.st = 'waitTreat'; d.pose = 'sit'; d.face = tx >= d.x ? 1 : -1; say(d, 'TREAT?! 😍', 1.2);
+        d.jump = -1; d.vj = -380;
+      }
+
+      // ---- update ----
+      function flyStep(o, dt) {
+        o.T += dt; const p = Math.min(1, o.T / o.dur);
+        o.x = o.sx + (o.tx - o.sx) * p; o.y = o.sy + (o.ty - o.sy) * p;
+        o.z = 70 * (1 - p) + Math.sin(p * Math.PI) * 170; o.rot += dt * 11;
+        if (p >= 1) { o.st = 'ground'; o.z = 0; sfx.plop(); burstGrass(o.x, o.y, 4, game.weather === 'snow' && game.weatherActive ? '#e2e8f0' : '#22c55e'); }
+      }
+      function updateYard(dt) {
+        game.time += dt; game.scrollFar += 8 * dt;
+        if (Y.toy && Y.toy.st === 'air') flyStep(Y.toy, dt);
+        if (Y.treat && Y.treat.st === 'air') flyStep(Y.treat, dt);
+        landWatch();
+        Y.dogs.forEach((d, i) => {
+          d.bubbleT = Math.max(0, d.bubbleT - dt); d.happyT = Math.max(0, d.happyT - dt);
+          if (d.vj || d.jump < 0) { d.vj += 1500 * dt; d.jump = Math.min(0, d.jump + d.vj * dt); if (d.jump >= 0) d.vj = 0; }
+          d.y = Math.min(d.y, Y.ymax);
+          if (d.dropT) {                                                  // a plain ball gets dropped at your feet
+            d.dropT -= dt;
+            if (d.dropT <= 0) { d.dropT = 0; delete yardHold[d.id]; if (!Y.toy) Y.rest = { id: 'ball', x: d.x + d.face * 40 * ySc(d.y), y: Math.min(Y.ymax, d.y + 4), rot: 0 }; }
+          }
+          // the fetcher keeps aiming at the toy
+          if (d.st === 'fetch' && Y.toy && Y.toy.dog === i && Y.toy.st !== 'held') {
+            const side = Math.sign(Y.toy.x - d.x) || d.face;
+            d.tx = Y.toy.x - side * 40 * ySc(Y.toy.y); d.ty = Y.toy.y;
+          }
+          if (d.st === 'treat' && Y.treat) { const side = Math.sign(Y.treat.x - d.x) || d.face; d.tx = Y.treat.x - side * 38 * ySc(Y.treat.y); d.ty = Y.treat.y; }
+          const moving = d.st === 'walk' || d.st === 'fetch' || d.st === 'return' || d.st === 'treat';
+          if (moving) {
+            const dx = d.tx - d.x, dy = d.ty - d.y, dist = Math.hypot(dx, dy);
+            if (dist > 3) {
+              const k = Math.min(1, (d.spd * dt) / dist); d.x += dx * k; d.y += dy * k;
+              if (Math.abs(dx) > 3) d.face = dx > 0 ? 1 : -1;
+              d.stride += dt * (d.spd > 200 ? 16 : 10);
+            }
+            if (dist <= 6) arrive(d, i);
+          } else if (d.st === 'eat') {
+            d.timer -= dt; d.munchT -= dt;
+            if (d.munchT <= 0) {
+              d.munchT = 0.24; sfx.thwump();
+              const sc = ySc(d.y); for (let k = 0; k < 3; k++) addParticle(d.x + d.face * 34 * sc, d.y - 62 * sc, yRand(-60, 60), yRand(-120, -40), 2.4, '#b45309', 0.5, 'circle', 520);
+            }
+            if (d.timer <= 0) {
+              d.st = 'idle'; d.pose = 'sit'; d.timer = 2.5; d.happyT = 2.4; d.jump = -1; d.vj = -460;
+              const sc = ySc(d.y); for (let k = 0; k < 5; k++) addParticle(d.x + yRand(-26, 26), d.y - 110 * sc, yRand(-50, 50), yRand(-110, -60), 0, '', 1.2, 'heart', 0);
+              yBark(d.id); say(d, yPick(['Yum!! 💕', 'Best. Treat. Ever.', 'Another one? 🥺', 'Nom nom nom!']), 2);
+              addLove(d.id, 5);
+            }
+          } else if (d.st === 'idle') {
+            d.timer -= dt; if (d.timer <= 0) idleThink(d, i);
+          }
+        });
+        // keep pups from piling on top of each other
+        for (let a = 0; a < Y.dogs.length; a++) for (let b = a + 1; b < Y.dogs.length; b++) {
+          const p = Y.dogs[a], q = Y.dogs[b], dx = q.x - p.x, dy = (q.y - p.y) * 2.2, dd = Math.hypot(dx, dy) || 1;
+          if (dd < 92) { const push = ((92 - dd) / dd) * 0.5 * Math.min(1, dt * 8); if (!busy(p)) { p.x -= dx * push; p.y -= (dy / 2.2) * push; } if (!busy(q)) { q.x += dx * push; q.y += (dy / 2.2) * push; } }
+          [p, q].forEach((o) => { o.y = Math.max(YG0, Math.min(Y.ymax, o.y)); o.x = Math.max(Y.xmin - 20, Math.min(Y.xmax + 20, o.x)); });
+        }
+      }
+      function arrive(d, i) {
+        if (d.st === 'walk') { d.st = 'idle'; d.pose = Math.random() < 0.3 ? 'lounge' : 'sit'; d.timer = yRand(1.5, 4); return; }
+        if (d.st === 'fetch') {
+          if (!Y.toy || Y.toy.st !== 'ground') return;                  // wait for it to land
+          Y.toy.st = 'held'; yardHold[d.id] = Y.toy.id; yBark(d.id);
+          const h = handPos(); walkTo(d, h.x + (d.x < h.x ? -60 : 60), Y.ymax - 8, 270, 'return');
+          return;
+        }
+        if (d.st === 'return') {
+          d.st = 'idle'; d.pose = 'sit'; d.timer = 2.4; d.happyT = 2; d.face = handPos().x >= d.x ? 1 : -1;
+          say(d, yPick(['Again! Again! 🐾', 'Throw it again!', 'I’m so fast!', 'Did you see that?!']), 1.8);
+          addLove(d.id, 3);
+          const id = Y.toy && Y.toy.id; Y.toy = null;
+          if (id === 'ball' && toyOf(d.id) === 'ball' && !(outfit[d.id] && outfit[d.id].toy)) {
+            d.dropT = 0.9;
+          } else delete yardHold[d.id];                                // their own toy goes right back in their mouth
+          return;
+        }
+        if (d.st === 'treat') {
+          if (!Y.treat || Y.treat.st !== 'ground') return;
+          Y.treat = null; d.st = 'eat'; d.pose = 'sit'; d.timer = 1.3; d.munchT = 0;
+        }
+      }
+      function idleThink(d) {
+        const r = Math.random();
+        if (r < 0.5) walkTo(d, yRand(Y.xmin, Y.xmax), yRand(YG0, Y.ymax), yRand(70, 110), 'walk');
+        else if (r < 0.78) { d.pose = 'sit'; d.timer = yRand(2, 4.5); }
+        else { d.pose = 'lounge'; d.timer = yRand(3, 6); }
+        if (Math.random() < 0.18 && !d.bubbleT) say(d, yPick(['Woof!', '*sniff sniff*', 'Play with me!', 'Is that a squirrel?', '🐾', 'Snow! ❄️']), 1.6);
+      }
+      // a treat that is waiting to be thrown lands: send its pup
+      function landWatch() {
+        if (Y.treat && Y.treat.st === 'ground') { const d = Y.dogs[Y.treat.dog]; if (d && d.st === 'waitTreat') walkTo(d, Y.treat.x, Y.treat.y, 260, 'treat'); }
+      }
+
+      // ---- draw ----
+      function drawFlyer(kind, o) {
+        const sc = ySc(o.y);
+        ctx.save(); ctx.fillStyle = 'rgba(5, 46, 22, 0.22)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 2, 11 * sc * Math.max(0.4, 1 - o.z / 300), 3.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.save(); ctx.translate(o.x, o.y - 6 * sc - o.z); ctx.scale(sc * 1.15, sc * 1.15); ctx.rotate(o.st === 'air' ? o.rot : (o.rot || 0) * 0);
+        if (kind === 'treat') {
+          ctx.fillStyle = '#c2410c'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.roundRect(-8, -2.6, 16, 5.2, 2.6); [-1, 1].forEach((sd) => { ctx.moveTo(sd * 8 + 3, -2.6); ctx.arc(sd * 8, -2.4, 3.2, 0, Math.PI * 2); ctx.moveTo(sd * 8 + 3, 2.6); ctx.arc(sd * 8, 2.4, 3.2, 0, Math.PI * 2); });
+          ctx.fill(); ctx.stroke();
+        } else drawToy(kind);
+        ctx.restore();
+      }
+      function renderYard() {
+        const t = game.time;
+        drawBackyard(t, game.scrollFar, 0, 0);
+        const items = [];
+        Y.dogs.forEach((d, i) => items.push({ y: d.y, f: () => {
+          const sc = ySc(d.y), moving = ['walk', 'fetch', 'return', 'treat'].includes(d.st);
+          if (i === Y.sel) {
+            ctx.save(); ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -t * 20;
+            ctx.beginPath(); ctx.ellipse(d.x, d.y + 2, 60 * sc, 15 * sc, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+          }
+          const eyes = d.st === 'eat' || d.happyT > 0 ? 'happy' : d.st === 'waitTreat' ? 'wow' : moving && d.spd > 200 ? 'happy' : 'normal';
+          HQ = true; ctx.save();
+          if (!moving) { const br = 1 + Math.sin(t * 2.6 + i) * 0.012; ctx.translate(d.x, d.y); ctx.scale(1, br); ctx.translate(-d.x, -d.y); }
+          try { drawDog(d.id, d.x, d.y, { scale: (view.fit ? 0.95 : 1.05) * sc, pose: moving ? 'run' : d.pose, stride: d.stride, speedRatio: moving ? (d.spd > 200 ? 0.85 : 0.3) : 0, eyes, tailSpeed: d.happyT > 0 || d.st === 'waitTreat' ? 26 : 10, flipX: d.face, t: t + i * 1.7, jumpY: d.jump }); } finally { HQ = false; ctx.restore(); }
+        } }));
+        if (Y.rest) items.push({ y: Y.rest.y, f: () => drawFlyer(Y.rest.id, Object.assign({ z: 0, st: 'ground' }, Y.rest)) });
+        if (Y.toy && Y.toy.st !== 'held') items.push({ y: Y.toy.y + 0.5, f: () => drawFlyer(Y.toy.id, Y.toy) });
+        if (Y.treat) items.push({ y: Y.treat.y + 0.5, f: () => drawFlyer('treat', Y.treat) });
+        items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
+        renderParticlesAndTexts();
+        Y.dogs.forEach((d, i) => {
+          const sc = ySc(d.y), top = d.y - (d.pose === 'lounge' && !['walk', 'fetch', 'return', 'treat'].includes(d.st) ? 92 : 128) * sc + d.jump;
+          if (i === Y.sel) {
+            ctx.save(); ctx.font = '900 15px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const label = `${DOGS[d.id].name}  💕 ${loveOf(d.id)}`, w = ctx.measureText(label).width + 22, ly = top - (d.bubbleT > 0 ? 44 : 6);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)'; ctx.beginPath(); ctx.roundRect(d.x - w / 2, ly - 13, w, 26, 13); ctx.fill();
+            ctx.fillStyle = '#fde68a'; ctx.fillText(label, d.x, ly + 1); ctx.restore();
+          }
+          if (d.bubbleT > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, d.bubbleT * 3); drawSpeechBubble(d.x, top + 14, d.bubble, '#ffffff', '#0f172a', 0); ctx.restore(); }
+        });
+      }
+      function yardCam() {
+        const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
+        const cr = canvas.getBoundingClientRect();
+        const topEl = $('yardTop'), dock = $('yardDock');
+        const top = topEl ? (topEl.getBoundingClientRect().bottom - cr.top) * k : 0;
+        const bottom = dock ? (dock.getBoundingClientRect().top - cr.top) * k : ch;
+        let c;
+        if (view.fit) {
+          // phone held upright: zoom in and let the lawn run all the way down to the buttons, so the pups get the screen
+          const s = cw / 500; c = { s, ox: cw / 2 - 600 * s, oy: top + (bottom - top) * 0.3 - 440 * s };
+          Y.ymax = Math.max(YG1, Math.min(900, (bottom - c.oy) / s - 40));
+        } else {
+          const want = 1040, head = 360, foot = 655, s = Math.max(0.05, Math.min(cw / want, (bottom - top) / (foot - head)));
+          c = { s, ox: cw / 2 - 600 * s, oy: bottom - foot * s }; Y.ymax = YG1;
+        }
+        const s = c.s;
+        Y.xmin = Math.max(110, -c.ox / s + 60); Y.xmax = Math.min(1090, (cw - c.ox) / s - 60);
+        if (Y.place) { Y.place = false; Y.dogs.forEach((d, i) => { d.y = YG0 + (Y.ymax - YG0) * (0.3 + (i % 2) * 0.32); d.x = Math.max(Y.xmin, Math.min(Y.xmax, d.x)); }); }
+        Y.cam = c; return c;
+      }
+      function yardPoint(e) {
+        const r = canvas.getBoundingClientRect(), c = Y.cam;
+        const px = ((e.clientX - r.left) / r.width) * canvas.width, py = ((e.clientY - r.top) / r.height) * canvas.height;
+        return { x: (px - c.ox) / c.s, y: (py - c.oy) / c.s };
+      }
+      function dogAt(p) {
+        let hit = -1, best = -1;
+        Y.dogs.forEach((d, i) => {
+          const sc = ySc(d.y), lounge = d.pose === 'lounge';
+          if (Math.abs(p.x - d.x) < (lounge ? 74 : 60) * sc && p.y < d.y + 14 && p.y > d.y - (lounge ? 90 : 128) * sc + d.jump && d.y > best) { hit = i; best = d.y; }
+        });
+        return hit;
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        if (game.mode !== 'yard' || !Y.cam) return;
+        const p = yardPoint(e), i = dogAt(p);
+        if (i >= 0) { Y.pet = i; petDog(i); try { canvas.setPointerCapture(e.pointerId); } catch (er) {} }
+        else if (p.y > YG0 - 50) throwToy(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (game.mode !== 'yard' || Y.pet < 0 || !Y.cam) return;
+        if (dogAt(yardPoint(e)) === Y.pet) petDog(Y.pet);
+      });
+      const stopPet = () => { Y.pet = -1; };
+      canvas.addEventListener('pointerup', stopPet); canvas.addEventListener('pointercancel', stopPet);
+
+      // ---- buttons ----
+      $('yardBtn').addEventListener('click', enterYard);
+      $('yardBack').addEventListener('click', leaveYard);
+      $('yardTreat').addEventListener('click', giveTreat);
+      $('yardThrow').addEventListener('click', () => {
+        const d = Y.dogs[Y.sel]; if (!d) return;
+        const far = d.x < (Y.xmin + Y.xmax) / 2 ? yRand(0.62, 0.9) : yRand(0.1, 0.38);
+        throwToy(Y.xmin + (Y.xmax - Y.xmin) * far, yRand(YG0, Y.ymax));
+      });
+      $('yardDress').addEventListener('click', () => $('customizeBtn').click());
+      $('yardName').addEventListener('click', () => {
+        const d = Y.dogs[Y.sel]; if (!d) return;
+        $('nameWho').textContent = `Give ${DOGS[d.id].name} a new name. Only you see it.`;
+        $('nameInput').value = DOGS[d.id].name; $('nameReset').textContent = `Use “${DOGS[d.id].orig}”`;
+        $('nameModal').classList.remove('hidden-ui'); setTimeout(() => { $('nameInput').focus(); $('nameInput').select(); }, 50);
+      });
+      const saveName = (nm) => {
+        const d = Y.dogs[Y.sel]; if (!d) return;
+        const clean = String(nm || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+        const names = load('dcDogNames', {});
+        if (!clean || clean === DOGS[d.id].orig) delete names[d.id]; else names[d.id] = clean;
+        store('dcDogNames', names); DOGS[d.id].name = clean || DOGS[d.id].orig;
+        $('nameModal').classList.add('hidden-ui'); yardUI();
+        if (clean && clean !== DOGS[d.id].orig) { say(d, `I’m ${DOGS[d.id].name}! 💕`, 2); yBark(d.id); d.jump = -1; d.vj = -420; }
+        if (window.dcSyncPush) window.dcSyncPush();
+      };
+      $('nameSave').addEventListener('click', () => saveName($('nameInput').value));
+      $('nameReset').addEventListener('click', () => saveName(''));
+      $('nameCancel').addEventListener('click', () => $('nameModal').classList.add('hidden-ui'));
+      $('nameInput').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') saveName($('nameInput').value); if (e.key === 'Escape') $('nameModal').classList.add('hidden-ui'); });
+
+
       // ==================== SCENE 2: PLAYFUL INTRO CUTSCENE ====================
       function updateIntro(dt) {
         game.time += dt;
@@ -4856,7 +5275,7 @@
         ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-fx, -fy);
       }
       function cinemaFX() {
-        const m = game.mode; if (m === 'playing' || m === 'paused' || m === 'quiz') return;
+        const m = game.mode; if (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'yard') return;
         const t = game.time, lose = m === 'lose_cutscene';
         const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
         vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(2,6,23,${lose ? 0.6 : 0.36})`);
@@ -4929,6 +5348,7 @@
         if (game.mode === 'title') updateTitle(dt);
         else if (game.mode === 'intro_cutscene') updateIntro(dt);
         else if (game.mode === 'quiz') updateQuiz(dt);
+        else if (game.mode === 'yard') updateYard(dt);
         else if (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') updateCutscene(dt);
 
         if (game.mode !== 'paused') updateParticlesAndTexts(dt);
@@ -4939,13 +5359,14 @@
         ctx.save();
         const scene = game.mode === 'intro_cutscene' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene';
         const vy = (game.mode === 'title' && view.oyTitle != null) ? view.oyTitle : (scene && view.oyScene !== null ? view.oyScene : view.oy);
-        let cam = game.mode === 'quiz' ? quizCam() : { s: view.s, ox: view.ox, oy: vy };
+        let cam = game.mode === 'quiz' ? quizCam() : game.mode === 'yard' ? yardCam() : { s: view.s, ox: view.ox, oy: vy };
         if (view.fit && (game.mode === 'title' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) cam = portraitCam(cam);
         ctx.translate(cam.ox, cam.oy); ctx.scale(cam.s, cam.s);
         ctx.save(); cinemaCam();
         if (game.mode === 'title') renderTitle();
         else if (game.mode === 'intro_cutscene') renderIntro();
         else if (game.mode === 'quiz') renderQuiz();
+        else if (game.mode === 'yard') renderYard();
         else if (game.mode === 'win_cutscene') renderWinCutscene();
         else if (game.mode === 'lose_cutscene') renderLoseCutscene();
         weatherSky();
@@ -5075,7 +5496,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay'];
+      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -5095,7 +5516,9 @@
           if (b && (!a || (b.last || '') > (a.last || '') || (b.last === a.last && (b.count || 0) > (a.count || 0)))) { if (a) b.best = Math.max(a.best || 0, b.best || 0); store.set('catchDailyStreak', JSON.stringify(b)); }
         }
         if (R.dcCrateDay != null && J(R.dcCrateDay, '') > J(store.get('dcCrateDay'), '')) store.set('dcCrateDay', R.dcCrateDay);
-        ['dcOutfit', 'catchPack', 'catchName'].forEach((k) => { if (R[k] != null && (store.get(k) == null || rAt > lAt)) store.set(k, R[k]); });
+        if (R.dcLove != null) { const a = J(store.get('dcLove'), {}), b = J(R.dcLove, {}); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcLove', JSON.stringify(a)); }
+        if (R.dcTreats != null) { const a = J(store.get('dcTreats'), null), b = J(R.dcTreats, null); if (b && b.day && (!a || b.day > a.day || (b.day === a.day && (b.n || 0) > (a.n || 0)))) store.set('dcTreats', JSON.stringify(b)); }
+        ['dcOutfit', 'catchPack', 'catchName', 'dcDogNames'].forEach((k) => { if (R[k] != null && (store.get(k) == null || rAt > lAt)) store.set(k, R[k]); });
         Object.keys(R).forEach((k) => { if (SYNC_RX.test(k) && store.get(k) == null) store.set(k, R[k]); });
         return JSON.stringify(gather()) !== before;
       }
