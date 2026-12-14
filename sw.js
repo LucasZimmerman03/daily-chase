@@ -1,6 +1,6 @@
 // Daily Chase service worker: network first (so every update shows up right away),
 // falling back to the last cached copy when the player is offline.
-const CACHE = 'daily-chase-v5';
+const CACHE = 'daily-chase-v6';
 const CORE = ['./', './index.html', './styles.css', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req).then((res) => {
+    fetch(req.mode === 'navigate' ? new Request(req, { cache: 'no-cache' }) : req).then((res) => {   // pages always check for the newest version
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy));
       return res;
