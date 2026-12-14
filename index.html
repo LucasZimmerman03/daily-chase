@@ -548,7 +548,7 @@
           <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Extras</div>
             <div>🎁 Finish the daily chase and you get a <b>free treat crate</b> full of hats and outfits. Earn <b>bones</b> for extra crates, and unlock new pups with <b>badges</b>.</div>
-            <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names. In the <b>Nursery</b>, pair two pups for 150 🦴 and a new puppy (26 breeds, some rare!) arrives the next day.</div>
+            <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names. In the <b>Nursery</b>, pair two pups for 150 🦴 and a new puppy (30 breeds, including four legendary elemental pups!) arrives the next day.</div>
             <div>🔥 Play every day to build your <b>streak</b>.</div>
           </div>
         </div>
@@ -2398,11 +2398,15 @@
         pom:       { name: 'Pomeranian', rar: 'E', g: { c1: '#e89a4a', muz: '#f3b773', ears: 'prick', tail: 'curl', fluff: 1, snout: 'short', L: 0.8, D: 1.1, ll: 0.6, size: 0.72 } },
         aussie:    { name: 'Aussie Shepherd', rar: 'E', g: { c1: '#9aa3ae', c2: '#2b2d33', c3: '#c27c44', pat: 'merle', ears: 'drop', ear: '#2b2d33', tail: 'stub', fluff: 0.45, snout: 'mid', muz: W_, paw: W_, iris: '#3b82c4' } },
         dane:      { name: 'Great Dane', rar: 'E', g: { c1: '#7d8794', muz: '#5f6875', ears: 'drop', tail: 'whip', snout: 'long', L: 1.1, ll: 1.45, th: 15, size: 1.18 } },
-        // legendary
-        samoyed:   { name: 'Samoyed', rar: 'L', g: { c1: '#fbfbf7', muz: '#ffffff', ears: 'prick', ear: '#f4f1ea', tail: 'curl', fluff: 1, snout: 'mid', size: 1.05 } },
-        afghan:    { name: 'Afghan Hound', rar: 'L', g: { c1: '#e8c99a', muz: '#d8b27e', ears: 'fluffy', tail: 'curl', fluff: 0.9, snout: 'long', ll: 1.3, size: 1.1, hs: 0.92 } },
-        stbernard: { name: 'Saint Bernard', rar: 'L', g: { c1: W_, c2: '#a8551f', pat: 'patches', mask: '#3b2a20', ears: 'drop', ear: '#a8551f', tail: 'plume', fluff: 0.4, snout: 'mid', D: 1.15, ll: 1.05, size: 1.2 } },
-        akita:     { name: 'Akita', rar: 'L', g: { c1: '#c9743a', c2: W_, pat: 'bicolor', blaze: false, ears: 'prick', tail: 'curl', tip: W_, fluff: 0.4, snout: 'mid', muz: W_, paw: W_, size: 1.12 } }
+        samoyed:   { name: 'Samoyed', rar: 'E', g: { c1: '#fbfbf7', muz: '#ffffff', ears: 'prick', ear: '#f4f1ea', tail: 'curl', fluff: 1, snout: 'mid', size: 1.05 } },
+        afghan:    { name: 'Afghan Hound', rar: 'E', g: { c1: '#e8c99a', muz: '#d8b27e', ears: 'fluffy', tail: 'curl', fluff: 0.9, snout: 'long', ll: 1.3, size: 1.1, hs: 0.92 } },
+        stbernard: { name: 'Saint Bernard', rar: 'E', g: { c1: W_, c2: '#a8551f', pat: 'patches', mask: '#3b2a20', ears: 'drop', ear: '#a8551f', tail: 'plume', fluff: 0.4, snout: 'mid', D: 1.15, ll: 1.05, size: 1.2 } },
+        akita:     { name: 'Akita', rar: 'E', g: { c1: '#c9743a', c2: W_, pat: 'bicolor', blaze: false, ears: 'prick', tail: 'curl', tip: W_, fluff: 0.4, snout: 'mid', muz: W_, paw: W_, size: 1.12 } },
+        // legendary: elemental pups
+        volt:      { name: 'Volt', rar: 'L', title: 'the Electric Pup', g: { elem: 'volt', c1: '#facc15', c2: '#fef9c3', c3: '#1e293b', pat: 'bolt', ears: 'prick', ear: '#facc15', inner: '#38bdf8', tail: 'bolt', snout: 'mid', muz: '#fef9c3', paw: '#1e293b', iris: '#0ea5e9', fluff: 0.25, size: 1.05 } },
+        blaze:     { name: 'Blaze', rar: 'L', title: 'the Fire Pup', g: { elem: 'blaze', c1: '#ea580c', c2: '#fde047', c3: '#7f1d1d', pat: 'flame', ears: 'prick', ear: '#c2410c', inner: '#fde047', tail: 'flame', snout: 'mid', muz: '#fdba74', paw: '#7f1d1d', iris: '#f59e0b', fluff: 0.3, size: 1.08 } },
+        frost:     { name: 'Frost', rar: 'L', title: 'the Ice Pup', g: { elem: 'frost', c1: '#bae6fd', c2: '#f0f9ff', c3: '#7dd3fc', pat: 'ice', ears: 'prick', ear: '#93c5fd', inner: '#e0f2fe', tail: 'crystal', snout: 'long', muz: '#f0f9ff', paw: '#e0f2fe', iris: '#06b6d4', fluff: 0.6, size: 1.05, eyeDark: false } },
+        cosmo:     { name: 'Cosmo', rar: 'L', title: 'the Cosmic Pup', g: { elem: 'cosmic', c1: '#312e81', c2: '#a78bfa', c3: '#f0abfc', pat: 'galaxy', ears: 'drop', ear: '#1e1b4b', tail: 'comet', snout: 'mid', muz: '#4c1d95', paw: '#1e1b4b', iris: '#e879f9', size: 1.05, eyeDark: true, nose: '#0f0a2e' } }
       };
 
       // coat variants a puppy can be born with (index 0 is the breed's usual coat)
@@ -2825,7 +2829,8 @@
         if (HQ) hqHead(base);
         const toy = curDog in yardHold ? yardHold[curDog] : (o && o.toy);
         if (toy && ITEM[toy]) { ctx.save(); ctx.translate(f.mx, f.my); drawToy(toy); ctx.restore(); }
-        const hat = o && o.hat && ITEM[o.hat] ? o.hat : (HOLIDAY ? 'santa' : null); if (!hat) return;
+        const elem = DOGS[curDog] && DOGS[curDog].g && DOGS[curDog].g.elem;   // elemental pups show off their crest instead of a Santa hat
+        const hat = o && o.hat && ITEM[o.hat] ? o.hat : (HOLIDAY && !elem ? 'santa' : null); if (!hat) return;
         ctx.save(); ctx.translate(f.hx, f.hy); ctx.rotate(f.hr); ctx.scale(f.hs, f.hs); drawHat(hat, 0); ctx.restore();
       }
       // neckwear: drawn first, so the head and chin overlap it like a real collar
@@ -3132,6 +3137,24 @@
         } else if (g.pat === 'patches') {
           ctx.fillStyle = g.c2; [[-22, -18, 16, 12], [14, -22, 11, 9]].forEach(([x, y, a, b]) => { ctx.beginPath(); ctx.ellipse(x, y, a, b, 0.3, 0, Math.PI * 2); ctx.fill(); });
         }
+        const T = game.time;
+        if (g.pat === 'bolt') {                                       // jagged lightning stripes
+          ctx.fillStyle = g.c3;
+          [[-30, -30], [-8, -34], [14, -30]].forEach(([bx, by]) => { const yy = kind === 'sit' ? by - 26 : kind === 'lounge' ? by + 2 : by; ctx.beginPath(); ctx.moveTo(bx, yy); ctx.lineTo(bx + 7, yy + 12); ctx.lineTo(bx + 1, yy + 13); ctx.lineTo(bx + 8, yy + 27); ctx.lineTo(bx - 4, yy + 11); ctx.lineTo(bx + 2, yy + 10); ctx.closePath(); ctx.fill(); });
+        } else if (g.pat === 'flame') {                               // glowing belly that flickers
+          const fl = Math.sin(T * 9) * 2;
+          const gr = ctx.createLinearGradient(0, 30, 0, -50); gr.addColorStop(0, g.c2); gr.addColorStop(0.45, 'rgba(253, 224, 71, 0.35)'); gr.addColorStop(1, 'rgba(234, 88, 12, 0)');
+          ctx.fillStyle = gr; ctx.fillRect(-80, -80, 160, 120);
+          ctx.fillStyle = g.c3; [[-34, -30], [-14, -34], [6, -32]].forEach(([fx, fy], i) => { const yy = kind === 'sit' ? fy - 28 : fy; ctx.beginPath(); ctx.moveTo(fx - 6, yy - 6); ctx.quadraticCurveTo(fx, yy + 8 + fl * (i % 2 ? 1 : -1), fx + 6, yy - 6); ctx.quadraticCurveTo(fx, yy + 2, fx - 6, yy - 6); ctx.fill(); });
+        } else if (g.pat === 'ice') {                                 // crystal facets
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+          [[-30, -20], [-6, -28], [16, -16], [-18, 2]].forEach(([fx, fy], i) => { const yy = kind === 'sit' ? fy - 30 : fy; ctx.beginPath(); ctx.moveTo(fx, yy - 9); ctx.lineTo(fx + 7, yy); ctx.lineTo(fx, yy + 9); ctx.lineTo(fx - 7, yy); ctx.closePath(); ctx.fill(); });
+          ctx.strokeStyle = g.c3; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-40, -10); ctx.lineTo(-24, -18); ctx.lineTo(-10, -8); ctx.lineTo(8, -20); ctx.lineTo(30, -6); ctx.stroke();
+        } else if (g.pat === 'galaxy') {                              // a starry night coat that twinkles
+          [[-24, -20, 18, g.c2], [10, -10, 14, g.c3]].forEach(([nx, ny, nr, c]) => { const yy = kind === 'sit' ? ny - 30 : ny; const gr = ctx.createRadialGradient(nx, yy, 1, nx, yy, nr); gr.addColorStop(0, c + 'aa'); gr.addColorStop(1, c + '00'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(nx, yy, nr, 0, Math.PI * 2); ctx.fill(); });
+          const r2 = kitRand(99);
+          for (let i = 0; i < 24; i++) { const [sx, sy] = [box[0] + r2() * box[2], box[1] + r2() * box[3]], tw = 0.5 + 0.5 * Math.sin(T * 3 + i * 1.7); ctx.fillStyle = `rgba(255, 255, 255, ${0.35 + tw * 0.65})`; ctx.beginPath(); ctx.arc(sx, sy, 0.7 + tw * 1.1 + (i % 5 === 0 ? 0.8 : 0), 0, Math.PI * 2); ctx.fill(); }
+        }
         if (g.pat === 'husky' || g.pat === 'tri' || g.pat === 'bicolor' || g.pat === 'saddle' || g.pat === 'tux') {
           ctx.fillStyle = g.c2;   // light belly
           if (kind === 'sit') { ctx.beginPath(); ctx.ellipse(18, -36, 13, 22, 0.15, 0, Math.PI * 2); ctx.fill(); }
@@ -3162,6 +3185,19 @@
         } else if (k === 'saber') {
           ctx.beginPath(); ctx.moveTo(0, -4); ctx.bezierCurveTo(-18, -4, -30, 8, -34, 26); ctx.bezierCurveTo(-24, 22, -10, 12, 0, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
           if (tip !== c) { ctx.fillStyle = tip; ctx.beginPath(); ctx.ellipse(-31, 20, 4, 6, 0.5, 0, Math.PI * 2); ctx.fill(); }
+        } else if (k === 'bolt') {
+          ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-14, -10); ctx.lineTo(-10, -16); ctx.lineTo(-26, -24); ctx.lineTo(-20, -30); ctx.lineTo(-38, -40); ctx.lineTo(-16, -24); ctx.lineTo(-20, -19); ctx.lineTo(-4, -10); ctx.lineTo(2, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (k === 'flame') {
+          const f = Math.sin(t * 14) * 3, f2 = Math.cos(t * 11) * 3;
+          const lay = (sc, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(2 * sc, 2); ctx.bezierCurveTo(-14 * sc, 4, -26 * sc, -8 + f, -20 * sc + f2, -34 * sc); ctx.bezierCurveTo(-16 * sc, -22 * sc, -10 * sc, -26 * sc + f, -6 * sc, -40 * sc - f); ctx.bezierCurveTo(4 * sc, -24 * sc, 6 * sc, -8, 2 * sc, 2); ctx.fill(); };
+          ctx.strokeStyle = '#7c2d12'; lay(1, '#dc2626'); ctx.stroke(); lay(0.75, '#f97316'); lay(0.5, '#fde047');
+        } else if (k === 'crystal') {
+          [[-0.9, 30, '#7dd3fc'], [-0.5, 36, '#bae6fd'], [-0.15, 26, '#e0f2fe']].forEach(([ang, len, col]) => { ctx.save(); ctx.rotate(ang); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-len * 0.55, -7); ctx.lineTo(-len, 0); ctx.lineTo(-len * 0.55, 6); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); });
+        } else if (k === 'comet') {
+          ctx.beginPath(); ctx.moveTo(0, -5); ctx.quadraticCurveTo(-20, -12, -30, -30); ctx.quadraticCurveTo(-16, -16, 0, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+          const gr = ctx.createRadialGradient(-31, -31, 1, -31, -31, 11); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.4, '#f0abfc'); gr.addColorStop(1, 'rgba(240, 171, 252, 0)');
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(-31, -31, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + t, r = i % 2 ? 2 : 5; ctx.lineTo(-31 + Math.cos(a) * r, -31 + Math.sin(a) * r); } ctx.closePath(); ctx.fill();
         } else {   // plume (default): the feathery curve Annie has
           ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-20, -8, -28, -24, -16, -34); ctx.bezierCurveTo(-6, -38, 2, -20, 2, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
           if (fl > 0.3) { ctx.fillStyle = c; [[-20, -16], [-22, -26], [-12, -10]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 4 + fl * 3, 0, Math.PI * 2); ctx.fill(); }); }
@@ -3246,7 +3282,68 @@
         const ex = g.snout === 'flat' ? 12 : 15, ey = g.snout === 'flat' ? -5 : -4;
         cuteEyes(ex, ey, eyes, t, g.iris || '#1a110b', Object.assign(dark ? { sclera: '#fefefe', lineInk: '#fefefe' } : {}, g.iris ? { iris: g.iris } : {}));
         if (floppy) kitEar(g, true, earSwing); else kitEar(g, true, earSwing);
+        if (g.elem) kitCrest(g, t);
         dogAcc('kit');
+      }
+      // elemental legendaries: a crest on the head, an aura behind and effects around them
+      function kitCrest(g, t) {
+        ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 1.8;
+        if (g.elem === 'blaze') {
+          const f = Math.sin(t * 13) * 2;
+          [['#dc2626', 1], ['#f97316', 0.72], ['#fde047', 0.45]].forEach(([c, k], i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-8 * k, -22); ctx.quadraticCurveTo(-12 * k, -34 * k - f, -4 * k, -44 * k + f); ctx.quadraticCurveTo(-2 * k, -34 * k, 2, -40 * k - f); ctx.quadraticCurveTo(6, -32 * k, 10 * k, -36 * k + f); ctx.quadraticCurveTo(14 * k, -28 * k, 10 * k, -22); ctx.closePath(); ctx.fill(); if (!i) ctx.stroke(); });
+        } else if (g.elem === 'volt') {
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(-6, -36); ctx.lineTo(0, -35); ctx.lineTo(-3, -46); ctx.lineTo(8, -31); ctx.lineTo(2, -32); ctx.lineTo(6, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (g.elem === 'frost') {
+          [[-8, -22, -0.35, 12], [1, -25, 0, 17], [10, -22, 0.35, 12]].forEach(([cx, cy, a, h]) => { ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.moveTo(-4, 2); ctx.lineTo(0, -h); ctx.lineTo(4, 2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(125, 211, 252, 0.7)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -h + 3); ctx.lineTo(2.5, 0); ctx.closePath(); ctx.fill(); ctx.restore(); });
+        } else if (g.elem === 'cosmic') {
+          const tw = 1 + Math.sin(t * 4) * 0.15;
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = (i % 2 ? 2.6 : 6) * tw; ctx.lineTo(9 + Math.cos(a) * r, -16 + Math.sin(a) * r); } ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+      const ELEM = { volt: '#facc15', blaze: '#f97316', frost: '#7dd3fc', cosmic: '#c084fc' };
+      function elemAura(g, x, y, sc, t, front) {
+        const c = ELEM[g.elem]; if (!c) return;
+        const cy = y - 52 * sc;
+        ctx.save();
+        if (!front) {
+          const pulse = 1 + Math.sin(t * 3) * 0.06, gr = ctx.createRadialGradient(x, cy, 4 * sc, x, cy, 92 * sc * pulse);
+          gr.addColorStop(0, c + '66'); gr.addColorStop(0.6, c + '22'); gr.addColorStop(1, c + '00');
+          ctx.fillStyle = gr; ctx.beginPath(); ctx.ellipse(x, cy, 96 * sc * pulse, 80 * sc * pulse, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore(); return;
+        }
+        if (g.elem === 'volt') {
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.2 * sc; ctx.lineCap = 'round'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 8 * sc;
+          for (let i = 0; i < 3; i++) {
+            const ph = Math.floor(t * 9 + i * 3.3); if ((ph + i) % 3 === 0) continue;
+            const r = kitRand(ph * 7 + i * 131), a = r() * Math.PI * 2, rr = 50 * sc + r() * 20 * sc;
+            let px = x + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.75; ctx.beginPath(); ctx.moveTo(px, py);
+            for (let k = 0; k < 4; k++) { px += (r() - 0.5) * 18 * sc; py += (r() - 0.2) * 12 * sc; ctx.lineTo(px, py); }
+            ctx.stroke();
+          }
+        } else if (g.elem === 'blaze') {
+          for (let i = 0; i < 9; i++) {
+            const ph = (t * 0.7 + i / 9) % 1, ex = x + Math.sin(i * 2.3 + t * 1.3) * 46 * sc, ey = y - 10 * sc - ph * 120 * sc;
+            ctx.globalAlpha = 1 - ph; ctx.fillStyle = i % 3 ? '#fb923c' : '#fde047';
+            ctx.beginPath(); ctx.arc(ex, ey, (2.6 - ph * 1.6) * sc * 1.4, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (g.elem === 'frost') {
+          ctx.strokeStyle = '#f0f9ff'; ctx.lineWidth = 1.5 * sc; ctx.lineCap = 'round';
+          for (let i = 0; i < 6; i++) {
+            const ph = (t * 0.25 + i / 6) % 1, fx = x + Math.cos(i * 1.9 + t * 0.6) * 60 * sc, fy = cy - 60 * sc + ph * 110 * sc, r = 4.5 * sc;
+            ctx.globalAlpha = Math.sin(ph * Math.PI);
+            ctx.beginPath(); for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3 + t; ctx.moveTo(fx - Math.cos(a) * r, fy - Math.sin(a) * r); ctx.lineTo(fx + Math.cos(a) * r, fy + Math.sin(a) * r); } ctx.stroke();
+          }
+          ctx.globalAlpha = 0.45; ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.ellipse(x, y - 2, 60 * sc, 9 * sc, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (g.elem === 'cosmic') {
+          for (let i = 0; i < 3; i++) {
+            const a = t * (0.9 + i * 0.35) + i * 2.1, ox = x + Math.cos(a) * (66 + i * 8) * sc, oy = cy + Math.sin(a) * (22 + i * 5) * sc;
+            if (Math.sin(a) < 0 && i !== 1) ctx.globalAlpha = 0.6; else ctx.globalAlpha = 1;
+            if (i === 1) { ctx.fillStyle = '#a78bfa'; ctx.beginPath(); ctx.arc(ox, oy, 5 * sc, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#f0abfc'; ctx.lineWidth = 1.4 * sc; ctx.beginPath(); ctx.ellipse(ox, oy, 9 * sc, 3 * sc, -0.3, 0, Math.PI * 2); ctx.stroke(); }
+            else { ctx.fillStyle = '#fef9c3'; ctx.beginPath(); for (let k = 0; k < 8; k++) { const b = k * Math.PI / 4, q = (k % 2 ? 1.4 : 4) * sc; ctx.lineTo(ox + Math.cos(b) * q, oy + Math.sin(b) * q); } ctx.closePath(); ctx.fill(); }
+          }
+        }
+        ctx.restore();
       }
       function drawBodyKit(g, x, groundY, opts = {}) {
         const { scale = 1, pose = 'run', stride = 0, speedRatio = 0.5, tilt = 0, jumpY = 0, crouch = 0, eyes = 'normal', tailSpeed = 12, flipX = 1, t = 0, lookUp = false } = opts;
@@ -3312,7 +3409,11 @@
       function drawDog(id, x, y, o) {
         const d = DOGS[id];
         if (d && d.base === 'kit') {
-          curDog = id; curMap = null; drawBodyKit(d.g, x, y, o);
+          curDog = id; curMap = null;
+          const esc = ((o && o.scale) || 1) * (d.g.size || 1), et = (o && o.t) || 0, ejy = (o && o.jumpY) || 0;
+          if (d.g.elem) elemAura(d.g, x, y + ejy, esc, et, false);
+          drawBodyKit(d.g, x, y, o);
+          if (d.g.elem) elemAura(d.g, x, y + ejy, esc, et, true);
           if (d.g.shiny) {                                            // shiny pups twinkle
             const sc = ((o && o.scale) || 1) * (d.g.size || 1), t = (o && o.t) || 0, jy = (o && o.jumpY) || 0;
             ctx.save();
@@ -4889,7 +4990,7 @@
           const cv = document.createElement('canvas'); cv.width = 260; cv.height = 210; cv.className = 'block mx-auto w-full max-w-[260px] h-auto';
           card.append(cv, el('div', 'font-display text-2xl font-bold mt-1', `🐣 ${DOGS[tmp].name}`));
           const v = !pup.mix && VARIANTS[pup.breed] && VARIANTS[pup.breed][pup.v || 0];
-          card.append(el('div', 'text-xs text-slate-300', pup.mix ? `A ${BREEDS[pup.mixOf[0]] ? BREEDS[pup.mixOf[0]].name : 'pup'} × ${BREEDS[pup.mixOf[1]] ? BREEDS[pup.mixOf[1]].name : 'pup'} mix` : (v && v.tag ? `${v.tag} coat` : 'Your newest pup')));
+          card.append(el('div', 'text-xs text-slate-300', pup.mix ? `A ${BREEDS[pup.mixOf[0]] ? BREEDS[pup.mixOf[0]].name : 'pup'} × ${BREEDS[pup.mixOf[1]] ? BREEDS[pup.mixOf[1]].name : 'pup'} mix` : (BREEDS[pup.breed] && BREEDS[pup.breed].title ? `${DOGS[tmp].name} ${BREEDS[pup.breed].title}!` : v && v.tag ? `${v.tag} coat` : 'Your newest pup')));
           box.append(el('div', 'text-sm font-bold text-emerald-300 mb-2 text-center', 'Your puppy has arrived!'), card);
           let tt = 0; const anim = () => { if ($('nurseryModal').classList.contains('hidden-ui') || !DOGS[tmp]) return; tt += 1 / 60; drawDogOn(cv, tmp, 130, 190, { scale: 1.25, pose: 'sit', eyes: tt < 1.2 ? 'wow' : 'happy', t: tt }); requestAnimationFrame(anim); };
           requestAnimationFrame(anim);
