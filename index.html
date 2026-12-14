@@ -29,7 +29,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a backyard chase game with a numbered daily run, bones to earn and treat crates full of dog hats and bunny outfits, like tag with a pack of dogs you can customize, chasing a rabbit named Cotton. Dodge hurdles, jump, sprint and pounce to catch Cotton as fast as you can. Sunny, rainy, windy and snowy days change the obstacles, with relaxing music and barking dogs. Grab golden carrots, chain streaks for zoomies, spot silly sky gags like a caped super pup, a UFO and a dog-flown banner plane, race a ghost of your best run and earn badges that unlock new dogs. A daily trivia game: 10 questions a day, answer fast so the dogs can catch the bunny. Has Normal, Hard and Pro modes and a shared leaderboard of the fastest catch times." />
-  <link rel="stylesheet" href="styles.css?v=c34039c3" />
+  <link rel="stylesheet" href="styles.css?v=57311e80" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -136,6 +136,18 @@
     @media (hover: none) and (pointer: coarse) { .qkey { display: none; } }
     html.short #quizPanel > div { padding: 10px 12px; border-radius: 18px; }
     html.short #qText { font-size: 15px; margin-bottom: 6px; }
+    /* phones held upright: a compact question card so the chase gets the screen */
+    html.narrow #quizPanel { padding: 0 8px 8px; }
+    html.narrow #quizPanel > div { padding: 12px 12px 10px; border-radius: 22px; }
+    html.narrow #chaseMeter { margin-bottom: 8px; }
+    html.narrow #cmTrack { height: 24px; }
+    html.narrow #cmDog, html.narrow #cmBun { font-size: 16px; }
+    html.narrow #qBar { height: 6px; }
+    html.narrow #quizPanel .h-2\.5 { height: 6px; margin-bottom: 8px; }
+    html.narrow #qText { font-size: 17px; line-height: 1.3; margin-bottom: 8px; }
+    html.narrow #qOpts { grid-template-columns: 1fr 1fr; gap: 6px; }
+    html.narrow .qopt { min-height: 52px; padding: 8px 10px; font-size: 14px; line-height: 1.2; border-radius: 14px; justify-content: center; text-align: center; }
+    html.narrow #qNote { margin-top: 6px; font-size: 11px; min-height: 0; }
     html.short .qopt { min-height: 38px; padding: 6px 10px; font-size: 13px; }
     html.short #qOpts { grid-template-columns: 1fr 1fr; gap: 6px; }
     html.short #tagline { display: none; }
