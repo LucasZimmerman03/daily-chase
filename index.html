@@ -4122,6 +4122,8 @@
         return Object.assign({ id: k }, TRICKS[k]);
       }
       window.dcTrick = (day) => trickFor(day || dayKey());
+      // where this player first came from (?src=tiktok etc.), kept for their first visit's count
+      (() => { try { const v = new URLSearchParams(location.search).get('src'); if (v && !localStorage.getItem('dcSrc')) localStorage.setItem('dcSrc', v.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24)); } catch (e) {} })();
       // a friend's "beat my chase" link: remembered until that day is over
       (() => {
         try {
@@ -4131,6 +4133,7 @@
             if (o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.c >= 0 && o.c <= 10 && o.t > 0) localStorage.setItem('dcVs', JSON.stringify({ n: String(o.n || 'Your friend').slice(0, 16) || 'Your friend', d: o.d, c: o.c | 0, t: Number(o.t), g: String(o.g || '').slice(0, 10) }));
             history.replaceState(null, '', location.pathname);
           }
+          if (!v && /[?&]src=/.test(location.search)) history.replaceState(null, '', location.pathname);
         } catch (e) {}
       })();
       window.dcVs = () => { try { const o = JSON.parse(localStorage.getItem('dcVs')); return o && o.d === dayKey() ? o : null; } catch (e) { return null; } };
@@ -4201,7 +4204,9 @@
           const day = dayKey(), k = 'dcEv_' + day + '_' + kind;
           if (!devId || !window.dcSb || localStorage.getItem(k)) return;
           localStorage.setItem(k, '1');
-          window.dcSb.from('chase_events').insert({ device: devId, day, kind }).then(() => {}, () => {});
+          const row = { device: devId, day, kind };
+          if (kind === 'visit') { const src = localStorage.getItem('dcSrc') || (document.referrer && !document.referrer.includes(location.host) ? 'ref-' + new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 19) : 'direct'); row.src = src; }
+          window.dcSb.from('chase_events').insert(row).then((r) => { if (r && r.error && kind === 'visit') { delete row.src; window.dcSb.from('chase_events').insert(row).then(() => {}, () => {}); } }, () => {});
         } catch (e) {}
       }
       window.dcTrack = track;
