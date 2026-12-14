@@ -29,7 +29,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a backyard chase game with a numbered daily run, bones to earn and treat crates full of dog hats and bunny outfits, like tag with a pack of dogs you can customize, chasing a rabbit named Cotton. Dodge hurdles, jump, sprint and pounce to catch Cotton as fast as you can. Sunny, rainy, windy and snowy days change the obstacles, with relaxing music and barking dogs. Grab golden carrots, chain streaks for zoomies, spot silly sky gags like a caped super pup, a UFO and a dog-flown banner plane, race a ghost of your best run and earn badges that unlock new dogs. A daily trivia game: 10 questions a day, answer fast so the dogs can catch the bunny. Has Normal, Hard and Pro modes and a shared leaderboard of the fastest catch times." />
-  <link rel="stylesheet" href="styles.css?v=b5214bf1" />
+  <link rel="stylesheet" href="styles.css?v=85b26d18" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -71,7 +71,11 @@
     html.narrow #dailyInfo span { font-size: 10px !important; padding: 2px 8px !important; }
     html.narrow #titlePanel { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 5px !important; padding: 8px !important; }
     html.narrow #titlePanel button { width: 100%; padding: 0.4rem 0.15rem !important; font-size: 0.68rem !important; white-space: nowrap; }
-    html.narrow #titlePanel #startChaseBtn { grid-column: 1 / -1; order: -1; font-size: 1.15rem !important; padding: 0.8rem !important; }
+    html.narrow #titlePanel #startChaseBtn { grid-column: 1 / -1; order: -2; font-size: 1.15rem !important; padding: 0.8rem !important; }
+    html.narrow #titlePanel #yardBtn { grid-column: 1 / -1; order: -1; padding: 0.55rem 0.8rem !important; font-size: inherit !important; }
+    #titlePanel #startChaseBtn { order: -2; } #titlePanel #yardBtn { order: -1; }
+    @media (min-width: 640px) { html:not(.short) #titlePanel #startChaseBtn, html:not(.short) #titlePanel #yardBtn { width: 100%; max-width: 560px; margin: 0 auto; } }
+    html.short #titlePanel #yardBtn { padding: 0.35rem 0.75rem !important; } html.short #titlePanel #yardBtn .yard-sub { display: none; } html.short #titlePanel #yardBtn #yardBtnLabel { font-size: 0.9rem; } html.short #titlePanel #yardBtnIcon { font-size: 1rem; }
     html.narrow #endCardOverlay .slide-up-card { padding: 0.7rem 0.8rem; }
     html.narrow #endCardOverlay .flex-col { gap: 0.5rem; }
     html.narrow #endCardTitle { font-size: 1.15rem; }
@@ -303,10 +307,13 @@
         </button></div>
       </div>
 
-      <div id="titlePanel" class="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center sm:justify-between gap-2 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-3 sm:px-5 sm:py-3.5 shadow-2xl pointer-events-auto">
+      <div id="titlePanel" class="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-2 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-3 sm:px-5 sm:py-3.5 shadow-2xl pointer-events-auto">
 
 
-        <button id="yardBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🏡 Backyard</button>
+        <button id="yardBtn" type="button" class="btn-pop w-full px-6 py-2.5 rounded-2xl font-display font-bold bg-gradient-to-r from-pink-400 via-rose-400 to-orange-300 hover:brightness-110 text-slate-950 shadow-lg shadow-rose-500/30 cursor-pointer flex items-center justify-center gap-2.5">
+          <span id="yardBtnIcon" class="text-2xl leading-none">🏡</span>
+          <span class="text-left leading-tight"><span id="yardBtnLabel" class="block text-lg">Backyard</span><span id="yardBtnSub" class="yard-sub block text-[11px] font-sans font-extrabold opacity-80">Pet, play with &amp; breed your pups</span></span>
+        </button>
 
         <button id="cratesBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🎁 Crates</button>
 
@@ -5066,7 +5073,7 @@
       }
       function refreshPupBadge() {
         const ready = pupReady(), b = $('yardBtn'), n = $('yardBreed');
-        if (b) b.textContent = ready ? '🐣 Puppy here!' : '🏡 Backyard';
+        if (b) { $('yardBtnIcon').textContent = ready ? '🐣' : '🏡'; $('yardBtnLabel').textContent = ready ? 'Your puppy is here!' : 'Backyard'; $('yardBtnSub').textContent = ready ? 'Come meet them in the Backyard' : 'Pet, play with & breed your pups'; }
         if (n) n.textContent = ready ? '🐣 Puppy!' : '💞 Breed';
         if (n) n.classList.toggle('crate-ready', ready);
         if (b) b.classList.toggle('crate-ready', ready);
