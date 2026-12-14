@@ -3501,7 +3501,7 @@
             pc.restore();
           }
           const nm = document.createElement('span'); nm.className = 'block text-[10px] font-extrabold leading-tight truncate ' + (got ? 'text-white' : 'text-slate-400');
-          nm.textContent = got ? br.name + (have[k] > 1 ? ` ×${have[k]}` : '') : legend ? '✨ ???' : br.name;
+          nm.textContent = got ? br.name : legend ? '✨ ???' : br.name;
           const rr = document.createElement('span'); rr.className = 'block text-[9px] font-black uppercase tracking-wide whitespace-nowrap'; rr.style.color = R.color; rr.textContent = R.name;
           card.append(cv, nm, rr); grid.appendChild(card);
         });
