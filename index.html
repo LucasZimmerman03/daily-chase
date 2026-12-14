@@ -4199,6 +4199,9 @@
       const runKey = (day) => 'dcRun_' + day;
       const saveRun = (day, run, token) => { try { localStorage.setItem(runKey(day), JSON.stringify({ run, token })); } catch (e) {} };
       const getRun = window.dcGetRun = (day) => { try { return JSON.parse(localStorage.getItem(runKey(day))); } catch (e) { return null; } };
+      // the run that proves this device finished a day: kept inside the saved result (and in dcRun_ as a fallback)
+      const proofFor = window.dcProofFor = (day) => { const r = load(resultKey(day), null); return (r && r.run && r.run.run ? r.run : null) || getRun(day) || {}; };
+      const LOCKED_MSG = '🔒 This device can’t match that result to a finished run, so the answers unlock after midnight (Eastern).';
       const toList = (qs, withAns) => (qs || []).map((x) => ({ q: x.q, cat: x.c, opts: x.o, ans: withAns ? x.a : null }));
       const trickObj = (id) => (TRICKS[id] ? Object.assign({ id }, TRICKS[id]) : null);
       async function loadInfo() { try { NET.info = await rpc('chase_info', {}, 2); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); } catch (e) {} }
@@ -4262,10 +4265,14 @@
         try {
           if (official) data = await (QZ.startP || rpc('chase_start', {}).then((d) => { saveRun(d.day, d.run, d.token); return d; }));
           else {
-            const day = (done && done.day) || (QZ.final && QZ.final.day) || dayKey(), cr = getRun(day) || {};
+            const day = (done && done.day) || (QZ.final && QZ.final.day) || dayKey(), cr = proofFor(day);
             data = await rpc('chase_reveal', { p_day: day, p_run: cr.run || null, p_token: cr.token || null });
           }
-        } catch (e) { QZ.loading = false; QZ.startP = null; chaseError(e); return; }
+        } catch (e) {
+          QZ.loading = false; QZ.startP = null;
+          if (!official && /finish_first/.test(String(e && e.message))) { toast(LOCKED_MSG); return; }   // stay on the result screen
+          chaseError(e); return;
+        }
         QZ.loading = false; QZ.startP = null;
         resetQFX();
         const day = data.day;
@@ -4441,6 +4448,7 @@
           wrongs: QZ.wrongs, maxStreak: QZ.maxStreak, weather: game.weather, bonus: QZ.bonus || 0, picks: QZ.picks || [], trick: QZ.trick ? QZ.trick.id : null, splits: QZ.splits || [] };
         const sr = QZ.mode === 'official' && QZ.serverResult;
         if (sr) Object.assign(r, { correct: sr.correct, time: Number(sr.time), grid: sr.grid, caught: !!sr.caught, splits: sr.splits || r.splits, bonus: Number(sr.bonus) || 0, verified: true });
+        if (QZ.mode === 'official' && QZ.run) r.run = { run: QZ.run.run, token: QZ.run.token };
         QZ.final = r; game.elapsed = r.time; game.closestGap = QZ.gap;
         if (QZ.mode === 'official') { store(resultKey(QZ.day), r); QZ.fresh = true; track('finish'); }
         if (r.caught) triggerWinCutscene(); else triggerLoseCutscene();
@@ -4567,8 +4575,8 @@
         const r = QZ.final || window.dcTodayResult(); if (!r) return;
         let qs = QZ.reviewCache && QZ.reviewCache.day === r.day ? QZ.reviewCache.qs : null;
         if (!qs) {
-          try { const cr = getRun(r.day) || {}; const d = await rpc('chase_reveal', { p_day: r.day, p_run: cr.run || null, p_token: cr.token || null }); qs = toList(d.questions, true); QZ.reviewCache = { day: r.day, qs }; }
-          catch (e) { toast('Couldn’t load the answers right now. Try again in a moment.'); return; }
+          try { const cr = proofFor(r.day); const d = await rpc('chase_reveal', { p_day: r.day, p_run: cr.run || null, p_token: cr.token || null }); qs = toList(d.questions, true); QZ.reviewCache = { day: r.day, qs }; }
+          catch (e) { toast(/finish_first/.test(String(e && e.message)) ? LOCKED_MSG : 'Couldn’t load the answers right now. Try again in a moment.'); return; }
         }
         qs = qs.map((x) => ({ q: x.q, cat: x.cat, opts: x.opts, ans: x.ans }));
         const list = $('reviewList'); list.textContent = '';
@@ -4972,8 +4980,8 @@
           if (!L.uid) return { text: 'Couldn’t reach the leaderboard.' };
           try {
             if (!verified()) return { text: 'Sign in to put this on the board.' };
-            const cr = window.dcGetRun && window.dcGetRun(r.day);
-            if (!cr || !r.verified) return { text: 'This run can’t be posted (it wasn’t checked by the server). Tomorrow’s will be!' };
+            const cr = window.dcProofFor && window.dcProofFor(r.day);
+            if (!cr || !cr.run || !r.verified) return { text: 'This run can’t be posted (it wasn’t checked by the server). Tomorrow’s will be!' };
             const { error } = await L.sb.rpc('chase_post', { p_run: cr.run, p_token: cr.token, p_name: L.name || 'Player' });
             if (error) {
               const m = String(error.message || '');
