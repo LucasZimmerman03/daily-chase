@@ -3407,11 +3407,7 @@
         if (eyes === 'sad' || eyes === 'worried') { ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(mx, my + 4, 5, Math.PI + 0.35, -0.35); ctx.stroke(); }
         else if (eyes === 'confused') { ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(mx - 6, my); ctx.quadraticCurveTo(mx - 3, my - 3, mx, my); ctx.quadraticCurveTo(mx + 3, my + 3, mx + 6, my - 1); ctx.stroke(); }
         else if (eyes === 'wow') { ctx.fillStyle = '#5c1313'; ctx.beginPath(); ctx.ellipse(mx, my + 1, 5.6, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(mx, my + 4.2, 3.8, 2.4, 0, 0, Math.PI * 2); ctx.fill(); }
-        else if (eyes === 'happy' || eyes === 'tired' || pose === 'run') {
-          const tLen = eyes === 'tired' ? 14 + Math.sin(t * 14) * 2.5 : 8 + Math.sin(t * 10) * 1.2;
-          ctx.fillStyle = '#5c1313'; ctx.beginPath(); ctx.ellipse(mx, my, 5.8, 3.8, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(mx - 4, my); ctx.quadraticCurveTo(mx, my + tLen, mx + 4, my); ctx.fill(); ctx.stroke();
-        } else { ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(mx - 5, my - 2); ctx.quadraticCurveTo(mx - 2.5, my + 1.5, mx, my - 1); ctx.quadraticCurveTo(mx + 2.5, my + 1.5, mx + 5, my - 2); ctx.stroke(); }
+        else pupMouth(sn.n[0], sn.n[1], eyes === 'tired' ? 'tired' : (eyes === 'happy' || pose === 'run') ? 'open' : 'smile', t, KIT_OUT, g.snout === 'flat' ? 0.72 : g.snout === 'short' ? 0.85 : 1);
         // nose
         ctx.fillStyle = g.nose || '#16100c'; ctx.beginPath(); ctx.ellipse(sn.n[0], sn.n[1], sn.n[2], sn.n[3], 0, 0, Math.PI * 2); ctx.fill();
         if (!HQ) { ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.beginPath(); ctx.ellipse(sn.n[0] - 1.5, sn.n[1] - 1.4, 1.6, 0.9, -0.3, 0, Math.PI * 2); ctx.fill(); }
@@ -3671,6 +3667,27 @@
         ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(fx + 3 + th * 0.2, fy - 2); ctx.lineTo(fx + 3 + th * 0.2, fy + 3); ctx.moveTo(fx + 3 + th * 0.48, fy - 1.5); ctx.lineTo(fx + 3 + th * 0.48, fy + 2.5); ctx.stroke();
         ctx.restore();
       }
+      // a happy cartoon-dog mouth: a little line from the nose into an upturned smile, the open mouth tucked under it, tongue hanging from the bottom
+      function pupMouth(nx, ny, mode, t, outline, w = 1) {
+        const L = (dx) => nx - dx * w;                                   // x positions measured back from the nose
+        const y0 = ny + 4.5, ys = ny + 8.5;                              // bottom of the nose line, the smile line
+        ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const smile = () => { ctx.beginPath(); ctx.moveTo(nx - 0.5, ny + 2.5); ctx.lineTo(nx - 1.2, y0 + 1.5); ctx.quadraticCurveTo(L(5), ys + 2.5, L(11), ys); ctx.quadraticCurveTo(L(13.5), ys - 0.6, L(14.5), ys - 3); };
+        if (mode === 'open' || mode === 'tired') {
+          const tLen = mode === 'tired' ? 9 + Math.sin(t * 13) * 2.2 : 2.6 + Math.sin(t * 10) * 1.1;
+          // open mouth under the smile line
+          ctx.fillStyle = '#7a1c1c'; ctx.beginPath(); ctx.moveTo(nx - 1.4, y0 + 1.8); ctx.quadraticCurveTo(L(5), ys + 2.6, L(11), ys + 0.2);
+          ctx.quadraticCurveTo(L(9), ys + 9, L(4.6), ys + 8.2); ctx.quadraticCurveTo(nx - 0.8, ys + 6.4, nx - 1.4, y0 + 1.8); ctx.closePath(); ctx.fill();
+          // tongue: rests in the bottom of the mouth and pokes out a little
+          ctx.save(); ctx.clip(); ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(L(6.2), ys + 8.4, 4.6 * w, 4.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(L(9.2), ys + 6.4); ctx.quadraticCurveTo(L(9.6), ys + 7.6 + tLen, L(6.2), ys + 7.8 + tLen); ctx.quadraticCurveTo(L(2.9), ys + 7.6 + tLen, L(3.4), ys + 5.9); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(190, 18, 60, 0.55)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(L(6.3), ys + 6.4); ctx.lineTo(L(6.2), ys + 5.2 + tLen); ctx.stroke();
+          ctx.strokeStyle = outline; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(nx - 1.4, y0 + 1.8); ctx.quadraticCurveTo(L(9), ys + 9, L(11), ys + 0.2); ctx.stroke();
+        }
+        ctx.strokeStyle = outline; ctx.lineWidth = 2; smile(); ctx.stroke();
+        ctx.restore();
+      }
       // big expressive cartoon eyes; mood: normal | happy | wow | sad | confused | worried | closed | tired
       function cuteEyes(ex, ey, mood, t, ink, o = {}) {
         ctx.save(); ctx.lineCap = 'round'; const li = o.lineInk || ink;
@@ -3821,26 +3838,9 @@
             ctx.fillStyle = '#5c1313'; ctx.beginPath(); ctx.ellipse(25, 14, 6, 6.5, 0, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(25, 17.5, 4, 2.6, 0, 0, Math.PI * 2); ctx.fill();
           } else if (eyes === 'happy' || eyes === 'tired' || pose === 'run' || pose === 'stand') {
-            const tLen = eyes === 'tired' ? 16 + Math.sin(t * 13) * 3 : 9 + Math.sin(t * 10) * 1.5;
-            ctx.fillStyle = '#5c1313';
-            ctx.beginPath(); ctx.ellipse(25, 13, 6.5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
-            if (pose !== 'squat') {
-              ctx.fillStyle = '#fb7185';
-              ctx.strokeStyle = '#be123c';
-              ctx.lineWidth = 1.3;
-              ctx.beginPath();
-              ctx.moveTo(21, 13);
-              ctx.quadraticCurveTo(26, 13 + tLen, 30, 13);
-              ctx.closePath();
-              ctx.fill(); ctx.stroke();
-            }
+            pupMouth(34, 3, pose === 'squat' ? 'smile' : eyes === 'tired' ? 'tired' : 'open', t, outline);
           } else {
-            // Peaceful closed smile
-            ctx.strokeStyle = outline;
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(23, 10, 5, 0.15, Math.PI - 0.15);
-            ctx.stroke();
+            pupMouth(34, 3, 'smile', t, outline);                         // peaceful closed smile
           }
 
           // Black button nose
@@ -4123,11 +4123,9 @@
           } else if (S2 && eyes === 'wow') {
             ctx.fillStyle = '#5c1313'; ctx.beginPath(); ctx.ellipse(24, 14, 5.6, 6, 0, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(24, 17.2, 3.8, 2.4, 0, 0, Math.PI * 2); ctx.fill();
-          } else if (eyes === 'tired' || eyes === 'happy') {
-            const tLen = eyes === 'tired' ? 14 + Math.sin(t * 14) * 2.5 : 8;
-            ctx.fillStyle = '#fb7185';
-            ctx.beginPath(); ctx.moveTo(21, 13); ctx.quadraticCurveTo(25, 13 + tLen, 29, 13); ctx.fill();
-          }
+          } else if (eyes === 'tired' || eyes === 'happy' || pose === 'run') {
+            pupMouth(32, 3, eyes === 'tired' ? 'tired' : 'open', t, outline);
+          } else pupMouth(32, 3, 'smile', t, outline);
 
           // Black nose
           ctx.fillStyle = '#090a0d';
@@ -4374,11 +4372,9 @@
           } else if (S2 && eyes === 'wow') {
             ctx.fillStyle = '#5c1313'; ctx.beginPath(); ctx.ellipse(24, 14, 5.6, 6, 0, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(24, 17.2, 3.8, 2.4, 0, 0, Math.PI * 2); ctx.fill();
-          } else if (eyes === 'tired' || eyes === 'happy') {
-            const tLen = eyes === 'tired' ? 14 + Math.sin(t * 14) * 2.5 : 8;
-            ctx.fillStyle = '#fb7185';
-            ctx.beginPath(); ctx.moveTo(21, 13); ctx.quadraticCurveTo(25, 13 + tLen, 29, 13); ctx.fill();
-          }
+          } else if (eyes === 'tired' || eyes === 'happy' || pose === 'run') {
+            pupMouth(32, 3, eyes === 'tired' ? 'tired' : 'open', t, outline);
+          } else pupMouth(32, 3, 'smile', t, outline);
 
           // Black nose
           ctx.fillStyle = '#090a0d';
@@ -4623,7 +4619,7 @@
           ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(13, 1, 2.8, 2, 0, 0, Math.PI * 2); ctx.fill();
           if (tongueOut) {
             ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.ellipse(11, 7, 4.2, 5, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(10.5, 6.8, 2.4, 3, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
           ctx.restore();
           ctx.restore();
@@ -4687,8 +4683,9 @@
         ctx.beginPath(); ctx.ellipse(2, 0, 13.5, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (S2) {
           ctx.fillStyle = '#f5ece1'; ctx.beginPath(); ctx.ellipse(9, 5, 6.5, 4.6, 0, 0, Math.PI * 2); ctx.fill();          // fluffy cheek
-          ctx.strokeStyle = outline; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(12, 5.5, 1.8, 0, Math.PI * 0.9); ctx.arc(15.4, 5.5, 1.8, Math.PI * 0.1, Math.PI); ctx.stroke(); ctx.lineWidth = 2.2;
-          bunEye(6, -2); if (cm === 'happy') { ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(14, 8.6, 2.1, 2.9, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.strokeStyle = outline; ctx.lineWidth = 2.2; } }
+          if (cm === 'happy') { ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.ellipse(12.2, 7.4, 1.7, 2.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+          ctx.strokeStyle = outline; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(10.6, 5.2, 1.6, 0, Math.PI * 0.9); ctx.arc(13.8, 5.2, 1.6, Math.PI * 0.1, Math.PI); ctx.stroke(); ctx.lineWidth = 2.2;
+          bunEye(6, -2); }
         else {
         ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(6, -2, 2.8, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(7, -3, 1, 0, Math.PI * 2); ctx.fill(); }
