@@ -29,7 +29,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a backyard chase game with a numbered daily run, bones to earn and treat crates full of dog hats and bunny outfits, like tag with a pack of dogs you can customize, chasing a rabbit named Cotton. Dodge hurdles, jump, sprint and pounce to catch Cotton as fast as you can. Sunny, rainy, windy and snowy days change the obstacles, with relaxing music and barking dogs. Grab golden carrots, chain streaks for zoomies, spot silly sky gags like a caped super pup, a UFO and a dog-flown banner plane, race a ghost of your best run and earn badges that unlock new dogs. A daily trivia game: 10 questions a day, answer fast so the dogs can catch the bunny. Has Normal, Hard and Pro modes and a shared leaderboard of the fastest catch times." />
-  <link rel="stylesheet" href="styles.css?v=bc6c51e0" />
+  <link rel="stylesheet" href="styles.css?v=696827b9" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -393,6 +393,7 @@
         </div>
 
         <div class="space-y-3 text-sm">
+          <button id="exitPlaytestBtn" type="button" class="hidden-ui btn-pop w-full px-3 py-2.5 rounded-2xl text-sm font-black bg-fuchsia-600 hover:bg-fuchsia-500 text-white">🧪 Exit play-test mode (restore my progress)</button>
           <div class="hidden-ui bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Difficulty</span>
             <div class="flex gap-1">
@@ -702,6 +703,11 @@
         if (q === 'off') {
           const b = localStorage.getItem('dcPlaytestBackup');
           if (b) { const o = JSON.parse(b); Object.keys(localStorage).filter(mine).forEach((k) => localStorage.removeItem(k)); Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)); }
+          else {   // no backup on this device: at least take the play-test pups back out
+            try { const ken = JSON.parse(localStorage.getItem('dcKennel') || '[]').filter((k) => !(k && /^k_pt_/.test(k.id))); localStorage.setItem('dcKennel', JSON.stringify(ken)); } catch (e) {}
+            try { const l = JSON.parse(localStorage.getItem('dcLitter') || 'null'); if (l && l.pup && /^k_pt_/.test(l.pup.id)) localStorage.removeItem('dcLitter'); } catch (e) {}
+            localStorage.removeItem('dcYardDogs');
+          }
           localStorage.removeItem('dcPlaytest'); localStorage.removeItem('dcPlaytestBackup');
         } else if (q === "zimmy-5d3955ad") {
           if (!localStorage.getItem('dcPlaytest')) { const o = {}; Object.keys(localStorage).filter(mine).forEach((k) => { o[k] = localStorage.getItem(k); }); localStorage.setItem('dcPlaytestBackup', JSON.stringify(o)); }
@@ -6245,6 +6251,7 @@
         return JSON.stringify(gather()) !== before;
       }
       let lastPushed = '', pulled = false;
+      if (store.get('dcPlaytest')) { const xb = $('exitPlaytestBtn'); if (xb) { xb.classList.remove('hidden-ui'); xb.addEventListener('click', () => { location.href = location.pathname + '?playtest=off'; }); } }
       async function syncPush(force) {
         if (!L.sb || !verified() || store.get('dcPlaytest')) return;   // play-test unlocks never reach your account
         const d = gather(), j = JSON.stringify(d);
