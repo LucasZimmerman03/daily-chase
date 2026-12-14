@@ -694,6 +694,32 @@
   </div>
 
   <script>
+    // private play-test switch: ?playtest=<code> unlocks everything on this device only (and stops syncing); ?playtest=off puts your real progress back
+    (function () {
+      try {
+        const q = new URLSearchParams(location.search).get('playtest'); if (!q) return;
+        const mine = (k) => /^(dc|catch)/.test(k) && k !== 'dcPlaytestBackup';
+        if (q === 'off') {
+          const b = localStorage.getItem('dcPlaytestBackup');
+          if (b) { const o = JSON.parse(b); Object.keys(localStorage).filter(mine).forEach((k) => localStorage.removeItem(k)); Object.entries(o).forEach(([k, v]) => localStorage.setItem(k, v)); }
+          localStorage.removeItem('dcPlaytest'); localStorage.removeItem('dcPlaytestBackup');
+        } else if (q === "zimmy-5d3955ad") {
+          if (!localStorage.getItem('dcPlaytest')) { const o = {}; Object.keys(localStorage).filter(mine).forEach((k) => { o[k] = localStorage.getItem(k); }); localStorage.setItem('dcPlaytestBackup', JSON.stringify(o)); }
+          const J = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+          J('catchBadges', ['first', 'perfect', 'speedy', 'zoomies', 'streak3', 'streak7', 'streak30', 'allwx']);
+          J('dcOwned', ["party", "beanie", "cap", "flowers", "cowboy", "tophat", "pirate", "wizard", "viking", "crown", "chef", "antlers", "propeller", "bandRed", "bandBlue", "scarf", "bowtie", "spiked", "chain", "tagCollar", "bellCollar", "lei", "cape", "ball", "stick", "bone", "duck", "frisbee", "paper", "slipper", "goldBone", "tPaws", "tBubbles", "tHearts", "tStars", "tRainbow", "furSnow", "furChoc", "furAsh", "furMidnight", "furPink", "furGold", "cBow", "cFlower", "cTop", "cShades", "cCrown"]);
+          J('dcWallet', 5000);
+          J('dcKennel', [{"id": "k_pt_lab", "seed": 1000, "breed": "lab", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_beagle", "seed": 1001, "breed": "beagle", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_pug", "seed": 1002, "breed": "pug", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_dachshund", "seed": 1003, "breed": "dachshund", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_chihuahua", "seed": 1004, "breed": "chihuahua", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_jack", "seed": 1005, "breed": "jack", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_boxer", "seed": 1006, "breed": "boxer", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_basset", "seed": 1007, "breed": "basset", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_golden", "seed": 1008, "breed": "golden", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_corgi", "seed": 1009, "breed": "corgi", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_frenchie", "seed": 1010, "breed": "frenchie", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_shiba", "seed": 1011, "breed": "shiba", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_collie", "seed": 1012, "breed": "collie", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_poodle", "seed": 1013, "breed": "poodle", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_cocker", "seed": 1014, "breed": "cocker", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_boston", "seed": 1015, "breed": "boston", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_husky", "seed": 1016, "breed": "husky", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_shepherd", "seed": 1017, "breed": "shepherd", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_dalmatian", "seed": 1018, "breed": "dalmatian", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_pom", "seed": 1019, "breed": "pom", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_aussie", "seed": 1020, "breed": "aussie", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_dane", "seed": 1021, "breed": "dane", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_samoyed", "seed": 1022, "breed": "samoyed", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_afghan", "seed": 1023, "breed": "afghan", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_stbernard", "seed": 1024, "breed": "stbernard", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_akita", "seed": 1025, "breed": "akita", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_volt", "seed": 1026, "breed": "volt", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_blaze", "seed": 1027, "breed": "blaze", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_frost", "seed": 1028, "breed": "frost", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_cosmo", "seed": 1029, "breed": "cosmo", "v": 0, "born": "2026-12-14", "parents": ["teddy", "annie"]}, {"id": "k_pt_shinyvolt", "seed": 4242, "breed": "volt", "v": 0, "shiny": true, "born": "2026-12-14", "parents": ["teddy", "annie"]}]);
+          J('dcLitter', { day: '2026-01-01', a: 'teddy', b: 'annie', pup: { id: 'k_pt_pup' + Date.now().toString(36), seed: 777, shiny: true, breed: 'frost', v: 0 } });
+          J('dcYardDogs', ['teddy', 'annie', 'k_pt_volt', 'k_pt_blaze', 'k_pt_corgi']);
+          localStorage.removeItem('dcTreats'); localStorage.setItem('dcSeenHelp', '1');
+          localStorage.setItem('dcPlaytest', '1');
+        }
+        history.replaceState(null, '', location.pathname + location.hash);
+      } catch (e) {}
+    })();
+  </script>
+  <script>
     /**
      * Annie & Teddy: Catch Cotton!
      * High-DPI 60fps HTML5 Canvas Interactive Backyard Tag Game
@@ -6113,6 +6139,7 @@
         const el = $('dailyInfo'); if (!el) return;
         el.textContent = '';
         const pill = (txt, cls) => { const s = document.createElement('span'); s.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow-sm ' + cls; s.textContent = txt; el.appendChild(s); };
+        if (store.get('dcPlaytest')) { pill('🧪 Play-test mode · tap to exit', 'bg-fuchsia-600/95 text-white cursor-pointer'); el.lastChild.addEventListener('click', () => { location.href = location.pathname + '?playtest=off'; }); }
         const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
         const installed = window.navigator.standalone || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
         if (ios && !installed && !window.claude && !store.get('dcHideInstall')) {
@@ -6201,7 +6228,7 @@
       }
       let lastPushed = '', pulled = false;
       async function syncPush(force) {
-        if (!L.sb || !verified()) return;
+        if (!L.sb || !verified() || store.get('dcPlaytest')) return;   // play-test unlocks never reach your account
         const d = gather(), j = JSON.stringify(d);
         if (!force && j === lastPushed) return;
         try {
@@ -6210,7 +6237,7 @@
         } catch (e) {}
       }
       async function syncPull() {
-        if (pulled || !L.sb || !verified()) return; pulled = true;
+        if (pulled || !L.sb || !verified() || store.get('dcPlaytest')) return; pulled = true;
         try {
           const { data, error } = await L.sb.from('profiles').select('data,updated_at').eq('user_id', L.uid).maybeSingle();
           if (error) return;
