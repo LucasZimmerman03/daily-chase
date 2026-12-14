@@ -15,7 +15,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req.mode === 'navigate' ? new Request(req, { cache: 'no-cache' }) : req).then((res) => {   // pages always check for the newest version
+    (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req)).then((res) => {   // pages always check for the newest version
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(req, copy));
       return res;
