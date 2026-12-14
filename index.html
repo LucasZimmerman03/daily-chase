@@ -29,7 +29,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a backyard chase game with a numbered daily run, bones to earn and treat crates full of dog hats and bunny outfits, like tag with a pack of dogs you can customize, chasing a rabbit named Cotton. Dodge hurdles, jump, sprint and pounce to catch Cotton as fast as you can. Sunny, rainy, windy and snowy days change the obstacles, with relaxing music and barking dogs. Grab golden carrots, chain streaks for zoomies, spot silly sky gags like a caped super pup, a UFO and a dog-flown banner plane, race a ghost of your best run and earn badges that unlock new dogs. A daily trivia game: 10 questions a day, answer fast so the dogs can catch the bunny. Has Normal, Hard and Pro modes and a shared leaderboard of the fastest catch times." />
-  <link rel="stylesheet" href="styles.css?v=71d654a1" />
+  <link rel="stylesheet" href="styles.css?v=5c3f2572" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -331,10 +331,22 @@
       </div>
       <div id="yardDock" class="pointer-events-auto p-2 sm:p-3">
         <div class="mx-auto max-w-lg flex items-center justify-center gap-2 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-2.5 shadow-2xl">
-          <button id="yardName" type="button" class="btn-pop flex-1 min-w-0 truncate px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">✏️ Rename</button>
-          <button id="yardTreat" type="button" class="btn-pop flex-1 px-3 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🍪 Treat</button>
-          <button id="yardThrow" type="button" class="btn-pop flex-1 px-3 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🎾 Throw</button>
+          <button id="yardPups" type="button" class="btn-pop flex-1 min-w-0 px-2 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🐾 Pups</button>
+          <button id="yardName" type="button" class="btn-pop flex-1 min-w-0 truncate px-2 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">✏️ Rename</button>
+          <button id="yardTreat" type="button" class="btn-pop flex-1 px-2 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🍪 Treat</button>
+          <button id="yardThrow" type="button" class="btn-pop flex-1 px-2 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🎾 Throw</button>
         </div>
+      </div>
+    </div>
+    <div id="pupsModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
+      <div class="w-full max-w-md max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-4 text-white shadow-2xl">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-display text-xl font-bold">🐾 Who’s out to play?</h2>
+          <button id="pupsClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
+        </div>
+        <p id="pupsNote" class="text-xs text-slate-300 mb-3">Pick up to 5 pups for the backyard.</p>
+        <div id="pupsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        <button id="pupsSave" type="button" class="btn-pop w-full mt-3 px-3 py-2.5 rounded-2xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 cursor-pointer">Let them out</button>
       </div>
     </div>
     <div id="nameModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
@@ -1433,7 +1445,7 @@
           e.preventDefault(); onStart(); return;
         }
         if (game.mode === 'quiz') { const n = parseInt(e.key, 10); if (n >= 1 && n <= 4) { e.preventDefault(); answerQuiz(n - 1); } return; }
-        if (game.mode === 'yard') { if (e.code === 'Escape' && !document.querySelector('#dogModal:not(.hidden-ui), #nameModal:not(.hidden-ui)')) $('yardBack').click(); return; }
+        if (game.mode === 'yard') { if (e.code === 'Escape' && !document.querySelector('#dogModal:not(.hidden-ui), #nameModal:not(.hidden-ui), #pupsModal:not(.hidden-ui)')) $('yardBack').click(); return; }
         if (game.mode === 'intro_cutscene' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
           e.preventDefault(); beginQuiz(false); return;
         }
@@ -4183,10 +4195,32 @@
       const busy = (d) => ['fetch', 'return', 'treat', 'waitTreat', 'eat'].includes(d.st);
       function say(d, text, dur = 1.6) { d.bubble = text; d.bubbleT = dur; }
 
+      const YARD_MAX = 5;
       function yardDogs() {
+        const picked = (load('dcYardDogs', null) || []).filter((id) => DOGS[id] && dogUnlocked(id));
+        if (picked.length) return picked.slice(0, YARD_MAX);
         const ids = [pack.lead, pack.rear];
         Object.keys(DOGS).forEach((id) => { if (!ids.includes(id) && dogUnlocked(id)) ids.push(id); });
-        return ids.slice(0, 5);
+        return ids.slice(0, YARD_MAX);
+      }
+      let pupsSel = [];
+      function renderPups() {
+        const g = $('pupsGrid'); g.textContent = '';
+        Object.keys(DOGS).forEach((id) => {
+          const locked = !dogUnlocked(id), on = pupsSel.includes(id);
+          const b = document.createElement('button'); b.type = 'button';
+          b.className = 'btn-pop relative rounded-2xl p-1 border text-white ' + (locked ? 'border-white/5 bg-slate-800/50 opacity-45 cursor-not-allowed' : on ? 'border-emerald-400 bg-emerald-500/25' : 'border-white/10 bg-slate-800/80 hover:bg-slate-700 cursor-pointer');
+          const cv = document.createElement('canvas'); cv.width = 96; cv.height = 92; cv.className = 'block mx-auto w-full h-auto';
+          const nm = document.createElement('span'); nm.className = 'block text-[11px] font-extrabold truncate'; nm.textContent = (locked ? '🔒 ' : on ? '✓ ' : '') + DOGS[id].name;
+          b.append(cv, nm); g.appendChild(b); previewDog(cv, id);
+          if (!locked) b.addEventListener('click', () => {
+            if (on) { if (pupsSel.length > 1) pupsSel = pupsSel.filter((x) => x !== id); }
+            else if (pupsSel.length < YARD_MAX) pupsSel.push(id);
+            else { $('pupsNote').textContent = `The yard fits ${YARD_MAX} pups at once. Tap one to send it inside first.`; return; }
+            renderPups();
+          });
+        });
+        $('pupsNote').textContent = `Pick up to ${YARD_MAX} pups for the backyard · ${pupsSel.length} chosen`;
       }
       function enterYard() {
         ensureAudio();
@@ -4206,7 +4240,7 @@
         yardUI();
       }
       function leaveYard() {
-        hide($('yardUI')); hide($('nameModal'));
+        hide($('yardUI')); hide($('nameModal')); hide($('pupsModal'));
         for (const k in yardHold) delete yardHold[k];
         if (window.dcSyncPush) window.dcSyncPush();
         goToTitle();
@@ -4462,6 +4496,16 @@
         throwToy(Y.xmin + (Y.xmax - Y.xmin) * far, yRand(YG0, Y.ymax));
       });
       $('yardDress').addEventListener('click', () => $('customizeBtn').click());
+      $('yardPups').addEventListener('click', () => { pupsSel = Y.dogs.map((d) => d.id); renderPups(); $('pupsModal').classList.remove('hidden-ui'); });
+      $('pupsClose').addEventListener('click', () => $('pupsModal').classList.add('hidden-ui'));
+      $('pupsSave').addEventListener('click', () => {
+        store('dcYardDogs', pupsSel); $('pupsModal').classList.add('hidden-ui');
+        const keep = {}; Y.dogs.forEach((d) => { keep[d.id] = d; });
+        const fresh = yardDogs(); enterYard();                       // rebuild the yard, keeping pups that stayed where they were
+        Y.dogs.forEach((d, i) => { const k = keep[d.id]; if (k) { Object.assign(d, { x: k.x, y: k.y, face: k.face }); } else { say(d, 'Yay, playtime! 🐾', 1.8); } });
+        Y.place = false; Y.dogs.forEach((d) => { if (!keep[d.id]) { d.x = (Y.xmin + Y.xmax) / 2 + yRand(-80, 80); d.y = YG0 + (Y.ymax - YG0) * yRand(0.3, 0.7); } });
+        if (window.dcSyncPush) window.dcSyncPush(); void fresh;
+      });
       $('yardName').addEventListener('click', () => {
         const d = Y.dogs[Y.sel]; if (!d) return;
         $('nameWho').textContent = `Give ${DOGS[d.id].name} a new name. Only you see it.`;
@@ -5496,7 +5540,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats'];
+      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -5518,7 +5562,7 @@
         if (R.dcCrateDay != null && J(R.dcCrateDay, '') > J(store.get('dcCrateDay'), '')) store.set('dcCrateDay', R.dcCrateDay);
         if (R.dcLove != null) { const a = J(store.get('dcLove'), {}), b = J(R.dcLove, {}); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcLove', JSON.stringify(a)); }
         if (R.dcTreats != null) { const a = J(store.get('dcTreats'), null), b = J(R.dcTreats, null); if (b && b.day && (!a || b.day > a.day || (b.day === a.day && (b.n || 0) > (a.n || 0)))) store.set('dcTreats', JSON.stringify(b)); }
-        ['dcOutfit', 'catchPack', 'catchName', 'dcDogNames'].forEach((k) => { if (R[k] != null && (store.get(k) == null || rAt > lAt)) store.set(k, R[k]); });
+        ['dcOutfit', 'catchPack', 'catchName', 'dcDogNames', 'dcYardDogs'].forEach((k) => { if (R[k] != null && (store.get(k) == null || rAt > lAt)) store.set(k, R[k]); });
         Object.keys(R).forEach((k) => { if (SYNC_RX.test(k) && store.get(k) == null) store.set(k, R[k]); });
         return JSON.stringify(gather()) !== before;
       }
