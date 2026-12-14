@@ -29,7 +29,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a backyard chase game with a numbered daily run, bones to earn and treat crates full of dog hats and bunny outfits, like tag with a pack of dogs you can customize, chasing a rabbit named Cotton. Dodge hurdles, jump, sprint and pounce to catch Cotton as fast as you can. Sunny, rainy, windy and snowy days change the obstacles, with relaxing music and barking dogs. Grab golden carrots, chain streaks for zoomies, spot silly sky gags like a caped super pup, a UFO and a dog-flown banner plane, race a ghost of your best run and earn badges that unlock new dogs. A daily trivia game: 10 questions a day, answer fast so the dogs can catch the bunny. Has Normal, Hard and Pro modes and a shared leaderboard of the fastest catch times." />
-  <link rel="stylesheet" href="styles.css?v=9a36afdc" />
+  <link rel="stylesheet" href="styles.css?v=77f2bb50" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -582,7 +582,7 @@
           <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Extras</div>
             <div>🎁 Finish the daily chase and you get a <b>free treat crate</b> full of hats and outfits. Earn <b>bones</b> for extra crates, and unlock new pups with <b>badges</b>.</div>
-            <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names. In the <b>Nursery</b>, pair two pups for 150 🦴 and a new puppy (30 breeds, including four legendary elemental pups!) arrives the next day.</div>
+            <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names. Bond with them to raise their 💕 love level (a little each day). In the <b>Nursery</b>, pair two pups for 150 🦴 and a new puppy (30 breeds, including four legendary elemental pups!) arrives the next day. Well-loved parents are more likely to have a legendary puppy.</div>
             <div>🔥 Play every day to build your <b>streak</b>.</div>
           </div>
         </div>
@@ -4819,8 +4819,27 @@
       const yBark = (id) => { const b = DOGS[id] && DOGS[id].base; if (b === 'teddy') sfx.barkTeddy(); else sfx.barkAnnie(); };
       const treatsLeft = () => { const t = load('dcTreats', null); return t && t.day === dayKey() ? Math.max(0, TREATS_PER_DAY - (t.n || 0)) : TREATS_PER_DAY; };
       const useTreat = () => { const day = dayKey(), t = load('dcTreats', null); store('dcTreats', { day, n: (t && t.day === day ? t.n || 0 : 0) + 1 }); };
+      if (!localStorage.getItem('dcLoveV2')) { try { const L0 = JSON.parse(localStorage.getItem('dcLove') || '{}') || {}; Object.keys(L0).forEach((k) => { L0[k] = Math.floor((Number(L0[k]) || 0) / 3); }); localStorage.setItem('dcLove', JSON.stringify(L0)); } catch (e) {} localStorage.setItem('dcLoveV2', '1'); }
       const loveOf = (id) => (load('dcLove', {})[id] || 0);
-      const addLove = (id, n) => { const L2 = load('dcLove', {}); L2[id] = (L2[id] || 0) + n; store('dcLove', L2); };
+      // love levels: slow to earn (a few points a day per pup), and higher levels help breed legendary pups
+      const LOVE_LV = [0, 15, 45, 100, 200], LOVE_NAMES = ['New friend', 'Buddy', 'Best friend', 'Soulmate', 'Bonded for life'], LOVE_DAY_CAP = 6;
+      const loveLv = window.dcLoveLv = (id) => { const v = loveOf(id); let lv = 1; LOVE_LV.forEach((t, i) => { if (v >= t) lv = i + 1; }); return lv; };
+      const loveNext = (id) => { const lv = loveLv(id); return lv >= LOVE_LV.length ? null : LOVE_LV[lv]; };
+      const loveToday = (id) => { const g = load('dcLoveDay', null); return g && g.day === dayKey() ? (g.gains[id] || 0) : 0; };
+      const addLove = (id, n) => {
+        const day = dayKey(); let g = load('dcLoveDay', null); if (!g || g.day !== day) g = { day, gains: {} };
+        const room = Math.max(0, LOVE_DAY_CAP - (g.gains[id] || 0)), got = Math.min(room, n);
+        if (got <= 0) return { capped: true };
+        const before = loveLv(id), L2 = load('dcLove', {}); L2[id] = (L2[id] || 0) + got; store('dcLove', L2);
+        g.gains[id] = (g.gains[id] || 0) + got; store('dcLoveDay', g);
+        const after = loveLv(id);
+        if (after > before) setTimeout(() => toast(`💕 ${DOGS[id].name} is now your ${LOVE_NAMES[after - 1]}! (Love Lv ${after})`), 400);
+        return { got, levelUp: after > before, capped: got < n || g.gains[id] >= LOVE_DAY_CAP };
+      };
+      function loveSay(d, res) {   // let the player know when a pup has had all the love it can take today
+        if (res && res.levelUp) { say(d, `Love Lv ${loveLv(d.id)}! 💖`, 2.2); const sc = ySc(d.y); for (let k = 0; k < 10; k++) addParticle(d.x + yRand(-30, 30), d.y - 110 * sc, yRand(-70, 70), yRand(-140, -60), 0, '', 1.4, 'heart', 0); }
+        else if (res && res.capped && !d.cappedSaid) { d.cappedSaid = true; say(d, 'So much love today! 🥰', 2); }
+      }
       const busy = (d) => ['fetch', 'return', 'treat', 'waitTreat', 'eat'].includes(d.st);
       function say(d, text, dur = 1.6) { d.bubble = text; d.bubbleT = dur; }
 
@@ -4902,7 +4921,7 @@
           d.st = 'idle'; d.timer = Math.max(d.timer, 1.8);
         }
         d.pets++;
-        if (d.pets % 3 === 0) addLove(d.id, 1);
+        if (d.pets % 10 === 0) loveSay(d, addLove(d.id, 1));
         if (d.pets % 8 === 0) { yBark(d.id); say(d, yPick(d.pose === 'lounge' ? ['Belly rubs!! 💕', 'Right there!', 'Don’t stop 🥹'] : ['Hehe! 💕', 'More pets pls!', 'Good human!', 'Best day ever!', 'I love you!'])); }
       }
       function throwToy(wx, wy) {
@@ -4978,7 +4997,7 @@
               d.st = 'idle'; d.pose = 'sit'; d.timer = 2.5; d.happyT = 2.4; d.jump = -1; d.vj = -460;
               const sc = ySc(d.y); for (let k = 0; k < 5; k++) addParticle(d.x + yRand(-26, 26), d.y - 110 * sc, yRand(-50, 50), yRand(-110, -60), 0, '', 1.2, 'heart', 0);
               yBark(d.id); say(d, yPick(['Yum!! 💕', 'Best. Treat. Ever.', 'Another one? 🥺', 'Nom nom nom!']), 2);
-              addLove(d.id, 5);
+              loveSay(d, addLove(d.id, 2));
             }
           } else if (d.st === 'idle') {
             d.timer -= dt; if (d.timer <= 0) idleThink(d, i);
@@ -5002,7 +5021,7 @@
         if (d.st === 'return') {
           d.st = 'idle'; d.pose = 'sit'; d.timer = 2.4; d.happyT = 2; d.face = handPos().x >= d.x ? 1 : -1;
           say(d, yPick(['Again! Again! 🐾', 'Throw it again!', 'I’m so fast!', 'Did you see that?!']), 1.8);
-          addLove(d.id, 3);
+          loveSay(d, addLove(d.id, 1));
           const id = Y.toy && Y.toy.id; Y.toy = null;
           if (id === 'ball' && toyOf(d.id) === 'ball' && !(outfit[d.id] && outfit[d.id].toy)) {
             d.dropT = 0.9;
@@ -5062,7 +5081,7 @@
           const sc = ySc(d.y), top = d.y - (d.pose === 'lounge' && !['walk', 'fetch', 'return', 'treat'].includes(d.st) ? 92 : 128) * sc + d.jump;
           if (i === Y.sel) {
             ctx.save(); ctx.font = '900 15px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            const label = `${DOGS[d.id].name}  💕 ${loveOf(d.id)}`, w = ctx.measureText(label).width + 22, ly = top - (d.bubbleT > 0 ? 44 : 6);
+            const nx = loveNext(d.id), label = `${DOGS[d.id].name}  💕 Lv ${loveLv(d.id)}` + (nx ? ` · ${loveOf(d.id)}/${nx}` : ' · max'), w = ctx.measureText(label).width + 22, ly = top - (d.bubbleT > 0 ? 44 : 6);
             ctx.fillStyle = 'rgba(15, 23, 42, 0.82)'; ctx.beginPath(); ctx.roundRect(d.x - w / 2, ly - 13, w, 26, 13); ctx.fill();
             ctx.fillStyle = '#fde68a'; ctx.fillText(label, d.x, ly + 1); ctx.restore();
           }
@@ -5127,6 +5146,9 @@
       function breedOdds(a, b) {
         const o = { C: 55, R: 30, E: 12, L: 3 };
         [a, b].forEach((id) => { const r = dogRar(id); if (r === 'R') { o.R += 3; o.C -= 3; } if (r === 'E') { o.E += 4; o.L += 1; o.C -= 5; } if (r === 'L') { o.L += 4; o.E += 3; o.C -= 7; } });
+        // well-loved parents: each love level above 1 adds 1.5% legendary (up to +12% with two Lv 5 pups)
+        const lb = ((loveLv(a) - 1) + (loveLv(b) - 1)) * 1.5; o.L += lb; o.C -= lb;
+        Object.keys(o).forEach((k) => { o[k] = Math.round(o[k] * 10) / 10; });
         return o;
       }
       function pickRar(o) { let x = Math.random() * 100; for (const r of RAR_ORDER) { x -= o[r]; if (x < 0) return r; } return 'C'; }
@@ -5174,7 +5196,8 @@
         b.style.boxShadow = `inset 0 -3px 0 ${rc}`;
         const cv = document.createElement('canvas'); cv.width = 96; cv.height = 92; cv.className = 'block mx-auto w-full h-auto';
         const nm = document.createElement('span'); nm.className = 'block text-[11px] font-extrabold truncate'; nm.textContent = (DOGS[id].shiny ? '✨ ' : '') + DOGS[id].name;
-        b.append(cv, nm); previewDog(cv, id);
+        const lv = loveLv(id), lt = document.createElement('span'); lt.className = 'block text-[10px] font-black ' + (lv >= 4 ? 'text-pink-300' : 'text-pink-200/70'); lt.textContent = '💕'.repeat(Math.min(lv, 5)) + ` Lv ${lv}`;
+        b.append(cv, nm, lt); previewDog(cv, id);
         return b;
       }
       function renderNursery() {
@@ -5258,7 +5281,7 @@
           box.append(grid);
         }
         const ok = nurse.a && nurse.b, o = ok ? breedOdds(nurse.a, nurse.b) : breedOdds('teddy', 'annie');
-        box.append(el('p', 'text-[11px] text-slate-400 mt-3 text-center', `Odds: Common ${o.C}% · Rare ${o.R}% · Epic ${o.E}% · Legendary ${o.L}%. Rarer parents raise the odds. Puppies often take after a parent, two breed pups can have a one-of-a-kind mix, and 1 in 25 is ✨ shiny. Already have that breed? You get bones instead: ${DUPE_BONES.C} / ${DUPE_BONES.R} / ${DUPE_BONES.E} / ${DUPE_BONES.L} 🦴 by rarity.`));
+        box.append(el('p', 'text-[11px] text-slate-400 mt-3 text-center', `Odds: Common ${o.C}% · Rare ${o.R}% · Epic ${o.E}% · Legendary ${o.L}%. Rarer parents raise the odds, and so does love: every 💕 love level above 1 on a parent adds +1.5% Legendary (bond with your pups in the Backyard). Puppies often take after a parent, two breed pups can have a one-of-a-kind mix, and 1 in 25 is ✨ shiny. Already have that breed? You get bones instead: ${DUPE_BONES.C} / ${DUPE_BONES.R} / ${DUPE_BONES.E} / ${DUPE_BONES.L} 🦴 by rarity.`));
         const go = el('button', 'btn-pop w-full mt-2 px-3 py-2.5 rounded-2xl text-sm font-black ' + (ok && wallet >= BREED_COST ? 'bg-gradient-to-r from-pink-400 to-rose-400 text-slate-950 cursor-pointer' : 'bg-slate-700 text-slate-400 cursor-not-allowed'),
           !ok ? 'Pick two pups' : wallet >= BREED_COST ? `💞 Breed · ${BREED_COST} 🦴` : `Need ${BREED_COST} 🦴 (${BREED_COST - wallet} to go)`);
         go.type = 'button'; box.append(go);
@@ -6460,7 +6483,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter'];
+      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -6480,11 +6503,12 @@
           if (b && (!a || (b.last || '') > (a.last || '') || (b.last === a.last && (b.count || 0) > (a.count || 0)))) { if (a) b.best = Math.max(a.best || 0, b.best || 0); store.set('catchDailyStreak', JSON.stringify(b)); }
         }
         if (R.dcCrateDay != null && J(R.dcCrateDay, '') > J(store.get('dcCrateDay'), '')) store.set('dcCrateDay', R.dcCrateDay);
-        if (R.dcLove != null) { const a = J(store.get('dcLove'), {}), b = J(R.dcLove, {}); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcLove', JSON.stringify(a)); }
+        if (R.dcLove != null) { const a = J(store.get('dcLove'), {}), b = J(R.dcLove, {}); if (!R.dcLoveV2) Object.keys(b).forEach((k) => { b[k] = Math.floor((Number(b[k]) || 0) / 3); }); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcLove', JSON.stringify(a)); }
         const isPt = (id) => /^k_pt_/.test(id || '') && !store.get('dcPlaytest');
         let ptGone = false;
         if (R.dcKennel != null) { const a = J(store.get('dcKennel'), []), ids = new Set(a.map((k) => k && k.id)); J(R.dcKennel, []).forEach((k) => { if (k && isPt(k.id)) { ptGone = true; return; } if (k && k.id && !ids.has(k.id)) a.push(k); }); store.set('dcKennel', JSON.stringify(a)); }
         if (R.dcLitter != null && J(store.get('dcLitter'), null) == null) { const b = J(R.dcLitter, null); if (b && b.pup && isPt(b.pup.id)) ptGone = true; else if (b && b.pup && !J(store.get('dcKennel'), []).some((k) => k && k.id === b.pup.id)) store.set('dcLitter', R.dcLitter); }
+        if (R.dcLoveDay != null) { const a = J(store.get('dcLoveDay'), null), b = J(R.dcLoveDay, null); if (b && b.day && (!a || b.day > a.day)) store.set('dcLoveDay', JSON.stringify(b)); else if (a && b && a.day === b.day) { Object.keys(b.gains || {}).forEach((k) => { a.gains[k] = Math.max(a.gains[k] || 0, b.gains[k] || 0); }); store.set('dcLoveDay', JSON.stringify(a)); } }
         if (R.dcTreats != null) { const a = J(store.get('dcTreats'), null), b = J(R.dcTreats, null); if (b && b.day && (!a || b.day > a.day || (b.day === a.day && (b.n || 0) > (a.n || 0)))) store.set('dcTreats', JSON.stringify(b)); }
         ['dcOutfit', 'catchPack', 'catchName', 'dcDogNames', 'dcYardDogs'].forEach((k) => { if (R[k] != null && (store.get(k) == null || rAt > lAt)) store.set(k, R[k]); });
         Object.keys(R).forEach((k) => { if (SYNC_RX.test(k) && store.get(k) == null) store.set(k, R[k]); });
