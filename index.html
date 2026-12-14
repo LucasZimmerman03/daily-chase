@@ -381,7 +381,7 @@
     <div id="crateModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
       <div class="w-full max-w-md max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl text-center">
         <div class="flex items-center justify-between mb-1">
-          <h2 class="font-display text-2xl font-bold">🎁 Treat Crates</h2>
+          <h2 class="font-display text-2xl font-bold">🐾 Treat Crates</h2>
           <button id="crateClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
         </div>
         <p class="text-xs text-slate-300 mb-2">You have <strong class="text-amber-300">🦴 <span id="crateWallet">0</span></strong> · Collection <strong id="crateCount" class="text-emerald-300">0/0</strong></p>
@@ -2414,12 +2414,32 @@
         { id: 'wizard', slot: 'hat', icon: '🧙', name: 'Wizard Hat', rar: 'E' },
         { id: 'viking', slot: 'hat', icon: '🛡️', name: 'Viking Helmet', rar: 'E' },
         { id: 'crown', slot: 'hat', icon: '👑', name: 'Royal Crown', rar: 'L' },
+        { id: 'chef', slot: 'hat', icon: '👨‍🍳', name: 'Treat Chef Hat', rar: 'C' },
+        { id: 'antlers', slot: 'hat', icon: '🦌', name: 'Reindeer Antlers', rar: 'R' },
+        { id: 'propeller', slot: 'hat', icon: '🚁', name: 'Propeller Cap', rar: 'E' },
         { id: 'bandRed', slot: 'neck', icon: '🟥', name: 'Red Bandana', rar: 'C' },
         { id: 'bandBlue', slot: 'neck', icon: '🟦', name: 'Blue Bandana', rar: 'C' },
         { id: 'scarf', slot: 'neck', icon: '🧣', name: 'Striped Scarf', rar: 'C' },
         { id: 'bowtie', slot: 'neck', icon: '🎀', name: 'Fancy Bow Tie', rar: 'R' },
         { id: 'spiked', slot: 'neck', icon: '⛓️', name: 'Spiked Collar', rar: 'R' },
         { id: 'chain', slot: 'neck', icon: '📿', name: 'Gold Chain', rar: 'E' },
+        { id: 'tagCollar', slot: 'neck', icon: '🏷️', name: 'Name Tag Collar', rar: 'C' },
+        { id: 'bellCollar', slot: 'neck', icon: '🔔', name: 'Jingle Bell Collar', rar: 'R' },
+        { id: 'lei', slot: 'neck', icon: '🌺', name: 'Flower Lei', rar: 'E' },
+        { id: 'cape', slot: 'neck', icon: '🦸', name: 'Super Pup Cape', rar: 'L' },
+        { id: 'ball', slot: 'toy', icon: '🎾', name: 'Tennis Ball', rar: 'C' },
+        { id: 'stick', slot: 'toy', icon: '🪵', name: 'Perfect Stick', rar: 'C' },
+        { id: 'bone', slot: 'toy', icon: '🦴', name: 'Chew Bone', rar: 'C' },
+        { id: 'duck', slot: 'toy', icon: '🐤', name: 'Squeaky Duck', rar: 'R' },
+        { id: 'frisbee', slot: 'toy', icon: '🥏', name: 'Frisbee', rar: 'R' },
+        { id: 'paper', slot: 'toy', icon: '🗞️', name: 'Morning Paper', rar: 'R' },
+        { id: 'slipper', slot: 'toy', icon: '🥿', name: 'Stolen Slipper', rar: 'E' },
+        { id: 'goldBone', slot: 'toy', icon: '✨', name: 'Golden Bone', rar: 'L' },
+        { id: 'tPaws', slot: 'trail', icon: '🐾', name: 'Muddy Paw Prints', rar: 'C' },
+        { id: 'tBubbles', slot: 'trail', icon: '🫧', name: 'Bubble Trail', rar: 'C' },
+        { id: 'tHearts', slot: 'trail', icon: '💕', name: 'Heart Trail', rar: 'R' },
+        { id: 'tStars', slot: 'trail', icon: '⭐', name: 'Star Sparkles', rar: 'E' },
+        { id: 'tRainbow', slot: 'trail', icon: '🌈', name: 'Rainbow Dash', rar: 'L' },
         { id: 'furSnow', slot: 'fur', icon: '⚪', name: 'Snowball Fur', rar: 'C' },
         { id: 'furChoc', slot: 'fur', icon: '🟤', name: 'Chocolate Fur', rar: 'C' },
         { id: 'furAsh', slot: 'fur', icon: '🩶', name: 'Ash Gray Fur', rar: 'R' },
@@ -2433,6 +2453,7 @@
         { id: 'cCrown', slot: 'cacc', icon: '👑', name: 'Bunny Crown', rar: 'L' }
       ];
       const CRATE_COST = 250;
+      const SLOT_NAME = { hat: 'hat', neck: 'collar', toy: 'toy', trail: 'trail', fur: 'fur', cacc: 'accessory' };
       const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
       const COTTON_SET = new Set(['#e0ceba', '#ab947c', '#cbb7a2', '#a8937e', '#b9a38c']);
       const FUR = {
@@ -2508,9 +2529,105 @@
           S('#facc15', '#a16207'); ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(14, 2); ctx.lineTo(15, -12); ctx.lineTo(7, -5); ctx.lineTo(0, -18); ctx.lineTo(-7, -5); ctx.lineTo(-15, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, -4, 2.6, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(-8, -2, 2, 0, Math.PI * 2); ctx.arc(8, -2, 2, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'chef') {
+          S('#ffffff'); ctx.beginPath(); ctx.roundRect(-12, -9, 24, 11, 3); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-8, -14, 8, 0, Math.PI * 2); ctx.arc(8, -14, 8, 0, Math.PI * 2); ctx.arc(0, -20, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(-11, -12, 22, 6);
+          ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.roundRect(-5, -6, 10, 4, 2); ctx.fill();
+        } else if (id === 'antlers') {
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+          [-1, 1].forEach((sd) => { ctx.beginPath(); ctx.moveTo(sd * 7, 0); ctx.quadraticCurveTo(sd * 10, -14, sd * 18, -26); ctx.moveTo(sd * 10, -12); ctx.lineTo(sd * 20, -14); ctx.moveTo(sd * 14, -20); ctx.lineTo(sd * 10, -30); ctx.stroke(); });
+          ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2;
+          [-1, 1].forEach((sd) => { ctx.beginPath(); ctx.moveTo(sd * 7, 0); ctx.quadraticCurveTo(sd * 10, -14, sd * 18, -26); ctx.stroke(); });
+          ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(0, -2, 3, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'propeller') {
+          S('#ef4444'); ctx.beginPath(); ctx.ellipse(0, 0, 15, 13, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.ellipse(0, 0, 15, 13, 0, Math.PI * 1.33, Math.PI * 1.66); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.ellipse(0, 0, 15, 13, 0, Math.PI, Math.PI * 1.33); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(0, -19); ctx.stroke();
+          const sp = Math.cos(game.time * 22) * 15;
+          S('#22c55e'); ctx.beginPath(); ctx.ellipse(0, -20, Math.abs(sp) + 2, 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(0, -20, 2, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
+      // toys the pup carries in its mouth (mouth-local coordinates, facing right)
+      function drawToy(id) {
+        ctx.save(); ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        const S = (f, s) => { ctx.fillStyle = f; ctx.strokeStyle = s || 'rgba(15, 23, 42, 0.6)'; };
+        const bonePath = (len, w) => { ctx.beginPath(); ctx.roundRect(-len / 2, -w / 2, len, w, w / 2); [-1, 1].forEach((sd) => { ctx.moveTo(sd * len / 2 + w * 0.9, -w * 0.55); ctx.arc(sd * len / 2, -w * 0.55, w * 0.75, 0, Math.PI * 2); ctx.moveTo(sd * len / 2 + w * 0.9, w * 0.55); ctx.arc(sd * len / 2, w * 0.55, w * 0.75, 0, Math.PI * 2); }); };
+        if (id === 'ball') {
+          S('#d9f99d'); ctx.beginPath(); ctx.arc(3, 1, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-3, 1, 6, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(9, 1, 6, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+        } else if (id === 'stick') {
+          ctx.rotate(-0.12); S('#92400e', '#451a03'); ctx.beginPath(); ctx.roundRect(-16, -2.6, 38, 5.2, 2.6); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(12, -2); ctx.lineTo(18, -9); ctx.stroke();
+          ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.ellipse(19, -11, 3.4, 2, -0.6, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'bone' || id === 'goldBone') {
+          const g = id === 'goldBone';
+          ctx.rotate(-0.08); S(g ? '#facc15' : '#fef3c7', g ? '#a16207' : 'rgba(120, 53, 15, 0.6)'); bonePath(24, 5.5); ctx.fill(); ctx.stroke();
+          if (g) { ctx.fillStyle = '#fff7cc'; for (let i = 0; i < 3; i++) { const a2 = game.time * 3 + i * 2.1, r2 = 1.4 + Math.sin(game.time * 6 + i) * 0.8; ctx.beginPath(); ctx.arc(Math.cos(a2) * 18, Math.sin(a2) * 9 - 3, Math.max(0.4, r2), 0, Math.PI * 2); ctx.fill(); } }
+        } else if (id === 'duck') {
+          S('#facc15', '#a16207'); ctx.beginPath(); ctx.ellipse(2, 3, 9, 6.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(9, -5, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(13, -6); ctx.lineTo(19, -4); ctx.lineTo(13, -2.5); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(10.5, -6.5, 1.2, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'frisbee') {
+          ctx.rotate(-0.25); S('#ef4444', '#991b1b'); ctx.beginPath(); ctx.ellipse(6, 0, 15, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(6, -0.5, 9, 2.6, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (id === 'paper') {
+          ctx.rotate(-0.1); S('#e5e7eb', '#64748b'); ctx.beginPath(); ctx.roundRect(-12, -4.5, 32, 9, 4.5); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; for (let i = -6; i < 16; i += 4) { ctx.beginPath(); ctx.moveTo(i, -3); ctx.lineTo(i, 3); ctx.stroke(); }
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(3, -4.6, 3, 9.2);
+        } else if (id === 'slipper') {
+          ctx.rotate(0.15); S('#f9a8d4', '#be185d'); ctx.beginPath(); ctx.ellipse(5, 2, 15, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          S('#ffffff', 'rgba(15, 23, 42, 0.3)'); ctx.beginPath(); ctx.ellipse(9, -1, 8, 4, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ffffff'; [[-6, 6], [-9, 1], [0, 7]].forEach(([fx, fy]) => { ctx.beginPath(); ctx.arc(fx, fy, 1.6, 0, Math.PI * 2); ctx.fill(); });
+        }
+        ctx.restore();
+      }
+      // trails left behind a running pup (drawn on the ground, they scroll with the lawn)
+      function drawTrail(id, x, y, scroll, t) {
+        if (!id || !ITEM[id]) return;
+        ctx.save();
+        if (id === 'tRainbow') {
+          const cols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
+          cols.forEach((c, i) => {
+            ctx.strokeStyle = c; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+            for (let k = 0; k < 14; k++) {
+              const x0 = x - 30 - k * 18, x1 = x0 - 18, wy = (xx) => y - 58 + i * 4.2 + Math.sin(xx * 0.03 + scroll * 0.03) * 5;
+              ctx.globalAlpha = Math.max(0, 0.85 - k * 0.06); ctx.beginPath(); ctx.moveTo(x0, wy(x0)); ctx.lineTo(x1, wy(x1)); ctx.stroke();
+            }
+          });
+          ctx.restore(); return;
+        }
+        const gap = 34, off = ((scroll % gap) + gap) % gap;
+        for (let k = 0; k < 9; k++) {
+          const mx = x - 36 - off - k * gap, a = Math.max(0, 1 - k / 9);
+          ctx.globalAlpha = a * 0.9;
+          if (id === 'tPaws') {
+            const my = y + 3 + (k % 2 ? 5 : -2);
+            ctx.fillStyle = 'rgba(120, 72, 32, 0.75)';
+            ctx.beginPath(); ctx.ellipse(mx, my, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+            [[-4.5, -4], [-1.5, -5.6], [1.8, -5.6], [4.6, -4]].forEach(([dx2, dy2]) => { ctx.beginPath(); ctx.ellipse(mx + dx2, my + dy2, 1.7, 1.4, 0, 0, Math.PI * 2); ctx.fill(); });
+          } else if (id === 'tBubbles') {
+            const my = y - 18 - k * 5 + Math.sin(t * 3 + k) * 4, r = 3 + (k % 3) * 1.6;
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8; ctx.fillStyle = 'rgba(125, 211, 252, 0.35)';
+            ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(mx - r * 0.35, my - r * 0.35, r * 0.25, 0, Math.PI * 2); ctx.fill();
+          } else if (id === 'tHearts') {
+            const my = y - 26 - k * 3 + Math.sin(t * 4 + k) * 3, r = 4.2 - k * 0.2;
+            ctx.fillStyle = k % 2 ? '#f472b6' : '#fb7185';
+            ctx.beginPath(); ctx.moveTo(mx, my + r); ctx.bezierCurveTo(mx - r * 2, my - r * 0.4, mx - r * 0.8, my - r * 1.8, mx, my - r * 0.6); ctx.bezierCurveTo(mx + r * 0.8, my - r * 1.8, mx + r * 2, my - r * 0.4, mx, my + r); ctx.fill();
+          } else if (id === 'tStars') {
+            const my = y - 30 + Math.sin(k * 1.7) * 14, r = (6 + Math.sin(t * 8 + k * 1.3) * 2) * (1 - k * 0.05);
+            ctx.fillStyle = k % 3 ? '#facc15' : '#fde68a'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1;
+            ctx.beginPath(); for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4, rr = i % 2 ? r * 0.38 : r; ctx.lineTo(mx + Math.cos(ang) * rr, my + Math.sin(ang) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      window.dcDrawTrail = (dogId, x, y, scroll, t) => { const o = outfit[dogId]; if (o && o.trail) drawTrail(o.trail, x, y, scroll, t); };
       function drawNeck(id, ny) {
         ctx.save(); ctx.translate(0, ny); ctx.rotate(0.35); ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
         if (id === 'bandRed' || id === 'bandBlue') {
@@ -2533,19 +2650,44 @@
           for (let i = 0; i < 9; i++) { const a = Math.PI * (0.15 + i * 0.0875); ctx.beginPath(); ctx.arc(Math.cos(a) * -15 + 1, Math.sin(a) * 7 - 2, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
           ctx.beginPath(); ctx.arc(2, 9, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#a16207'; ctx.font = '900 7px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 2, 9.5);
+        } else if (id === 'tagCollar') {
+          ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.roundRect(-16, -3, 32, 6.5, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(2, 9.5 + Math.sin(game.time * 8) * 0.8, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.arc(2, 10.5, 1.5, 0, Math.PI * 2); ctx.arc(0, 8, 0.9, 0, Math.PI * 2); ctx.arc(2, 7.3, 0.9, 0, Math.PI * 2); ctx.arc(4, 8, 0.9, 0, Math.PI * 2); ctx.fill();
+        } else if (id === 'bellCollar') {
+          ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.roundRect(-16, -3, 32, 6.5, 3); ctx.fill(); ctx.stroke();
+          const sw = Math.sin(game.time * 10) * 0.25;
+          ctx.save(); ctx.translate(2, 3); ctx.rotate(sw);
+          ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(0, 6, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#a16207'; ctx.beginPath(); ctx.moveTo(-4, 6); ctx.lineTo(4, 6); ctx.stroke();
+          ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(0, 8.5, 1.4, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        } else if (id === 'lei') {
+          const cs = ['#f472b6', '#facc15', '#fb923c', '#a78bfa', '#f43f5e'];
+          for (let i = 0; i < 9; i++) { const a = Math.PI * (0.05 + i * 0.112), fx = Math.cos(a) * -16 + 1, fy = Math.sin(a) * 9 - 1;
+            ctx.fillStyle = cs[i % cs.length]; for (let q = 0; q < 5; q++) { ctx.beginPath(); ctx.arc(fx + Math.cos(q * 1.26) * 2.4, fy + Math.sin(q * 1.26) * 2.4, 2, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(fx, fy, 1.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (id === 'cape') {
+          const fl = Math.sin(game.time * 9);
+          ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#7f1d1d';
+          ctx.beginPath(); ctx.moveTo(-12, -2); ctx.quadraticCurveTo(-30, 4 + fl * 3, -52, 2 + fl * 6); ctx.quadraticCurveTo(-46, 14, -54, 24 + fl * 4); ctx.quadraticCurveTo(-30, 22 - fl * 2, -8, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.roundRect(-16, -3, 32, 6, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(2, -2); ctx.lineTo(6, 2); ctx.lineTo(2, 6); ctx.lineTo(-2, 2); ctx.closePath(); ctx.fill();
         }
         ctx.restore();
       }
       // where outfits sit on each body shape (head-local coordinates)
       const FIT = {
-        teddy: { hx: 1, hy: -24, hs: 1.0, hr: -0.14, nx: -6, ny: 23, ns: 1.1 },
-        annie: { hx: 2, hy: -19, hs: 0.9, hr: -0.1, nx: -6, ny: 21, ns: 1.02 },
-        ollie: { hx: 2, hy: -18, hs: 0.92, hr: -0.08, nx: -6, ny: 22, ns: 1.05 }
+        teddy: { hx: 1, hy: -24, hs: 1.0, hr: -0.14, nx: -6, ny: 23, ns: 1.1, mx: 25, my: 14 },
+        annie: { hx: 2, hy: -19, hs: 0.9, hr: -0.1, nx: -6, ny: 21, ns: 1.02, mx: 24, my: 15 },
+        ollie: { hx: 2, hy: -18, hs: 0.92, hr: -0.08, nx: -6, ny: 22, ns: 1.05, mx: 24, my: 15 }
       };
       // hat: drawn last, so it sits on top of the head and ears
       function dogAcc(base) {
-        const o = outfit[curDog], hat = o && o.hat && ITEM[o.hat] ? o.hat : (HOLIDAY ? 'santa' : null); if (!hat) return;
-        const f = FIT[base] || FIT.annie;
+        const o = outfit[curDog], f = FIT[base] || FIT.annie;
+        if (o && o.toy && ITEM[o.toy]) { ctx.save(); ctx.translate(f.mx, f.my); drawToy(o.toy); ctx.restore(); }
+        const hat = o && o.hat && ITEM[o.hat] ? o.hat : (HOLIDAY ? 'santa' : null); if (!hat) return;
         ctx.save(); ctx.translate(f.hx, f.hy); ctx.rotate(f.hr); ctx.scale(f.hs, f.hs); drawHat(hat, 0); ctx.restore();
       }
       // neckwear: drawn first, so the head and chin overlap it like a real collar
@@ -2606,7 +2748,11 @@
         try {
           pc.clearRect(0, 0, cv.width, cv.height);
           if (isCot) { outfit.cotton = Object.assign({}, outfit.cotton, { [item.slot]: item.id }); drawCotton(cv.width / 2 - 10, cv.height - 22, { scale: 2.3, t: 0 }); }
-          else { const d = pack.lead; outfit[d] = Object.assign({}, outfit[d], { [item.slot]: item.id }); drawDog(d, cv.width / 2 - 10, cv.height - 10, { scale: 0.92, pose: 'sit', eyes: 'happy', t: 0 }); }
+          else {
+            const d = pack.lead; outfit[d] = Object.assign({}, outfit[d], { [item.slot]: item.id });
+            if (item.slot === 'trail') drawTrail(item.id, cv.width / 2 + 30, cv.height - 14, 10, 0.4);
+            drawDog(d, cv.width / 2 - 10 + (item.slot === 'trail' ? 26 : 0), cv.height - 10, { scale: 0.92, pose: 'sit', eyes: 'happy', t: 0 });
+          }
         } catch (e) {} finally { ctx = prevCtx; const o = JSON.parse(saved); Object.keys(outfit).forEach((k) => delete outfit[k]); Object.assign(outfit, o); }
       }
       // one free crate a day, earned by finishing that day's official chase
@@ -2649,9 +2795,9 @@
           rv.style.boxShadow = `0 0 0 3px ${R.color}, 0 0 40px ${R.color}`;
           $('revealRarity').textContent = R.name; $('revealRarity').style.color = R.color;
           $('revealName').textContent = `${item.icon} ${item.name}`;
-          $('revealDup').textContent = dup ? `Duplicate! +${R.refund} 🦴 refunded` : (item.slot === 'fur' || item.slot === 'cacc' ? 'New for Cotton!' : 'New for your pack!');
+          $('revealDup').textContent = dup ? `Duplicate! +${R.refund} 🦴 refunded` : (item.slot === 'fur' || item.slot === 'cacc' ? 'New for Cotton!' : `New ${SLOT_NAME[item.slot]} for your pack!`);
           previewItem($('revealCv'), item);
-          if (!dup) { $('crateEquip').classList.remove('hidden-ui'); $('crateEquip').textContent = item.slot === 'fur' || item.slot === 'cacc' ? 'Put it on Cotton' : `Put it on ${DOGS[pack.lead].name}`; }
+          if (!dup) { $('crateEquip').classList.remove('hidden-ui'); $('crateEquip').textContent = item.slot === 'fur' || item.slot === 'cacc' ? 'Put it on Cotton' : item.slot === 'toy' ? `Give it to ${DOGS[pack.lead].name}` : item.slot === 'trail' ? `${DOGS[pack.lead].name} gets this trail` : `Put it on ${DOGS[pack.lead].name}`; }
           if (item.rar === 'L' || item.rar === 'E') { sfx.winFanfare(); if (window.gameCelebrate && item.rar === 'L') window.gameCelebrate(); } else sfx.hurdle();
           renderCrate();
         }, 1150);
@@ -2683,7 +2829,7 @@
           b.className = 'btn-pop px-3 py-1.5 rounded-xl text-xs font-bold ' + (b.dataset.ot === otTarget ? 'bg-pink-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
         });
         const box = $('outfitSlots'); box.textContent = '';
-        const slots = otTarget === 'cotton' ? [['fur', 'Fur'], ['cacc', 'Accessory']] : [['hat', 'Hat'], ['neck', 'Neck']];
+        const slots = otTarget === 'cotton' ? [['fur', 'Fur'], ['cacc', 'Accessory']] : [['hat', 'Hat'], ['neck', 'Collar'], ['toy', 'Toy'], ['trail', 'Trail']];
         const key = otTarget === 'cotton' ? 'cotton' : pack[otTarget];
         slots.forEach(([slot, label]) => {
           const row = document.createElement('div'); row.className = 'mb-2';
@@ -4527,6 +4673,7 @@
         const lowTime = !a && !QZ.locked && QZ.left < 6;
         const mood = !a ? (lowTime ? 'worried' : 'normal') : a.type === 'lightning' ? 'wow' : a.type === 'surge' ? 'happy' : stumble ? 'confused' : escape ? 'sad' : 'normal';
         const o = { scale: 0.95, pose: 'run', speedRatio: Math.min(1, 0.35 + QFX.spd * 0.33), tilt: QFX.tilt, eyes: STYLE2 ? mood : (stumble ? 'tired' : 'happy'), t };
+        if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, 195 + dx * 0.8, y, game.scrollLawn, t); window.dcDrawTrail(pack.lead, 305 + dx, y, game.scrollLawn, t); }
         drawAnnie(195 + dx * 0.8, y, Object.assign({}, o, { stride: game.stride + 0.65, jumpY: QFX.jy * 0.7, tilt: QFX.tilt * 0.8 }));
         drawTeddy(305 + dx, y, Object.assign({}, o, { stride: game.stride, jumpY: QFX.jy }));
         if (stumble && a.icy) {
