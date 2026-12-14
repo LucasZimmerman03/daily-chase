@@ -29,7 +29,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a backyard chase game with a numbered daily run, bones to earn and treat crates full of dog hats and bunny outfits, like tag with a pack of dogs you can customize, chasing a rabbit named Cotton. Dodge hurdles, jump, sprint and pounce to catch Cotton as fast as you can. Sunny, rainy, windy and snowy days change the obstacles, with relaxing music and barking dogs. Grab golden carrots, chain streaks for zoomies, spot silly sky gags like a caped super pup, a UFO and a dog-flown banner plane, race a ghost of your best run and earn badges that unlock new dogs. A daily trivia game: 10 questions a day, answer fast so the dogs can catch the bunny. Has Normal, Hard and Pro modes and a shared leaderboard of the fastest catch times." />
-  <link rel="stylesheet" href="styles.css?v=584ae8aa" />
+  <link rel="stylesheet" href="styles.css?v=822ff76c" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -3493,8 +3493,12 @@
           DOGS[tmp] = { name: br.name, base: 'kit', g: Object.assign({ seed: 11 }, br.g), t: null };
           try { previewDog(cv, tmp); } finally { delete DOGS[tmp]; }
           if (!got) {
-            const pc = cv.getContext('2d'); pc.save(); pc.globalCompositeOperation = 'source-in'; pc.fillStyle = legend ? '#4c1d95' : '#475569'; pc.fillRect(0, 0, cv.width, cv.height); pc.restore();
-            cv.style.filter = 'blur(2.5px)'; cv.style.opacity = '0.85';
+            // a crisp, solid silhouette (like a mystery shadow) with a little question mark
+            const pc = cv.getContext('2d'); pc.save();
+            pc.globalCompositeOperation = 'source-in'; pc.fillStyle = legend ? '#5b21b6' : '#334155'; pc.fillRect(0, 0, cv.width, cv.height);
+            pc.globalCompositeOperation = 'source-over'; pc.font = '900 22px Fredoka, Inter, sans-serif'; pc.textAlign = 'center'; pc.textBaseline = 'middle';
+            pc.fillStyle = legend ? '#fde68a' : '#94a3b8'; pc.fillText(legend ? '✦' : '?', cv.width / 2 + 2, cv.height / 2 + 6);
+            pc.restore();
           }
           const nm = document.createElement('span'); nm.className = 'block text-[10px] font-extrabold leading-tight truncate ' + (got ? 'text-white' : 'text-slate-400');
           nm.textContent = got ? br.name + (have[k] > 1 ? ` ×${have[k]}` : '') : legend ? '✨ ???' : br.name;
