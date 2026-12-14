@@ -2478,6 +2478,11 @@
       // every puppy you've raised joins DOGS, so it can run in the chase, play in the backyard and wear outfits
       (() => {
         let ken = []; try { ken = JSON.parse(localStorage.getItem('dcKennel') || '[]') || []; } catch (e) {}
+        if (!localStorage.getItem('dcPlaytest')) {   // play-test pups only exist while play-test mode is on
+          const clean = ken.filter((k) => !(k && /^k_pt_/.test(k.id)));
+          if (clean.length !== ken.length) { ken = clean; localStorage.setItem('dcKennel', JSON.stringify(ken)); }
+          try { const l = JSON.parse(localStorage.getItem('dcLitter') || 'null'); if (l && l.pup && /^k_pt_/.test(l.pup.id)) localStorage.removeItem('dcLitter'); } catch (e) {}
+        }
         const seen = {};
         ken.forEach((k) => {
           if (!k || !k.id || DOGS[k.id]) return;
@@ -6243,12 +6248,14 @@
         }
         if (R.dcCrateDay != null && J(R.dcCrateDay, '') > J(store.get('dcCrateDay'), '')) store.set('dcCrateDay', R.dcCrateDay);
         if (R.dcLove != null) { const a = J(store.get('dcLove'), {}), b = J(R.dcLove, {}); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcLove', JSON.stringify(a)); }
-        if (R.dcKennel != null) { const a = J(store.get('dcKennel'), []), ids = new Set(a.map((k) => k && k.id)); J(R.dcKennel, []).forEach((k) => { if (k && k.id && !ids.has(k.id)) a.push(k); }); store.set('dcKennel', JSON.stringify(a)); }
-        if (R.dcLitter != null && J(store.get('dcLitter'), null) == null) { const b = J(R.dcLitter, null); if (b && b.pup && !J(store.get('dcKennel'), []).some((k) => k && k.id === b.pup.id)) store.set('dcLitter', R.dcLitter); }
+        const isPt = (id) => /^k_pt_/.test(id || '') && !store.get('dcPlaytest');
+        let ptGone = false;
+        if (R.dcKennel != null) { const a = J(store.get('dcKennel'), []), ids = new Set(a.map((k) => k && k.id)); J(R.dcKennel, []).forEach((k) => { if (k && isPt(k.id)) { ptGone = true; return; } if (k && k.id && !ids.has(k.id)) a.push(k); }); store.set('dcKennel', JSON.stringify(a)); }
+        if (R.dcLitter != null && J(store.get('dcLitter'), null) == null) { const b = J(R.dcLitter, null); if (b && b.pup && isPt(b.pup.id)) ptGone = true; else if (b && b.pup && !J(store.get('dcKennel'), []).some((k) => k && k.id === b.pup.id)) store.set('dcLitter', R.dcLitter); }
         if (R.dcTreats != null) { const a = J(store.get('dcTreats'), null), b = J(R.dcTreats, null); if (b && b.day && (!a || b.day > a.day || (b.day === a.day && (b.n || 0) > (a.n || 0)))) store.set('dcTreats', JSON.stringify(b)); }
         ['dcOutfit', 'catchPack', 'catchName', 'dcDogNames', 'dcYardDogs'].forEach((k) => { if (R[k] != null && (store.get(k) == null || rAt > lAt)) store.set(k, R[k]); });
         Object.keys(R).forEach((k) => { if (SYNC_RX.test(k) && store.get(k) == null) store.set(k, R[k]); });
-        return JSON.stringify(gather()) !== before;
+        return ptGone || JSON.stringify(gather()) !== before;   // ptGone: push so old play-test pups leave the account too
       }
       let lastPushed = '', pulled = false;
       if (store.get('dcPlaytest')) { const xb = $('exitPlaytestBtn'); if (xb) { xb.classList.remove('hidden-ui'); xb.addEventListener('click', () => { location.href = location.pathname + '?playtest=off'; }); } }
