@@ -6321,7 +6321,7 @@
         info.textContent = `${L.mode === 'today' ? 'Today' : 'Yesterday'} · Daily Chase #${chaseOf(day)} · fastest time wins · +${window.dcMissPen || 30}s per missed question`;
         info.classList.remove('hidden-ui');
         const list = $('lbList'); list.textContent = '';
-        const all = ranked(day), rows = all.slice(0, 50), ev = L.ev[day];
+        const all = ranked(day), rows = all.slice(0, 100), ev = L.ev[day];
         const mineRes = day === today() && window.dcTodayResult ? window.dcTodayResult() : null, onBoard = all.some((x) => x.id === L.uid);
         if (ev && ev.players) {
           const c = document.createElement('li'); c.className = 'list-none text-[11px] font-bold text-slate-300 text-center pb-1';
@@ -6357,6 +6357,17 @@
           li.append(rank, nm, tm); list.appendChild(li);
         });
         if (ghostAt >= rows.length) list.appendChild(ghost());
+        if (all.length > rows.length) {                                   // past the top 100: say so, and still show where you are
+          const more = document.createElement('li'); more.className = 'list-none text-center text-[11px] font-bold text-slate-400 py-1'; more.textContent = `Showing the top ${rows.length} of ${all.length}`; list.appendChild(more);
+          const k = all.findIndex((x) => x.id === L.uid);
+          if (k >= rows.length) {
+            const r = all[k], li = document.createElement('li'); li.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50';
+            const rk = document.createElement('span'); rk.className = 'w-9 font-black text-amber-300 tabular-nums'; rk.textContent = String(k + 1);
+            const nm = document.createElement('span'); nm.className = 'flex-1 truncate font-bold'; nm.textContent = (r.name || 'Player') + ' (you)';
+            const tm = document.createElement('span'); tm.className = 'font-black text-sky-300 tabular-nums'; tm.textContent = resText(r);
+            li.append(rk, nm, tm); list.appendChild(li);
+          }
+        }
       }
 
       // ---------- private packs: small groups with their own daily board ----------
