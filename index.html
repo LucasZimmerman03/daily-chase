@@ -33,7 +33,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=aaf7ada7" />
+  <link rel="stylesheet" href="styles.css?v=4b985e85" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -355,14 +355,14 @@
     <!-- ==================== BACKYARD (play with the pups) ==================== -->
     <div id="yardUI" class="hidden-ui absolute inset-0 z-20 pointer-events-none flex flex-col justify-between">
       <div id="yardTop" class="pointer-events-auto flex items-start justify-between gap-2 p-2 sm:p-3">
-        <button id="yardBack" type="button" class="btn-pop px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">← Back</button>
+        <button id="yardBack" type="button" class="btn-pop whitespace-nowrap px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">← Back</button>
         <div class="px-3 py-1.5 rounded-2xl bg-slate-900/75 backdrop-blur border border-white/15 text-white text-center shadow">
-          <div class="font-display text-base sm:text-lg font-bold leading-tight">🏡 Backyard</div>
-          <div class="text-[11px] text-slate-300 font-semibold leading-tight">Tap a pup to pet · tap grass to throw</div>
+          <div id="yardTitle" class="font-display text-base sm:text-lg font-bold leading-tight">🏡 Backyard</div>
+          <div id="yardHint" class="text-[11px] text-slate-300 font-semibold leading-tight">Tap a pup to pet · tap grass to throw</div>
         </div>
         <div class="flex flex-col items-end gap-1.5">
-          <button id="yardDress" type="button" class="btn-pop px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">🎀 Dress up</button>
-          <button id="yardBreed" type="button" class="btn-pop px-3 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">💞 Breed</button>
+          <button id="yardDress" type="button" class="btn-pop whitespace-nowrap px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">🎀 Dress up</button>
+          <button id="yardBreed" type="button" class="btn-pop whitespace-nowrap px-3 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">💞 Breed</button>
         </div>
       </div>
       <div id="yardDock" class="pointer-events-auto p-2 sm:p-3">
@@ -370,7 +370,19 @@
           <button id="yardPups" type="button" class="btn-pop flex-1 min-w-0 px-2 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🐾 Pups</button>
           <button id="yardName" type="button" class="btn-pop flex-1 min-w-0 truncate px-2 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">✏️ Rename</button>
           <button id="yardTreat" type="button" class="btn-pop flex-1 px-2 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🍪 Treat</button>
-          <button id="yardThrow" type="button" class="btn-pop flex-1 px-2 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🎾 Throw</button>
+          <button id="yardThrow" type="button" class="btn-pop flex-1 px-2 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🥏 Frisbee</button>
+        </div>
+      </div>
+    </div>
+    <div id="fzResult" class="hidden-ui absolute inset-0 z-40 flex items-center justify-center p-4 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-xs bg-slate-900/95 border border-white/15 rounded-3xl p-4 text-white text-center shadow-2xl card-in">
+        <div class="text-4xl">🥏</div>
+        <div id="fzResTitle" class="font-display text-2xl font-bold mt-1"></div>
+        <div id="fzResScore" class="text-sm text-slate-300 mt-1"></div>
+        <div id="fzResLove" class="text-sm font-bold text-pink-300 mt-1"></div>
+        <div class="flex gap-2 mt-3">
+          <button id="fzDone" type="button" class="btn-pop flex-1 px-3 py-2.5 rounded-2xl text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">Done</button>
+          <button id="fzAgain" type="button" class="btn-pop flex-1 px-3 py-2.5 rounded-2xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950">Play again</button>
         </div>
       </div>
     </div>
@@ -586,7 +598,7 @@
           <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Extras</div>
             <div>🎁 Finish the daily chase and you get a <b>free treat crate</b> full of hats and outfits. Earn <b>bones</b> for extra crates, and unlock new pups with <b>badges</b>.</div>
-            <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names. Bond with them to raise their 💕 love level (a little each day). In the <b>Nursery</b>, pair two pups for 150 🦴 and a new puppy (30 breeds, including four legendary elemental pups!) arrives the next day. Well-loved parents are more likely to have a legendary puppy.</div>
+            <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names. Play 🥏 frisbee catch (swipe up to throw, land it in the ring) and bond with them to raise their 💕 love level (a little each day). In the <b>Nursery</b>, pair two pups for 150 🦴 and a new puppy (30 breeds, including four legendary elemental pups!) arrives the next day. Well-loved parents are more likely to have a legendary puppy.</div>
             <div>🔥 Play every day to build your <b>streak</b>.</div>
           </div>
         </div>
@@ -4844,7 +4856,8 @@
         if (res && res.levelUp) { say(d, `Love Lv ${loveLv(d.id)}! 💖`, 2.2); const sc = ySc(d.y); for (let k = 0; k < 10; k++) addParticle(d.x + yRand(-30, 30), d.y - 110 * sc, yRand(-70, 70), yRand(-140, -60), 0, '', 1.4, 'heart', 0); }
         else if (res && res.capped && !d.cappedSaid) { d.cappedSaid = true; say(d, 'So much love today! 🥰', 2); }
       }
-      const busy = (d) => ['fetch', 'return', 'treat', 'waitTreat', 'eat'].includes(d.st);
+      const busy = (d) => ['fetch', 'return', 'treat', 'waitTreat', 'eat', 'fzRun', 'fzWait', 'fzBack', 'fzReady'].includes(d.st);
+      const MOVING = ['walk', 'fetch', 'return', 'treat', 'fzRun', 'fzBack'];
       function say(d, text, dur = 1.6) { d.bubble = text; d.bubbleT = dur; }
 
       const YARD_MAX = 5;
@@ -4875,6 +4888,7 @@
         $('pupsNote').textContent = `Pick up to ${YARD_MAX} pups for the backyard · ${pupsSel.length} chosen`;
       }
       function enterYard() {
+        if (Y.fz) endFrisbee();
         ensureAudio();
         game.mode = 'yard'; game.quizRun = false;
         game.weatherActive = HOLIDAY; if (HOLIDAY) game.weather = 'snow';
@@ -4892,6 +4906,7 @@
         yardUI();
       }
       function leaveYard() {
+        if (Y.fz) endFrisbee();
         hide($('yardUI')); hide($('nameModal')); hide($('pupsModal')); hide($('nurseryModal'));
         for (const k in yardHold) delete yardHold[k];
         if (window.dcSyncPush) window.dcSyncPush();
@@ -4903,7 +4918,7 @@
         const n = treatsLeft();
         $('yardTreat').textContent = n ? `🍪 Treat (${n})` : '🍪 Jar empty';
         $('yardTreat').classList.toggle('opacity-50', !n);
-        $('yardThrow').textContent = `${ITEM[toyOf(d.id)].icon} Throw`;
+        $('yardThrow').textContent = '🥏 Frisbee';
       }
       function selectDog(i) { if (i === Y.sel || !Y.dogs[i]) return; Y.sel = i; yardUI(); }
       function walkTo(d, x, y, spd, st) {
@@ -4967,6 +4982,7 @@
         game.time += dt; game.scrollFar += 8 * dt;
         if (Y.toy && Y.toy.st === 'air') flyStep(Y.toy, dt);
         if (Y.treat && Y.treat.st === 'air') flyStep(Y.treat, dt);
+        if (Y.fz) fzUpdate(dt);
         landWatch();
         Y.dogs.forEach((d, i) => {
           d.bubbleT = Math.max(0, d.bubbleT - dt); d.happyT = Math.max(0, d.happyT - dt);
@@ -4982,7 +4998,7 @@
             d.tx = Y.toy.x - side * 40 * ySc(Y.toy.y); d.ty = Y.toy.y;
           }
           if (d.st === 'treat' && Y.treat) { const side = Math.sign(Y.treat.x - d.x) || d.face; d.tx = Y.treat.x - side * 38 * ySc(Y.treat.y); d.ty = Y.treat.y; }
-          const moving = d.st === 'walk' || d.st === 'fetch' || d.st === 'return' || d.st === 'treat';
+          const moving = MOVING.includes(d.st);
           if (moving) {
             const dx = d.tx - d.x, dy = d.ty - d.y, dist = Math.hypot(dx, dy);
             if (dist > 3) {
@@ -5004,7 +5020,8 @@
               loveSay(d, addLove(d.id, 2));
             }
           } else if (d.st === 'idle') {
-            d.timer -= dt; if (d.timer <= 0) idleThink(d, i);
+            d.timer -= dt; if (d.timer <= 0 && !Y.fz) idleThink(d, i);
+            if (Y.fz && Y.fz.disc) d.face = Y.fz.disc.x >= d.x ? 1 : -1;   // the others watch the frisbee
           }
         });
         // keep pups from piling on top of each other
@@ -5015,6 +5032,8 @@
         }
       }
       function arrive(d, i) {
+        if (d.st === 'fzRun') { d.st = 'fzWait'; return; }
+        if (d.st === 'fzBack') { d.st = 'fzReady'; d.pose = 'sit'; d.face = 1; delete yardHold[d.id]; if (Y.fz && Y.fz.phase === 'back') fzNext(); return; }
         if (d.st === 'walk') { d.st = 'idle'; d.pose = Math.random() < 0.3 ? 'lounge' : 'sit'; d.timer = yRand(1.5, 4); return; }
         if (d.st === 'fetch') {
           if (!Y.toy || Y.toy.st !== 'ground') return;                  // wait for it to land
@@ -5066,7 +5085,7 @@
         drawBackyard(t, game.scrollFar, 0, 0);
         const items = [];
         Y.dogs.forEach((d, i) => items.push({ y: d.y, f: () => {
-          const sc = ySc(d.y), moving = ['walk', 'fetch', 'return', 'treat'].includes(d.st);
+          const sc = ySc(d.y), moving = MOVING.includes(d.st);
           if (i === Y.sel) {
             ctx.save(); ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -t * 20;
             ctx.beginPath(); ctx.ellipse(d.x, d.y + 2, 60 * sc, 15 * sc, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -5079,10 +5098,12 @@
         if (Y.rest) items.push({ y: Y.rest.y, f: () => drawFlyer(Y.rest.id, Object.assign({ z: 0, st: 'ground' }, Y.rest)) });
         if (Y.toy && Y.toy.st !== 'held') items.push({ y: Y.toy.y + 0.5, f: () => drawFlyer(Y.toy.id, Y.toy) });
         if (Y.treat) items.push({ y: Y.treat.y + 0.5, f: () => drawFlyer('treat', Y.treat) });
+        if (Y.fz) fzDrawGround(items);
         items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
+        if (Y.fz) fzDrawTop();
         renderParticlesAndTexts();
         Y.dogs.forEach((d, i) => {
-          const sc = ySc(d.y), top = d.y - (d.pose === 'lounge' && !['walk', 'fetch', 'return', 'treat'].includes(d.st) ? 92 : 128) * sc + d.jump;
+          const sc = ySc(d.y), top = d.y - (d.pose === 'lounge' && !MOVING.includes(d.st) ? 92 : 128) * sc + d.jump;
           if (i === Y.sel) {
             ctx.save(); ctx.font = '900 15px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             const nx = loveNext(d.id), label = `${DOGS[d.id].name}  💕 Lv ${loveLv(d.id)}` + (nx ? ` · ${loveOf(d.id)}/${nx}` : ' · max'), w = ctx.measureText(label).width + 22, ly = top - (d.bubbleT > 0 ? 44 : 6);
@@ -5127,16 +5148,154 @@
       }
       canvas.addEventListener('pointerdown', (e) => {
         if (game.mode !== 'yard' || !Y.cam) return;
+        if (Y.fz) { fzPointer('down', yardPoint(e)); try { canvas.setPointerCapture(e.pointerId); } catch (er) {} return; }
         const p = yardPoint(e), i = dogAt(p);
         if (i >= 0) { Y.pet = i; petDog(i); try { canvas.setPointerCapture(e.pointerId); } catch (er) {} }
         else if (p.y > YG0 - 50) throwToy(p.x, p.y);
       });
       canvas.addEventListener('pointermove', (e) => {
+        if (game.mode === 'yard' && Y.fz && Y.cam) { fzPointer('move', yardPoint(e)); return; }
         if (game.mode !== 'yard' || Y.pet < 0 || !Y.cam) return;
         if (dogAt(yardPoint(e)) === Y.pet) petDog(Y.pet);
       });
-      const stopPet = () => { Y.pet = -1; };
+      const stopPet = (e) => { Y.pet = -1; if (game.mode === 'yard' && Y.fz && Y.cam && e && e.type === 'pointerup') fzPointer('up', yardPoint(e)); else if (Y.fz) Y.fz.drag = null; };
       canvas.addEventListener('pointerup', stopPet); canvas.addEventListener('pointercancel', stopPet);
+
+      // ==================== FRISBEE CATCH: swipe to throw, land it in the ring, your pup leaps for it ====================
+      const FZ_THROWS = 10;
+      const fzHand = () => ({ x: (Y.xmin + Y.xmax) / 2, y: Y.ymax + 20 });
+      const fzSpot = () => ({ x: (Y.xmin + Y.xmax) / 2 + 40, y: Y.ymax - 30 });   // where the pup waits for the next throw
+      function fzRing() {
+        const f = Y.fz, h = fzHand(), shrink = Math.max(0.72, 1 - f.streak * 0.05);
+        let x, y, tries = 0;
+        const clear = (x, y) => Math.hypot(x - h.x, y - h.y) >= 160 && Y.dogs.every((o, j) => j === f.dog || Math.hypot(x - o.x, (y - o.y) * 1.4) > 95);   // not on top of a watching pup
+        do { x = yRand(Y.xmin + 40, Y.xmax - 40); y = yRand(YG0 + 10, Math.max(YG0 + 40, Y.ymax - 110)); tries++; } while (!clear(x, y) && tries < 40);
+        f.ring = { x, y, r: 26 * shrink, born: game.time };
+      }
+      function fzHudText() {
+        const f = Y.fz; if (!f) return;
+        $('yardTitle').textContent = `🥏 Frisbee · ${DOGS[Y.dogs[f.dog].id].name}`;
+        $('yardHint').textContent = `Throw ${Math.min(FZ_THROWS, f.thrown + 1)}/${FZ_THROWS} · ⭐ ${f.score}` + (f.streak >= 2 ? ` · 🔥 ${f.streak} in a row` : '') + (f.thrown === 0 && f.phase === 'aim' ? ' · Swipe up to throw!' : '');
+      }
+      function startFrisbee() {
+        const i = Y.sel, d = Y.dogs[i]; if (!d) return;
+        if (Y.toy || Y.treat || busy(d)) { say(d, 'One sec! 🐾', 1); return; }
+        Y.fz = { dog: i, thrown: 0, score: 0, streak: 0, bestStreak: 0, phase: 'back', drag: null, disc: null, ring: null };
+        $('yardDock').style.visibility = 'hidden'; $('yardBack').textContent = '✕ Quit';
+        Y.dogs.forEach((o, j) => { if (j === i) return; o.st = 'idle'; o.pose = 'sit'; o.timer = 99; const side = j % 2 ? Y.xmin + 20 : Y.xmax - 20; walkTo(o, side + yRand(-20, 20), YG0 + (Y.ymax - YG0) * yRand(0.2, 0.75), 160, 'walk'); });
+        const sp = fzSpot(); walkTo(d, sp.x, sp.y, 260, 'fzBack'); d.pose = 'sit';
+        say(d, 'Frisbee?! 🥏', 1.4); yBark(d.id);
+        fzRing(); fzHudText();
+      }
+      function endFrisbee() {
+        const f = Y.fz; Y.fz = null;
+        $('yardDock').style.visibility = ''; $('yardBack').textContent = '← Back'; $('yardTitle').textContent = '🏡 Backyard'; $('yardHint').textContent = 'Tap a pup to pet · tap grass to throw';
+        $('fzResult').classList.add('hidden-ui');
+        Y.dogs.forEach((o) => { if (busy(o) || o.st === 'walk') { o.st = 'idle'; o.pose = 'sit'; } o.timer = yRand(0.5, 2); delete yardHold[o.id]; });
+        return f;
+      }
+      function fzNext() {
+        const f = Y.fz; if (!f) return;
+        if (f.thrown >= FZ_THROWS) { fzFinish(); return; }
+        f.phase = 'aim'; f.disc = null; if (!f.ring) fzRing(); fzHudText();
+      }
+      function fzPointer(kind, p) {
+        const f = Y.fz; if (!f) return;
+        if (kind === 'down') { if (f.phase === 'aim') f.drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, t0: game.time }; return; }
+        if (!f.drag) return;
+        f.drag.x1 = p.x; f.drag.y1 = p.y;
+        if (kind !== 'up') return;
+        const dx = f.drag.x1 - f.drag.x0, dy = f.drag.y1 - f.drag.y0, len = Math.hypot(dx, dy); f.drag = null;
+        if (len < 24 || dy > -12) { const d = Y.dogs[f.dog]; say(d, 'Swipe up! ⬆️', 1); return; }
+        fzThrow(dx, dy);
+      }
+      const fzAim = (dx, dy) => { const h = fzHand(), g = 2.3; return { x: h.x + dx * g, y: h.y + dy * g }; };
+      function fzThrow(dx, dy) {
+        const f = Y.fz, h = fzHand(), t = fzAim(dx, dy), d = Y.dogs[f.dog];
+        const out = t.x < Y.xmin - 30 || t.x > Y.xmax + 30 || t.y < YG0 - 40;
+        const tx = Math.max(Y.xmin - 60, Math.min(Y.xmax + 60, t.x)), ty = Math.max(YG0 - 50, Math.min(Y.ymax, t.y));
+        const dist = Math.hypot(tx - h.x, ty - h.y), dur = 0.75 + dist / 950;
+        f.disc = { sx: h.x, sy: h.y, tx, ty, x: h.x, y: h.y, z: 60, T: 0, dur, curve: Math.max(-1, Math.min(1, dx / 260)) * 40, out };
+        f.phase = 'fly'; f.thrown++;
+        noiseHit(0, 0.35, 0.1, 'bandpass', 700, 2200, 0.8);
+        const reach = Math.hypot(tx - d.x, ty - d.y);
+        walkTo(d, tx - Math.sign(tx - d.x || 1) * 30 * ySc(ty), ty, Math.max(240, Math.min(560, reach / (dur * 0.8))), 'fzRun');
+        yardHold[d.id] = null; fzHudText();
+      }
+      function fzUpdate(dt) {
+        const f = Y.fz;
+        if (f.phase !== 'fly' || !f.disc) return;
+        const c = f.disc; c.T += dt; const p = Math.min(1, c.T / c.dur);
+        c.x = c.sx + (c.tx - c.sx) * p + Math.sin(p * Math.PI) * c.curve; c.y = c.sy + (c.ty - c.sy) * p; c.z = 60 * (1 - p) + Math.sin(p * Math.PI) * 150 + 26 * p;
+        if (p < 1) return;
+        // judge the landing against the ring
+        const d = Y.dogs[f.dog], sc = ySc(d.y), dist = f.ring ? Math.hypot(c.tx - f.ring.x, (c.ty - f.ring.y) * 1.6) : 999;
+        const R = f.ring ? f.ring.r : 26;
+        let pts = 0, label = 'Miss!', col = '#cbd5e1';
+        if (!c.out && dist <= R) { pts = 3; label = 'PERFECT! +3'; col = '#fde047'; }
+        else if (!c.out && dist <= R * 2.4) { pts = 2; label = 'Great! +2'; col = '#86efac'; }
+        else if (!c.out && dist <= R * 4.2) { pts = 1; label = 'Caught it! +1'; col = '#7dd3fc'; }
+        if (pts) {
+          f.streak++; f.bestStreak = Math.max(f.bestStreak, f.streak);
+          const bonus = f.streak >= 3 && pts >= 2 ? 1 : 0; pts += bonus; if (bonus) label += ' 🔥+1';
+          f.score += pts; yardHold[d.id] = 'frisbee';
+          d.x = c.tx - Math.sign(c.tx - d.x || 1) * 2; d.jump = -1; d.vj = pts >= 3 ? -760 : -560; d.happyT = 1.8;
+          for (let k = 0; k < (pts >= 3 ? 14 : 4); k++) { if (pts >= 3) addParticle(c.x + yRand(-20, 20), c.y - 90 * sc, yRand(-160, 160), yRand(-260, -80), 3.6, k % 2 ? '#fde047' : '#ffffff', 0.9, 'circle', 380); else addParticle(c.x + yRand(-20, 20), c.y - 80 * sc, yRand(-90, 90), yRand(-150, -60), 0, '', 1.1, 'heart', 0); }
+          if (pts >= 3) { sfx.focus(); yBark(d.id); } else sfx.boing();
+          if (pts >= 3 && Math.random() < 0.5) say(d, yPick(['Nailed it!', 'Air pup! 🚀', 'Too easy!']), 1.2);
+        } else {
+          f.streak = 0; sfx.plop(); burstGrass(c.x, c.y, 5, game.weather === 'snow' && game.weatherActive ? '#e2e8f0' : '#22c55e');
+          d.happyT = 0; say(d, c.out ? 'Way out there! 😵' : yPick(['So close!', 'Aww! 🥺', 'Again?']), 1.3);
+        }
+        addFloatText(c.x, c.y - 110 * sc - c.z * 0.3, label, col);
+        f.phase = 'back'; f.disc = null; f.ring = null;
+        setTimeout(() => { if (Y.fz === f) { const sp = fzSpot(); walkTo(d, sp.x, sp.y, 280, 'fzBack'); } }, 650);
+        if (f.thrown < FZ_THROWS) setTimeout(() => { if (Y.fz === f && !f.ring) fzRing(); }, 700);
+        fzHudText();
+      }
+      function fzFinish() {
+        const f = Y.fz; if (!f) return;
+        f.phase = 'done';
+        const d = Y.dogs[f.dog], id = d.id, bests = load('dcFrisbeeBest', {}), prev = bests[id] || 0, isBest = f.score > prev;
+        if (isBest) { bests[id] = f.score; store('dcFrisbeeBest', bests); }
+        const gain = f.score >= 26 ? 3 : f.score >= 18 ? 2 : f.score >= 10 ? 1 : 0;
+        let loveTxt = 'Score 10+ to earn 💕 love.';
+        if (gain) { const r = addLove(id, gain); loveTxt = r.got ? `+${r.got} 💕 love for ${DOGS[id].name}` + (r.capped ? ' (daily love limit reached)' : '') : `${DOGS[id].name} has had all the love they can take today 🥰`; if (r.levelUp) loveSay(d, r); }
+        $('fzResTitle').textContent = f.score >= 26 ? 'Frisbee legend! 🏆' : f.score >= 18 ? 'Great throwing! 🎉' : f.score >= 10 ? 'Nice catches! 🐾' : 'Good practice! 🐶';
+        $('fzResScore').textContent = `⭐ ${f.score} points · best streak ${f.bestStreak}` + (isBest ? ` · 🆕 ${DOGS[id].name}’s best!` : ` · ${DOGS[id].name}’s best: ${prev}`);
+        $('fzResLove').textContent = loveTxt;
+        $('fzResult').classList.remove('hidden-ui');
+        if (f.score >= 18) sfx.winFanfare();
+        d.happyT = 3; say(d, f.score >= 18 ? 'Best game ever! 💖' : 'That was fun! 🥏', 2.4);
+      }
+      function fzDrawGround(items) {
+        const f = Y.fz, t = game.time;
+        if (f.ring && f.phase !== 'done') items.push({ y: f.ring.y - 0.5, f: () => {
+          const r = f.ring, sc = ySc(r.y), pop = Math.min(1, (t - r.born) * 4), pulse = 1 + Math.sin(t * 5) * 0.05;
+          ctx.save(); ctx.translate(r.x, r.y); ctx.scale(pop * pulse, pop * pulse * 0.42);
+          [[r.r * 4.2, 'rgba(125, 211, 252, 0.28)'], [r.r * 2.4, 'rgba(134, 239, 172, 0.45)'], [r.r, 'rgba(253, 224, 71, 0.85)']].forEach(([rr, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0, 0, rr * sc, 0, Math.PI * 2); ctx.fill(); });
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = 3; [r.r, r.r * 2.4, r.r * 4.2].forEach((rr) => { ctx.beginPath(); ctx.arc(0, 0, rr * sc, 0, Math.PI * 2); ctx.stroke(); });
+          ctx.restore();
+          ctx.save(); ctx.font = `900 ${Math.round(18 * sc)}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(15, 23, 42, 0.55)'; ctx.fillText('🎯', r.x, r.y + 6 * sc); ctx.restore();
+        } });
+        if (f.disc) items.push({ y: f.disc.y + 0.5, f: () => {
+          const c = f.disc, sc = ySc(c.y);
+          ctx.save(); ctx.fillStyle = 'rgba(5, 46, 22, 0.22)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 2, 14 * sc, 4.5 * sc, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+          ctx.save(); ctx.translate(c.x, c.y - c.z); ctx.scale(sc * 1.3, sc * 1.3); ctx.rotate(Math.sin(t * 25) * 0.12 - 0.15); drawToy('frisbee'); ctx.restore();
+        } });
+      }
+      function fzDrawTop() {
+        const f = Y.fz; if (!f.drag) return;
+        // aiming: a dotted arc from your hand toward where the frisbee will land
+        const h = fzHand(), a = fzAim(f.drag.x1 - f.drag.x0, f.drag.y1 - f.drag.y0);
+        if (f.drag.y1 - f.drag.y0 > -12) return;
+        ctx.save(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 4; ctx.setLineDash([2, 12]); ctx.lineCap = 'round';
+        ctx.beginPath(); for (let k = 0; k <= 20; k++) { const p = k / 20; const x = h.x + (a.x - h.x) * p, y = h.y + (a.y - h.y) * p - Math.sin(p * Math.PI) * 150 * 0.6; if (!k) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
+        ctx.setLineDash([]); ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(a.x, a.y, 16 * ySc(a.y), 6 * ySc(a.y), 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      $('fzAgain').addEventListener('click', () => { const i = Y.fz ? Y.fz.dog : Y.sel; endFrisbee(); Y.sel = i; startFrisbee(); });
+      $('fzDone').addEventListener('click', () => { endFrisbee(); yardUI(); });
 
       // ==================== NURSERY: breed two pups, the puppy arrives tomorrow ====================
       const BREED_COST = 150;
@@ -5317,13 +5476,9 @@
 
       // ---- buttons ----
       $('yardBtn').addEventListener('click', enterYard);
-      $('yardBack').addEventListener('click', leaveYard);
+      $('yardBack').addEventListener('click', () => { if (Y.fz) { endFrisbee(); yardUI(); return; } leaveYard(); });
       $('yardTreat').addEventListener('click', giveTreat);
-      $('yardThrow').addEventListener('click', () => {
-        const d = Y.dogs[Y.sel]; if (!d) return;
-        const far = d.x < (Y.xmin + Y.xmax) / 2 ? yRand(0.62, 0.9) : yRand(0.1, 0.38);
-        throwToy(Y.xmin + (Y.xmax - Y.xmin) * far, yRand(YG0, Y.ymax));
-      });
+      $('yardThrow').addEventListener('click', () => { if (!Y.fz) startFrisbee(); });
       $('yardDress').addEventListener('click', () => $('customizeBtn').click());
       $('yardPups').addEventListener('click', () => { pupsSel = Y.dogs.map((d) => d.id); renderPups(); $('pupsModal').classList.remove('hidden-ui'); });
       $('pupsClose').addEventListener('click', () => $('pupsModal').classList.add('hidden-ui'));
