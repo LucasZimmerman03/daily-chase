@@ -33,7 +33,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=b8a06ed7" />
+  <link rel="stylesheet" href="styles.css?v=aaf7ada7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -6321,7 +6321,26 @@
         info.textContent = `${L.mode === 'today' ? 'Today' : 'Yesterday'} · Daily Chase #${chaseOf(day)} · fastest time wins · +${window.dcMissPen || 30}s per missed question`;
         info.classList.remove('hidden-ui');
         const list = $('lbList'); list.textContent = '';
-        const rows = ranked(day).slice(0, 50);
+        const all = ranked(day), rows = all.slice(0, 50), ev = L.ev[day];
+        const mineRes = day === today() && window.dcTodayResult ? window.dcTodayResult() : null, onBoard = all.some((x) => x.id === L.uid);
+        if (ev && ev.players) {
+          const c = document.createElement('li'); c.className = 'list-none text-[11px] font-bold text-slate-300 text-center pb-1';
+          c.textContent = `👥 ${ev.players} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : 'yesterday'} · ${all.length} posted to the board` + (evLine(ev) ? ` · ${evLine(ev).replace('today', 'overall')}` : '');
+          list.appendChild(c);
+        }
+        // haven't posted today? show where you'd slot in
+        let ghostAt = -1;
+        if (mineRes && !onBoard && mineRes.day === day) ghostAt = all.filter((x) => score(x) < score(mineRes) || (score(x) === score(mineRes) && x.correct > mineRes.correct)).length;
+        const ghost = () => {
+          const li = document.createElement('li'); li.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-dashed border-emerald-400/60 bg-emerald-500/10';
+          const rk = document.createElement('span'); rk.className = 'w-7 font-black text-emerald-300 tabular-nums'; rk.textContent = String(ghostAt + 1);
+          const nm = document.createElement('span'); nm.className = 'flex-1 min-w-0'; nm.innerHTML = '<span class="block truncate font-bold">You</span><span class="block text-[10px] text-emerald-200/80">not on the board yet</span>';
+          const tm = document.createElement('span'); tm.className = 'font-black text-sky-300 tabular-nums'; tm.textContent = resText(mineRes);
+          const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn-pop px-2 py-1 rounded-lg text-[11px] font-black bg-emerald-400 text-slate-950'; pb.textContent = 'Post';
+          pb.addEventListener('click', () => $('postBtn').click());
+          li.append(rk, nm, tm, pb); return li;
+        };
+        if (!rows.length && ghostAt === 0) { list.appendChild(ghost()); return; }
         if (!rows.length) {
           const li = document.createElement('li'); li.className = 'text-slate-400 text-center py-8';
           li.textContent = (L.db || L.sb) ? (L.mode === 'today' ? 'No one has finished today’s chase yet. Be the first!' : 'No results from yesterday.') : 'The shared leaderboard isn’t available here.';
@@ -6334,8 +6353,10 @@
           rank.textContent = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
           const nm = document.createElement('span'); nm.className = 'flex-1 truncate font-bold'; nm.textContent = (r.name || 'Player') + (me ? ' (you)' : '');
           const tm = document.createElement('span'); tm.className = 'font-black text-sky-300 tabular-nums'; tm.textContent = resText(r);
+          if (i === ghostAt) list.appendChild(ghost());
           li.append(rank, nm, tm); list.appendChild(li);
         });
+        if (ghostAt >= rows.length) list.appendChild(ghost());
       }
 
       // ---------- private packs: small groups with their own daily board ----------
@@ -6547,7 +6568,7 @@
       setInterval(() => syncPush(false), 30000);
       document.addEventListener('visibilitychange', () => { if (document.hidden) syncPush(false); });
 
-      function open(mode) { L.mode = mode || 'today'; $('lbModal').classList.remove('hidden-ui'); render(); renderAcct(); if (L.sb) sbLoad(); }
+      function open(mode) { L.mode = mode || 'today'; $('lbModal').classList.remove('hidden-ui'); render(); renderAcct(); if (L.sb) { sbLoad(); Promise.all([everyone(today()), everyone(yday(today()))]).then(() => { if (!$('lbModal').classList.contains('hidden-ui')) render(); }); } }
       function close() { $('lbModal').classList.add('hidden-ui'); msg(''); }
       function banner(txt) {
         const b = $('recordBanner'); b.textContent = txt; b.classList.remove('hidden-ui');
@@ -6607,11 +6628,23 @@
         const pb = $('postBtn');
         if (res.fail) { L.pending = r; if (pb) { pb.textContent = '🔁 Try posting again'; pb.classList.remove('hidden-ui'); } }
         else if (pb) { pb.classList.add('hidden-ui'); pb.textContent = '✉️ Post to leaderboard'; }
-        const sub = $('endCardSub');
-        if (sub) sub.textContent = `Daily Chase #${chaseOf(r.day)} · ${res.text} · Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`;
+        const sub = $('endCardSub'), ev = await everyone(r.day);
+        if (sub) sub.textContent = `Daily Chase #${chaseOf(r.day)} · ${res.text}${evLine(ev) ? ' · ' + evLine(ev) : ''} · Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`;
         if (res.top) { banner('👑 #1 TODAY!'); if (window.gameCelebrate) window.gameCelebrate(); }
         render(); renderTitleInfo();
       }
+      // rank among everyone who finished (guests too), from the server's checked runs
+      L.ev = {};
+      async function everyone(day) {
+        if (!L.sb) return null;
+        try {
+          const cr = (window.dcProofFor && window.dcProofFor(day)) || {};
+          const { data, error } = await L.sb.rpc('chase_everyone', { p_day: day, p_run: cr.run || null, p_token: cr.token || null });
+          if (error || !data) return L.ev[day] || null;
+          L.ev[day] = data; return data;
+        } catch (e) { return L.ev[day] || null; }
+      }
+      const evLine = (ev) => (ev && ev.rank && ev.players ? `You’re #${ev.rank} of ${ev.players} ${ev.players === 1 ? 'player' : 'players'} today` : '');
       // where a run would land on today's board (for players who haven't signed in yet)
       function provisional(r) {
         if (!r || r.day !== today()) return null;
@@ -6623,13 +6656,13 @@
           L.pending = r;
           const showPos = () => {
             if (L.pending !== r || verified()) return;
-            const pos = provisional(r), sub = $('endCardSub'), pb = $('postBtn');
-            if (sub) sub.textContent = pos && pos.n > 1
-              ? `You’d be #${pos.k} of ${pos.n} today! Sign in to lock in your spot and keep your pups · Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`
-              : `Daily Chase #${chaseOf(r.day)} · Sign in to put this on today’s board and keep your pups · Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`;
-            if (pb) { pb.textContent = pos && pos.n > 1 ? `🏆 Lock in #${pos.k}` : '✉️ Post to leaderboard'; pb.classList.remove('hidden-ui'); }
+            const pos = provisional(r), ev = L.ev[r.day], sub = $('endCardSub'), pb = $('postBtn'), nxt = `Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`;
+            if (sub) sub.textContent = ev && ev.rank && ev.players > 1 ? `${evLine(ev)}! Sign in to put it on the leaderboard and keep your pups · ${nxt}`
+              : pos && pos.n > 1 ? `You’d be #${pos.k} of ${pos.n} on today’s board! Sign in to lock in your spot and keep your pups · ${nxt}`
+              : `Daily Chase #${chaseOf(r.day)} · Sign in to put this on today’s board and keep your pups · ${nxt}`;
+            if (pb) { pb.textContent = pos && pos.n > 1 ? `🏆 Lock in #${pos.k} on the board` : '🏆 Put it on the board'; pb.classList.remove('hidden-ui'); }
           };
-          showPos(); sbLoad().then(showPos);
+          showPos(); sbLoad().then(showPos); everyone(r.day).then(showPos);
           return;
         }
         if (!L.name) { L.pending = r; open('today'); msg('Enter a name to post today’s result.'); return; }
