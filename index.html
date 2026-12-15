@@ -4830,7 +4830,7 @@
       const YG0 = 478, YG1 = 612, TREATS_PER_DAY = 5;
       const yRand = (a, b) => a + Math.random() * (b - a);
       const yPick = (a) => a[Math.floor(Math.random() * a.length)];
-      const ySc = (y) => Math.min(1.45, 0.8 + ((y - YG0) / (YG1 - YG0)) * 0.24);   // further down the lawn = closer to you
+      const ySc = (y) => Math.max(0.5, Math.min(1.45, 0.8 + ((y - YG0) / (YG1 - YG0)) * 0.24));   // further down the lawn = closer to you
       const toyOf = (id) => (outfit[id] && outfit[id].toy && ITEM[outfit[id].toy] ? outfit[id].toy : 'ball');
       const yBark = (id) => { const b = DOGS[id] && DOGS[id].base; if (b === 'teddy') sfx.barkTeddy(); else sfx.barkAnnie(); };
       const treatsLeft = () => { const t = load('dcTreats', null); return t && t.day === dayKey() ? Math.max(0, TREATS_PER_DAY - (t.n || 0)) : TREATS_PER_DAY; };
@@ -5209,7 +5209,7 @@
         if (len < 24 || dy > -12) { const d = Y.dogs[f.dog]; say(d, 'Swipe up! ⬆️', 1); return; }
         fzThrow(dx, dy);
       }
-      const fzAim = (dx, dy) => { const h = fzHand(), g = 2.3; return { x: h.x + dx * g, y: h.y + dy * g }; };
+      const fzAim = (dx, dy, clamp) => { const h = fzHand(), g = 2.3, x = h.x + dx * g, y = h.y + dy * g; return clamp ? { x: Math.max(Y.xmin - 60, Math.min(Y.xmax + 60, x)), y: Math.max(YG0 - 50, Math.min(Y.ymax, y)) } : { x, y }; };
       function fzThrow(dx, dy) {
         const f = Y.fz, h = fzHand(), t = fzAim(dx, dy), d = Y.dogs[f.dog];
         const out = t.x < Y.xmin - 30 || t.x > Y.xmax + 30 || t.y < YG0 - 40;
@@ -5287,7 +5287,7 @@
       function fzDrawTop() {
         const f = Y.fz; if (!f.drag) return;
         // aiming: a dotted arc from your hand toward where the frisbee will land
-        const h = fzHand(), a = fzAim(f.drag.x1 - f.drag.x0, f.drag.y1 - f.drag.y0);
+        const h = fzHand(), a = fzAim(f.drag.x1 - f.drag.x0, f.drag.y1 - f.drag.y0, true);
         if (f.drag.y1 - f.drag.y0 > -12) return;
         ctx.save(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 4; ctx.setLineDash([2, 12]); ctx.lineCap = 'round';
         ctx.beginPath(); for (let k = 0; k <= 20; k++) { const p = k / 20; const x = h.x + (a.x - h.x) * p, y = h.y + (a.y - h.y) * p - Math.sin(p * Math.PI) * 150 * 0.6; if (!k) ctx.moveTo(x, y); else ctx.lineTo(x, y); } ctx.stroke();
@@ -6400,6 +6400,15 @@
       }
 
       function frame(now) {
+        try { frameBody(now); }
+        catch (e) {
+          console.error(e);
+          try { if (ctx.reset) ctx.reset(); else for (let k = 0; k < 40; k++) ctx.restore(); } catch (e2) {}
+          lastTime = now;
+        }
+        requestAnimationFrame(frame);
+      }
+      function frameBody(now) {
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
 
@@ -6440,8 +6449,6 @@
         }
         if (!view.fit) cinemaFX();
         ctx.restore();
-
-        requestAnimationFrame(frame);
       }
 
       syncSettingsUI();
