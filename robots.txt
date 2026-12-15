@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://playdailychase.com/sitemap.xml

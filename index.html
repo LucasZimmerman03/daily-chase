@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Daily Chase</title>
-  <meta name="description" content="Daily trivia with dogs: answer 10 questions fast to help the pups catch Cotton the bunny. New questions every day." />
+  <title>Daily Chase · A Daily Trivia Game with Dogs</title>
+  <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
+  <link rel="canonical" href="https://playdailychase.com/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="application-name" content="Daily Chase" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://playdailychase.com/#website","name":"Daily Chase","alternateName":["playdailychase","Daily Chase trivia"],"url":"https://playdailychase.com/"},{"@type":"VideoGame","name":"Daily Chase","url":"https://playdailychase.com/","description":"A free daily trivia game. Answer 10 questions fast to help Teddy and Annie catch Cotton the bunny, compare your time on the daily leaderboard, and collect and breed dogs.","genre":["Trivia","Puzzle","Casual"],"gamePlatform":["Web browser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Any","image":"https://playdailychase.com/og.jpg","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Daily Chase","url":"https://playdailychase.com/","logo":"https://playdailychase.com/icons/icon-512.png"}}]}</script>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Daily Chase" />
@@ -28,7 +32,7 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
-  <meta name="claude:search" content="Daily Chase is a backyard chase game with a numbered daily run, bones to earn and treat crates full of dog hats and bunny outfits, like tag with a pack of dogs you can customize, chasing a rabbit named Cotton. Dodge hurdles, jump, sprint and pounce to catch Cotton as fast as you can. Sunny, rainy, windy and snowy days change the obstacles, with relaxing music and barking dogs. Grab golden carrots, chain streaks for zoomies, spot silly sky gags like a caped super pup, a UFO and a dog-flown banner plane, race a ghost of your best run and earn badges that unlock new dogs. A daily trivia game: 10 questions a day, answer fast so the dogs can catch the bunny. Has Normal, Hard and Pro modes and a shared leaderboard of the fastest catch times." />
+  <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
   <link rel="stylesheet" href="styles.css?v=77f2bb50" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -6767,6 +6771,14 @@
       setInterval(renderTitleInfo, 60000);
     })();
   </script>
+  <noscript>
+    <div style="max-width:640px;margin:24px auto;padding:16px;font-family:sans-serif;color:#0f172a;background:#fff;border-radius:16px">
+      <h1>Daily Chase · A Daily Trivia Game with Dogs</h1>
+      <p>Daily Chase is a free daily trivia game. Every day there are 10 new multiple-choice questions. Answer fast to help Teddy and Annie catch Cotton the bunny: a wrong answer halves your time left, and a missed question adds 30 seconds to your final time.</p>
+      <p>Share your result, compare times on the daily leaderboard, race friends in private packs, open treat crates for dog outfits, and breed 30 dog breeds in the Backyard.</p>
+      <p>Please turn on JavaScript to play.</p>
+    </div>
+  </noscript>
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
