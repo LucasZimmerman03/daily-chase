@@ -596,15 +596,15 @@
           <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">The chase</div>
             <div>⏱️ <b>20 seconds</b> per question.</div>
-            <div>✅ <b>Right answer:</b> the pups close in. Watch the 🐶 ─── 🐰 meter.</div>
+            <div>✅ <b>Right answer:</b> the pups close in, and faster answers close in more. Watch the 🐶 ─── 🐰 meter.</div>
             <div>⚡ <b>Under 5 seconds:</b> lightning fast!</div>
             <div>❌ <b>Wrong answer:</b> the pups trip, your time left is cut in half, and you wait a moment before trying again.</div>
-            <div>🐰💨 <b>Time runs out:</b> Cotton slips away on that question.</div>
-            <div>🏆 <b>Get all 10 to catch her.</b></div>
+            <div>🐰💨 <b>Time runs out:</b> Cotton pulls further ahead.</div>
+            <div>🏆 <b>Close the gap by the last question to catch her.</b> All 10 right always catches. Miss one or two and you can still catch her with quick answers.</div>
           </div>
           <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Scoring</div>
-            <div><b>Final time = your time + 30s for every question Cotton got away on.</b> Lowest final time tops the board.</div>
+            <div><b>Final time = your time + 30s for every question Cotton got away on.</b> Everyone who caught Cotton ranks first, fastest final time on top.</div>
             <div>🎲 Each day has a <b>trick</b> (like an icy yard or a hedge shortcut) that bends the rules a little. Check the blue pill on the home screen.</div>
             <div>📅 <b>One official run a day</b>, the same 10 questions for everyone. A new chase drops at <b>midnight Eastern</b>. After your run you can Practice as much as you like (practice doesn't count).</div>
           </div>
@@ -2567,8 +2567,8 @@
 
       // ==================== BADGES (unlock extra dogs) ====================
       const BADGES = [
-        { id: 'first', name: 'First Catch', desc: 'Catch Cotton (10/10) in a Daily Chase', dog: 'biscuit' },
-        { id: 'perfect', name: 'Perfect Pack', desc: 'Catch Cotton without a single wrong answer', dog: 'maple' },
+        { id: 'first', name: 'First Catch', desc: 'Catch Cotton in a Daily Chase', dog: 'biscuit' },
+        { id: 'perfect', name: 'Perfect Pack', desc: 'Catch Cotton 10/10 without a single wrong answer', dog: 'maple' },
         { id: 'speedy', name: 'Speed Demon', desc: 'Catch Cotton in under 60 seconds', dog: 'snowball' },
         { id: 'zoomies', name: 'Zoomies', desc: '6 lightning-fast answers in a row', dog: 'pepper' },
         { id: 'streak3', name: 'On a Roll', desc: 'Play the Daily Chase 3 days in a row' },
@@ -5875,6 +5875,19 @@
       };
       const dcScore = window.dcScore = (r) => Math.round((Number(r.time) + MISS_PEN * Math.max(0, 10 - r.correct)) * 10) / 10;
       window.dcMissPen = MISS_PEN;
+      // ---- catching Cotton: she starts 100 ft ahead. Every right answer closes 10 ft, plus up to 6 more for speed
+      // (full bonus at 2s or faster, none at 12s+). A missed question lets her pull 4 ft further away.
+      // Catch her if the gap is closed after question 10. So: all 10 right always catches; one miss is easy to make up,
+      // two misses need quick answers, three is nearly impossible. The server uses the exact same formula.
+      const CH = { start: 100, base: 10, speed: 6, fastAt: 2, slowAt: 12, miss: 4 };
+      const chaseClose = (split) => CH.base + CH.speed * Math.min(1, Math.max(0, (CH.slowAt - (Number(split) || 0)) / (CH.slowAt - CH.fastAt)));
+      const chaseGap = window.dcGap = (grid, splits) => {
+        let g = CH.start; const gs = String(grid || '');
+        for (let i = 0; i < gs.length; i++) g += gs[i] === 'R' ? CH.miss : -chaseClose(splits && splits[i] != null ? splits[i] : 20);
+        return Math.round(g * 10) / 10;
+      };
+      const chaseCaught = window.dcCaught = (r) => (r && r.grid && Array.isArray(r.splits) && r.splits.length >= r.grid.length ? chaseGap(r.grid, r.splits) <= 0 : r ? (r.caught != null ? !!r.caught : r.correct === 10) : false);
+      window.dcChaseRule = CH;
       const QZ = { list: [], i: 0, left: QTIME, stun: 0, pause: 0, spent: 0, total: 0, results: [], wrongs: 0, wrongThis: 0, streak: 0, maxStreak: 0,
         gap: 100, gapVis: 100, anim: null, locked: true, mode: 'official', day: '', final: null, fresh: false, beat: 0 };
       window.dcChaseOf = (k) => dayIndex(k) - dayIndex(LAUNCH_DAY) + 1;
@@ -5988,7 +6001,7 @@
         if (!game.weatherActive) prepRunSeed(true);
         game.twist = null;
         Object.assign(QZ, { mode: official ? 'official' : 'practice', day, list: toList(data.questions, !official), i: 0, results: [], total: 0, wrongs: 0,
-          streak: 0, maxStreak: 0, gap: 100, gapVis: 100, anim: null, final: null, fresh: false, picks: [], bonus: 0, splits: [],
+          streak: 0, maxStreak: 0, gap: 100, gapRaw: 100, gapVis: 100, anim: null, final: null, fresh: false, picks: [], bonus: 0, splits: [],
           run: official ? { run: data.run, token: data.token } : null, waiting: false, serverResult: null, retryAt: 0 });
         QZ.trick = trickObj(data.trick); QZ.qtime = data.qtime || (QZ.trick && QZ.trick.qtime) || QTIME;
         if (!NET.info && official) NET.info = { day, title: data.title, sub: data.sub, trick: data.trick };
@@ -6026,24 +6039,34 @@
       // ---- chase meter: the 🐶 closes in on 🐰 with every right answer ----
       function renderMeter(bump) {
         const n = QZ.list.length || 10, got = QZ.results.filter((r) => r !== 'R').length, missed = QZ.results.filter((r) => r === 'R').length;
-        const p = got / n, dog = $('cmDog'), bun = $('cmBun');
+        const gap = QZ.results.length ? chaseGap(QZ.results.join(''), QZ.splits) : CH.start;
+        const p = Math.min(1, Math.max(0, 1 - gap / CH.start)), dog = $('cmDog'), bun = $('cmBun');
         const pos = (f) => `calc(18px + (100% - 36px) * ${f})`;
-        dog.style.left = pos(p * 0.93); bun.style.left = missed ? pos(0.97) : pos(1);
+        dog.style.left = pos(p * 0.93); bun.style.left = pos(1);
         $('cmFill').style.width = `calc(18px + (100% - 36px) * ${p * 0.93})`;
         const ticks = $('cmTicks');
         if (!ticks.childElementCount) for (let i = 1; i < n; i++) { const d = document.createElement('span'); d.className = 'absolute top-2 bottom-2 w-px bg-white/15'; d.style.left = pos(i / n * 0.93); ticks.appendChild(d); }
-        const left = n - QZ.results.length, need = n - got, lab = $('cmLabel');
-        if (need === 0) { lab.textContent = 'Caught! 🎉'; lab.className = 'text-emerald-300'; }
-        else if (missed === 0) { lab.textContent = need === 1 ? 'One more to catch Cotton!' : `${need} more right to catch Cotton`; lab.className = need <= 3 ? 'text-amber-300' : 'text-emerald-300'; }
-        else if (left === 0) { lab.textContent = `${got}/${n} right`; lab.className = 'text-rose-300'; }
-        else {   // Cotton got away, but there's still something to play for
-          const best = load('dcBestCorrect', -1), qs = `${left} question${left === 1 ? '' : 's'} left`;
+        const left = n - QZ.results.length, lab = $('cmLabel'), qs = `${left} question${left === 1 ? '' : 's'} left`;
+        const maxClose = CH.base + CH.speed, need = left ? gap / left : 0;   // average feet per answer still needed
+        let reach = true;
+        if (left === 0) { lab.textContent = gap <= 0 ? (got === n ? 'Perfect catch! 🎉' : 'Caught! 🎉') : `${got}/${n} right · Cotton got away`; lab.className = gap <= 0 ? 'text-emerald-300' : 'text-rose-300'; }
+        else if (gap <= 0) { lab.textContent = `🐾 Cotton's cornered! Don't let her slip · ${qs}`; lab.className = 'text-emerald-300'; }
+        else if (need <= CH.base) {
+          lab.textContent = missed ? `💨 Cotton's ahead · answer the rest to catch her` : (n - got === 1 ? 'One more to catch Cotton!' : `${n - got} more right to catch Cotton`);
+          lab.className = missed || n - got <= 3 ? 'text-amber-300' : 'text-emerald-300';
+        } else if (need <= maxClose) {
+          const sec = Math.floor(CH.slowAt - (CH.slowAt - CH.fastAt) * (need - CH.base) / CH.speed);
+          lab.textContent = sec >= 3 ? `⚡ Catch her: answer each in under ${sec}s · ${qs}` : `⚡ Lightning answers only! · ${qs}`;
+          lab.className = 'text-amber-300';
+        } else {   // out of reach now, but there's still something to play for
+          reach = false;
+          const best = load('dcBestCorrect', -1);
           if (best >= 0 && got > best) lab.textContent = `🔥 New best: ${got}/${n}! · ${qs}`;
           else if (best >= 0 && best < n && best + 1 <= got + left) { const k = best + 1 - got; lab.textContent = `🎯 Beat your best (${best}/${n}): ${k} more right`; }
           else lab.textContent = `💪 Finish strong · ${qs} · ${got}/${n} so far`;
           lab.className = 'text-amber-300';
         }
-        bun.textContent = missed ? '🐰💨' : '🐰';
+        bun.textContent = !reach || (left === 0 && gap > 0) ? '🐰💨' : '🐰';
         if (bump === 'hit') { dog.classList.remove('hop'); void dog.offsetWidth; dog.classList.add('hop'); }
         if (bump === 'miss') { bun.classList.remove('taunt'); void bun.offsetWidth; bun.classList.add('taunt'); }
       }
@@ -6094,7 +6117,7 @@
           QZ.results.push(mark); QZ.splits[QZ.i] = res ? res.split : Math.round(QZ.spent * 10) / 10;
           if (res && res.done) QZ.serverResult = res.result;
           QZ.streak = QZ.wrongThis ? 0 : QZ.streak + 1; QZ.maxStreak = Math.max(QZ.maxStreak, QZ.streak);
-          QZ.gap = Math.max(0, QZ.gap - 100 / QZ.list.length);
+          QZ.gapRaw = chaseGap(QZ.results.join(''), QZ.splits); QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw));
           QZ.anim = { type: fast ? 'lightning' : 'surge', t: 1.0 };
           QFX.lv += fast ? 560 : 400; QFX.tv -= fast ? 1.6 : 1.2; if (fast) QFX.jv = -430;
           burstGrass(175, LANE_Y[1], fast ? 9 : 6, puffColor()); burstGrass(285, LANE_Y[1], fast ? 9 : 6, puffColor());
@@ -6150,6 +6173,7 @@
         const q = QZ.list[QZ.i], btn = $('qOpts').children[q.ans];
         if (btn) btn.classList.add('q-reveal');
         QZ.results.push('R'); QZ.streak = 0; QZ.splits[QZ.i] = res ? res.split : Math.round(QZ.spent * 10) / 10;
+        QZ.gapRaw = chaseGap(QZ.results.join(''), QZ.splits); QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw));
         if (res && res.done) QZ.serverResult = res.result;
         QZ.anim = { type: 'escape', t: 1.6 };
         QFX.lv -= 160; QFX.tv += 0.8;
@@ -6160,11 +6184,12 @@
       function finishQuiz() {
         hide($('quizPanel')); hide($('quizHud'));
         const correct = QZ.results.filter((r) => r !== 'R').length;
-        const r = { day: QZ.day, correct, time: Math.round(QZ.total * 10) / 10, grid: QZ.results.join(''), caught: correct === QZ.list.length,
+        const r = { day: QZ.day, correct, time: Math.round(QZ.total * 10) / 10, grid: QZ.results.join(''), caught: false,
           wrongs: QZ.wrongs, maxStreak: QZ.maxStreak, weather: game.weather, bonus: QZ.bonus || 0, picks: QZ.picks || [], trick: QZ.trick ? QZ.trick.id : null, splits: QZ.splits || [] };
         const sr = QZ.mode === 'official' && QZ.serverResult;
         if (sr) Object.assign(r, { correct: sr.correct, time: Number(sr.time), grid: sr.grid, caught: !!sr.caught, splits: sr.splits || r.splits, bonus: Number(sr.bonus) || 0, verified: true });
         if (QZ.mode === 'official' && QZ.run) r.run = { run: QZ.run.run, token: QZ.run.token };
+        r.gap = chaseGap(r.grid, r.splits); r.caught = r.gap <= 0;
         QZ.final = r; game.elapsed = r.time; game.closestGap = QZ.gap;
         if (r.correct > load('dcBestCorrect', -1)) store('dcBestCorrect', r.correct);
         if (QZ.mode === 'official') { store(resultKey(QZ.day), r); QZ.fresh = true; track('finish'); }
@@ -6267,7 +6292,7 @@
       const SHARE = { G: '🟩', F: '⚡', Y: '🟨', R: '🟥' };
       function shareText(r) {
         const n = window.dcChaseOf(r.day);
-        const head = r.caught ? `🐾 Daily Chase #${n} · Cotton caught!\n10/10 in ${fmtT(r.time)}` : `🐰 Daily Chase #${n} · Cotton got away!\n${r.correct}/10 correct · ${fmtT(dcScore(r))} final time`;
+        const head = r.caught ? `🐾 Daily Chase #${n} · Cotton caught!\n${r.correct === 10 ? 'Perfect 10/10' : r.correct + '/10'} in ${fmtT(dcScore(r))}` : `🐰 Daily Chase #${n} · Cotton got away!\n${r.correct}/10 correct · ${fmtT(dcScore(r))} final time`;
         const grid = r.grid.split('').map((c) => SHARE[c] || '⬜').join('');
         const fast = (r.grid.match(/F/g) || []).length, tk = TRICKS[r.trick];
         const extras = [fast ? `${fast}/10 lightning-fast` : '', tk ? `${tk.icon} ${tk.name} day` : ''].filter(Boolean).join(' · ');
@@ -6371,7 +6396,7 @@
         setWallet(wallet + earned);
         $('endBones').textContent = `+${earned} 🦴`;
         let best = 0, cur = 0; for (const c of r.grid) { cur = c === 'F' ? cur + 1 : 0; best = Math.max(best, cur); }
-        const ok = { first: r.caught, perfect: r.caught && r.wrongs === 0, speedy: r.caught && r.time < 60, zoomies: best >= 6, streak3: streakN >= 3, streak7: streakN >= 7, streak30: streakN >= 30 };
+        const ok = { first: r.caught, perfect: r.caught && r.correct === 10 && r.wrongs === 0, speedy: r.caught && dcScore(r) < 60, zoomies: best >= 6, streak3: streakN >= 3, streak7: streakN >= 7, streak30: streakN >= 30 };
         if (r.caught) { try { const ws = new Set(JSON.parse(localStorage.getItem('catchWx')) || []); ws.add(r.weather); localStorage.setItem('catchWx', JSON.stringify([...ws])); ok.allwx = ws.size >= 4; } catch (e) {} }
         const got = []; BADGES.forEach((b) => { if (ok[b.id] && !hasBadge(b.id)) { badgeSet.add(b.id); got.push(b); } });
         if (got.length) { saveBadges(); setWallet(wallet + 20 * got.length); got.forEach((b) => toast(`🏅 ${b.name}! +20 🦴` + (b.dog ? ` · Unlocked ${DOGS[b.dog].name}` : ''))); }
@@ -6380,22 +6405,24 @@
         game.endCardShown = true;
         const r = QZ.final; if (!r) return;
         const n = window.dcChaseOf(r.day);
-        ui.endRankBadge.textContent = r.caught ? 'CAUGHT!' : 'ESCAPED';
+        ui.endRankBadge.textContent = r.caught ? (r.correct === 10 ? 'PERFECT CATCH' : 'CAUGHT!') : 'ESCAPED';
         ui.endRankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider ' + (r.caught ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-300' : 'bg-rose-500/25 border border-rose-400/50 text-rose-300');
-        ui.endCardTitle.textContent = r.caught ? `Caught Cotton in ${fmtT(r.time)}!` : `Cotton escaped · ${r.correct}/10 correct`;
+        ui.endCardTitle.textContent = r.caught ? `Caught Cotton in ${fmtT(dcScore(r))}!` : `Cotton escaped · ${r.correct}/10 correct`;
         { const miss = 10 - r.correct, eb = $('endBreak');
           const bon = r.bonus ? ` (incl. −${r.bonus}s ${(TRICKS[r.trick] || {}).icon || ''} bonus)` : '';
-          eb.textContent = r.caught ? `Perfect 10/10 · no penalties${bon}${r.wrongs ? '' : ' · not a single wrong tap!'}` : `Play time ${fmtT(r.time)}${bon} · +${fmtT(miss * MISS_PEN)} penalties (${miss} missed × ${MISS_PEN}s) = ${fmtT(dcScore(r))}`;
+          eb.textContent = r.caught && !miss ? `Perfect 10/10 · no penalties${bon}${r.wrongs ? '' : ' · not a single wrong tap!'}` : `Play time ${fmtT(r.time)}${bon} · +${fmtT(miss * MISS_PEN)} penalties (${miss} missed × ${MISS_PEN}s) = ${fmtT(dcScore(r))}`;
           // tell a near-miss exactly what would have flipped it (only when the rules back it up)
           const misses = r.grid.split('').map((c, i) => (c === 'R' ? i + 1 : 0)).filter(Boolean), notes = [];
-          if (!r.caught && misses.length === 1) notes.push(`So close! Answer Q${misses[0]} in time and you'd have caught Cotton.`);
-          else if (!r.caught && misses.length === 2) notes.push(`Just Q${misses[0]} and Q${misses[1]} kept Cotton free. Tomorrow's yours!`);
+          const gap = r.gap != null ? r.gap : chaseGap(r.grid, r.splits);
+          if (r.caught && misses.length) notes.push(`${misses.length === 1 ? 'A miss' : misses.length + ' misses'}, but your quick answers caught Cotton anyway! 💪`);
+          else if (!r.caught && misses.length && gap - (CH.miss + CH.base) <= 0) notes.push(`So close! Answer Q${misses[0]} in time and you'd have caught Cotton.`);
+          else if (!r.caught && misses.length <= 2) notes.push(`Cotton got away by ${Math.max(1, Math.round(gap))} ft. Faster answers close the gap quicker ⚡`);
           const vs = window.dcVsResult && window.dcVsResult(r); if (vs) notes.push(vs);
           const en = $('endNote'); en.textContent = notes.join(' '); en.classList.toggle('hidden-ui', !notes.length); }
         $('reviewBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' && !QZ.list.length);
         ui.endCardSub.textContent = (QZ.mode === 'practice' ? 'Practice run · not ranked' : `Daily Chase #${n}`) + ` · Next chase in ${window.dcNextIn()}`;
         ui.stat1Label.textContent = 'Correct'; ui.stat1Val.textContent = `${r.correct}/10`;
-        $('stat2Label').textContent = r.caught ? 'Time' : 'Final time'; ui.stat2Val.textContent = fmtT(r.caught ? r.time : dcScore(r));
+        $('stat2Label').textContent = r.caught && r.correct === 10 ? 'Time' : 'Final time'; ui.stat2Val.textContent = fmtT(dcScore(r));
         $('stat3Label').textContent = 'Best streak'; ui.stat3Val.textContent = `${r.maxStreak || 0} 🔥`;
         $('stat4Label').textContent = 'Your chase'; ui.stat4Val.textContent = r.grid.split('').map((c) => SHARE[c] || '⬜').join('');
         ui.stat4Val.style.fontSize = '10px'; ui.stat4Val.style.letterSpacing = '-1px';
@@ -6573,8 +6600,10 @@
       function msg(t) { const m = $('lbMsg'); if (!t) { m.classList.add('hidden-ui'); return; } m.textContent = t; m.classList.remove('hidden-ui'); }
       const tabCls = (on) => 'btn-pop px-3 py-1.5 rounded-xl text-xs font-bold ' + (on ? 'bg-rose-500 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
       const score = (r) => (window.dcScore ? window.dcScore(r) : Number(r.time) + 30 * (10 - r.correct));
-      const ranked = (day) => L.rows.filter((r) => r.day === day).sort((a, b) => (score(a) - score(b)) || (b.correct - a.correct) || (a.time - b.time));
-      const resText = (r) => (r.correct === 10 ? '🐶 ' + fmt(r.time) : `🐰 ${fmt(score(r))} · ${r.correct}/10`);
+      const caught = (r) => (window.dcCaught ? window.dcCaught(r) : r.correct === 10);
+      const byChase = (a, b) => (caught(b) - caught(a)) || (score(a) - score(b)) || (b.correct - a.correct) || (a.time - b.time);
+      const ranked = (day) => L.rows.filter((r) => r.day === day).sort(byChase);
+      const resText = (r) => (caught(r) ? `🐶 ${fmt(score(r))}${r.correct < 10 ? ` · ${r.correct}/10` : ''}` : `🐰 ${fmt(score(r))} · ${r.correct}/10`);
 
       function render() {
         document.querySelectorAll('#lbModes button').forEach((b) => { b.className = tabCls(b.dataset.lbmode === L.mode); });
@@ -6685,14 +6714,14 @@
         if (L.mode !== 'packs' || L.packSel !== p.id) return;
         if (d && d.pack) { Object.assign(p, d.pack); title.textContent = '🐾 ' + p.name; }
         rowsBox.textContent = '';
-        const rows = (d && d.rows) || [], played = rows.filter((r) => r.played).sort((a, b) => (score({ correct: a.correct, time: Number(a.time) }) - score({ correct: b.correct, time: Number(b.time) })) || (b.correct - a.correct)), rest = rows.filter((r) => !r.played);
+        const rows = (d && d.rows) || [], played = rows.filter((r) => r.played).map((r) => Object.assign(r, { time: Number(r.time) })).sort(byChase), rest = rows.filter((r) => !r.played);
         played.concat(rest).forEach((r, i) => {
           const li = E('div', 'flex items-center gap-2 px-2 py-1.5 rounded-xl ' + (r.me ? 'bg-emerald-500/25 border border-emerald-400/50' : 'bg-slate-800/80'));
           li.append(E('span', 'w-6 text-center font-black text-amber-300 tabular-nums', r.played ? (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)) : '·'));
           const pups = E('span', 'flex -space-x-3 shrink-0');
           ['lead', 'rear'].forEach((slot) => { const cv = E('canvas', 'w-10 h-10'); cv.width = 80; cv.height = 80; pups.append(cv); if (window.dcDrawLooks) window.dcDrawLooks(cv, r.looks || {}, slot); });
           li.append(pups, E('span', 'flex-1 truncate font-bold', String(r.name || 'Player') + (r.me ? ' (you)' : '')),
-            E('span', 'font-black tabular-nums ' + (r.played ? 'text-sky-300' : 'text-slate-500 text-xs'), r.played ? resText({ correct: r.correct, time: Number(r.time) }) : 'not yet'));
+            E('span', 'font-black tabular-nums ' + (r.played ? 'text-sky-300' : 'text-slate-500 text-xs'), r.played ? resText(r) : 'not yet'));
           rowsBox.append(li);
         });
         const foot = E('div', 'flex gap-2 pt-1');
@@ -6739,7 +6768,7 @@
         const mine = window.dcTodayResult && window.dcTodayResult();
         const vs = window.dcVs && window.dcVs();
         if (vs) pill(mine ? (window.dcVsResult(mine) || '') : `🎯 Beat ${vs.n}: ${vs.c}/10 · ${fmt(window.dcScore({ time: vs.t, correct: vs.c }))}`, 'bg-fuchsia-600/95 text-white');
-        if (mine) pill(`✅ ${mine.caught ? 'Caught in ' + fmt(mine.time) : mine.correct + '/10 · ' + fmt(score(mine))} · next in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`, 'bg-emerald-500/95 text-white');
+        if (mine) pill(`✅ ${caught(mine) ? 'Caught in ' + fmt(score(mine)) : mine.correct + '/10 · ' + fmt(score(mine))} · next in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`, 'bg-emerald-500/95 text-white');
         if (L.sb && !verified()) {
           pill(mine ? '✉️ Sign in to post today’s score' : '✉️ Sign in to save scores', 'bg-rose-500/95 text-white cursor-pointer');
           const s = el.lastChild; s.setAttribute('role', 'button'); s.addEventListener('click', () => openAuth());
@@ -6858,7 +6887,7 @@
           let { data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught,splits').in('day', [t, yday(t)]).limit(5000);
           if (error && /splits/.test(String(error.message))) ({ data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught').in('day', [t, yday(t)]).limit(5000));
           if (error) { msg('Couldn’t load the leaderboard. (' + [error.code, error.message].filter(Boolean).join(' ').slice(0, 140) + ')'); return; }
-          L.rows = (data || []).map((r) => ({ id: r.user_id, day: String(r.day).slice(0, 10), name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null }));
+          L.rows = (data || []).map((r) => ({ id: r.user_id, day: String(r.day).slice(0, 10), name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null, caught: r.caught }));
           render(); renderTitleInfo();
         } catch (e) {}
       }
@@ -6922,7 +6951,7 @@
       // where a run would land on today's board (for players who haven't signed in yet)
       function provisional(r) {
         if (!r || r.day !== today()) return null;
-        const rows = ranked(r.day).filter((x) => x.id !== L.uid), better = rows.filter((x) => score(x) < score(r) || (score(x) === score(r) && x.correct > r.correct)).length;
+        const rows = ranked(r.day).filter((x) => x.id !== L.uid), better = rows.filter((x) => byChase(x, r) < 0).length;
         return { k: better + 1, n: rows.length + 1 };
       }
       window.triviaPost = function (r) {
