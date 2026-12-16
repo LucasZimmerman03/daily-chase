@@ -85,6 +85,7 @@
     html.narrow #endCardOverlay .flex-col { gap: 0.5rem; }
     html.narrow #endCardTitle { font-size: 1.15rem; }
     html.narrow #endCardOverlay button { padding: 0.45rem 0.7rem !important; font-size: 0.78rem !important; border-radius: 0.8rem !important; }
+    #dogModal.dress-only .pack-only { display: none !important; }
     html.narrow #endCardOverlay #shareBtn { font-size: 0.95rem !important; padding: 0.5rem 1.1rem !important; }
     html.narrow #endCardOverlay .grid { margin-top: 0.5rem; padding-top: 0.5rem; gap: 0.35rem; }
     html.narrow #endCardOverlay .grid > div { padding: 0.25rem 0.4rem; }
@@ -542,7 +543,7 @@
         <div id="dexGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mb-3"></div>
         <div class="text-xs font-extrabold uppercase tracking-wider text-pink-300 mb-1.5">🎀 Outfits <span class="normal-case font-bold text-slate-400">· find more in 🎁 treat crates</span></div>
         <div id="outfitTabs" class="flex flex-wrap gap-1.5 mb-2">
-          <button data-ot="lead" type="button"></button><button data-ot="rear" type="button"></button><button data-ot="cotton" type="button"></button>
+          <button data-ot="lead" type="button"></button><button data-ot="rear" type="button"></button><button data-ot="cotton" type="button"></button><button data-ot="pup" type="button" class="hidden-ui"></button>
         </div>
         <div id="outfitSlots" class="mb-3"></div>
         <div class="flex gap-2 justify-end">
@@ -716,6 +717,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <button id="shareBtn" type="button" class="btn-pop px-6 py-2.5 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer">📤 Share</button>
             <button id="endCrateBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🎁 Open your free crate</button>
+            <button id="endYardBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🐾 Visit your pups</button>
             <button id="postBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-transparent hover:bg-rose-500/15 border border-rose-400/60 text-rose-200 cursor-pointer">✉️ Post to leaderboard</button>
             <button id="playAgainBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">
               🔁 Practice
@@ -3064,6 +3066,7 @@
           b.className = 'btn-pop px-4 py-2 rounded-2xl text-xs cursor-pointer ' + (free ? 'font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-md crate-ready' : 'font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15');
         }
         if (e) e.classList.toggle('hidden-ui', !free);
+        const y = $('endYardBtn'); if (y) { y.classList.toggle('hidden-ui', free); const nw = window.dcPupReady && window.dcPupReady(); y.textContent = nw ? '🍼 Meet your new pup' : '🐾 Visit your pups'; }
       }
       window.dcRefreshCrates = refreshCrateBtns;
       function renderCrate() {
@@ -3163,8 +3166,10 @@
           renderCrate();
         }, build * 1000);
       }
+      let otPup = null;
+      const otKey = (t) => (t === 'cotton' ? 'cotton' : t === 'pup' ? otPup : pack[t]);
       function equip(target, slot, id) {
-        const key = target === 'cotton' ? 'cotton' : pack[target];
+        const key = otKey(target);
         outfit[key] = Object.assign({}, outfit[key], { [slot]: id || null });
         saveOutfit();
       }
@@ -3185,13 +3190,14 @@
       let otTarget = 'lead';
       function renderOutfits() {
         document.querySelectorAll('#outfitTabs button').forEach((b) => {
+          if (b.dataset.ot === 'pup') { b.textContent = otPup && DOGS[otPup] ? `🎀 ${DOGS[otPup].name}` : ''; return; }
           const label = b.dataset.ot === 'cotton' ? '🐰 Cotton' : `${b.dataset.ot === 'lead' ? '🥇' : '🐾'} ${DOGS[pack[b.dataset.ot]].name}`;
           b.textContent = label;
           b.className = 'btn-pop px-3 py-1.5 rounded-xl text-xs font-bold ' + (b.dataset.ot === otTarget ? 'bg-pink-500 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
         });
         const box = $('outfitSlots'); box.textContent = '';
         const slots = otTarget === 'cotton' ? [['fur', 'Fur'], ['cacc', 'Accessory']] : [['hat', 'Hat'], ['neck', 'Collar'], ['toy', 'Toy'], ['trail', 'Trail']];
-        const key = otTarget === 'cotton' ? 'cotton' : pack[otTarget];
+        const key = otKey(otTarget);
         slots.forEach(([slot, label]) => {
           const row = document.createElement('div'); row.className = 'mb-2';
           const h = document.createElement('div'); h.className = 'text-[11px] font-bold text-slate-400 mb-1';
@@ -3698,9 +3704,19 @@
         pack[slot] = id; savePack(); renderOutfits();
       });
       $('dogSwap').addEventListener('click', () => { pack = { lead: pack.rear, rear: pack.lead }; savePack(); renderOutfits(); });
-      $('customizeBtn').addEventListener('click', () => { buildDogMenu(); renderOutfits(); markDogMenu(); dogModal.classList.remove('hidden-ui'); });
+      $('customizeBtn').addEventListener('click', () => { dressOff(); if (otTarget === 'pup') otTarget = 'lead'; buildDogMenu(); renderOutfits(); markDogMenu(); dogModal.classList.remove('hidden-ui'); });
+      // from the Backyard: skip the pack picker and breed list, go straight to this pup's outfits
+      { const inner = dogModal.firstElementChild, keep = (c) => c.querySelector('h2') || c.id === 'outfitSlots' || c.contains($('dogDone')) || /🎀 Outfits/.test(c.textContent);
+        [...inner.children].forEach((c) => { if (!keep(c)) c.classList.add('pack-only'); }); $('dogSwap').classList.add('pack-only'); $('outfitTabs').classList.add('pack-only'); }
+      const dogH2 = dogModal.querySelector('h2'), dogH2Txt = dogH2.textContent;
+      function dressOff() { dogModal.classList.remove('dress-only'); dogH2.textContent = dogH2Txt; }
+      window.dcDressPup = (id) => {
+        if (!DOGS[id]) return;
+        otPup = id; otTarget = 'pup'; dogModal.classList.add('dress-only'); dogH2.textContent = `🎀 Dress up ${DOGS[id].name}`;
+        renderOutfits(); dogModal.classList.remove('hidden-ui'); dogModal.firstElementChild.scrollTop = 0;
+      };
       $('dexJump').addEventListener('click', (e) => { e.preventDefault(); $('dexGrid').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-      const closeDogs = () => dogModal.classList.add('hidden-ui');
+      const closeDogs = () => { dogModal.classList.add('hidden-ui'); if (otTarget === 'pup') { otTarget = 'lead'; dressOff(); } };
       $('dogClose').addEventListener('click', closeDogs); $('dogDone').addEventListener('click', closeDogs);
 
 
@@ -5195,12 +5211,14 @@
       function fzHudText() {
         const f = Y.fz; if (!f) return;
         $('yardTitle').textContent = `🥏 Frisbee · ${DOGS[Y.dogs[f.dog].id].name}`;
-        $('yardHint').textContent = `Throw ${Math.min(FZ_THROWS, f.thrown + 1)}/${FZ_THROWS} · ⭐ ${f.score}` + (f.streak >= 2 ? ` · 🔥 ${f.streak} in a row` : '') + '';
+        const goal = f.score < 10 ? 10 : f.score < 18 ? 18 : f.score < 26 ? 26 : 0;
+        $('yardHint').textContent = f.warm ? `Warm-up throw (doesn't count) · then 10 throws · 🎯 10 ⭐ earns 💕`
+          : `Throw ${Math.min(FZ_THROWS, f.thrown + 1)}/${FZ_THROWS} · ⭐ ${f.score}` + (goal ? `/${goal} for ${goal === 10 ? '💕' : goal === 18 ? '💕💕' : '💕💕💕'}` : ' 🏆') + (f.streak >= 2 ? ` · 🔥 ${f.streak} in a row` : '');
       }
       function startFrisbee() {
         const i = Y.sel, d = Y.dogs[i]; if (!d) return;
         if (Y.toy || Y.treat || busy(d)) { say(d, 'One sec! 🐾', 1); return; }
-        Y.fz = { dog: i, thrown: 0, score: 0, streak: 0, bestStreak: 0, phase: 'back', drag: null, disc: null, ring: null };
+        Y.fz = { dog: i, thrown: 0, score: 0, streak: 0, bestStreak: 0, phase: 'back', drag: null, disc: null, ring: null, warm: true, hint: '' };
         $('yardDock').style.visibility = 'hidden'; $('yardBack').textContent = '✕ Quit'; $('fzPanel').classList.remove('hidden-ui'); fzPanelIdle();
         Y.dogs.forEach((o, j) => { if (j === i) return; o.st = 'idle'; o.pose = 'sit'; o.timer = 99; const side = j % 2 ? Y.xmin + 20 : Y.xmax - 20; walkTo(o, side + yRand(-20, 20), YG0 + (Y.ymax - YG0) * yRand(0.2, 0.75), 160, 'walk'); });
         const sp = fzSpot(); walkTo(d, sp.x, sp.y, 260, 'fzBack'); d.pose = 'sit';
@@ -5218,7 +5236,7 @@
         const f = Y.fz; if (!f) return;
         if (f.thrown >= FZ_THROWS) { fzFinish(); return; }
         f.phase = 'power'; f.m0 = game.time; f.disc = null; if (!f.ring) fzRing(); fzHudText();
-        $('fzStep').textContent = f.thrown === 0 ? 'Tap anywhere to set 💪 POWER (aim for the white line)' : 'Tap to set 💪 POWER';
+        $('fzStep').textContent = (f.hint ? f.hint + ' · ' : '') + (f.warm ? 'Warm-up! Tap to set 💪 POWER (aim for the white line)' : f.thrown === 0 ? 'Now for real! Tap to set 💪 POWER' : 'Tap to set 💪 POWER');
       }
       // meters: power slides back and forth, the height needle swings; both speed up as your streak grows
       const fzSpeed = () => 1 + Math.min(1.1, (Y.fz ? Y.fz.streak : 0) * 0.13);
@@ -5257,9 +5275,9 @@
         const out = t.y < YG0 - 40;
         const tx = Math.max(Y.xmin - 60, Math.min(Y.xmax + 60, t.x)), ty = Math.max(YG0 - 50, Math.min(Y.ymax, t.y));
         const dist = Math.hypot(tx - h.x, ty - h.y), dur = 0.55 + dist / 1000 + (ang / 90) * 0.9;
-        f.disc = { sx: h.x, sy: h.y, tx, ty, x: h.x, y: h.y, z: 60, T: 0, dur, curve: 0, peak: Math.max(40, Math.min(300, dist * Math.tan(ang * Math.PI / 180) * 0.32 + 30)), out };
+        f.disc = { sx: h.x, sy: h.y, tx, ty, x: h.x, y: h.y, z: 60, T: 0, dur, curve: 0, peak: Math.max(40, Math.min(300, dist * Math.tan(ang * Math.PI / 180) * 0.32 + 30)), out, L, D, ang, pow };
         $('fzStep').textContent = `${Math.round(pow * 100)}% power · ${Math.round(ang)}°`;
-        f.phase = 'fly'; f.thrown++;
+        f.phase = 'fly'; if (!f.warm) f.thrown++;
         noiseHit(0, 0.35, 0.1, 'bandpass', 700, 2200, 0.8);
         const reach = Math.hypot(tx - d.x, ty - d.y);
         walkTo(d, tx - Math.sign(tx - d.x || 1) * 30 * ySc(ty), ty, Math.max(240, Math.min(560, reach / (dur * 0.8))), 'fzRun');
@@ -5283,7 +5301,14 @@
         if (!c.out && dist <= R) { pts = 3; label = 'PERFECT! +3'; col = '#fde047'; }
         else if (!c.out && dist <= R * 2.4) { pts = 2; label = 'Great! +2'; col = '#86efac'; }
         else if (!c.out && dist <= R * 4.2) { pts = 1; label = 'Caught it! +1'; col = '#7dd3fc'; }
-        if (pts) {
+        // a tip for next time: was it short or long, and why?
+        { const r = c.L / c.D, off = c.ang - 45;
+          f.hint = pts >= 3 ? '' : c.out || r > 1.12 ? (off > 14 ? 'Too high, and a bit too far' : 'A little less power') : r < 0.88 ? (Math.abs(off) > 14 ? (off < 0 ? 'Too low: stop the needle in the green' : 'Too high: stop the needle in the green') : 'A little more power') : (Math.abs(off) > 10 ? (off < 0 ? 'Close! A bit more height' : 'Close! A bit less height') : 'So close!'); }
+        if (f.warm) {   // the warm-up throw never counts
+          f.warm = false; label = pts ? (pts >= 3 ? 'Warm-up: PERFECT!' : 'Warm-up: nice!') : 'Warm-up: miss'; col = pts ? col : '#cbd5e1';
+          if (pts) { d.x = c.tx - Math.sign(c.tx - d.x || 1) * 2; d.jump = -1; d.vj = -560; d.happyT = 1.2; yardHold[d.id] = 'frisbee'; sfx.boing(); } else { sfx.plop(); say(d, 'Practice! 🐾', 1.2); }
+          pts = 0;
+        } else if (pts) {
           f.streak++; f.bestStreak = Math.max(f.bestStreak, f.streak);
           const bonus = f.streak >= 3 && pts >= 2 ? 1 : 0; pts += bonus; if (bonus) label += ' 🔥+1';
           f.score += pts; yardHold[d.id] = 'frisbee';
@@ -5507,7 +5532,10 @@
           box.append(grid);
         }
         const ok = nurse.a && nurse.b, o = ok ? breedOdds(nurse.a, nurse.b) : breedOdds('teddy', 'annie');
-        box.append(el('p', 'text-[11px] text-slate-400 mt-3 text-center', `Odds: Common ${o.C}% · Rare ${o.R}% · Epic ${o.E}% · Legendary ${o.L}%. Rarer parents raise the odds, and so does love: every 💕 love level above 1 on a parent adds +1.5% Legendary (bond with your pups in the Backyard). Puppies often take after a parent, two breed pups can have a one-of-a-kind mix, and 1 in 25 is ✨ shiny. Already have that breed? You get bones instead: ${DUPE_BONES.C} / ${DUPE_BONES.R} / ${DUPE_BONES.E} / ${DUPE_BONES.L} 🦴 by rarity.`));
+        box.append(el('div', 'mt-3 text-center text-xs font-extrabold text-amber-200', `${BREED_COST} 🦴 · Puppy arrives at midnight ET · A breed you already have pays bones instead`));
+        { const det = document.createElement('details'); det.className = 'mt-1 text-[11px] text-slate-400 text-center';
+          const sm = document.createElement('summary'); sm.className = 'cursor-pointer font-bold text-slate-300 select-none'; sm.textContent = '🎲 See the odds';
+          det.append(sm, el('p', 'mt-1', `Odds: Common ${o.C}% · Rare ${o.R}% · Epic ${o.E}% · Legendary ${o.L}%. Rarer parents raise the odds, and so does love: every 💕 love level above 1 on a parent adds +1.5% Legendary (bond with your pups in the Backyard). Puppies often take after a parent, two breed pups can have a one-of-a-kind mix, and 1 in 25 is ✨ shiny. Already have that breed? You get bones instead: ${DUPE_BONES.C} / ${DUPE_BONES.R} / ${DUPE_BONES.E} / ${DUPE_BONES.L} 🦴 by rarity.`)); box.append(det); }
         const go = el('button', 'btn-pop w-full mt-2 px-3 py-2.5 rounded-2xl text-sm font-black ' + (ok && wallet >= BREED_COST ? 'bg-gradient-to-r from-pink-400 to-rose-400 text-slate-950 cursor-pointer' : 'bg-slate-700 text-slate-400 cursor-not-allowed'),
           !ok ? 'Pick two pups' : wallet >= BREED_COST ? `💞 Breed · ${BREED_COST} 🦴` : `Need ${BREED_COST} 🦴 (${BREED_COST - wallet} to go)`);
         go.type = 'button'; box.append(go);
@@ -5539,10 +5567,12 @@
 
       // ---- buttons ----
       $('yardBtn').addEventListener('click', enterYard);
+      $('endYardBtn').addEventListener('click', () => { hide($('quizHud')); hide($('quizPanel')); enterYard(); });
+      window.dcPupReady = () => { try { return !!pupReady(); } catch (e) { return false; } };
       $('yardBack').addEventListener('click', () => { if (Y.fz) { endFrisbee(); yardUI(); return; } leaveYard(); });
       $('yardTreat').addEventListener('click', giveTreat);
       $('yardThrow').addEventListener('click', () => { if (!Y.fz) startFrisbee(); });
-      $('yardDress').addEventListener('click', () => $('customizeBtn').click());
+      $('yardDress').addEventListener('click', () => { const d = Y.dogs[Y.sel]; if (d && window.dcDressPup) window.dcDressPup(d.id); else $('customizeBtn').click(); });
       $('yardPups').addEventListener('click', () => { pupsSel = Y.dogs.map((d) => d.id); renderPups(); $('pupsModal').classList.remove('hidden-ui'); });
       $('pupsClose').addEventListener('click', () => $('pupsModal').classList.add('hidden-ui'));
       $('pupsSave').addEventListener('click', () => {
@@ -6005,7 +6035,14 @@
         const left = n - QZ.results.length, need = n - got, lab = $('cmLabel');
         if (need === 0) { lab.textContent = 'Caught! 🎉'; lab.className = 'text-emerald-300'; }
         else if (missed === 0) { lab.textContent = need === 1 ? 'One more to catch Cotton!' : `${need} more right to catch Cotton`; lab.className = need <= 3 ? 'text-amber-300' : 'text-emerald-300'; }
-        else { lab.textContent = left > 0 ? `Cotton slipped away 💨 · ${got}/${n} so far` : `${got}/${n} right`; lab.className = 'text-rose-300'; }
+        else if (left === 0) { lab.textContent = `${got}/${n} right`; lab.className = 'text-rose-300'; }
+        else {   // Cotton got away, but there's still something to play for
+          const best = load('dcBestCorrect', -1), qs = `${left} question${left === 1 ? '' : 's'} left`;
+          if (best >= 0 && got > best) lab.textContent = `🔥 New best: ${got}/${n}! · ${qs}`;
+          else if (best >= 0 && best < n && best + 1 <= got + left) { const k = best + 1 - got; lab.textContent = `🎯 Beat your best (${best}/${n}): ${k} more right`; }
+          else lab.textContent = `💪 Finish strong · ${qs} · ${got}/${n} so far`;
+          lab.className = 'text-amber-300';
+        }
         bun.textContent = missed ? '🐰💨' : '🐰';
         if (bump === 'hit') { dog.classList.remove('hop'); void dog.offsetWidth; dog.classList.add('hop'); }
         if (bump === 'miss') { bun.classList.remove('taunt'); void bun.offsetWidth; bun.classList.add('taunt'); }
@@ -6129,6 +6166,7 @@
         if (sr) Object.assign(r, { correct: sr.correct, time: Number(sr.time), grid: sr.grid, caught: !!sr.caught, splits: sr.splits || r.splits, bonus: Number(sr.bonus) || 0, verified: true });
         if (QZ.mode === 'official' && QZ.run) r.run = { run: QZ.run.run, token: QZ.run.token };
         QZ.final = r; game.elapsed = r.time; game.closestGap = QZ.gap;
+        if (r.correct > load('dcBestCorrect', -1)) store('dcBestCorrect', r.correct);
         if (QZ.mode === 'official') { store(resultKey(QZ.day), r); QZ.fresh = true; track('finish'); }
         if (r.caught) triggerWinCutscene(); else triggerLoseCutscene();
       }
@@ -6548,7 +6586,7 @@
         const list = $('lbList'); list.textContent = '';
         const all = ranked(day), rows = all.slice(0, 100), ev = L.ev[day];
         const mineRes = day === today() && window.dcTodayResult ? window.dcTodayResult() : null, onBoard = all.some((x) => x.id === L.uid);
-        if (ev && ev.players) {
+        if (ev && ev.players && ev.players >= all.length) {
           const c = document.createElement('li'); c.className = 'list-none text-[11px] font-bold text-slate-300 text-center pb-1';
           c.textContent = `👥 ${ev.players} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : 'yesterday'} · ${all.length} posted to the board` + (evLine(ev) ? ` · ${evLine(ev).replace('today', 'overall')}` : '');
           list.appendChild(c);
