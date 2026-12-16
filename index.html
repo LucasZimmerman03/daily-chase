@@ -6474,7 +6474,7 @@
         } else if (ct > 1.1) {
           const a = cinEase((ct - 1.1) / 0.4);
           cinText('ESCAPED!', W / 2, 150 - 10 * (1 - a), 104, a, 1, '#fda4af');
-          if (ct > 1.5) cinText(game.quizRun && QZ.final ? `${QZ.final.correct}/10 answered` : `Closest: ${game.closestGap.toFixed(1)} ft`, W / 2 - 120, 226, 40, Math.min(1, (ct - 1.5) * 2), 1, '#e2e8f0');
+          if (ct > 1.5) cinText(game.quizRun && QZ.final ? `${QZ.final.correct}/10 correct` : `Closest: ${game.closestGap.toFixed(1)} ft`, W / 2 - 120, 226, 40, Math.min(1, (ct - 1.5) * 2), 1, '#e2e8f0');
         }
       }
 
