@@ -6891,7 +6891,7 @@
         else if (reach && left === 1) {
           // one question left: the requirement is exact, so say it
           const sec = Math.floor(CH.slowAt - (CH.slowAt - CH.fastAt) * Math.max(0, gap - CH.base) / CH.speed);
-          lab.textContent = slow <= 0 ? `🏁 One last push! Get it right to catch ${her}` : sec >= 3 ? `🏁 It all comes down to this: right in under ${sec}s` : '🏁 It all comes down to this: lightning fast!';
+          lab.textContent = slow <= 0 ? '🏁 One last push! Get it right!' : sec >= 3 ? `🏁 All down to this: right in under ${sec}s` : '🏁 All down to this: lightning fast!';
           lab.className = 'text-amber-300';
         } else if (reach && gap > CH.start) { lab.textContent = `💨 ${F("Cotton's getting away!", "The pups are getting away!")} · ${qs}`; lab.className = 'text-rose-300'; }
         else if (reach && slow <= 0) {   // any right answers from here will do it: describe how close, not a count
@@ -6906,6 +6906,7 @@
           else lab.textContent = `💪 Finish strong · ${qs} · ${got}/${n} so far`;
           lab.className = 'text-amber-300';
         }
+        if (document.documentElement.classList.contains('narrow') || innerWidth < 360) lab.textContent = lab.textContent.replace(/ · \d+ questions? left/, '');   // small phones: the top bar already shows Q x/10
         const quarry = window.dcF2('🐰', '🐶'); dog.textContent = window.dcF2(dog.textContent, '🐰');
         bun.textContent = !reach || (left === 0 && gap > 0) ? quarry + '💨' : quarry;
         if (bump === 'hit') { dog.classList.remove('hop'); void dog.offsetWidth; dog.classList.add('hop'); }
