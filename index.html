@@ -870,6 +870,7 @@
 
       const canvas = document.getElementById('gameCanvas');
       let ctx = canvas.getContext('2d');
+      const MAIN_CTX = ctx;
       const $ = (id) => document.getElementById(id);
       function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
       function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -1718,6 +1719,65 @@
         }
       }
 
+      // ---- a proper snowy lawn: soft drifts with blue shadows, glints, and paw/bunny tracks in the snow ----
+      const wrapX = (x, span) => (((x % span) + span) % span);
+      function pawPrint(x, y, s, ang, a) {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
+        ctx.fillStyle = `rgba(120, 144, 180, ${a})`;
+        ctx.beginPath(); ctx.ellipse(0, 2, 5.2, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+        [[-5.4, -4.2], [-1.9, -6.6], [1.9, -6.6], [5.4, -4.2]].forEach(([tx, ty]) => { ctx.beginPath(); ctx.ellipse(tx, ty, 1.7, 2.1, 0, 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.9})`;                    // the snow pushed up on the far side of each print
+        ctx.beginPath(); ctx.ellipse(0, 5.6, 5.4, 1.3, 0, 0, Math.PI); ctx.fill();
+        ctx.restore();
+      }
+      function bunnyPrint(x, y, s, a) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = `rgba(120, 144, 180, ${a})`;
+        [[0, -4, 2.4, 5.2], [4.2, 4, 2.2, 4.6], [-6, 9, 1.9, 2.1], [-6, 1, 1.9, 2.1]].forEach(([px, py, rx, ry]) => { ctx.beginPath(); ctx.ellipse(px * 2.2 - 6, py, ry, rx, 0, 0, Math.PI * 2); ctx.fill(); });
+        ctx.restore();
+      }
+      const PR = { list: [], last: {} };
+      function trackPrint(key, x, y, kind, s) {
+        if (ctx !== MAIN_CTX || !(game.weatherActive && game.weather === 'snow')) return;
+        const L = game.scrollLawn || 0, X = x + L, st = PR.last[key], step = kind === 'paw' ? 26 * s : 70 * s;
+        if (!st || Math.abs(X - st.x) > 300 || Math.abs(y - st.y) > 80) { PR.last[key] = { x: X, y, n: 0 }; return; }
+        if (Math.abs(X - st.x) < step) return;
+        const dir = X > st.x ? 1 : -1; st.n++; st.x = X; st.y = y;
+        if (kind === 'paw') { const side = st.n % 2 ? -1 : 1; PR.list.push({ X: X - dir * 14 * s, y: y + 3 + side * 5 * s, kind, dir, side, s: 1.25 * s, t: game.time }); }
+        else PR.list.push({ X: X - dir * 18 * s, y: y + 2, kind, dir, side: 0, s: 1.2 * s, t: game.time });
+        if (PR.list.length > 220) PR.list.splice(0, PR.list.length - 220);
+      }
+      function snowGround() {
+        const L = game.scrollLawn || 0, t = game.time || 0, top = 362;
+        const g = ctx.createLinearGradient(0, top, 0, H + 40);
+        g.addColorStop(0, 'rgba(250, 252, 255, 0.96)'); g.addColorStop(0.45, 'rgba(242, 246, 252, 0.95)'); g.addColorStop(1, 'rgba(222, 232, 246, 0.97)');
+        ctx.fillStyle = g; ctx.fillRect(-60, top, W + 120, H + 3000);
+        // rolling drifts: a white crest with a cool blue shadow under it, deeper rows scroll a touch faster
+        for (let row = 0; row < 6; row++) {
+          const y = 382 + row * 58, span = 360 + row * 70, rw = span * (0.34 + (row % 2) * 0.06);
+          for (let k = -1; k < W / span + 2; k++) {
+            const x = k * span - wrapX(L * (0.92 + row * 0.04) + row * 137, span) + span * 0.5;
+            ctx.fillStyle = 'rgba(168, 190, 222, 0.30)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 7, rw, 8 + row, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'; ctx.beginPath(); ctx.ellipse(x, y, rw * 0.96, 6 + row * 0.8, 0, Math.PI, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(x, y, rw * 0.96, 2.6, 0, 0, Math.PI); ctx.fill();
+          }
+        }
+        // footprints the pups and Cotton have left behind (they slide away with the lawn and slowly fill back in)
+        PR.list = PR.list.filter((q) => t - q.t < 7 && t >= q.t);
+        PR.list.forEach((q) => {
+          const x = q.X - L; if (x < -40 || x > W + 40) return;
+          const a = 0.5 * Math.min(1, (7 - (t - q.t)) / 3);
+          if (q.kind === 'paw') pawPrint(x, q.y, q.s, (q.dir > 0 ? Math.PI / 2 : -Math.PI / 2) + q.side * 0.1, a);
+          else bunnyPrint(x, q.y, q.s * q.dir, a);
+        });
+        // glints: tiny sparkles that twinkle in the light
+        for (let i = 0; i < 42; i++) {
+          const x = wrapX(i * 157 - L, W + 80) - 40, y = 372 + ((i * 71) % 300), a = Math.max(0, Math.sin(t * 2.2 + i * 1.9));
+          if (a < 0.35) continue;
+          ctx.fillStyle = `rgba(255, 255, 255, ${a})`; ctx.beginPath();
+          const r = 2.2 + (i % 3); ctx.moveTo(x, y - r * 2); ctx.lineTo(x + r * 0.45, y - r * 0.45); ctx.lineTo(x + r * 2, y); ctx.lineTo(x + r * 0.45, y + r * 0.45);
+          ctx.lineTo(x, y + r * 2); ctx.lineTo(x - r * 0.45, y + r * 0.45); ctx.lineTo(x - r * 2, y); ctx.lineTo(x - r * 0.45, y - r * 0.45); ctx.closePath(); ctx.fill();
+        }
+      }
       function weatherGround() {
         if (!game.weatherActive) return;
         const w = game.weather;
@@ -1731,11 +1791,7 @@
             for (let x = so - 60; x <= W + 90; x += 30) ctx.quadraticCurveTo(x - 15, 352 + ((Math.round((x - so) / 30) % 2) ? 3 : -1), x, 357);
             ctx.lineTo(W + 90, 368); ctx.closePath(); ctx.fill();
           }
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-          for (let i = 0; i < 36; i++) {
-            const x = (((i * 137 - game.scrollLawn) % (W + 80)) + W + 80) % (W + 80) - 40;
-            ctx.beginPath(); ctx.ellipse(x, 372 + ((i * 53) % 290), 10 + (i % 4) * 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-          }
+          snowGround();
         } else if (w === 'rain') {
           ctx.fillStyle = 'rgba(30, 41, 59, 0.45)'; ctx.fillRect(-60, -3000, W + 120, 3362);
           overcast('rgba(71, 85, 105, 0.97)', 'rgba(51, 65, 85, 0.97)');
@@ -3647,6 +3703,7 @@
 
       function drawDog(id, x, y, o) {
         const d = DOGS[id];
+        if (o && o.pose === 'run') trackPrint(id + (o.flipX || 1), x, y, 'paw', (o.scale || 1));
         if (d && d.base === 'kit') {
           curDog = id; curMap = null;
           const esc = ((o && o.scale) || 1) * (d.g.size || 1), et = (o && o.t) || 0, ejy = (o && o.jumpY) || 0;
@@ -4683,6 +4740,7 @@
        * groundY is the exact contact plane for Cotton's hind feet & shadow.
        */
       function drawCotton(x, groundY, opts = {}) {
+        if (opts.sprinting) trackPrint('cotton', x, groundY, 'bunny', opts.scale || 1);
         const prev = curMap, fur = outfit.cotton && outfit.cotton.fur;
         curMap = fur && FUR[fur] ? { set: COTTON_SET, t: FUR[fur] } : null;
         try { drawCottonBase(x, groundY, opts); } finally { curMap = prev; }
