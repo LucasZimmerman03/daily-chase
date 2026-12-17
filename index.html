@@ -5965,7 +5965,16 @@
       };
       // ---------- server connection: questions live in Supabase, one day at a time; Supabase checks every answer ----------
       const NET = { info: null };
-      const HARD_ERR = /no_chase|bad_run|finish_first|sign_in|already_posted|too_late|permission/;
+      const HARD_ERR = /no_chase|bad_run|finish_first|sign_in|already_posted|too_late|permission|already_played|not_first_run|not_yours/;
+      // one id per browser, sent when a run starts: only the first run started on a device each day can be posted by a guest who signs in
+      const deviceId = () => { try { let d = localStorage.getItem('dcDevice'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('dcDevice', d); } return d; } catch (e) { return null; } };
+      // start today's official run (falls back to the old call if the server hasn't been updated yet)
+      async function startRun() {
+        let d;
+        try { d = await rpc('chase_start', { p_device: deviceId() }, 1); }
+        catch (e) { if (HARD_ERR.test(String(e && e.message))) throw e; d = await rpc('chase_start', {}); }
+        saveRun(d.day, d.run, d.token); return d;
+      }
       async function rpc(name, args, tries = 3) {
         let last;
         for (let i = 0; i < tries; i++) {
@@ -6014,7 +6023,9 @@
       function chaseError(e) {
         const m = String((e && e.message) || e);
         goToTitle();
-        toast(/no_chase/.test(m) ? '🐰 No chase is ready for today yet. Check back soon!' : '📶 Couldn’t reach today’s chase. Check your connection and try again.');
+        toast(/no_chase/.test(m) ? '🐰 No chase is ready for today yet. Check back soon!'
+          : /already_played/.test(m) ? '✅ You’ve already played today’s chase on this account. A new one drops at midnight (Eastern)!'
+          : '📶 Couldn’t reach today’s chase. Check your connection and try again.');
       }
       function refreshStartBtn() {
         const b = $('startChaseBtn'); if (!b) return;
@@ -6023,7 +6034,7 @@
       function onStart() {
         const done = window.dcTodayResult();
         if (done) { showSavedResult(done); return; }
-        QZ.startP = rpc('chase_start', {}).then((d) => { saveRun(d.day, d.run, d.token); return d; });
+        QZ.startP = startRun();
         QZ.startP.catch(() => {});
         startIntroCutscene();
       }
@@ -6046,7 +6057,7 @@
         let data;
         QZ.loading = true;
         try {
-          if (official) data = await (QZ.startP || rpc('chase_start', {}).then((d) => { saveRun(d.day, d.run, d.token); return d; }));
+          if (official) data = await (QZ.startP || startRun());
           else {
             const day = (done && done.day) || (QZ.final && QZ.final.day) || dayKey(), cr = proofFor(day);
             data = await rpc('chase_reveal', { p_day: day, p_run: cr.run || null, p_token: cr.token || null });
@@ -7009,6 +7020,9 @@
               const m = String(error.message || '');
               if (/already_posted/.test(m) || String(error.code) === '23505') return { text: 'Today’s run is already on the board.' };
               if (/too_late/.test(m)) return { text: 'That chase is over, so it can’t be posted now.' };
+              if (/not_first_run/.test(m)) return { text: 'Only the first run played on this device today can go on the board. Sign in before you play tomorrow!' };
+              if (/already_played/.test(m)) return { text: 'Your account already played today’s chase, so this run can’t be posted.' };
+              if (/not_yours/.test(m)) return { text: 'That run belongs to another account.' };
               throw error;
             }
           } catch (e) {
