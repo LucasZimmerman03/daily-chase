@@ -6364,6 +6364,7 @@
         if (cover) oy = Math.min(-50 * s, Math.max(ch - 612 * s, oy));
         return { s, ox: aw / 2 - cx * s, oy };
       }
+      let cutOy = null;
       function quizCam() {
         if (sideways()) return sideCam($('quizPanel'), 250, 570, 515, 880);
         const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
@@ -6566,6 +6567,7 @@
         }
         const intro = m === 'intro_cutscene', ct = intro ? game.introTime : game.cutsceneTime;
         let bar = 58 * cinEase(ct / 0.6); if (intro) bar *= 1 - cinEase((ct - 3.4) / 0.45);
+        else if (ct > 1.9) bar *= 1 - cinEase((ct - 1.9) / 0.5);   // the movie bars slide away once the results card is up
         if (lose) { ctx.fillStyle = `rgba(30,41,59,${Math.min(0.28, ct * 0.35)})`; ctx.fillRect(0, 0, W, H); }
         ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
         if (intro) {
@@ -6643,6 +6645,18 @@
         let cam = game.mode === 'quiz' ? quizCam() : game.mode === 'yard' ? yardCam() : { s: view.s, ox: view.ox, oy: vy };
         if (view.fit && (game.mode === 'title' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) cam = portraitCam(cam);
         else if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && window.dcSideways && window.dcSideways()) cam = sideCam($('endCardOverlay'), 190, 560, game.mode === 'win_cutscene' ? 600 : 680, 760, true);
+        else if (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') {
+          // tablets / computers held wide: once the results card is up, lift the yard so the pups and Cotton sit just above it
+          const card = $('endCardOverlay'), k = canvas.width / Math.max(1, canvas.parentElement.clientWidth);
+          let want = cam.oy;
+          if (card && !card.classList.contains('hidden-ui')) {
+            const cardTop = (card.getBoundingClientRect().top - canvas.getBoundingClientRect().top) * k;
+            want = Math.min(cam.oy, cardTop - 8 * k - 490 * cam.s);
+          }
+          if (cutOy == null || game.cutsceneTime < 0.05) cutOy = cam.oy;
+          cutOy += (want - cutOy) * 0.12;
+          cam = { s: cam.s, ox: cam.ox, oy: cutOy };
+        }
         ctx.translate(cam.ox, cam.oy); ctx.scale(cam.s, cam.s);
         ctx.save(); cinemaCam();
         if (game.mode === 'title') renderTitle();
