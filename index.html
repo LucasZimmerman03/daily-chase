@@ -4271,7 +4271,7 @@
           ctx.save();
           ctx.translate(hx, hy);
           ctx.rotate(headRot + DFX.head);
-          if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); }      // new style: big cute head (outfits scale with it)
+          if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); } noteHead();      // new style: big cute head (outfits scale with it)
           dogNeck('teddy');
 
           const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0) + DFX.ear;
@@ -4571,7 +4571,7 @@
           ctx.save();
           ctx.translate(hx, hy);
           ctx.rotate(headRot + DFX.head);
-          if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); }
+          if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); } noteHead();
           dogNeck('annie');
 
           const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2 + 1) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0) + DFX.ear;
@@ -4820,7 +4820,7 @@
           ctx.save();
           ctx.translate(hx, hy);
           ctx.rotate(headRot + DFX.head);
-          if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); }
+          if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); } noteHead();
           dogNeck('ollie');
 
           const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2 + 1) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0) + DFX.ear;
@@ -6266,7 +6266,7 @@
           });
           // Gentle floating pink hearts above them
           if (!game.quietEnd && Math.random() < 0.14) {
-            addParticle(470 + Math.random() * 260, 360, (Math.random() - 0.5) * 35, -55 - Math.random() * 40, 6, '#f43f5e', 1.4, 'heart', -10);
+            addParticle(548 + Math.random() * 104, 330, (Math.random() - 0.5) * 35, -55 - Math.random() * 40, 6, '#f43f5e', 1.4, 'heart', -10);
           }
           if (ct >= 1.9 && !game.endCardShown) showEndCard(true);
         } else if (game.mode === 'lose_cutscene') {
@@ -6282,7 +6282,56 @@
       const mkJ = () => (calm() ? 0.5 : 1);
       function bubbleAt(x, y, text, bg, from, to) {                       // a speech bubble that fades in/out on the cutscene clock
         const ct = game.cutsceneTime; if (!text || ct < from || (to != null && ct >= to)) return;
-        ctx.save(); ctx.globalAlpha = Math.min(1, (ct - from) * 5, to != null ? (to - ct) * 5 : 1); drawSpeechBubble(x, y, text, bg, '#0f172a', 0); ctx.restore();
+        queueBubble(x, y, text, bg, '#0f172a', 0, Math.min(1, (ct - from) * 5, to != null ? (to - ct) * 5 : 1));
+      }
+      // ---- ending speech bubbles: drawn last, placed clear of faces, the headline, the card and the edges ----
+      const HEADS = { on: false, now: [], env: [] }, BQ = [], BST = {}, HL = { now: [], last: [] };
+      const BUBFIX = (() => { try { return new URLSearchParams(location.search).get('bubfix') !== '0'; } catch (e) { return true; } })();
+      function devBox(pts) { const m = ctx.getTransform(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        pts.forEach(([x, y]) => { const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f; x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y); });
+        return { x0, y0, x1, y1 }; }
+      function noteHead() { if (NOFX || !HEADS.on) return;                 // the face (eyes, snout, mouth) and, separately, ears/hat above it
+        HEADS.now.push(Object.assign(devBox([[-28, -30], [36, -30], [-28, 24], [36, 24]]), { w: 8 }), Object.assign(devBox([[-40, -68], [44, -68], [-40, -30], [44, -30]]), { w: 1 })); }
+      function queueBubble(x, y, text, bg = '#ffffff', fg = '#0f172a', tail = 0, alpha = 1) { if (text) BQ.push({ x, y, text, bg, fg, tail, alpha, m: ctx.getTransform() }); }   // keeps the speaker's transform
+      const ovl = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+      function cardBox() {
+        const el = ui.endCardOverlay; if (!el || el.classList.contains('hidden-ui')) return null;
+        const r = el.getBoundingClientRect(), c = canvas.getBoundingClientRect(), k = canvas.width / Math.max(1, c.width);
+        return { x0: (r.left - c.left) * k, y0: (r.top - c.top) * k, x1: (r.right - c.left) * k, y1: (r.bottom - c.top) * k };
+      }
+      function flushBubbles() {
+        const t = game.time, cur = HEADS.now; HEADS.env = HEADS.env.filter((h) => t - h.t < 1.4); cur.forEach((h) => HEADS.env.push(Object.assign({ t }, h))); HEADS.now = []; HEADS.on = false;
+        const card = cardBox(), cw = canvas.width, ch = canvas.height, cssK = canvas.getBoundingClientRect().width / Math.max(1, cw), placed = [], log = [];
+        ctx.save(); ctx.font = '800 17px Fredoka, Inter, sans-serif';
+        BQ.forEach((q) => {
+          ctx.setTransform(q.m);
+          const ink = Math.hypot(q.m.a, q.m.b) * cssK;                 // CSS px per bubble unit: never shrink text below ~12px on screen
+          const tw = ctx.measureText(q.text).width + 32;
+          const boxFor = (dx, dy, sc) => devBox([[q.x + dx - tw * sc / 2, q.y + dy - 40 * sc], [q.x + dx + tw * sc / 2, q.y + dy]]);   // the bubble body (the tail may touch)
+          const score = (dx, dy, sc) => { const B = boxFor(dx, dy, sc), A = Math.max(1, (B.x1 - B.x0) * (B.y1 - B.y0));
+            let p = 0; HEADS.env.forEach((h) => { p += h.w * ovl(B, h) / A; }); HL.last.forEach((h) => { p += 3 * ovl(B, h) / A; }); placed.forEach((h) => { p += 4 * ovl(B, h) / A; });
+            if (card) p += 12 * ovl(B, card) / A;
+            p += 40 * (Math.max(0, 6 - B.x0) + Math.max(0, B.x1 - cw + 6) + Math.max(0, 4 - B.y0) + Math.max(0, B.y1 - ch)) / Math.max(1, B.x1 - B.x0);
+            return p + (dy > 0 ? 0.006 : 0.0012) * Math.abs(dy) + 0.0010 * Math.abs(dx) + (sc < 1 ? 0.05 + (1 - sc) * 0.5 : 0); };
+          let st = BST[q.text];
+          if (BUBFIX) {
+            let best = null;
+            for (const sc of [1, 0.85, 0.75].filter((v) => v === 1 || 17 * v * ink >= 12)) for (const dy of [0, -28, -56, -84, -112, -140, -170, 24, 48]) for (const dx of [0, -70, 70, -140, 140, -210, 210, -280, 280, -350, 350]) {
+              const v = score(dx, dy, sc); if (!best || v < best.v) best = { dx, dy, sc, v };
+            }
+            if (!st) st = BST[q.text] = { dx: best.dx, dy: best.dy, sc: best.sc, tx: best.dx, ty: best.dy, ts: best.sc };
+            const now = score(st.tx, st.ty, st.ts);
+            if (best.v < now - 0.08) { st.tx = best.dx; st.ty = best.dy; st.ts = best.sc; }
+            const k = calm() ? 1 : 0.15;
+            st.dx += (st.tx - st.dx) * k; st.dy += (st.ty - st.dy) * k; st.sc += (st.ts - st.sc) * k;
+          } else st = { dx: 0, dy: 0, sc: 1 };
+          const B = boxFor(st.dx, st.dy, st.sc); placed.push(B);
+          log.push({ text: q.text, box: B, faces: cur.reduce((n, h) => n + (h.w > 1 && ovl(B, h) > 0 ? 1 : 0), 0), card: card ? ovl(B, card) > 0 : false, hl: HL.last.some((h) => ovl(B, h) > 0), off: B.x0 < 0 || B.x1 > cw || B.y0 < 0 });
+          ctx.save(); ctx.globalAlpha = q.alpha; ctx.translate(q.x + st.dx, q.y + st.dy); ctx.scale(st.sc, st.sc);
+          drawSpeechBubble(0, 0, q.text, q.bg, q.fg, (q.tail || 0) - Math.max(-3, Math.min(3, st.dx / st.sc / 55))); ctx.restore();   // the tail leans back toward the speaker
+        });
+        ctx.restore(); BQ.length = 0;
+        window.__bub = { log, heads: cur, hl: HL.last, card: !!card };
       }
       function sqAt(x, y, k, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(1 + k * 0.14, 1 - k * 0.2); ctx.translate(-x, -y); try { fn(); } finally { ctx.restore(); } }
       // excited hops: a run of them first, then little bursts now and then (so the results screen never gets busy)
@@ -6305,8 +6354,8 @@
             drawAnnie(340 + p * 105, g, { scale: 1.15, pose: 'run', jumpY: arc, eyes: 'happy', tailSpeed: 20, t, earX: 0.5 * Math.cos(Math.PI * p) });
             drawTeddy(860 - p * 105, g, { scale: 1.18, pose: 'run', jumpY: arc, eyes: 'happy', tailSpeed: 20, flipX: -1, t, earX: 0.5 * Math.cos(Math.PI * p) });
             drawCotton(600, g, { scale: 1.05, t, hop: Math.sin(p * Math.PI) * -22, mood: 'panic', earsBack: 1 });
-            if (window.dcFools) drawSpeechBubble(600, 340, 'TAG! Gotcha, pups! 🐰', '#fef08a', '#0f172a', 0);
-            else drawSpeechBubble(860 - p * 105, 325, dogLine(), '#fef08a', '#0f172a', 0);
+            if (window.dcFools) queueBubble(600, 340, 'TAG! Gotcha, pups! 🐰', '#fef08a', '#0f172a', 0);
+            else queueBubble(860 - p * 105, 325, dogLine(), '#fef08a', '#0f172a', 0);
             return;
           }
           drawAnnie(445, g, { scale: 1.18, pose: 'sit', eyes: 'happy', tailSpeed: 18, pawTap: true, t, idle: true });
@@ -6320,7 +6369,7 @@
           ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(38, -9); ctx.moveTo(24, 0); ctx.lineTo(40, 0); ctx.moveTo(24, 0); ctx.lineTo(38, 9); ctx.stroke();
           ctx.restore();
           drawCotton(585, g - 2, { scale: 1.05, t, hop: Math.abs(Math.sin(t * 7)) * -14, flipX: 1, idle: true });
-          if (window.dcFools) drawSpeechBubble(585, 350, 'April Fools! 🤡❤️', '#ffffff', '#0f172a', 0);
+          if (window.dcFools) queueBubble(585, 350, 'April Fools! 🤡❤️', '#ffffff', '#0f172a', 0);
           else { bubbleAt(755, 312, 'TAG! YOU’RE IT! ❤️', '#ffffff', 0.72, game.endLine ? 2.4 : null); bubbleAt(585, 372, game.endLine, '#fbcfe8', 2.4, null); }
         },
         pile(ct, t, g) {                                                   // a gentle, giggly dogpile
@@ -6421,8 +6470,8 @@
           const vaultP = Math.min(1, ct / 0.72), cx = 770 + vaultP * 145, cy = 480 + (276 - 480) * vaultP - Math.sin(vaultP * Math.PI) * 95;
           drawCotton(cx, cy, { scale: 1.12, t, flipX: -1, shades: ct > 0.75, carrot: ct > 0.95, noShadow: true, idle: ct > 1 });
           if (ct > 0.85) {
-            if (!game.quizRun) drawSpeechBubble(915, 210, 'Too slow! Better luck next time! 😎', '#fbcfe8', '#0f172a', 0);
-            else drawSpeechBubble(915, 222, window.dcF2(game.endLine || 'See you tomorrow! 😎', 'You got away this time, pups! 😎'), '#fbcfe8', '#0f172a', 0);
+            if (!game.quizRun) queueBubble(915, 210, 'Too slow! Better luck next time! 😎', '#fbcfe8', '#0f172a', 0);
+            else queueBubble(915, 222, window.dcF2(game.endLine || 'See you tomorrow! 😎', 'You got away this time, pups! 😎'), '#fbcfe8', '#0f172a', 0);
           }
         },
         hole(ct, t, g) {                                                   // down a rabbit hole, then a cheeky peek
@@ -6508,9 +6557,11 @@
         // Background confetti renders BEHIND characters in the upper sky!
         drawBackyard(t, game.scrollFar, game.scrollMid, game.scrollLawn, true);
 
+        HEADS.on = true; BQ.length = 0;
         (WIN_V[game.winV] || WIN_V.classic)(ct, t, 470);
 
         renderParticlesAndTexts();
+        flushBubbles();
       }
 
       function renderLoseCutscene() {
@@ -6518,9 +6569,11 @@
         const ct = game.cutsceneTime;
         drawBackyard(t, game.scrollFar, game.scrollMid, game.scrollLawn);
 
+        HEADS.on = true; BQ.length = 0;
         (LOSE_V[game.loseV] || LOSE_V.fence)(ct, t, game.loseV === 'fence' || !game.loseV ? 480 : 482);
 
         renderParticlesAndTexts();
+        flushBubbles();
       }
 
       function updateParticlesAndTexts(dt) {
@@ -7132,7 +7185,7 @@
       const REAR_DY = -10;                                                // the back pup runs a little further back in the yard
       function rearX() {
         const L = pupBounds(pack.lead), R = pupBounds(pack.rear);
-        return Math.max(130, Math.min(205, 305 - 0.95 * (L.back + R.front) - 6));
+        return Math.max(116, Math.min(205, 305 - (L.back + R.front) - 8));
       }
       const COT_X = (gap) => 448 + (gap / 100) * 412;                 // where Cotton is drawn for a given gap (a touch of breathing room when she's cornered)
       // late in the chase, with the catch genuinely within reach: build the tension (never when it isn't really close)
@@ -7615,7 +7668,8 @@
         const panel = ((qp && qp.offsetHeight) || 0) * k, hud = 46 * k;
         const avail = Math.max(70 * k, ch - panel - hud);
         const s = Math.max(cw / W, Math.min(cw / 820, avail / 300));
-        return { s, ox: Math.max(cw - W * s, -100 * s), oy: (ch - panel - 4 * k) - 560 * s };
+        const left = Math.min(100, AN.rx - pupBounds(pack.rear).back - 14);
+        return { s, ox: Math.max(cw - W * s, -left * s), oy: (ch - panel - 4 * k) - 560 * s };
       }
       // ---- results, rewards, sharing ----
       const SHARE = { G: '🟩', F: '⚡', Y: '🟨', R: '🟥' };
@@ -7853,6 +7907,8 @@
 
       const cinEase = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
       function cinText(txt, x, y, size, alpha, scale, fill) {
+        if (alpha > 0.05 && (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) { ctx.save(); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; const w = ctx.measureText(txt).width * (scale || 1) / 2 + 10, h = size * 0.46 * (scale || 1);
+          HL.now.push(devBox([[x - w, y - h], [x + w, y + h]])); ctx.restore(); }
         ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, alpha)); ctx.translate(x, y); ctx.scale(scale || 1, scale || 1);
         ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.16; ctx.strokeStyle = '#0f172a'; ctx.strokeText(txt, 0, 0);
@@ -7862,7 +7918,7 @@
         const m = game.mode; let z = 1, fx = W / 2, fy = H / 2;
         if (m === 'title') { const t = game.time; z = 1.06; fx += Math.sin(t * 0.3) * 45; fy += Math.cos(t * 0.22) * 14; }
         else if (m === 'intro_cutscene') { const p = Math.min(1, game.introTime / 3.85); z = 1 + 0.12 * p * p; fx += 70 * p; fy += 24 * p; }
-        else if (m === 'win_cutscene') { const p = cinEase(game.cutsceneTime / 3.2); z = 1.16 - 0.16 * p; fy += 20 * (1 - p); }
+        else if (m === 'win_cutscene') { const ct = game.cutsceneTime, inn = cinEase(ct / 0.35), p = cinEase(Math.max(0, ct - 0.35) / 2.85); z = 1 + 0.16 * inn - 0.16 * p; fy += 20 * (inn - p); }
         else if (m === 'lose_cutscene') { const p = Math.min(1, game.cutsceneTime / 3.5); if (!game.loseV || game.loseV === 'fence') { z = 1 + 0.14 * p; fx += 130 * p; fy -= 70 * p; } else { z = 1 + 0.05 * p; fx += 80 * p; fy += game.loseV === 'hedge' ? 35 * p : 60 * p; } }
         else return;
         const mx = W / 2 * (1 - 1 / z), my = H / 2 * (1 - 1 / z);
@@ -7870,6 +7926,7 @@
         ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-fx, -fy);
       }
       function cinemaFX() {
+        HL.last = HL.now; HL.now = [];
         const m = game.mode; if (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'yard') return;
         const t = game.time, lose = m === 'lose_cutscene';
         const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
@@ -7899,7 +7956,7 @@
           if (ct > 2.4 && ct < 3.4) cinText('…UNTIL COTTON SHOWS UP!', W / 2, H - 100, 34, Math.min(cinEase((ct - 2.4) / 0.4), 1 - cinEase((ct - 3.0) / 0.4)), 1, '#fda4af');
           if (ct > 3.45) { const p = (ct - 3.45) / 0.4; cinText('GO!', W / 2, H / 2, 150, 1 - p * 0.4, 1 + p * 0.6, '#4ade80'); ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 0.5 - p)})`; ctx.fillRect(0, 0, W, H); }
         } else if (!lose) {
-          if (ct < 0.35) { ctx.fillStyle = `rgba(255,255,255,${1 - ct / 0.35})`; ctx.fillRect(0, 0, W, H); }
+          if (ct < 0.35 && !calm()) { ctx.fillStyle = `rgba(255,250,225,${0.32 * (1 - ct / 0.35)})`; ctx.fillRect(0, 0, W, H); }
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(W / 2, H * 0.55); ctx.rotate(t * 0.25);
           for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillStyle = `rgba(253,224,71,${0.16 * Math.max(0, 1 - ct / 2.4)})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-40, -W); ctx.lineTo(40, -W); ctx.closePath(); ctx.fill(); }
           ctx.restore();
