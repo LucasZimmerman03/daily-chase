@@ -6878,18 +6878,26 @@
         const ticks = $('cmTicks');
         if (!ticks.childElementCount) for (let i = 1; i < n; i++) { const d = document.createElement('span'); d.className = 'absolute top-2 bottom-2 w-px bg-white/15'; d.style.left = pos(i / n * 0.93); ticks.appendChild(d); }
         const left = n - QZ.results.length, lab = $('cmLabel'), qs = `${left} question${left === 1 ? '' : 's'} left`;
-        const maxClose = CH.base + CH.speed, need = left ? gap / left : 0;   // average feet per answer still needed
-        let reach = true;
-        if (left === 0) { lab.textContent = gap <= 0 ? (got === n ? 'Perfect catch! 🎉' : 'Caught! 🎉') : `${got}/${n} right · ${window.dcF2('Cotton got away', 'the pups got away')}`; lab.className = gap <= 0 ? 'text-emerald-300' : 'text-rose-300'; }
-        else if (gap <= 0 && window.dcPreviewOn('comeback') && gap + left * CH.miss <= 0) { lab.textContent = `${window.dcF2('🐾 Cotton has nowhere to go. The catch is sealed!', '🐰 The pups have nowhere to go. The catch is sealed!')} · ${qs}`; lab.className = 'text-emerald-300'; }
-        else if (gap <= 0) { lab.textContent = `${window.dcF2("🐾 Cotton's cornered! Don't let her slip", "🐰 The pups are cornered! Don't let them slip")} · ${qs}`; lab.className = 'text-emerald-300'; }
-        else if (need <= CH.base) {
-          lab.textContent = missed ? window.dcF2(`💨 Cotton's ahead · answer the rest to catch her`, `💨 The pups are ahead · answer the rest to catch them`) : (n - got === 1 ? window.dcF2('One more to catch Cotton!', 'One more to catch the pups!') : `${n - got} more right to catch ${window.dcF2('Cotton', 'the pups')}`);
-          lab.className = missed || n - got <= 3 ? 'text-amber-300' : 'text-emerald-300';
-        } else if (need <= maxClose) {
-          const sec = Math.floor(CH.slowAt - (CH.slowAt - CH.fastAt) * (need - CH.base) / CH.speed);
-          lab.textContent = sec >= 3 ? `⚡ Catch ${window.dcF2('her', 'them')}: answer each in under ${sec}s · ${qs}` : `⚡ Lightning answers only! · ${qs}`;
+        // What can still happen, from the same formula the server uses:
+        //   best  = every remaining answer right and lightning-fast   (can she still be caught?)
+        //   slow  = every remaining answer right but slow             (does any right answer do?)
+        //   worst = every remaining question missed                  (can she still get away?)
+        const maxClose = CH.base + CH.speed, best = gap - maxClose * left, slow = gap - CH.base * left, worst = gap + CH.miss * left;
+        const F = (a, b) => window.dcF2(a, b), her = F('her', 'them');
+        let reach = best <= 0;
+        if (left === 0) { lab.textContent = gap <= 0 ? (got === n ? 'Perfect catch! 🎉' : 'Caught! 🎉') : `${got}/${n} right · ${F('Cotton got away', 'the pups got away')}`; lab.className = gap <= 0 ? 'text-emerald-300' : 'text-rose-300'; }
+        else if (worst <= 0) { lab.textContent = `${F("🐾 Cotton can't get away now!", "🐰 The pups can't get away now!")} · ${qs}`; lab.className = 'text-emerald-300'; }
+        else if (gap <= 0) { lab.textContent = `${F('🐾 Right on her tail! Don\'t let her slip away', '🐰 Right on their tails! Don\'t let them slip away')} · ${qs}`; lab.className = 'text-emerald-300'; }
+        else if (reach && left === 1) {
+          // one question left: the requirement is exact, so say it
+          const sec = Math.floor(CH.slowAt - (CH.slowAt - CH.fastAt) * Math.max(0, gap - CH.base) / CH.speed);
+          lab.textContent = slow <= 0 ? `🏁 One last push! Get it right to catch ${her}` : sec >= 3 ? `🏁 It all comes down to this: right in under ${sec}s` : '🏁 It all comes down to this: lightning fast!';
           lab.className = 'text-amber-300';
+        } else if (reach && gap > CH.start) { lab.textContent = `💨 ${F("Cotton's getting away!", "The pups are getting away!")} · ${qs}`; lab.className = 'text-rose-300'; }
+        else if (reach && slow <= 0) {   // any right answers from here will do it: describe how close, not a count
+          lab.textContent = (gap <= maxClose ? `😰 ${F("She's within reach!", "They're within reach!")}` : gap <= 40 ? `😬 ${F("Cotton's getting nervous!", "The pups are getting nervous!")}` : QZ.results.length ? `🐶 ${F("You're gaining on her!", "You're gaining on them!")}` : '🐶 The chase is on!') + ` · ${qs}`;
+          lab.className = gap <= 40 ? 'text-emerald-300' : 'text-sky-200';
+        } else if (reach) { lab.textContent = `⚡ Time to pick up the pace! · ${qs}`; lab.className = 'text-amber-300';
         } else {   // out of reach now, but there's still something to play for
           reach = false;
           const best = load('dcBestCorrect', -1);
@@ -6903,6 +6911,7 @@
         if (bump === 'hit') { dog.classList.remove('hop'); void dog.offsetWidth; dog.classList.add('hop'); }
         if (bump === 'miss') { bun.classList.remove('taunt'); void bun.offsetWidth; bun.classList.add('taunt'); }
       }
+      window.dcRenderMeter = renderMeter;
       function renderDots() {
         const el = $('qhDots'); el.textContent = '';
         for (let k = 0; k < QZ.list.length; k++) {
