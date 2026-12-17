@@ -1723,7 +1723,7 @@
       const wrapX = (x, span) => (((x % span) + span) % span);
       function pawPrint(x, y, s, ang, a) {
         ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s, s);
-        ctx.fillStyle = `rgba(120, 144, 180, ${a})`;
+        ctx.fillStyle = `rgba(150, 172, 205, ${a})`;
         ctx.beginPath(); ctx.ellipse(0, 2, 5.2, 4.2, 0, 0, Math.PI * 2); ctx.fill();
         [[-5.4, -4.2], [-1.9, -6.6], [1.9, -6.6], [5.4, -4.2]].forEach(([tx, ty]) => { ctx.beginPath(); ctx.ellipse(tx, ty, 1.7, 2.1, 0, 0, Math.PI * 2); ctx.fill(); });
         ctx.fillStyle = `rgba(255, 255, 255, ${a * 0.9})`;                    // the snow pushed up on the far side of each print
@@ -1731,7 +1731,7 @@
         ctx.restore();
       }
       function bunnyPrint(x, y, s, a) {
-        ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = `rgba(120, 144, 180, ${a})`;
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = `rgba(150, 172, 205, ${a})`;
         [[0, -4, 2.4, 5.2], [4.2, 4, 2.2, 4.6], [-6, 9, 1.9, 2.1], [-6, 1, 1.9, 2.1]].forEach(([px, py, rx, ry]) => { ctx.beginPath(); ctx.ellipse(px * 2.2 - 6, py, ry, rx, 0, 0, Math.PI * 2); ctx.fill(); });
         ctx.restore();
       }
@@ -1765,7 +1765,7 @@
         PR.list = PR.list.filter((q) => t - q.t < 7 && t >= q.t);
         PR.list.forEach((q) => {
           const x = q.X - L; if (x < -40 || x > W + 40) return;
-          const a = 0.5 * Math.min(1, (7 - (t - q.t)) / 3);
+          const a = 0.26 * Math.min(1, (7 - (t - q.t)) / 3);
           if (q.kind === 'paw') pawPrint(x, q.y, q.s, (q.dir > 0 ? Math.PI / 2 : -Math.PI / 2) + q.side * 0.1, a);
           else bunnyPrint(x, q.y, q.s * q.dir, a);
         });
