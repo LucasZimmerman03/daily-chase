@@ -1347,6 +1347,7 @@
 
       // ==================== PARTICLE & SPEECH HELPERS ====================
       function addParticle(x, y, vx, vy, r, color, life = 0.55, shape = 'circle', gravity = 280) {
+        if (entities.particles.length > 260) entities.particles.splice(0, entities.particles.length - 260);   // never let effects pile up
         entities.particles.push({ x, y, vx, vy, r, color, life, maxLife: life, shape, gravity, rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 8 });
       }
 
@@ -1358,6 +1359,66 @@
         for (let i = 0; i < count; i++) {
           addParticle(x + (Math.random() - 0.5) * 26, y, -80 + (Math.random() - 0.5) * 140, -60 - Math.random() * 90, 4 + Math.random() * 2.5, color, 0.45 + Math.random() * 0.25, 'tuft', 380);
         }
+      }
+
+
+      // ==================== ANIMATION CORE (cosmetic only: nothing here touches timers, scores or the chase maths) ====================
+      const MOTION_Q = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)'); } catch (e) { return null; } })();
+      const FORCE_CALM = (() => { try { return new URLSearchParams(location.search).get('motion') === 'reduce'; } catch (e) { return false; } })();
+      const calm = () => FORCE_CALM || !!(MOTION_Q && MOTION_Q.matches);   // reduced motion: smaller moves, no camera tricks
+      const DFX = { ear: 0, head: 0, paw: 0, ph: 0 };                       // per-draw nudges for the character being drawn (ears, head, front paw, blink timing)
+      const u32 = (s) => hashStr(String(s)) / 4294967296;
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const eIO = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+      const eOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+      const eBack = (x) => { x = clamp01(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const pickOne = (a) => a[Math.floor(Math.random() * a.length)];
+      // a smooth one-off "event" (0 most of the time, eases out to +/-1 and back) at irregular times: idle tics without any stored state
+      function pulse(t, key, every, len) {
+        const sd = u32(key), per = every * (0.8 + 0.4 * sd), x = t + sd * per * 3, n = Math.floor(x / per), u = x - n * per;
+        const r = u32(key + '#' + n), st = r * Math.max(0, per - len), v = u - st;
+        if (v < 0 || v > len) return 0;
+        const s = Math.sin(Math.PI * v / len);
+        return (u32(key + '$' + n) < 0.5 ? -1 : 1) * s * s;
+      }
+      // idle life for anyone standing around: head tilts, ear twitches, a paw shuffle now and then
+      function idleFX(key, t) {
+        const k = calm() ? 0.5 : 1;
+        return { head: pulse(t, key + 'tilt', 6.5, 1.5) * 0.17 * k, ear: pulse(t, key + 'ear', 3.1, 0.3) * 0.32, paw: Math.abs(pulse(t, key + 'paw', 8.5, 0.6)) * 1.1 };
+      }
+      // blinks at irregular times (sometimes a double blink), each character on its own clock
+      function blinkNow(t) {
+        const per = 3.6, x = t + DFX.ph * per, n = Math.floor(x / per), u = x - n * per, r = u32('blink' + n + '|' + Math.round(DFX.ph * 100));
+        const s = 0.3 + r * (per - 0.8);
+        return (u > s && u < s + 0.12) || (r > 0.78 && u > s + 0.24 && u < s + 0.35);
+      }
+      // ---- what the yard kicks up under running paws ----
+      const envKind = () => {
+        if (!game.weatherActive) return 'grass';
+        const w = game.weather;
+        return w === 'snow' ? 'snow' : w === 'hail' ? 'ice' : (w === 'rain' || w === 'storm') ? 'splash' : w === 'wind' ? 'leaf' : w === 'blossom' ? 'petal' : (w === 'heat' || w === 'sunny') ? 'dust' : 'grass';
+      };
+      const LEAF_C = ['#ea580c', '#f59e0b', '#b45309', '#dc2626', '#facc15'], PETAL_C = ['#fbcfe8', '#f9a8d4', '#fce7f3', '#f472b6'];
+      function envKick(x, y, dir, n, power, kind) {
+        if (calm()) n = Math.ceil(n * 0.4);
+        const k = kind || envKind(), pw = power || 1;
+        for (let i = 0; i < n; i++) {
+          const bx = x + rnd(-10, 10), by = y - rnd(0, 4), back = -dir * rnd(60, 170) * pw;
+          if (k === 'snow') addParticle(bx, by, back, -rnd(60, 150) * pw, rnd(2, 4.2), i % 3 ? '#ffffff' : '#e0f2fe', rnd(0.45, 0.7), 'circle', 430);
+          else if (k === 'ice') addParticle(bx, by, back, -rnd(50, 130) * pw, rnd(1.8, 3), i % 2 ? '#e0f2fe' : '#bae6fd', rnd(0.35, 0.55), 'shard', 520);
+          else if (k === 'splash') { addParticle(bx, by, back * 0.6, -rnd(110, 210) * pw, rnd(1.5, 2.4), i % 2 ? '#bfdbfe' : '#93c5fd', rnd(0.3, 0.5), 'circle', 760); if (i === 0) addParticle(bx, y + 2, 0, 0, 3, 'rgba(191, 219, 254, 0.9)', 0.45, 'ring', 0); }
+          else if (k === 'leaf') addParticle(bx, by - 4, back * 0.7, -rnd(70, 150) * pw, rnd(4, 6), pickOne(LEAF_C), rnd(0.8, 1.2), 'leaf', 170);
+          else if (k === 'hedge') addParticle(bx, by - 4, back * 0.7, -rnd(70, 170) * pw, rnd(4, 6), pickOne(['#16a34a', '#22c55e', '#15803d', '#4ade80']), rnd(0.8, 1.2), 'leaf', 200);
+          else if (k === 'petal') addParticle(bx, by - 4, back * 0.6, -rnd(60, 130) * pw, rnd(3, 4.5), pickOne(PETAL_C), rnd(0.8, 1.2), 'petal', 110);
+          else if (k === 'dust' && i % 2 === 0) addParticle(bx, by - 3, back * 0.35, -rnd(15, 45), rnd(5, 8), game.weather === 'heat' ? 'rgba(214, 180, 120, 0.5)' : 'rgba(196, 178, 140, 0.42)', rnd(0.5, 0.8), 'dust', -20);
+          else addParticle(bx, by, back * 0.8, -rnd(60, 120) * pw, rnd(3.5, 5.5), i % 2 ? '#4ade80' : '#22c55e', rnd(0.4, 0.6), 'tuft', 380);
+        }
+      }
+      const coldDay = () => game.weatherActive && (game.weather === 'snow' || game.weather === 'hail');
+      function breath(x, y, dir) { addParticle(x, y, dir * rnd(20, 40), -rnd(8, 18), rnd(4, 6), 'rgba(255, 255, 255, 0.75)', 0.9, 'puff', -12); }
+      function sparkleBurst(x, y, n, colors, spd) {
+        for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + rnd(-0.2, 0.2), v = rnd(0.6, 1) * (spd || 220); addParticle(x, y, Math.cos(a) * v, Math.sin(a) * v - 60, rnd(3.5, 6), pickOne(colors), rnd(0.6, 0.95), 'star', 160); }
       }
 
       function drawSpeechBubble(x, y, text, bg = '#ffffff', fg = '#0f172a', tailDir = 0) {
@@ -1485,6 +1546,7 @@
         hide(ui.bottomDock);
         hide(ui.pounceBanner);
         show(ui.skipIntroBtn);
+        game.introLine = window.dcFools ? null : introLine();
       }
 
 
@@ -1510,6 +1572,11 @@
         hide(ui.bottomDock);
         hide(ui.pounceBanner);
         sfx.winFanfare(); sfx.yips();
+        { const R = game.quizRun ? QZ.final : null, perfectRun = !!(R && R.correct === 10 && !R.wrongs);
+          game.fxOnce = {}; game.elite = !!(R && /^F{10}$/.test(R.grid || ''));
+          game.winV = window.dcFools || !R ? 'classic' : perfectRun ? 'perfect' : pickVariant('win', ['classic', 'pile', 'surrender', 'oneCatch', 'synchro', 'lastDash']);
+          game.endLine = R && !window.dcFools ? endLine(R, game.winV) : null; game.dogLine = window.dcFools ? null : sayLine('dogWin');
+          if (game.winV === 'perfect') { const gold = ['#fde047', '#facc15', '#fef08a', '#ffffff', '#fbbf24']; entities.bgConfetti.forEach((c, i) => { c.color = gold[i % 5]; }); } }
       }
 
       function triggerLoseCutscene() {
@@ -1520,6 +1587,9 @@
         hide(ui.bottomDock);
         hide(ui.pounceBanner);
         sfx.loseTrombone(); setTimeout(() => sfx.whimper(true), 900); setTimeout(() => sfx.pant(), 2100);
+        { const R = game.quizRun ? QZ.final : null; game.fxOnce = {};
+          game.loseV = window.dcFools || !R ? 'fence' : pickVariant('lose', ['fence', 'hole', 'hedge', 'wave', 'skid', 'party']);
+          game.endLine = R && !window.dcFools ? endLine(R, game.loseV) : null; game.dogLine = window.dcFools ? null : sayLine('dogLose'); }
         burstGrass(460, 495, 12, '#86efac');
       }
 
@@ -3542,7 +3612,7 @@
       };
       function kitHead(g, o) {
         const { eyes, t, pose, stride } = o, sn = KIT_SNOUT[g.snout] || KIT_SNOUT.mid;
-        const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2 + 1) * 0.06) + (eyes === 'sad' || eyes === 'worried' ? -0.22 : 0) + (eyes === 'wow' ? 0.3 : 0);
+        const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2 + 1) * 0.06) + (eyes === 'sad' || eyes === 'worried' ? -0.22 : 0) + (eyes === 'wow' ? 0.3 : 0) + DFX.ear;
         FIT.kit = { hx: 2, hy: g.ears === 'prick' || g.ears === 'bat' ? -21 : -19, hs: 0.92, hr: -0.08, nx: -6, ny: 21, ns: 1.04, mx: sn.n[0] - 8, my: 14 };
         HQC.kit = { coat: g.c1, light: g.c2 || '#f8fafc', ink: KIT_OUT, nose: [sn.n[0], sn.n[1]], dots: kitShade(g.muz || g.c1, -0.25), tuft: [[-4, -24], [3, -27], [10, -24]] };
         dogNeck('kit');
@@ -3651,7 +3721,7 @@
         ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         ctx.translate(x, groundY + jumpY); ctx.scale(sc * flipX, sc);
         const legC = g.leg || g.c1, paw = g.paw || legC;
-        const head = (hx, hy, rot) => { ctx.save(); ctx.translate(hx, hy); ctx.rotate(rot); ctx.translate(-2, -4); ctx.scale(1.3 * (g.hs || 1), 1.3 * (g.hs || 1)); kitHead(g, { eyes, t, pose, stride }); ctx.restore(); };
+        const head = (hx, hy, rot) => { ctx.save(); ctx.translate(hx, hy); ctx.rotate(rot + DFX.head); ctx.translate(-2, -4); ctx.scale(1.3 * (g.hs || 1), 1.3 * (g.hs || 1)); kitHead(g, { eyes, t, pose, stride }); ctx.restore(); };
         const torso = (kind, path) => {
           ctx.fillStyle = g.c1; ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 2.6; path(); ctx.fill();
           ctx.save(); path(); ctx.clip(); kitPattern(g, kind); ctx.restore();
@@ -3680,7 +3750,7 @@
             ctx.bezierCurveTo(33, top + 12 + br, 35, -22, 22, -6); ctx.lineTo(-22 * L, -4); ctx.closePath();
           });
           kitLeg(11, sh + 1, 0.05, -0.05, legLen, legC, paw, th);
-          kitLeg(20, sh + 1, -0.04, 0.04, legLen, kitShade(legC, 0.04), paw, th + 1);
+          kitLeg(20, sh + 1, -0.04 - DFX.paw * 0.5, 0.04 + DFX.paw * 0.25, legLen, kitShade(legC, 0.04), paw, th + 1);
           head(18, top + br - 2, -0.05);
           ctx.restore(); return;
         }
@@ -3702,9 +3772,17 @@
         ctx.restore(); ctx.restore();
       }
 
+      // every pup goes through here, so ears, head tilts, blinks and idle life work for every breed, outfit and accessory
       function drawDog(id, x, y, o) {
+        o = o || {};
+        const idl = o.idle ? idleFX(String(id) + (o.flipX || 1), o.t || 0) : null;
+        DFX.ph = u32(id) * 9 + (o.flipX < 0 ? 2.3 : 0);
+        DFX.ear = (o.earX || 0) + (idl ? idl.ear : 0); DFX.head = (o.headX || 0) + (idl ? idl.head : 0); DFX.paw = (o.pawX || 0) + (idl ? idl.paw : 0);
+        try { drawDog0(id, x, y, o); } finally { DFX.ear = 0; DFX.head = 0; DFX.paw = 0; }
+      }
+      function drawDog0(id, x, y, o) {
         const d = DOGS[id];
-        if (o && o.pose === 'run') trackPrint(id + (o.flipX || 1), x, y, 'paw', (o.scale || 1));
+        if (o && o.pose === 'run' && !((o.jumpY || 0) < -6)) trackPrint(id + (o.flipX || 1), x, y, 'paw', (o.scale || 1));
         if (d && d.base === 'kit') {
           curDog = id; curMap = null;
           const esc = ((o && o.scale) || 1) * (d.g.size || 1), et = (o && o.t) || 0, ejy = (o && o.jumpY) || 0;
@@ -3933,9 +4011,23 @@
           ctx.fillStyle = '#f59e0b'; ctx.font = '900 16px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', 0, 0); ctx.restore();
         }
         else if (mood === 'worried') { ball(5.4); brow(-5, -8, 4, -12); ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.moveTo(ex - 18, ey - 21); ctx.quadraticCurveTo(ex - 23, ey - 13, ex - 18, ey - 9); ctx.quadraticCurveTo(ex - 13, ey - 13, ex - 18, ey - 21); ctx.fill(); }
+        else if (mood === 'smug') {
+          ctx.save(); ctx.beginPath(); ctx.rect(ex - 12, ey - 1.2, 24, 14); ctx.clip(); ball(6.6); ctx.restore();
+          ctx.strokeStyle = li; ctx.lineWidth = 2.9; ctx.beginPath(); ctx.moveTo(ex - 7.5, ey - 0.8); ctx.quadraticCurveTo(ex, ey - 2.6, ex + 7.5, ey - 2.4); ctx.stroke();
+          brow(-5, -10, 5, -13); blush();
+        }
+        else if (mood === 'panic') {
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(ex, ey, 7.2, 8.4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = li === '#fefefe' ? 'rgba(0, 0, 0, 0.55)' : li; ctx.lineWidth = 1.7; ctx.stroke();
+          ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(ex + 1.2, ey + 0.6, 2.7, 0, Math.PI * 2); ctx.fill();
+          brow(-6, -13.5, 4, -16);
+        }
+        else if (mood === 'focus') {
+          ball(6.3); ctx.strokeStyle = li; ctx.lineWidth = 2.7; ctx.beginPath(); ctx.moveTo(ex - 7, ey - 12); ctx.lineTo(ex + 6, ey - 7.5); ctx.stroke();
+        }
         else if (mood === 'closed') { ctx.strokeStyle = li; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.arc(ex, ey - 1, 5.5, 0.2, Math.PI - 0.2); ctx.stroke(); blush(); }
         else if (mood === 'tired') { ctx.fillStyle = ink; ctx.beginPath(); ctx.ellipse(ex, ey + 1, 5, 3, 0, 0, Math.PI); ctx.fill(); ctx.strokeStyle = li; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(ex - 6, ey); ctx.lineTo(ex + 6, ey + 1); ctx.stroke(); }
-        else { if (Math.sin(t * 1.3) > 0.985) { ctx.strokeStyle = li; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(ex - 5, ey); ctx.lineTo(ex + 5, ey); ctx.stroke(); } else ball(7); blush(); }
+        else { if (blinkNow(t)) { ctx.strokeStyle = li; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(ex - 5, ey); ctx.lineTo(ex + 5, ey); ctx.stroke(); } else ball(7); blush(); }
         ctx.restore();
       }
 
@@ -3974,11 +4066,11 @@
         const drawTeddyHead = (hx, hy, headRot) => {
           ctx.save();
           ctx.translate(hx, hy);
-          ctx.rotate(headRot);
+          ctx.rotate(headRot + DFX.head);
           if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); }      // new style: big cute head (outfits scale with it)
           dogNeck('teddy');
 
-          const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0);
+          const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0) + DFX.ear;
           const drawEar = (ex, ey, rot) => {
             ctx.save();
             ctx.translate(ex, ey);
@@ -4176,7 +4268,7 @@
 
           // Straight front legs planted firmly on groundY = 0!
           leg(12, -42, 0.05, -0.05, '#d4a774', '#faf0df', outline, 14);
-          leg(22, -42, -0.04, 0.04, '#e6c394', '#faf0df', outline, 15);
+          leg(22, -42, -0.04 - DFX.paw * 0.5, 0.04 + DFX.paw * 0.25, '#e6c394', '#faf0df', outline, 15);
 
           drawTeddyHead(20, -76 + breathe, -0.06);
           ctx.restore();
@@ -4274,11 +4366,11 @@
         const drawAnnieHead = (hx, hy, headRot) => {
           ctx.save();
           ctx.translate(hx, hy);
-          ctx.rotate(headRot);
+          ctx.rotate(headRot + DFX.head);
           if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); }
           dogNeck('annie');
 
-          const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2 + 1) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0);
+          const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2 + 1) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0) + DFX.ear;
           const drawEar = (ex, ey, rot) => {
             ctx.save();
             ctx.translate(ex, ey);
@@ -4433,7 +4525,7 @@
           ctx.beginPath(); ctx.ellipse(20, -42 + breathe, 12, 17, 0.15, 0, Math.PI * 2); ctx.fill();
 
           // Front paws planted firmly (one doing a gentle excited tap if pawTap is true!)
-          const tapAngle = pawTap ? -Math.max(0, Math.sin(t * 9)) * 0.35 : 0;
+          const tapAngle = (pawTap ? -Math.max(0, Math.sin(t * 9)) * 0.35 : 0) - DFX.paw * 0.5;
           leg(11, -40, 0.05, -0.05, '#181a20', '#ffffff', outline, 13);
           leg(20, -40, tapAngle - 0.04, 0.04, '#22252d', '#ffffff', outline, 14);
 
@@ -4523,11 +4615,11 @@
         const drawOllieHead = (hx, hy, headRot) => {
           ctx.save();
           ctx.translate(hx, hy);
-          ctx.rotate(headRot);
+          ctx.rotate(headRot + DFX.head);
           if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); }
           dogNeck('ollie');
 
-          const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2 + 1) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0);
+          const earSwing = (pose === 'run' ? Math.cos(stride - 0.6) * 0.32 : Math.sin(t * 2.2 + 1) * 0.06) + (S2 && (eyes === 'sad' || eyes === 'worried') ? -0.22 : 0) + (S2 && eyes === 'wow' ? 0.3 : 0) + DFX.ear;
           const drawEar = (ex, ey, rot) => {
             ctx.save();
             ctx.translate(ex, ey);
@@ -4676,7 +4768,7 @@
           ctx.beginPath(); ctx.ellipse(20, -42 + breathe, 12, 17, 0.15, 0, Math.PI * 2); ctx.fill();
 
           // Front paws planted firmly (one doing a gentle excited tap if pawTap is true!)
-          const tapAngle = pawTap ? -Math.max(0, Math.sin(t * 9)) * 0.35 : 0;
+          const tapAngle = (pawTap ? -Math.max(0, Math.sin(t * 9)) * 0.35 : 0) - DFX.paw * 0.5;
           leg(11, -40, 0.05, -0.05, '#181a20', '#ffffff', outline, 13);
           leg(20, -40, tapAngle - 0.04, 0.04, '#22252d', '#ffffff', outline, 14);
 
@@ -4742,6 +4834,7 @@
        */
       function drawCotton(x, groundY, opts = {}) {
         if (opts.sprinting) trackPrint('cotton', x, groundY, 'bunny', opts.scale || 1);
+        DFX.ph = 4.7;
         const prev = curMap, fur = outfit.cotton && outfit.cotton.fur;
         curMap = fur && FUR[fur] ? { set: COTTON_SET, t: FUR[fur] } : null;
         try { drawCottonBase(x, groundY, opts); } finally { curMap = prev; }
@@ -4751,7 +4844,8 @@
           scale = 1, t = 0, hop = 0, sprinting = false,
           standUp = false, tongueOut = false, shades = false,
           carrot = false, alert = false, sweat = false,
-          flipX = 1, noShadow = false, mood = null
+          flipX = 1, noShadow = false, mood = null,
+          look = 0, earsBack = 0, earsUp = 0, droop = 0, laugh = false, stretch = 0, wiggle = 0, wave = false, flag = 0, clap = false, idle = false
         } = opts;
         const S2 = STYLE2, cm = mood || (sweat ? 'worried' : alert ? 'wow' : tongueOut ? 'happy' : 'normal');
         const bunEye = (ex, ey) => { ctx.save(); ctx.translate(ex, ey); ctx.scale(0.6, 0.6); cuteEyes(0, 0, cm, t, '#1c1917'); ctx.restore(); };
@@ -4789,14 +4883,29 @@
           ctx.fillStyle = bodyGrad;
           ctx.beginPath(); ctx.ellipse(0, -24, 15, 20, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-          // Cute little front paws on hips
+          // front paws: on hips (cheeky), waving, clapping, or holding up a little white flag
           ctx.fillStyle = '#cbb7a2';
-          ctx.beginPath(); ctx.ellipse(11, -24, 7, 4, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          if (wave || flag) {
+            ctx.save(); ctx.translate(8, -32); ctx.rotate(wave ? -2.35 + Math.sin(t * 11) * 0.42 : -2.6 + Math.sin(t * 3) * 0.08);
+            ctx.beginPath(); ctx.ellipse(0, 9, 4.4, 9.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (flag) {                                                        // stick + a white flag flapping in the breeze
+              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, 14 + 34 * flag); ctx.stroke();
+              const fx = 0, fy = 14 + 34 * flag, wv = Math.sin(t * 7) * 3;
+              ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.beginPath();
+              ctx.moveTo(fx, fy); ctx.quadraticCurveTo(fx + 7, fy - 4 + wv, fx + 15, fy - 1); ctx.lineTo(fx + 15, fy - 15); ctx.quadraticCurveTo(fx + 7, fy - 17 + wv, fx, fy - 13); ctx.closePath();
+              ctx.globalAlpha = flag; ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; ctx.strokeStyle = outline; ctx.lineWidth = 2.2;
+            }
+            ctx.restore();
+          } else if (clap) {
+            const c = (Math.sin(t * 15) + 1) * 3.4;
+            ctx.beginPath(); ctx.ellipse(14 - c, -30, 4.2, 6.5, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(16 + c * 0.4, -30, 4.2, 6.5, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else { ctx.beginPath(); ctx.ellipse(11, -24, 7, 4, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
 
           // Head
           ctx.save();
           ctx.translate(4, -46); if (S2) ctx.scale(1.25, 1.25);
-          const earWig = Math.sin(t * 14) * 0.14;
+          const earWig = (clap || flag ? Math.sin(t * 3) * 0.05 : Math.sin(t * 14) * 0.14) - droop * 0.9 - earsBack * 0.5 + (idle ? pulse(t, 'cEarS', 3.4, 0.35) * 0.25 : 0);
           const drawREar = (ex, ey, rot, front) => {
             ctx.save(); ctx.translate(ex, ey); ctx.rotate(rot);
             ctx.fillStyle = front ? '#cbb7a2' : '#a8937e';
@@ -4813,7 +4922,8 @@
           ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(5, -2, 2.8, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(6, -3, 1, 0, Math.PI * 2); ctx.fill(); }
           ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(13, 1, 2.8, 2, 0, 0, Math.PI * 2); ctx.fill();
-          if (tongueOut) {
+          if (laugh || clap) { ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(10.5, 6.5, 2.6, 2.4 + Math.abs(Math.sin(t * 16)) * 1.2, 0, 0, Math.PI * 2); ctx.fill(); }
+          else if (tongueOut) {
             ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.ellipse(10.5, 6.8, 2.4, 3, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
@@ -4826,13 +4936,13 @@
         const air = Math.min(1, Math.max(0, -hop / 22)), squash = Math.pow(1 - air, 6);
         if (S2) {
           // squash & stretch: long and leaning forward in the air, squished on landing
-          ctx.rotate(-0.17 * air);
-          ctx.scale(1 + 0.09 * air + 0.07 * squash, 1 - 0.06 * air - 0.09 * squash);
-          // fluffy pom-pom tail
-          const tb = Math.sin(t * 18) * 1.5 + air * 3;
+          ctx.rotate(-0.17 * air - 0.12 * stretch);
+          ctx.scale(1 + 0.09 * air + 0.07 * squash + 0.28 * stretch, 1 - 0.06 * air - 0.09 * squash - 0.1 * stretch);
+          // fluffy pom-pom tail (wiggles when she's showing off)
+          const tb = Math.sin(t * 18) * 1.5 + air * 3 + wiggle * Math.sin(t * 31) * 3, tw = wiggle * Math.sin(t * 31 + 1) * 2.5;
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(-22, -18 + tb, 8.5, 0, Math.PI * 2); ctx.arc(-26, -22 + tb, 6, 0, Math.PI * 2); ctx.arc(-25, -13 + tb, 5.5, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(-22, -18 + tb, 9.5, 0.6, 5.6); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-22 + tw, -18 + tb, 8.5, 0, Math.PI * 2); ctx.arc(-26 + tw, -22 + tb, 6, 0, Math.PI * 2); ctx.arc(-25 + tw, -13 + tb, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-22 + tw, -18 + tb, 9.5, 0.6, 5.6); ctx.stroke();
           // big hind foot: tucked on the ground, kicked back in the air
           ctx.save(); ctx.translate(-9, -6); ctx.rotate(0.7 * air);
           ctx.fillStyle = '#b9a38c'; ctx.beginPath(); ctx.ellipse(-1 - 5 * air, 2 + 3 * air, 13, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -4846,7 +4956,7 @@
           ctx.strokeStyle = outline; ctx.lineWidth = 2.2;
           // front paws: planted on the ground, tucked up in the air
           ctx.fillStyle = '#cbb7a2';
-          ctx.beginPath(); ctx.ellipse(13 + 3 * air, -4 - 5 * air, 6.5, 4.2, -0.5 * air, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(13 + 3 * air + 9 * stretch, -4 - 5 * air - 5 * stretch, 6.5, 4.2, -0.5 * air - 0.6 * stretch, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         } else {
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.arc(-21, -18 + Math.sin(t * 18) * 1.2, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -4864,7 +4974,10 @@
         ctx.save();
         ctx.translate(17, -28); if (S2) { ctx.translate(2, -3); ctx.scale(1.3, 1.3); }
         if (S2) ctx.rotate(0.12 * air - 0.04 * squash);            // head bobs against the hop
-        const earFold = (sprinting ? -0.62 : -0.18 + Math.sin(t * 8) * 0.12) - (S2 ? 0.3 * air - 0.15 * squash : 0);
+        const lk = clamp01(look);                                    // turning to look back at the pups: a quick head flip
+        if (lk > 0) { const sx = lk < 0.5 ? 1 - lk * 1.25 : -(1 - (1 - lk) * 1.25); ctx.translate(-5 * lk, -1.5 * lk); ctx.rotate(-0.08 * lk); ctx.scale(sx, 1); }
+        const earFold = (sprinting ? -0.62 : -0.18 + (idle ? pulse(t, 'cEar', 3.4, 0.35) * 0.22 : Math.sin(t * 8) * 0.12)) - (S2 ? 0.3 * air - 0.15 * squash : 0)
+          + earsUp * (sprinting ? 0.5 : 0.18) - earsBack * 0.72 - droop * 1.15 - stretch * 0.3;
         const drawREar = (ex, ey, rot, front) => {
           ctx.save(); ctx.translate(ex, ey); ctx.rotate(rot);
           ctx.fillStyle = front ? '#cbb7a2' : '#a8937e';
@@ -4879,13 +4992,15 @@
         ctx.beginPath(); ctx.ellipse(2, 0, 13.5, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (S2) {
           ctx.fillStyle = '#f5ece1'; ctx.beginPath(); ctx.ellipse(9, 5, 6.5, 4.6, 0, 0, Math.PI * 2); ctx.fill();          // fluffy cheek
-          if (cm === 'happy' && (tongueOut || Math.sin(t * 1.4 + 2) > 0.7)) { ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.ellipse(12.2, 7.4, 1.7, 2.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+          if (laugh) { ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(12, 7.6, 2.3, 2 + Math.abs(Math.sin(t * 18)) * 1.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(12, 8.8, 1.4, 0.9, 0, 0, Math.PI * 2); ctx.fill(); }
+          else if (cm === 'happy' && (tongueOut || Math.sin(t * 1.4 + 2) > 0.7)) { ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.ellipse(12.2, 7.4, 1.7, 2.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
           ctx.strokeStyle = outline; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(10.6, 5.2, 1.6, 0, Math.PI * 0.9); ctx.arc(13.8, 5.2, 1.6, Math.PI * 0.1, Math.PI); ctx.stroke(); ctx.lineWidth = 2.2;
           bunEye(6, -2); }
         else {
         ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(6, -2, 2.8, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(7, -3, 1, 0, Math.PI * 2); ctx.fill(); }
-        ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(14.5, 1 + Math.sin(t * 24) * 1, 2.8, 2, 0, 0, Math.PI * 2); ctx.fill();
+        const sniff = idle ? Math.abs(pulse(t, 'cSniff', 2.6, 0.9)) * 1.7 : 1;   // twitchy sniffs in bursts when she's standing around
+        ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(14.5, 1 + Math.sin(t * 26) * sniff, 2.8, 2, 0, 0, Math.PI * 2); ctx.fill();
 
         cottonAcc();
         if (shades) {
@@ -4964,7 +5079,8 @@
         ].sort((a, b) => a.p.y - b.p.y);
         cast.forEach(({ k, p }) => {
           if (k === 'cotton') {
-            drawCotton(p.x, p.y, { scale: 0.95 * p.s, t, flipX: p.face, sprinting: moving, hop: moving ? Math.abs(Math.sin(t * 11)) * -18 * speed : 0, alert: T.who === 'dogs' && T.bubble > 0 });
+            const lk = T.vel > 0.4 && !(T.who === 'dogs' && T.bubble > 0) ? clamp01(Math.abs(pulse(t, 'tLook', 4.2, 1.0)) * 2.2) : 0;
+            drawCotton(p.x, p.y, { scale: 0.95 * p.s, t, flipX: p.face, sprinting: moving, hop: moving ? Math.abs(Math.sin(t * 11)) * -18 * speed : 0, alert: T.who === 'dogs' && T.bubble > 0, look: lk, mood: lk > 0.5 ? 'smug' : null });
           } else {
             const o = { scale: 0.92 * p.s, pose: 'run', stride: (T.stride || 0) + (k === 'rear' ? 0.7 : 0), speedRatio: 0.75, eyes: 'happy', tailSpeed: 16, flipX: p.face, t };
             if (k === 'lead') drawTeddy(p.x, p.y, o); else drawAnnie(p.x, p.y, o);
@@ -5213,6 +5329,7 @@
         if (r < 0.5) walkTo(d, yRand(Y.xmin, Y.xmax), yRand(YG0, Y.ymax), yRand(70, 110), 'walk');
         else if (r < 0.78) { d.pose = 'sit'; d.timer = yRand(2, 4.5); }
         else { d.pose = 'lounge'; d.timer = yRand(3, 6); }
+        if (r >= 0.5 && Math.random() < 0.35) { const pal = Y.dogs.filter((o) => o !== d).sort((p, q) => Math.abs(p.x - d.x) - Math.abs(q.x - d.x))[0]; if (pal) d.face = pal.x >= d.x ? 1 : -1; }   // a glance at a buddy
         if (Math.random() < 0.18 && !d.bubbleT) say(d, yPick(['Woof!', '*sniff sniff*', 'Play with me!', 'Is that a squirrel?', '🐾', 'Snow! ❄️']), 1.6);
       }
       // a treat that is waiting to be thrown lands: send its pup
@@ -5245,7 +5362,7 @@
           const eyes = d.st === 'eat' || d.happyT > 0 ? 'happy' : d.st === 'waitTreat' ? 'wow' : moving && d.spd > 200 ? 'happy' : 'normal';
           HQ = true; ctx.save();
           if (!moving) { const br = 1 + Math.sin(t * 2.6 + i) * 0.012; ctx.translate(d.x, d.y); ctx.scale(1, br); ctx.translate(-d.x, -d.y); }
-          try { drawDog(d.id, d.x, d.y, { scale: (view.fit ? 0.95 : 1.05) * sc, pose: moving ? 'run' : d.pose, stride: d.stride, speedRatio: moving ? (d.spd > 200 ? 0.85 : 0.3) : 0, eyes, tailSpeed: d.happyT > 0 || d.st === 'waitTreat' ? 26 : 10, flipX: d.face, t: t + i * 1.7, jumpY: d.jump }); } finally { HQ = false; ctx.restore(); }
+          try { drawDog(d.id, d.x, d.y, { scale: (view.fit ? 0.95 : 1.05) * sc, pose: moving ? 'run' : d.pose, stride: d.stride, speedRatio: moving ? (d.spd > 200 ? 0.85 : 0.3) : 0, eyes, tailSpeed: d.happyT > 0 || d.st === 'waitTreat' ? 26 : 10, flipX: d.face, t: t + i * 1.7, jumpY: d.jump, idle: !moving }); } finally { HQ = false; ctx.restore(); }
         } }));
         if (Y.rest) items.push({ y: Y.rest.y, f: () => drawFlyer(Y.rest.id, Object.assign({ z: 0, st: 'ground' }, Y.rest)) });
         if (Y.toy && Y.toy.st !== 'held') items.push({ y: Y.toy.y + 0.5, f: () => drawFlyer(Y.toy.id, Y.toy) });
@@ -5751,8 +5868,8 @@
 
         if (it < 1.1) {
           // Beat 1: Annie & Teddy napping peacefully on their bellies
-          drawAnnie(240, 515, { scale: 1.1, pose: 'lounge', eyes: 'closed', tailSpeed: 2.5, t });
-          drawTeddy(410, 530, { scale: 1.12, pose: 'lounge', eyes: 'closed', tailSpeed: 2.8, t });
+          drawAnnie(240, 515, { scale: 1.1, pose: 'lounge', eyes: 'closed', tailSpeed: 2.5, t, idle: true });
+          drawTeddy(410, 530, { scale: 1.12, pose: 'lounge', eyes: 'closed', tailSpeed: 2.8, t: t + 0.9, idle: true });
 
           // Floating "zZz" puffs
           ctx.fillStyle = '#0f172a';
@@ -5769,10 +5886,10 @@
           drawCotton(cx, 525, { scale: 1.08, t, hop, flipX: -1 });
         } else if (it < 2.6) {
           // Beat 2: Cotton stands up cheekily, wiggles tail, sticks out tongue & taunts!
-          drawAnnie(240, 515, { scale: 1.1, pose: 'lounge', eyes: it > 1.7 ? 'normal' : 'closed', tailSpeed: 4, t });
-          drawTeddy(410, 530, { scale: 1.12, pose: 'lounge', eyes: it > 1.7 ? 'normal' : 'closed', tailSpeed: 4, t });
-          drawCotton(680, 525, { scale: 1.1, t, standUp: true, tongueOut: true, flipX: -1 });
-          drawSpeechBubble(680, 425, window.dcF2('Catch me if you can, slowpokes! 😜', 'April Fools! Today I’m chasing YOU! 😈'), '#fef08a', '#0f172a', 0);
+          drawAnnie(240, 515, { scale: 1.1, pose: 'lounge', eyes: it > 1.7 ? 'normal' : 'closed', tailSpeed: 4, t, idle: true, headX: it > 1.7 ? -0.12 : 0 });
+          drawTeddy(410, 530, { scale: 1.12, pose: 'lounge', eyes: it > 1.7 ? 'normal' : 'closed', tailSpeed: 4, t: t + 0.9, idle: true, headX: it > 1.85 ? -0.12 : 0 });
+          drawCotton(680, 525, { scale: 1.1, t, standUp: true, tongueOut: true, flipX: -1, idle: true });
+          drawSpeechBubble(680, 425, window.dcF2(game.introLine || 'Catch me if you can, slowpokes! 😜', 'April Fools! Today I’m chasing YOU! 😈'), '#fef08a', '#0f172a', 0);
         } else {
           // Beat 3: Annie & Teddy pop up onto all four paws excitedly & Cotton bolts!
           const p = (it - 2.6) / 1.25;
@@ -5820,47 +5937,239 @@
         }
       }
 
+
+      // ==================== ENDINGS: several ways to catch Cotton, several ways for her to get away ====================
+      const mkJ = () => (calm() ? 0.5 : 1);
+      function bubbleAt(x, y, text, bg, from, to) {                       // a speech bubble that fades in/out on the cutscene clock
+        const ct = game.cutsceneTime; if (!text || ct < from || (to != null && ct >= to)) return;
+        ctx.save(); ctx.globalAlpha = Math.min(1, (ct - from) * 5, to != null ? (to - ct) * 5 : 1); drawSpeechBubble(x, y, text, bg, '#0f172a', 0); ctx.restore();
+      }
+      function sqAt(x, y, k, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(1 + k * 0.14, 1 - k * 0.2); ctx.translate(-x, -y); try { fn(); } finally { ctx.restore(); } }
+      // excited hops: a run of them first, then little bursts now and then (so the results screen never gets busy)
+      function hops(ct, start, rate, h) {
+        if (ct < start) return { jy: 0, n: 0, land: 0 };
+        const u = ct - start, cyc = 1 / rate, first = 4 * cyc, burst = 2 * cyc, every = 2.9;
+        let local, base = 0;
+        if (u < first) local = u;
+        else { const m = Math.floor((u - first) / every), v = (u - first) - m * every; base = 4 + 2 * m; if (v > burst) return { jy: 0, n: base + 2, land: base + 2 }; local = v; }
+        const k = local / cyc, ph = k % 1;
+        return { jy: -Math.sin(Math.PI * ph) * h * mkJ(), n: base + Math.floor(k) + (ph > 0.5 ? 1 : 0), land: base + Math.floor(k) };
+      }
+      const once = (key) => { game.fxOnce = game.fxOnce || {}; if (game.fxOnce[key]) return false; game.fxOnce[key] = 1; return true; };
+      const changed = (key, v) => { game.fxOnce = game.fxOnce || {}; if (game.fxOnce[key] === v) return false; game.fxOnce[key] = v; return true; };
+      const dogLine = () => game.dogLine || 'TAG! YOU’RE IT! 🐾';
+      const WIN_V = {
+        classic(ct, t, g) {                                                // the original: surround-hop, then a carrot picnic
+          if (ct < 0.72) {
+            const p = ct / 0.72, arc = Math.sin(p * Math.PI) * -75 * mkJ();
+            drawAnnie(340 + p * 105, g, { scale: 1.15, pose: 'run', jumpY: arc, eyes: 'happy', tailSpeed: 20, t, earX: 0.5 * Math.cos(Math.PI * p) });
+            drawTeddy(860 - p * 105, g, { scale: 1.18, pose: 'run', jumpY: arc, eyes: 'happy', tailSpeed: 20, flipX: -1, t, earX: 0.5 * Math.cos(Math.PI * p) });
+            drawCotton(600, g, { scale: 1.05, t, hop: Math.sin(p * Math.PI) * -22, mood: 'panic', earsBack: 1 });
+            if (window.dcFools) drawSpeechBubble(600, 340, 'TAG! Gotcha, pups! 🐰', '#fef08a', '#0f172a', 0);
+            else drawSpeechBubble(860 - p * 105, 325, dogLine(), '#fef08a', '#0f172a', 0);
+            return;
+          }
+          drawAnnie(445, g, { scale: 1.18, pose: 'sit', eyes: 'happy', tailSpeed: 18, pawTap: true, t, idle: true });
+          drawTeddy(755, g, { scale: 1.2, pose: 'sit', eyes: 'happy', tailSpeed: 18, flipX: -1, t: t + 0.5, idle: true });
+          ctx.save();                                                      // giant crunchy carrot between them
+          ctx.translate(600, g - 8);
+          ctx.fillStyle = 'rgba(5, 46, 22, 0.25)'; ctx.beginPath(); ctx.ellipse(0, 8, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(-28, 2); ctx.lineTo(24, -10); ctx.lineTo(24, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(38, -9); ctx.moveTo(24, 0); ctx.lineTo(40, 0); ctx.moveTo(24, 0); ctx.lineTo(38, 9); ctx.stroke();
+          ctx.restore();
+          drawCotton(585, g - 2, { scale: 1.05, t, hop: Math.abs(Math.sin(t * 7)) * -14, flipX: 1, idle: true });
+          if (window.dcFools) drawSpeechBubble(585, 350, 'April Fools! 🤡❤️', '#ffffff', '#0f172a', 0);
+          else { bubbleAt(755, 312, 'TAG! YOU’RE IT! ❤️', '#ffffff', 0.72, game.endLine ? 2.4 : null); bubbleAt(585, 372, game.endLine, '#fbcfe8', 2.4, null); }
+        },
+        pile(ct, t, g) {                                                   // a gentle, giggly dogpile
+          const land = 0.62;
+          if (ct < land) {
+            const p = ct / land, arc = -Math.sin(p * Math.PI) * 95 * mkJ(), ear = 0.55 * Math.cos(Math.PI * p);
+            drawAnnie(330 + p * 135, g, { scale: 1.15, pose: 'run', stride: ct * 14, jumpY: arc, eyes: 'happy', tailSpeed: 22, t, earX: ear });
+            drawTeddy(880 - p * 145, g, { scale: 1.18, pose: 'run', stride: ct * 14 + 0.6, jumpY: arc, eyes: 'happy', tailSpeed: 22, flipX: -1, t, earX: ear });
+            drawCotton(600, g, { scale: 1.05, t, mood: 'panic', earsBack: 1, look: p > 0.45 ? 1 : 0, hop: -Math.abs(Math.sin(ct * 18)) * 6 });
+            bubbleAt(735, 318, 'DOGPILE! 🐾', '#fef08a', 0.08, land);
+            return;
+          }
+          if (once('pile')) { envKick(560, g, 1, 6, 1.2); envKick(640, g, -1, 6, 1.2); sparkleBurst(600, g - 50, 10, ['#fde047', '#ffffff', '#f9a8d4'], 200); sfx.boing(); }
+          const q = ct - land, jig = Math.exp(-q * 5) * Math.sin(q * 20) * 0.6 * mkJ(), giggle = q > 0.45;
+          sqAt(465, g, jig, () => drawAnnie(465, g, { scale: 1.16, pose: 'lounge', eyes: 'happy', tailSpeed: 20, t, idle: true }));
+          sqAt(735, g, -jig, () => drawTeddy(735, g, { scale: 1.18, pose: 'lounge', eyes: 'happy', tailSpeed: 20, flipX: -1, t: t + 0.7, idle: true }));
+          drawCotton(600, g + 2, { scale: 1.02, t, mood: giggle ? 'happy' : 'panic', laugh: giggle, hop: giggle ? -Math.abs(Math.sin(t * 9)) * 4 : 0, earsBack: giggle ? 0 : 1, idle: true });
+          bubbleAt(735, 318, dogLine(), '#fef08a', land + 0.1, 2.3);
+          bubbleAt(600, 392, game.endLine, '#fbcfe8', 2.3, null);
+        },
+        surrender(ct, t, g) {                                              // surrounded: Cotton waves a tiny white flag
+          if (ct < 0.9) {
+            const p = eOut(ct / 0.9), stp = ct * 16 * (1 - p * 0.5);
+            drawAnnie(300 + 155 * p, g, { scale: 1.16, pose: 'run', stride: stp, eyes: 'happy', tailSpeed: 20, t });
+            drawTeddy(900 - 155 * p, g, { scale: 1.18, pose: 'run', stride: stp + 0.6, eyes: 'happy', tailSpeed: 20, flipX: -1, t });
+            drawCotton(600, g, { scale: 1.06, t, mood: 'panic', earsUp: 1, flipX: Math.sin(ct * 9) > 0 ? 1 : -1, hop: -Math.abs(Math.sin(ct * 12)) * 5 });
+          } else {
+            drawAnnie(455, g, { scale: 1.16, pose: 'sit', eyes: 'happy', tailSpeed: 18, t, idle: true });
+            drawTeddy(745, g, { scale: 1.18, pose: 'sit', eyes: 'happy', tailSpeed: 18, flipX: -1, t: t + 0.5, idle: true });
+            drawCotton(600, g, { scale: 1.1, t, standUp: true, flag: eOut((ct - 0.9) / 0.4), mood: 'tired', droop: 0.45, idle: true });
+          }
+          bubbleAt(745, 312, dogLine(), '#fef08a', 0.95, 2.3);
+          bubbleAt(600, 338, game.endLine, '#fbcfe8', 2.3, null);
+        },
+        oneCatch(ct, t, g) {                                               // one pup makes the catch, the other can't stop celebrating
+          const land = 0.6, p = clamp01(ct / land);
+          const hj = hops(ct, 0.3, 2.3, 46);
+          drawAnnie(430, g, { scale: 1.16, pose: 'stand', jumpY: hj.jy, eyes: 'happy', tailSpeed: 26, flipX: hj.n % 2 ? -1 : 1, t, earX: hj.jy < -2 ? 0.45 : 0, idle: hj.jy > -1 });
+          drawCotton(600, g, { scale: 1.05, t, mood: ct > land ? 'tired' : 'panic', droop: ct > land ? 1 : 0, earsBack: ct > land ? 0 : 1, idle: ct > land });
+          if (ct < land) drawTeddy(900 - 200 * eOut(p), g, { scale: 1.18, pose: 'run', stride: ct * 14, jumpY: -Math.sin(Math.PI * p) * 80 * mkJ(), eyes: 'happy', flipX: -1, tailSpeed: 22, t, earX: 0.5 * Math.cos(Math.PI * p) });
+          else { if (once('oc')) envKick(700, g, -1, 5, 1); drawTeddy(700, g, { scale: 1.18, pose: 'sit', eyes: 'happy', flipX: -1, tailSpeed: 18, t, idle: true }); }
+          bubbleAt(430, 318, 'WE DID IT!! 🎉', '#fef08a', 0.5, 2.3);
+          bubbleAt(600, 392, game.endLine, '#fbcfe8', 2.3, null);
+        },
+        synchro(ct, t, g) {                                                // both pups do a synchronized victory jump
+          const p = eOut(ct / 0.7), hj = hops(ct, 0.85, 1.6, 74), up = hj.jy < -2;
+          if (ct >= 0.85 && changed('syn', hj.land)) { envKick(455, g, 1, 4, 0.9); envKick(745, g, -1, 4, 0.9); for (let i = 0; i < 10; i++) addParticle(600 + rnd(-160, 160), g - rnd(110, 170), rnd(-60, 60), rnd(-90, -30), rnd(3, 5), pickOne(['#fde047', '#f472b6', '#38bdf8', '#4ade80']), 1.1, 'confetti', 220); }
+          const base = ct < 0.7 ? 'run' : 'stand', ear = up ? 0.5 : 0;
+          drawAnnie(ct < 0.7 ? 300 + 155 * p : 455, g, { scale: 1.16, pose: base, stride: ct * 15, jumpY: hj.jy, tilt: up ? -0.12 : 0, eyes: 'happy', tailSpeed: 24, t, earX: ear, idle: !up && ct > 0.7 });
+          drawTeddy(ct < 0.7 ? 900 - 155 * p : 745, g, { scale: 1.18, pose: base, stride: ct * 15 + 0.6, jumpY: hj.jy, tilt: up ? -0.12 : 0, eyes: 'happy', tailSpeed: 24, flipX: -1, t, earX: ear, idle: !up && ct > 0.7 });
+          drawCotton(600, g, { scale: 1.05, t, mood: ct > 0.8 ? 'tired' : 'panic', droop: ct > 0.8 ? 0.8 : 0, idle: true });
+          bubbleAt(745, 300, dogLine(), '#fef08a', 0.9, 2.3);
+          bubbleAt(600, 392, game.endLine, '#fbcfe8', 2.3, null);
+        },
+        lastDash(ct, t, g) {                                               // Cotton tries one last escape... and gets cut off
+          let cxp = 720, cflip = 1, cmood = ct < 1.25 ? 'panic' : 'tired', chop = 0;
+          if (ct < 0.55) { cxp = 600 + 120 * eOut(ct / 0.55); chop = -Math.abs(Math.sin(ct * 17)) * 16; cmood = 'smug'; }
+          else if (ct < 0.95) cflip = 1; else cflip = -1;
+          const ap = eOut(clamp01((ct - 0.5) / 0.7));
+          drawAnnie(430 + 130 * ap, g, { scale: 1.16, pose: ct < 1.25 ? 'run' : 'sit', stride: ct * 15, eyes: 'happy', tailSpeed: 20, t, idle: ct >= 1.25 });
+          drawCotton(cxp, g, { scale: 1.05, t, mood: cmood, flipX: cflip, hop: chop, earsBack: cmood === 'panic' ? 1 : 0, droop: cmood === 'tired' ? 0.7 : 0, idle: ct > 1.3 });
+          const tp = clamp01((ct - 0.35) / 0.62);
+          if (ct < 0.35) drawTeddy(530 + ct * 80, g, { scale: 1.18, pose: 'run', stride: ct * 16, eyes: 'focus', tailSpeed: 20, t });
+          else if (tp < 1) drawTeddy(558 + 302 * eIO(tp), g, { scale: 1.18, pose: 'run', stride: 1.15, jumpY: -Math.sin(Math.PI * tp) * 118 * mkJ(), tilt: -0.2 + 0.4 * tp, eyes: 'happy', tailSpeed: 26, t, earX: 0.6 * Math.cos(Math.PI * tp) });
+          else { if (once('ld')) envKick(860, g, -1, 6, 1); drawTeddy(860, g, { scale: 1.18, pose: ct < 1.2 ? 'stand' : 'sit', eyes: 'happy', flipX: -1, tailSpeed: 20, t, idle: true }); }
+          bubbleAt(860, 312, dogLine(), '#fef08a', 1.0, 2.4);
+          bubbleAt(720, 392, game.endLine, '#fbcfe8', 2.4, null);
+        },
+        perfect(ct, t, g) {                                                // perfect game: twirling jumps, golden sparkles, Cotton applauds
+          const p = eOut(ct / 0.7), hj = hops(ct, 0.8, 1.5, 84), up = hj.jy < -2, gold = ['#fde047', '#facc15', '#fef08a', '#ffffff'];
+          if (ct >= 0.8 && changed('pf', hj.n) && hj.n % 2 === 1) { sparkleBurst(455, g - 120, game.elite ? 14 : 9, gold, 230); sparkleBurst(745, g - 120, game.elite ? 14 : 9, gold, 230); }
+          if (game.elite && Math.random() < 0.12) addParticle(rnd(300, 900), rnd(120, 260), rnd(-20, 20), rnd(10, 40), rnd(3, 5), pickOne(gold), 1.4, 'star', 20);
+          const base = ct < 0.7 ? 'run' : 'stand';
+          drawAnnie(ct < 0.7 ? 300 + 155 * p : 455, g, { scale: 1.16, pose: base, stride: ct * 15, jumpY: hj.jy, eyes: up ? 'wow' : 'happy', tailSpeed: 26, flipX: hj.n % 2 ? -1 : 1, t, earX: up ? 0.5 : 0, idle: !up && ct > 0.7 });
+          drawTeddy(ct < 0.7 ? 900 - 155 * p : 745, g, { scale: 1.18, pose: base, stride: ct * 15 + 0.6, jumpY: hj.jy, eyes: up ? 'wow' : 'happy', tailSpeed: 26, flipX: hj.n % 2 ? 1 : -1, t, earX: up ? 0.5 : 0, idle: !up && ct > 0.7 });
+          drawCotton(600, g, { scale: 1.1, t, standUp: ct > 0.35, clap: ct > 0.55, mood: ct > 0.55 ? 'wow' : 'panic', idle: true });
+          bubbleAt(745, 300, game.elite ? 'PERFECT CHASE! ⚡🏆' : 'PERFECT! 🏆', '#fef08a', 0.9, 2.3);
+          bubbleAt(600, 338, game.endLine, '#fbcfe8', 2.3, null);
+        }
+      };
+      function drawBurrow(x, g, front) {
+        const snowy = game.weatherActive && game.weather === 'snow';
+        ctx.save();
+        if (!front) {
+          ctx.fillStyle = snowy ? '#cbd5e1' : '#a16207'; ctx.beginPath(); ctx.ellipse(x, g - 3, 64, 17, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = snowy ? '#94a3b8' : '#854d0e'; ctx.beginPath(); ctx.ellipse(x, g - 1, 46, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1c1310'; ctx.beginPath(); ctx.ellipse(x, g, 36, 10, 0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = snowy ? '#f1f5f9' : '#92400e'; ctx.beginPath(); ctx.ellipse(x, g + 2, 46, 11, 0, 0, Math.PI); ctx.fill();
+          ctx.fillStyle = snowy ? '#ffffff' : '#a16207';
+          [[-30, 9, 5], [24, 10, 4], [36, 4, 3.5], [-40, 2, 3]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(x + dx, g + dy, r, 0, Math.PI * 2); ctx.fill(); });
+        }
+        ctx.restore();
+      }
+      const LOSE_V = {
+        fence(ct, t, g) {                                                  // the original: a vault onto the fence, shades and a carrot
+          drawAnnie(390, 480, { scale: 1.15, pose: 'lounge', eyes: 'tired', tailSpeed: 7, t, idle: true });
+          drawTeddy(600, 490, { scale: 1.18, pose: 'lounge', eyes: 'tired', tailSpeed: 7.5, t: t + 0.6, idle: true });
+          const vaultP = Math.min(1, ct / 0.72), cx = 770 + vaultP * 145, cy = 480 + (276 - 480) * vaultP - Math.sin(vaultP * Math.PI) * 95;
+          drawCotton(cx, cy, { scale: 1.12, t, flipX: -1, shades: ct > 0.75, carrot: ct > 0.95, noShadow: true, idle: ct > 1 });
+          if (ct > 0.85) {
+            if (!game.quizRun) drawSpeechBubble(915, 210, 'Too slow! Better luck next time! 😎', '#fbcfe8', '#0f172a', 0);
+            else drawSpeechBubble(915, 222, window.dcF2(game.endLine || 'See you tomorrow! 😎', 'You got away this time, pups! 😎'), '#fbcfe8', '#0f172a', 0);
+          }
+        },
+        hole(ct, t, g) {                                                   // down a rabbit hole, then a cheeky peek
+          const HX = 790, dp = eOut(ct / 1.0);
+          drawBurrow(HX, g, false);
+          if (ct < 1.0) {
+            drawAnnie(320 + 205 * dp, g, { scale: 1.12, pose: 'run', stride: ct * 15, eyes: 'happy', tailSpeed: 20, t });
+            drawTeddy(440 + 215 * dp, g, { scale: 1.15, pose: 'run', stride: ct * 15 + 0.6, eyes: 'happy', tailSpeed: 20, t });
+          } else {
+            drawAnnie(525, g, { scale: 1.12, pose: 'stand', eyes: 'confused', tailSpeed: 9, t, headX: 0.28 + 0.12 * Math.sin(t * 3.1), earX: -0.1 });
+            drawTeddy(655, g, { scale: 1.15, pose: 'stand', eyes: 'confused', tailSpeed: 9, t: t + 0.4, headX: 0.32 + 0.1 * Math.sin(t * 2.6 + 1), earX: -0.1 });
+          }
+          let cx = HX, dy = 0, rot = 0, flip = 1, mood = 'smug', show = true, hop = 0;
+          if (ct < 0.5) { cx = 610 + (HX - 620) * eOut(ct / 0.5); hop = -Math.abs(Math.sin(ct * 18)) * 18; mood = 'happy'; }
+          else if (ct < 0.82) { const u = eIO((ct - 0.5) / 0.32); dy = 72 * u; rot = 0.7 * u; if (once('dig')) envKick(HX, g, 1, 7, 1.1, game.weather === 'snow' && game.weatherActive ? 'snow' : 'dust'); }
+          else {
+            const lp = ct < 1.5 ? -1 : (ct - 1.5) % 3.4, up = lp < 0 ? 0 : lp < 0.35 ? eBack(lp / 0.35) : lp < 2.6 ? 1 : lp < 2.9 ? 1 - eIO((lp - 2.6) / 0.3) : 0;
+            dy = 72 - 40 * up; flip = -1; show = up > 0.01; mood = Math.floor(Math.max(0, ct - 1.5) / 3.4) % 2 ? 'happy' : 'smug';
+          }
+          if (show) {
+            ctx.save(); if (ct >= 0.5) { ctx.beginPath(); ctx.rect(HX - 220, -3000, 440, 3000 + g + 1); ctx.clip(); }
+            ctx.translate(cx, g + dy); ctx.rotate(rot); ctx.translate(-cx, -(g + dy));
+            drawCotton(cx, g + dy, { scale: 1.08, t, flipX: flip, mood, hop, noShadow: ct >= 0.5, tongueOut: mood === 'happy' && ct > 1.5, idle: ct > 1.5 });
+            ctx.restore();
+          }
+          drawBurrow(HX, g, true);
+          bubbleAt(HX, g - 70, game.endLine, '#fbcfe8', 1.8, null);
+        },
+        hedge(ct, t, g) {                                                  // over the hedge, then peekaboo over the top
+          const BX = 845, BH = 92, hit = ct - 0.72, wob = hit > 0 && !calm() ? Math.sin(hit * 28) * 0.06 * Math.exp(-hit * 4) : 0;
+          let cx = 860, cy = g, hop = 0, stand = false, behind = false, flip = -1, mood = 'smug';
+          if (ct < 0.4) { cx = 600 + 100 * eOut(ct / 0.4); hop = -Math.abs(Math.sin(ct * 18)) * 16; flip = 1; mood = 'happy'; }
+          else if (ct < 1.0) { const p = (ct - 0.4) / 0.6; cx = 700 + 180 * p; hop = -Math.sin(Math.PI * p) * 160 * mkJ(); flip = 1; mood = 'happy'; behind = p > 0.55; if (p > 0.45 && once('hg')) envKick(BX - 20, g - 70, 1, 9, 1.1, 'hedge'); }
+          else {
+            const k = Math.max(0, ct - 1.2), m = Math.floor(k / 3.3), lp = k - m * 3.3, up = lp < 0.35 ? eBack(lp / 0.35) : lp < 2.5 ? 1 : lp < 2.85 ? 1 - eIO((lp - 2.5) / 0.35) : 0;
+            cx = m % 2 ? 800 : 880; cy = g - 70 * up; stand = true; behind = true; mood = m % 2 ? 'happy' : 'smug';
+          }
+          const cot = () => drawCotton(cx, cy, { scale: 1.08, t, hop, flipX: flip, standUp: stand, mood, tongueOut: stand && mood === 'happy', noShadow: behind, idle: stand });
+          if (behind) cot();
+          ctx.save(); ctx.translate(BX, g); ctx.rotate(wob); ctx.translate(-BX, -g); drawLushBush(BX, g - 0.42 * BH, 120, BH, true); ctx.restore();
+          if (!behind) cot();
+          const dp = eOut(ct / 1.0);
+          drawAnnie(ct < 1 ? 330 + 235 * dp : 565, g, { scale: 1.12, pose: ct < 1 ? 'run' : 'stand', stride: ct * 15, eyes: ct < 1 ? 'happy' : 'confused', lookUp: ct > 1.2, tailSpeed: 12, t });
+          drawTeddy(ct < 1 ? 450 + 245 * dp : 695, g, { scale: 1.15, pose: ct < 1 ? 'run' : 'stand', stride: ct * 15 + 0.6, eyes: ct < 1 ? 'happy' : 'confused', lookUp: ct > 1.3, tailSpeed: 12, t: t + 0.4 });
+          bubbleAt(cx, g - 150, ct > 1.2 ? game.endLine : null, '#fbcfe8', 1.6, null);
+        },
+        wave(ct, t, g) {                                                   // a cheery wave goodbye, then off she hops
+          const wb = ct > 0.9 && ct < 2.4 ? Math.max(0, Math.sin(t * 11)) * 2.2 : 0;
+          drawAnnie(420, g, { scale: 1.12, pose: 'sit', eyes: 'tired', tailSpeed: 9, t, idle: true });
+          drawTeddy(560, g, { scale: 1.15, pose: 'sit', eyes: ct > 0.9 && ct < 2.4 ? 'happy' : 'tired', tailSpeed: 12, t: t + 0.5, pawX: wb, idle: !wb });
+          if (ct < 2.6) {
+            let cx = 800, stand = false, flip = -1, hop = 0;
+            if (ct < 0.3) { cx = 760 + 40 * eOut(ct / 0.3); flip = 1; hop = -Math.abs(Math.sin(ct * 16)) * 12; }
+            else if (ct < 1.85) stand = true;
+            else { const p = (ct - 1.85) / 0.75; cx = 800 + 400 * eIO(p); flip = 1; hop = -Math.abs(Math.sin(p * 14)) * 20; }
+            drawCotton(cx, g, { scale: 1.1, t, standUp: stand, wave: stand, flipX: flip, hop, mood: 'happy', sprinting: !stand && ct > 1.85, idle: stand });
+          }
+          bubbleAt(800, 336, game.endLine, '#fbcfe8', 0.35, 1.95);
+          bubbleAt(560, 330, game.dogLine, '#ffffff', 2.4, null);
+        },
+        skid(ct, t, g) {                                                   // the pups slide to a stop... just short
+          const p = eOut(ct / 0.75), sliding = ct < 0.75;
+          if (sliding && Math.random() < 0.6) { envKick(260 + 300 * p + 30, g, -1, 1, 0.7); envKick(390 + 270 * p + 30, g, -1, 1, 0.7); }
+          drawCotton(805, g, { scale: 1.06, t, mood: ct > 0.45 ? 'smug' : 'normal', look: ct > 0.45 ? 1 : 0, tongueOut: ct > 1.0, idle: true });
+          const pose = sliding || ct < 1.2 ? 'stand' : 'sit', ey = ct < 0.9 ? 'wow' : 'confused';
+          drawAnnie(260 + 300 * p, g, { scale: 1.12, pose, tilt: sliding ? -0.18 * (1 - p) : 0, eyes: ey, earX: sliding ? -0.3 : 0, tailSpeed: 10, t, idle: !sliding });
+          drawTeddy(390 + 270 * p, g, { scale: 1.15, pose, tilt: sliding ? -0.18 * (1 - p) : 0, eyes: ey, earX: sliding ? -0.3 : 0, tailSpeed: 10, t: t + 0.4, idle: !sliding });
+          bubbleAt(805, 392, game.endLine, '#fbcfe8', 1.1, null);
+        },
+        party(ct, t, g) {                                                  // Cotton's victory dance, the pups baffled
+          drawAnnie(400, g, { scale: 1.12, pose: 'sit', eyes: 'confused', tailSpeed: 6, t, idle: true });
+          drawTeddy(600, g, { scale: 1.15, pose: 'sit', eyes: 'confused', tailSpeed: 6, flipX: -1, t: t + 0.6, idle: true });
+          const hj = hops(ct, 0.15, 2.6, 34);
+          if (changed('party', hj.n) && hj.n % 2) for (let i = 0; i < 6; i++) addParticle(790 + rnd(-30, 30), g - 70, rnd(-90, 90), rnd(-160, -80), rnd(3, 4.5), pickOne(['#f9a8d4', '#fde047', '#a5f3fc', '#c4b5fd']), 1.0, 'confetti', 300);
+          drawCotton(790, g, { scale: 1.08, t, hop: hj.jy, flipX: hj.n % 2 ? -1 : 1, mood: 'happy', tongueOut: true, wiggle: 1, idle: hj.jy > -1 });
+          bubbleAt(790, 380, game.endLine, '#fbcfe8', 0.4, null);
+        }
+      };
+
       function renderWinCutscene() {
         const t = game.time;
         const ct = game.cutsceneTime;
         // Background confetti renders BEHIND characters in the upper sky!
         drawBackyard(t, game.scrollFar, game.scrollMid, game.scrollLawn, true);
 
-        const groundY = 470;
-        if (ct < 0.72) {
-          // Beat 1: Playful surround-hop landing cleanly on either side of Cotton
-          const p = ct / 0.72;
-          const arc = Math.sin(p * Math.PI) * -75;
-          drawAnnie(340 + p * 105, groundY, { scale: 1.15, pose: 'run', jumpY: arc, eyes: 'happy', tailSpeed: 20, t });
-          drawTeddy(860 - p * 105, groundY, { scale: 1.18, pose: 'run', jumpY: arc, eyes: 'happy', tailSpeed: 20, flipX: -1, t });
-          drawCotton(600, groundY, { scale: 1.05, t, hop: Math.sin(p * Math.PI) * -22 });
-          if (window.dcFools) drawSpeechBubble(600, 340, 'TAG! Gotcha, pups! 🐰', '#fef08a', '#0f172a', 0);
-          else drawSpeechBubble(860 - p * 105, 325, "TAG! YOU'RE IT! 🐾", '#fef08a', '#0f172a', 0);
-        } else {
-          // Beat 2: 100% Grounded, heartwarming celebration!
-          // Annie sits proudly on the left (all paws & haunches grounded on shadow, doing gentle front-paw tap)
-          drawAnnie(445, groundY, { scale: 1.18, pose: 'sit', eyes: 'happy', tailSpeed: 18, pawTap: true, t });
-          // Teddy sits squarely on his haunches on the right facing inward
-          drawTeddy(755, groundY, { scale: 1.2, pose: 'sit', eyes: 'happy', tailSpeed: 18, flipX: -1, t });
-
-          // Giant crunchy carrot resting on the grass right between them!
-          ctx.save();
-          ctx.translate(600, groundY - 8);
-          ctx.fillStyle = 'rgba(5, 46, 22, 0.25)';
-          ctx.beginPath(); ctx.ellipse(0, 8, 34, 7, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.moveTo(-28, 2); ctx.lineTo(24, -10); ctx.lineTo(24, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(24, 0); ctx.lineTo(38, -9); ctx.moveTo(24, 0); ctx.lineTo(40, 0); ctx.moveTo(24, 0); ctx.lineTo(38, 9); ctx.stroke();
-          ctx.restore();
-
-          // Cotton hopping cheerfully right beside the carrot between Annie & Teddy!
-          const happyHop = Math.abs(Math.sin(t * 7)) * -14;
-          drawCotton(585, groundY - 2, { scale: 1.05, t, hop: happyHop, flipX: 1 });
-
-          if (window.dcFools) drawSpeechBubble(585, 350, 'April Fools! 🤡❤️', '#ffffff', '#0f172a', 0);
-          else drawSpeechBubble(755, 312, "TAG! YOU'RE IT! ❤️", '#ffffff', '#0f172a', 0);
-        }
+        (WIN_V[game.winV] || WIN_V.classic)(ct, t, 470);
 
         renderParticlesAndTexts();
       }
@@ -5870,22 +6179,7 @@
         const ct = game.cutsceneTime;
         drawBackyard(t, game.scrollFar, game.scrollMid, game.scrollLawn);
 
-        // Annie & Teddy flopped flat on their bellies on the grass, panting happily with friendly tail wags
-        drawAnnie(390, 480, { scale: 1.15, pose: 'lounge', eyes: STYLE2 ? 'sad' : 'tired', tailSpeed: 7, t });
-        drawTeddy(600, 490, { scale: 1.18, pose: 'lounge', eyes: STYLE2 ? 'sad' : 'tired', tailSpeed: 7.5, t });
-
-        // Cotton vaults cleanly onto the top rail of the white picket fence (y = 274)!
-        const vaultP = Math.min(1, ct / 0.72);
-        const cx = 770 + vaultP * 145;
-        const cy = 480 + (276 - 480) * vaultP - Math.sin(vaultP * Math.PI) * 95;
-        drawCotton(cx, cy, {
-          scale: 1.12, t, flipX: -1,
-          shades: ct > 0.75, carrot: ct > 0.95, noShadow: true
-        });
-        if (ct > 0.85) {
-          if (!game.quizRun) drawSpeechBubble(915, 210, 'Too slow! Better luck next time! 😎', '#fbcfe8', '#0f172a', 0);
-          else drawSpeechBubble(915, 222, window.dcF2('See you tomorrow! 😎', 'You got away this time, pups! 😎'), '#fbcfe8', '#0f172a', 0);
-        }
+        (LOSE_V[game.loseV] || LOSE_V.fence)(ct, t, game.loseV === 'fence' || !game.loseV ? 480 : 482);
 
         renderParticlesAndTexts();
       }
@@ -5895,6 +6189,7 @@
           const p = entities.particles[i];
           p.life -= dt;
           p.vy += p.gravity * dt;
+          if (p.shape === 'leaf' || p.shape === 'petal') { p.vx += Math.sin(p.life * 9 + p.rot) * 60 * dt; p.vx *= 1 - Math.min(1, dt * 1.6); if (p.vy > 70) p.vy = 70; }
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           p.rot += p.vrot * dt;
@@ -5914,9 +6209,28 @@
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
+          const lf = Math.max(0, p.life / p.maxLife);
           if (p.shape === 'heart') {
             ctx.font = '18px Inter, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('❤️', 0, 6);
+          } else if (p.shape === 'leaf' || p.shape === 'petal') {
+            ctx.fillStyle = p.color; ctx.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(p.rot * 1.3)));   // tumbling
+            ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * (p.shape === 'leaf' ? 0.48 : 0.62), 0, 0, Math.PI * 2); ctx.fill();
+            if (p.shape === 'leaf') { ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-p.r, 0); ctx.lineTo(p.r, 0); ctx.stroke(); }
+          } else if (p.shape === 'shard') {
+            ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(0, -p.r * 1.4); ctx.lineTo(p.r * 0.8, 0); ctx.lineTo(0, p.r * 1.4); ctx.lineTo(-p.r * 0.8, 0); ctx.closePath(); ctx.fill();
+          } else if (p.shape === 'dust' || p.shape === 'puff') {
+            ctx.globalAlpha = lf * (p.shape === 'puff' ? 0.55 : 0.8); ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(0, 0, p.r * (1 + (1 - lf) * 1.6), 0, Math.PI * 2); ctx.fill();
+          } else if (p.shape === 'ring') {
+            ctx.rotate(-p.rot); ctx.strokeStyle = p.color; ctx.lineWidth = 1.6; const rr = 3 + (1 - lf) * 16;
+            ctx.beginPath(); ctx.ellipse(0, 0, rr, rr * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+          } else if (p.shape === 'star') {
+            ctx.fillStyle = p.color; ctx.beginPath();
+            for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, q = k % 2 ? p.r * 0.38 : p.r; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
+            ctx.closePath(); ctx.fill();
+          } else if (p.shape === 'confetti') {
+            ctx.fillStyle = p.color; ctx.scale(1, Math.sin(p.rot * 2)); ctx.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9);
           } else if (p.shape === 'tuft') {
             ctx.fillStyle = p.color;
             ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
@@ -6127,7 +6441,7 @@
           chaseError(e); return;
         }
         QZ.loading = false; QZ.startP = null;
-        resetQFX();
+        resetQFX(); resetAN();
         const day = data.day;
         if (!game.weatherActive) prepRunSeed(true);
         game.twist = null;
@@ -6251,15 +6565,18 @@
           QZ.streak = QZ.wrongThis ? 0 : QZ.streak + 1; QZ.maxStreak = Math.max(QZ.maxStreak, QZ.streak);
           QZ.gapRaw = chaseGap(QZ.results.join(''), QZ.splits); QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw));
           QZ.anim = { type: fast ? 'lightning' : 'surge', t: 1.0 };
-          QFX.lv += fast ? 560 : 400; QFX.tv -= fast ? 1.6 : 1.2; if (fast) QFX.jv = -430;
-          burstGrass(175, LANE_Y[1], fast ? 9 : 6, puffColor()); burstGrass(285, LANE_Y[1], fast ? 9 : 6, puffColor());
-          if (fast) for (let i = 0; i < 10; i++) addParticle(260 + Math.random() * 80, LANE_Y[1] - 90 + Math.random() * 60, (Math.random() - 0.3) * 220, -120 - Math.random() * 160, 2.5 + Math.random() * 2, i % 2 ? '#fde047' : '#ffffff', 0.7, 'circle', 260);
+          if (window.dcFools) { QFX.lv += fast ? 560 : 400; QFX.tv -= fast ? 1.6 : 1.2; if (fast) QFX.jv = -430; burstGrass(175, LANE_Y[1], fast ? 9 : 6, puffColor()); burstGrass(285, LANE_Y[1], fast ? 9 : 6, puffColor()); }
+          else startLunge(fast);
+          const zr = fastRun(), zoomMsg = !fast || window.dcFools ? null : zr === 10 ? ['PERFECT CHASE! ⚡', '#fde047', true] : zr === 7 ? ['MEGA ZOOMIES!', '#f9a8d4'] : zr === 5 ? ['SUPER ZOOMIES!', '#fdba74'] : zr === 3 ? ['ZOOMIES!', '#fde68a'] : null;
+          if (zoomMsg) comboBanner(zoomMsg[0], zoomMsg[1], zoomMsg[2]);
+          if (zr === 10 && !window.dcFools) { sparkleBurst(250, LANE_Y[1] - 70, 22, ['#fde047', '#facc15', '#ffffff', '#fef08a'], 300); setTimeout(() => { sfx.barkAnnie(); sfx.winFanfare(); }, 120); }
+          if (fast) for (let i = 0; i < (window.dcFools ? 10 : 6); i++) addParticle(260 + Math.random() * 80, LANE_Y[1] - 90 + Math.random() * 60, (Math.random() - 0.3) * 220, -120 - Math.random() * 160, 2.5 + Math.random() * 2, i % 2 ? '#fde047' : '#ffffff', 0.7, 'circle', 260);
           if (fast) { sfx.focus(); addFloatText(300, LANE_Y[1] - 124, '⚡ LIGHTNING!', '#fde68a'); } else sfx.hurdle();
           const tr = QZ.trick ? QZ.trick.id : '';
           if (QZ.streak >= 3 && QZ.streak % 3 === 0) {
             setTimeout(() => sfx.barkTeddy(), 150);
             if (tr === 'zoomies') { QZ.total = Math.max(0, QZ.total - 3); QZ.bonus += 3; addFloatText(W / 2, 240, `ZOOMIES! ${QZ.streak} in a row · −3s ⚡`, '#fde68a'); QFX.lv += 250; }
-            else addFloatText(W / 2, 240, `ZOOMIES! ${QZ.streak} in a row 🔥`, '#fca5a5');
+            else if (!zoomMsg) addFloatText(W / 2, 240, `🔥 ${QZ.streak} in a row!`, '#fca5a5');
           }
           if (fast && tr === 'shortcut') {
             QZ.total = Math.max(0, QZ.total - 2); QZ.bonus += 2; QZ.shortcutT = 1.1;
@@ -6278,13 +6595,18 @@
           const stunT = (QZ.trick && QZ.trick.stun) || STUN, icy = QZ.trick && QZ.trick.id === 'ice';
           (QZ.picks[QZ.i] = QZ.picks[QZ.i] || []).push(q.opts[k]);
           QZ.left = QZ.left / 2; QZ.stun = stunT;
-          QZ.anim = { type: 'stumble', t: stunT, icy }; game.camShake = 7;
-          QFX.lv -= icy ? 620 : 300; QFX.tv += icy ? 3.4 : 2.4;
+          QZ.anim = { type: 'stumble', t: stunT, icy }; game.camShake = calm() ? 0 : 5;
+          if (window.dcFools) { QFX.lv -= icy ? 620 : 300; QFX.tv += icy ? 3.4 : 2.4; }
+          else {
+            startSlip(stunT, icy);
+            if (Math.random() < 0.5) { AN.cb.act = 'laugh'; AN.cb.actT = 1.15; sayBub('cotton', sayLine('laugh'), 1.15); }   // Cotton looks back and giggles
+            else sayBub('dogs', sayLine('oops'), 1.1);
+          }
           if (icy) {
             addFloatText(250, LANE_Y[1] - 150, 'SKID! 🧊', '#bae6fd');
             for (let i = 0; i < 16; i++) addParticle(200 + Math.random() * 120, LANE_Y[1] - 4, -260 - Math.random() * 200, -40 - Math.random() * 90, 2 + Math.random() * 2.5, i % 2 ? '#e0f2fe' : '#7dd3fc', 0.6, 'circle', 300);
           }
-          burstGrass(300, LANE_Y[1], 8, puffColor());
+          if (window.dcFools) burstGrass(300, LANE_Y[1], 8, puffColor());
           sfx.whimper();
           $('qNote').textContent = icy ? `Whoa, ice! The pups skid out. Time cut in half and ${stunT}s to recover.` : 'Oops! The pups tripped. Time cut in half!';
         }
@@ -6307,7 +6629,7 @@
         QZ.results.push('R'); QZ.streak = 0; QZ.splits[QZ.i] = res ? res.split : Math.round(QZ.spent * 10) / 10;
         QZ.gapRaw = chaseGap(QZ.results.join(''), QZ.splits); QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw));
         if (res && res.done) QZ.serverResult = res.result;
-        QZ.anim = { type: 'escape', t: 1.6 };
+        QZ.anim = { type: 'escape', t: 1.6 }; AN.tauntTxt = sayLine('taunt'); AN.cb.act = ''; AN.cb.look = 0;
         QFX.lv -= 160; QFX.tv += 0.8;
         sfx.giggle();
         $('qNote').textContent = window.dcF2('Too slow! Cotton dashed ahead 🐰💨', 'Too slow! The pups dashed ahead 🐶💨');
@@ -6325,7 +6647,8 @@
         QZ.final = r; game.elapsed = r.time; game.closestGap = QZ.gap;
         if (r.correct > load('dcBestCorrect', -1)) store('dcBestCorrect', r.correct);
         if (QZ.mode === 'official') { store(resultKey(QZ.day), r); QZ.fresh = true; track('finish'); }
-        if (r.caught) triggerWinCutscene(); else triggerLoseCutscene();
+        if (photoWorthy(r)) startPhoto(r);                                 // the official time and result are already locked in above
+        else if (r.caught) triggerWinCutscene(); else triggerLoseCutscene();
       }
       function updateQuizHud() {
         const frac = Math.max(0, QZ.left / (QZ.qtime || QTIME)), bar = $('qBar');
@@ -6336,6 +6659,7 @@
         $('quizPanel').classList.toggle('q-stunned', QZ.stun > 0);
       }
       function updateQuiz(dt) {
+        if (AN.photo) { photoStep(dt); return; }
         game.time += dt;
         const a = QZ.anim, surge = a && (a.type === 'surge' || a.type === 'lightning'), stumble = a && a.type === 'stumble';
         const target = surge ? (a.type === 'lightning' ? 2.3 : 1.8) : stumble ? 0.35 : (a && a.type === 'escape') ? 0.7 : 1;
@@ -6348,7 +6672,8 @@
         if (QZ.shortcutT > 0) QZ.shortcutT -= dt;
         if (QFX.jy < 0 || QFX.jv < 0) { QFX.jv += 1700 * dt; QFX.jy += QFX.jv * dt; if (QFX.jy >= 0) { QFX.jy = 0; QFX.jv = 0; burstGrass(285, LANE_Y[1], 5, puffColor()); } }
         QFX.cv += ((QZ.gap - QZ.gapVis) * 16 - QFX.cv * 7) * dt; QZ.gapVis += QFX.cv * dt;   // Cotton glides to her new spot
-        QFX.hop += dt * ((a && a.type === 'escape') ? 3.4 : QZ.gapVis < 25 ? 2.7 : 2);
+        { const tr = AN.cb.tier; QFX.hop += dt * ((a && a.type === 'escape') ? 3.4 : window.dcFools ? (QZ.gapVis < 25 ? 2.7 : 2) : tr === 'panic' ? 3.0 : tr === 'nervous' ? 2.45 : 1.85); }   // relaxed hops when she's ahead, frantic ones when she isn't
+        if (!window.dcFools) animStep(dt);
         game.gap = QZ.gapVis;
         if (a) { a.t -= dt; if (a.t <= 0) QZ.anim = null; }
         if (game.camShake > 0.1) game.camShake *= Math.pow(0.03, dt); else game.camShake = 0;
@@ -6360,6 +6685,323 @@
         if (QZ.left < 5 && QZ.left > 0) { QZ.beat -= dt; if (QZ.beat <= 0) { sfx.heartbeat(); QZ.beat = 0.9; } }
         if (QZ.left <= 0) timeoutQ(); else updateQuizHud();
       }
+
+      // ==================== CHASE CHOREOGRAPHY (cosmetic: reads the chase state, never changes it) ====================
+      const BLANK = { dx: 0, jy: 0, tilt: 0, sq: 0, rot: 0, pvx: 0, pvy: 0, earX: 0, headX: 0, k: 1, sr: null, eyes: null, pose: null, tail: 14, stars: false, lookUp: false, skid: false, sfix: null };
+      const AN = {};
+      function resetAN() {
+        Object.assign(AN, { lunge: null, slip: null, zoom: 0, ten: 0, banner: null, fxL: null, fxR: null, sL: 0, sR: 0.65, kickL: 0, kickR: 0, breathT: 0.3, photo: null, bub: null,
+          hedgeHit: 0, lastHop: 0, panelH: null, panelW: null, lastSlip: '', tauntTxt: '',
+          cb: { look: 0, want: 0, next: 1.6, act: '', actT: 0, sweat: 0, hopBoost: 0, tier: 'comfy' } });
+      }
+      resetAN();
+      const fastRun = () => { let n = 0; for (let i = QZ.results.length - 1; i >= 0 && QZ.results[i] === 'F'; i--) n++; return n; };
+      const COT_X = (gap) => 448 + (gap / 100) * 412;                 // where Cotton is drawn for a given gap (a touch of breathing room when she's cornered)
+      // late in the chase, with the catch genuinely within reach: build the tension (never when it isn't really close)
+      function tension() {
+        if (game.mode !== 'quiz' || QZ.i < 7) return 0;
+        const left = QZ.list.length - QZ.results.length; if (left <= 0) return 0;
+        const gap = QZ.gap;
+        if (gap <= 0) return 0.7;                                        // cornered: don't let her slip
+        if (gap / left > CH.base + CH.speed) return 0;                   // out of reach: no fake drama
+        return clamp01(1.2 - gap / 42);
+      }
+      // ---- a right answer: crouch, launch, fly, land, settle (one pup sometimes leads, the other follows) ----
+      function startLunge(fast) {
+        const cx = COT_X(QZ.gap), room = Math.max(6, cx - 34 - (305 + 74) - 6), mk = calm() ? 0.5 : 1;
+        const D = Math.min((fast ? 72 : 46) * mk, room), r = Math.random();
+        const first = r < 0.45 ? 'lead' : r < 0.75 ? 'rear' : 'lead', lag = r < 0.75 ? rnd(0.08, 0.14) : 0.03;
+        AN.lunge = { t: 0, fast, first, lag, H: (fast ? 58 : 34) * (calm() ? 0.45 : 1), D: { lead: D, rear: D * 0.85 }, landed: {}, icy: !!(QZ.trick && QZ.trick.id === 'ice') };
+      }
+      function lungeFX(f, L, slot) {
+        const tau = L.t - (slot === L.first ? 0 : L.lag); if (tau < 0) return;
+        const a = L.fast ? 0.1 : 0.13, air = L.fast ? 0.46 : 0.4, land = 0.17, back = 0.6, D = L.D[slot];
+        if (tau < a + air + land) f.eyes = L.fast ? 'wow' : 'happy';
+        if (tau < a) { const u = eIO(tau / a); f.sq += 0.55 * u; f.tilt += 0.07 * u; f.earX -= 0.18 * u; f.k = 0.5; }
+        else if (tau < a + air) {
+          const p = (tau - a) / air;
+          f.jy -= L.H * Math.sin(Math.PI * p); f.dx += D * eOut(p);
+          f.sq += p < 0.3 ? -0.42 * Math.sin(Math.PI * p / 0.3) : 0;
+          f.tilt += -0.22 + 0.34 * p; f.earX += 0.62 * Math.cos(Math.PI * p); f.k = L.fast ? 1.9 : 1.5; f.sr = 1; f.tail = 26;
+          if (L.fast && Math.random() < 0.5) addParticle((slot === 'lead' ? 305 : 195) + f.dx - 20, LANE_Y[1] - 60 + f.jy, -rnd(60, 140), rnd(-30, 30), rnd(2, 3.5), Math.random() < 0.5 ? '#fde047' : '#ffffff', 0.45, 'star', 0);
+        } else if (tau < a + air + land) {
+          const q = (tau - a - air) / land;
+          if (!L.landed[slot]) {                                         // touchdown: a puff of whatever the yard is made of
+            L.landed[slot] = true;
+            const bx = (slot === 'lead' ? 305 : 195) + D;
+            envKick(bx - 26, LANE_Y[1], 1, L.fast ? 7 : 4, 1.1); envKick(bx + 24, LANE_Y[1], -1, L.fast ? 4 : 2, 0.7);
+            if (L.icy) envKick(bx + 10, LANE_Y[1], -1, 5, 1, 'ice');
+          }
+          f.dx += D + (L.icy ? 14 * Math.sin(Math.PI * q) : 0); f.sq += 0.6 * Math.sin(Math.PI * q); f.tilt += 0.12 * (1 - q); f.earX -= 0.4 * Math.sin(Math.PI * q); f.k = 0.8; f.skid = L.icy;
+        } else if (tau < a + air + land + back) { const s = (tau - a - air - land) / back; f.dx += D * (1 - eIO(s)); f.k = 1.1; }
+      }
+      // ---- a wrong answer: a quick, silly setback (always over before the stun ends, so answering is never held up) ----
+      function startSlip(stunT, icy) {
+        let type = icy ? 'ice' : pickOne(['trip', 'slip', 'skid', 'roll'].filter((x) => x !== AN.lastSlip));
+        if (calm() && type === 'roll') type = 'trip';
+        AN.lastSlip = type;
+        const both = type === 'trip' || type === 'skid' || type === 'ice', who = Math.random() < 0.5 ? 'lead' : 'rear';
+        const dur = { trip: 1.35, slip: 1.45, skid: 1.2, roll: 1.5, ice: Math.max(1.4, stunT - 0.3) }[type];
+        AN.slip = { type, t: 0, dur: Math.min(dur, stunT + 0.25), both, who };
+      }
+      function slipFX(f, S, slot) {
+        const me = S.both || S.who === slot, tau = S.t - (S.both && slot === 'rear' ? 0.08 : 0);
+        if (tau < 0) return;
+        const m = me ? S.type : 'startle', k = calm() ? 0.5 : 1;
+        if (m === 'trip') {                                              // nose-dive onto the front paws, then a scramble
+          f.eyes = 'confused'; f.stars = tau > 0.15 && tau < 1.3; f.pvx = 34; f.pvy = 0;
+          if (tau < 0.16) { const u = eOut(tau / 0.16); f.rot = 0.42 * u * k; f.k = 0.3; f.earX -= 0.35 * u; f.headX += 0.15 * u; }
+          else if (tau < 0.52) { const p = (tau - 0.16) / 0.36; f.rot = 0.42 * k * (1 - eIO(p)); f.jy = -14 * k * Math.sin(Math.PI * p); f.k = 2.2; f.dx = -10 * Math.sin(Math.PI * p); }
+          else if (tau < 0.95) { const s = (tau - 0.52) / 0.43; f.sq = 0.35 * Math.sin(Math.PI * s) * (1 - s); f.k = 1.3; }
+        } else if (m === 'slip') {                                       // legs go out from under one pup, a belly slide, a bounce back up
+          f.eyes = tau < 0.75 ? 'wow' : 'confused'; f.pvx = 30;
+          if (tau < 0.2) { const u = eOut(tau / 0.2); f.sq = 0.85 * u * k; f.rot = 0.12 * u * k; f.k = 0; f.sr = 1; f.earX -= 0.4 * u; f.sfix = 1.2; }
+          else if (tau < 0.72) { const u = eOut((tau - 0.2) / 0.52); f.sq = 0.85 * k; f.rot = 0.12 * k; f.dx = -26 * u * k; f.k = 0; f.sr = 1; f.earX -= 0.4; f.sfix = 1.2; f.skid = true; }
+          else if (tau < 1.05) { const p = (tau - 0.72) / 0.33; f.sq = 0.85 * k * (1 - eOut(p)) - 0.3 * Math.sin(Math.PI * p); f.rot = 0.12 * k * (1 - p); f.jy = -24 * k * Math.sin(Math.PI * p); f.dx = -26 * k * (1 - eIO(p)); f.k = 2.4; }
+          f.stars = tau > 0.75 && tau < 1.4;
+        } else if (m === 'skid') {                                       // brakes on, sliding, then frantic scrambling to get going again
+          f.eyes = 'wow';
+          if (tau < 0.55) { const u = eOut(tau / 0.55); f.pose = 'stand'; f.tilt = -0.17 * k; f.dx = -46 * u * k; f.sq = 0.15; f.k = 0; f.earX = -0.35; f.skid = true; }
+          else if (tau < 1.1) { const p = (tau - 0.55) / 0.55; f.tilt = -0.17 * k * (1 - p) + 0.06 * Math.sin(Math.PI * p); f.dx = -46 * k * (1 - eIO(p)); f.k = 2.6; f.eyes = 'confused'; }
+        } else if (m === 'roll') {                                       // one pup tumbles head over tail and pops back up
+          f.eyes = 'confused'; f.pvx = 0; f.pvy = -44;
+          if (tau < 0.12) { const u = tau / 0.12; f.rot = 0.3 * u; f.jy = -10 * u; f.k = 0.3; }
+          else if (tau < 0.72) { const p = (tau - 0.12) / 0.6; f.rot = 0.3 + (Math.PI * 2 - 0.3) * eIO(p); f.jy = -10 - 22 * Math.sin(Math.PI * p); f.dx = 16 * Math.sin(Math.PI * p); f.k = 0; f.sfix = 2.4; }
+          else if (tau < 1.05) { const q = (tau - 0.72) / 0.33; f.jy = -10 * (1 - q) - 12 * Math.sin(Math.PI * q); f.sq = q < 0.5 ? 0.4 * Math.sin(Math.PI * q * 2) : 0; f.k = 2; }
+          f.stars = tau > 0.72 && tau < 1.5;
+        } else if (m === 'ice') {                                        // icy yard: legs everywhere, wobbling, one belly-flops
+          const D = S.dur, fade = 1 - clamp01(tau / (D * 0.85));
+          f.eyes = tau < D * 0.5 ? 'wow' : 'confused'; f.k = 3.2 * fade + (1 - fade); f.sr = 1;
+          f.tilt = 0.24 * k * Math.sin(tau * 13) * fade; f.dx = -64 * k * Math.sin(Math.PI * clamp01(tau / (D * 0.8))); f.earX = 0.3 * Math.sin(tau * 11) * fade; f.skid = tau < D * 0.6;
+          if (S.who === slot && tau > 0.45 && tau < 1.5) { const p = (tau - 0.45) / 1.05; f.sq = 0.8 * Math.sin(Math.PI * p) * k; f.pvx = 30; f.rot = 0.1 * Math.sin(Math.PI * p); f.k = 0.5; }
+        } else if (tau < 0.95) {                                         // the other pup: a startled hop and a double take
+          f.eyes = 'wow'; f.jy = tau < 0.32 ? -16 * k * Math.sin(Math.PI * tau / 0.32) : 0; f.headX = -0.2 * Math.sin(Math.PI * clamp01((tau - 0.08) / 0.8)); f.earX = -0.25; f.k = tau < 0.32 ? 0.4 : 1;
+        }
+      }
+      // ---- photo finish: slow motion, a final dive, a freeze on the decisive moment. Only for genuinely close results. ----
+      function photoWorthy(r) { return !window.dcFools && !calm() && r && (r.caught ? r.gap > -7 : r.gap <= 8); }
+      function startPhoto(r) {
+        const cx0 = COT_X(QZ.gapVis), cxF = cx0 + 26, tail = cxF - 40;
+        const target = r.caught ? tail + 8 : tail - 18;                  // caught: a nose boop on her tail; missed: a whisker short
+        const dL = Math.max(6, Math.min(170, target - (305 + 74)));
+        AN.photo = { t: 0, s: 0, caught: !!r.caught, cx0, dL, dR: dL * 0.72, shot: false, flashed: false };
+        AN.lunge = null; AN.slip = null; AN.banner = null; AN.bub = null; QZ.locked = true;
+      }
+      function animTS() { const P = AN.photo; if (!P || game.mode !== 'quiz') return 1; return P.t < 0.3 ? 1 : P.t < 1.5 ? 0.25 : P.t < 2.05 ? 0 : 1; }
+      const photoPh = (P) => ({ wind: clamp01(P.s / 0.3), dive: clamp01((P.s - 0.3) / 0.3), res: clamp01((P.s - 0.6) / 0.4) });
+      function photoFX(f, slot) {
+        const P = AN.photo, ph = photoPh(P), lead = slot === 'lead', D = lead ? P.dL : P.dR;
+        const dv = lead ? ph.dive : clamp01((P.s - 0.33) / 0.3) * 0.92;
+        f.eyes = 'focus'; f.tail = 22; f.earX = 0.2;
+        if (dv <= 0) { const u = eIO(ph.wind); f.sq = 0.5 * u; f.tilt = 0.05 * u; f.k = 0.5; return; }
+        f.dx = D * eOut(dv); f.jy = -(lead ? 44 : 32) * Math.sin(Math.PI * dv * 0.9); f.sq = -0.38 + 0.15 * dv; f.tilt = -0.1 + 0.12 * dv; f.k = 0; f.sfix = 1.15; f.earX = 0.75;
+        if (ph.res > 0) {
+          const q = ph.res; f.jy *= 1 - eOut(q); f.sq = q < 0.5 ? 0.5 * Math.sin(Math.PI * q * 2) : 0; f.tilt *= 1 - q; f.earX = 0.75 * (1 - q) - 0.3 * Math.sin(Math.PI * q);
+          f.eyes = P.caught ? 'happy' : 'wow'; f.skid = !P.caught && q < 0.8;
+        }
+      }
+      function photoStep(dt) {
+        const P = AN.photo, ts = animTS(), sd = dt * ts;
+        P.t += dt; P.s += sd; game.time += sd;
+        const scrollPx = 400 * Math.max(0.8, QFX.spd) * sd; game.scrollFar += scrollPx * 0.14; game.scrollMid += scrollPx * 0.42; game.scrollLawn += scrollPx;
+        QFX.hop += sd * 3.2; AN.sL += sd * 24; AN.sR += sd * 24;
+        AN.fxL = choreo('lead'); AN.fxR = choreo('rear');
+        if (!P.shot && P.t >= 1.5) { P.shot = true; try { noiseHit(0, 0.05, 0.22, 'highpass', 2600, 4200); noiseHit(0.07, 0.04, 0.12, 'highpass', 3200, 3200); } catch (e) {} }
+        if (P.t >= 2.45) { AN.photo = null; if (P.caught) triggerWinCutscene(); else triggerLoseCutscene(); }
+      }
+      function choreo(slot) {
+        const f = Object.assign({}, BLANK);
+        if (AN.photo) { photoFX(f, slot); return f; }
+        if (AN.lunge) lungeFX(f, AN.lunge, slot);
+        if (AN.slip) slipFX(f, AN.slip, slot);
+        const L5 = clamp01((AN.zoom - 4.3) / 1.2);                        // 5 lightning answers in a row: full zoomies posture
+        if (L5 > 0) { f.tilt -= 0.1 * L5; f.earX += 0.5 * L5; f.k *= 1 + 0.3 * L5; if (f.sr == null) f.sr = 0.65 + 0.35 * L5; f.tail = Math.max(f.tail, 14 + 12 * L5); }
+        if (AN.ten > 0.05 && !AN.slip) { f.tilt -= 0.05 * AN.ten; f.earX += 0.22 * AN.ten; }
+        return f;
+      }
+      // ---- Cotton's mood: smug when comfortably ahead, nervous when the pups gain, frantic when they're right behind ----
+      function cottonBrain(dt) {
+        const C = AN.cb, gap = QZ.gapVis, z = AN.zoom, ten = AN.ten;
+        C.tier = gap <= 22 || z >= 6.5 ? 'panic' : gap <= 55 || ten > 0.3 ? 'nervous' : 'comfy';
+        C.actT = Math.max(0, C.actT - dt); if (C.actT <= 0) C.act = '';
+        C.next -= dt; C.sweat = Math.max(0, C.sweat - dt); C.hopBoost = Math.max(0, C.hopBoost - dt);
+        const esc = QZ.anim && QZ.anim.type === 'escape';
+        if (C.next <= 0 && !C.act && !esc) {
+          const r = Math.random();
+          if (C.tier === 'comfy') {
+            if (QZ.trick && QZ.trick.id === 'sleepy' && r < 0.25) { C.act = 'yawn'; C.actT = 1.3; }
+            else if (r < 0.45) { C.act = 'smug'; C.actT = rnd(1.0, 1.4); }
+            else if (r < 0.72) { C.act = 'hop'; C.actT = 0.6; C.hopBoost = 0.6; }
+            else { C.act = 'wiggle'; C.actT = 1.0; }
+            C.next = rnd(2.8, 5.2);
+          } else if (C.tier === 'nervous') {
+            if (r < 0.62 + ten * 0.2) { C.act = 'glance'; C.actT = rnd(0.55, 0.8); } else C.sweat = 1.4;
+            C.next = rnd(1.3, 2.6) * (1 - ten * 0.35);
+          } else {
+            if (r < (z >= 6.5 ? 0.75 : 0.5)) { C.act = 'glance'; C.actT = rnd(0.42, 0.6); } else C.sweat = 1.2;
+            C.next = rnd(0.8, 1.6);
+          }
+        }
+        C.want = (C.act === 'smug' || C.act === 'glance' || C.act === 'laugh') && C.actT > 0.12 ? 1 : 0;
+        C.look += (C.want - C.look) * Math.min(1, dt * 16);
+      }
+      function animStep(dt) {
+        if (AN.lunge) { AN.lunge.t += dt; if (AN.lunge.t > 1.6) AN.lunge = null; }
+        if (AN.slip) { AN.slip.t += dt; if (AN.slip.t > AN.slip.dur) AN.slip = null; }
+        if (AN.banner) AN.banner.t += dt;
+        if (AN.bub) { AN.bub.t += dt; if (AN.bub.t > AN.bub.dur) AN.bub = null; }
+        const want = fastRun();
+        AN.zoom += (want - AN.zoom) * Math.min(1, dt * (want > AN.zoom ? 4 : 2.2));   // combo effects ease out when the streak ends
+        AN.ten += (tension() - AN.ten) * Math.min(1, dt * 2);
+        const fL = choreo('lead'), fR = choreo('rear');
+        if (fR.dx > fL.dx + 30) fR.dx = fL.dx + 30;                       // never run into the pup in front (and get bumped back if it slides into you)
+        AN.fxL = fL; AN.fxR = fR;
+        const sp = Math.min(1.7, Math.max(0.5, QFX.spd)), y = LANE_Y[1];
+        AN.sL += dt * 15 * sp * fL.k; AN.sR += dt * 15 * sp * fR.k;
+        const base = envKind() === 'grass' ? 0 : 1.5, rate = base + (AN.zoom >= 1.6 ? 8 : 0) + AN.ten * 4;
+        [['kickL', fL, 305], ['kickR', fR, 195]].forEach(([key, f, bx]) => {
+          if (f.skid && f.jy > -4) { AN[key] += dt * 16; while (AN[key] >= 1) { AN[key] -= 1; envKick(bx + f.dx + 26, y, -1, 1, 0.7); } return; }
+          if (f.jy < -4 || f.k < 0.4) return;
+          AN[key] += dt * rate * sp * (f.k > 1.5 ? 1.5 : 1);
+          while (AN[key] >= 1) { AN[key] -= 1; envKick(bx + f.dx - 34, y, 1, 1, 0.8 + AN.zoom * 0.05); }
+        });
+        const cx = COT_X(QZ.gapVis), hp = QFX.hop % 1;                 // Cotton kicks up a little too, each time she lands a hop
+        if (hp < AN.lastHop && base > 0) envKick(cx - 14, y, 1, 1, 0.6);
+        AN.lastHop = hp;
+        if (coldDay()) { AN.breathT -= dt; if (AN.breathT <= 0) { AN.breathT = rnd(0.5, 0.8); breath(305 + fL.dx + 76, y - 58 + fL.jy, 1); breath(195 + fR.dx + 74, y - 56 + fR.jy, 1); breath(cx + 36, y - 24, 1); } }
+        if (QZ.shortcutT > 0) {                                         // hedge shortcut: the hedge shakes and sheds leaves as the pups burst through
+          const hx = 520 - (1 - QZ.shortcutT / 1.1) * 520;
+          if (!AN.hedgeHit && hx < 345) { AN.hedgeHit = game.time; envKick(hx, y - 30, 1, 8, 1.2, 'hedge'); envKick(hx, y - 50, -1, 5, 0.8, 'hedge'); }
+        } else AN.hedgeHit = 0;
+        cottonBrain(dt);
+      }
+      function comboBanner(text, color, big) { AN.banner = { text, color, t: 0, big: !!big }; }
+      function drawBanner() {
+        const b = AN.banner; if (!b) return;
+        const life = b.big ? 2.1 : 1.4, p = b.t / life; if (p >= 1) { AN.banner = null; return; }
+        const pop = calm() ? 1 : (b.t < 0.34 ? 0.35 + 0.65 * eBack(b.t / 0.34) : 1), a = Math.min(1, b.t * 8) * (1 - eIO((p - 0.72) / 0.28));
+        const size = b.big ? 54 : 46, x = 510, y = 312 - eOut(p) * 14;
+        if (!calm()) {                                                   // a few soft speed streaks trailing the word
+          ctx.save(); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; const hw = ctx.measureText(b.text).width * pop / 2;
+          ctx.globalAlpha = a * 0.6; ctx.strokeStyle = b.color; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          for (let i = -2; i <= 2; i++) { const ly = y + i * 11, len = 40 + (2 - Math.abs(i)) * 26, off = (b.t * 300 + i * 23) % 40; ctx.beginPath(); ctx.moveTo(x - hw - 14 - off, ly); ctx.lineTo(x - hw - 14 - off - len, ly); ctx.stroke(); }
+          ctx.restore();
+        }
+        cinText(b.text, x, y, size, a, pop, b.color);
+      }
+      function sayBub(who, text, dur) { AN.bub = { who, text, t: 0, dur: dur || 1.3 }; }
+
+      // ==================== WHO SAYS WHAT (Cotton: cheeky, dramatic, a sore loser. The pups: pure enthusiasm) ====================
+      const LINES = {
+        introFirst: ['Catch me if you can, slowpokes! 😜', 'New pups? Oh, this’ll be fun! 😜', 'Bet you can’t catch me! 🐰'],
+        intro: ['Catch me if you can, slowpokes! 😜', 'Ready to lose? 😜', 'Try and keep up! 🐰💨', 'Carrot says you can’t catch me! 🥕', 'Is it chase o’clock already? 😏', 'I’ve been stretching. Watch out! 😤', 'Fresh legs, fresh day! 🐰'],
+        introWin2: ['Twice in a row? Beginner’s luck. 🙄', 'Okay, I’m taking this seriously now. 😤', 'Your lucky streak ends today! 😤'],
+        introWin3: ['{n} days in a row?! Seriously?', 'I’ve been practicing since yesterday. 😤', 'You’re starting to annoy me. 😒', 'New day, new me. FAST me! 😤'],
+        introLose1: ['Back for more? 😏', 'Missed me? I didn’t miss you! 😜', 'Same time, same result? 😏'],
+        introLose2: ['Back for another lesson? 😏', 'You almost had me… last week. 😜', 'Try to keep up this time! 🐰💨', 'Still chasing me? Adorable. 😏'],
+        introCloseLoss: ['That was close yesterday… for you! 😜', 'A whisker away yesterday. Not today! 😏'],
+        introCloseWin: ['Yesterday was a fluke. A FLUKE! 😤', 'I want my rematch! 😤'],
+        introPerfect: ['Okay, yesterday was a fluke. Right? 😅', 'Perfect yesterday? Not today, pups! 😤'],
+        introAway: ['Where have you been?! I got bored! 🙄', 'Oh, you’re back! I was winning by default. 😎'],
+        introMilestone: ['{n} catches?! Not that I’m counting. 😒'],
+        winClose: ['That was WAY too close! 😱', 'I demand a rematch! 😤', 'By a whisker?! Ugh! 😫'],
+        winPerfect: ['Okay… that was impressive. 👏', 'Are you two secretly greyhounds?', 'Not ONE miss?! Who ARE you? 😳'],
+        winStreak: ['{n} in a row?! This is embarrassing. 😩', 'You’re starting to annoy me. 😒', 'Again?! I need new sneakers. 👟'],
+        winComeback: ['Wait, you caught up after THAT?! 😳', 'How did you catch up?! 😵'],
+        win: ['Fine, you got me… today. 😤', 'Okay, okay! You win! 😅', 'Rematch tomorrow. I mean it! 😤', 'I let you win. Obviously. 😏'],
+        loseClose: ['Missed me by a whisker! 😜', 'Maybe tomorrow, slowpokes! 😜', 'Ooh, so close! Not close enough! 😝'],
+        loseStreak: ['That’s {n} for me! Same time tomorrow? 😎', 'Want some tips? 😏', 'I could do this all day! 😎'],
+        lose: ['See you tomorrow! 😎', 'Too slow! Better luck tomorrow! 😜', 'Thanks for the warm-up! 😎', 'Nice try, pups! 😜'],
+        dogWin: ['TAG! YOU’RE IT! 🐾', 'Gotcha, Cotton! 🐾', 'Best. Chase. Ever! 🐶', 'We did it!! 🎉'],
+        dogLose: ['We’ll get her tomorrow! 🐾', '*pant pant* Next time! 💨', 'She’s so fast! 😵'],
+        oops: ['Huh?! 🤔', 'Whoops! 😵', 'Oof! 🐾', 'Who put that there?!', 'My paws! 🐾'],
+        laugh: ['Hehe! Nice moves! 🤭', 'Watch your step! 😝', 'Hah! Smooth! 😜', 'Hee hee! 🤭'],
+        taunt: ['Too slow! 😜', 'Zoom zoom! 🐰💨', 'Catch me later! 😜', 'Bye-eee! 💨'],
+        surrender: ['Fine… you win. 🏳️', 'I surrender! This time. 🏳️'],
+        lastDash: ['Worth a try! 😅', 'Hey, no fair! 😤'],
+        synchro: ['Show-offs. 🙄', 'Okay, okay, I get it. 🙄'],
+        pile: ['Okay, okay! You got me! 😆', 'Dogpile?! Hee hee! 😆'],
+        hole: ['Catch you tomorrow! 😜', 'Down the hole I go! 🕳️'],
+        hedge: ['Over here! 😜', 'Peekaboo! 😝'],
+        wave: ['Bye-bye, pups! 👋', 'Toodle-oo! 👋'],
+        skid: ['Nope! ✌️', 'So close! Not really. 😝'],
+        party: ['Woo-hoo! I win! 🎉', 'Victory dance! 💃']
+      };
+      const NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+      function sayLine(pool, n) {
+        const arr = LINES[pool] || LINES.intro; let said = [];
+        try { said = JSON.parse(localStorage.getItem('dcSaid') || '[]'); } catch (e) {}
+        const fresh = arr.filter((s) => !said.includes(s)), pick = pickOne(fresh.length ? fresh : arr);
+        said.push(pick); if (said.length > 16) said = said.slice(-16);
+        try { localStorage.setItem('dcSaid', JSON.stringify(said)); } catch (e) {}
+        if (n == null) return pick;
+        const w = n <= 10 ? NUMW[n] : String(n);
+        return pick.startsWith('{n}') ? pick.replace('{n}', w.charAt(0).toUpperCase() + w.slice(1)) : pick.replace('{n}', w);
+      }
+      // the player's own history, from the results already saved on this device (nothing new is shown anywhere)
+      function chaseHistory(beforeDay) {
+        const rows = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i); if (!/^dcDaily_\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+            const r = JSON.parse(localStorage.getItem(k)); if (r && r.day && r.grid && (!beforeDay || r.day < beforeDay)) rows.push(r);
+          }
+        } catch (e) {}
+        rows.sort((a, b) => (a.day < b.day ? -1 : 1));
+        const won = (r) => chaseCaught(r);
+        const H = { n: rows.length, catches: rows.filter(won).length, last: rows[rows.length - 1] || null, run: 0, runWin: false, gapDays: 0 };
+        if (H.last) {
+          H.runWin = won(H.last); H.run = 1;
+          for (let i = rows.length - 2; i >= 0; i--) { if (dayIndex(rows[i + 1].day) - dayIndex(rows[i].day) !== 1 || won(rows[i]) !== H.runWin) break; H.run++; }
+          H.gapDays = dayIndex(beforeDay || dayKey()) - dayIndex(H.last.day);
+        }
+        return H;
+      }
+      const gapOf = (r) => (r.gap != null ? r.gap : chaseGap(r.grid, r.splits));
+      function introLine() {
+        try {
+          const H = chaseHistory(dayKey());
+          if (!H.n) return sayLine('introFirst');
+          if (H.gapDays > 7) return sayLine('introAway');
+          if (H.gapDays === 1) {
+            const L = H.last, g = gapOf(L);
+            if (H.runWin && [10, 25, 50, 100, 200, 365].includes(H.catches) && Math.random() < 0.6) return sayLine('introMilestone', H.catches);
+            if (H.runWin && H.run >= 3) return sayLine('introWin3', H.run);
+            if (H.runWin && L.correct === 10 && !L.wrongs && Math.random() < 0.7) return sayLine('introPerfect');
+            if (H.runWin && g > -7 && Math.random() < 0.7) return sayLine('introCloseWin');
+            if (H.runWin && H.run === 2) return sayLine('introWin2');
+            if (!H.runWin && H.run >= 2) return sayLine('introLose2');
+            if (!H.runWin && g <= 8 && Math.random() < 0.7) return sayLine('introCloseLoss');
+            if (!H.runWin) return sayLine('introLose1');
+          }
+        } catch (e) {}
+        return sayLine('intro');
+      }
+      function endLine(r, variant) {
+        try {
+          const g = gapOf(r), official = QZ.mode !== 'practice';
+          if (r.caught) {
+            if (r.correct === 10 && !r.wrongs) return sayLine('winPerfect');
+            if (g > -7) return sayLine('winClose');
+            if (official) { const H = chaseHistory(); if (H.runWin && H.run >= 3 && Math.random() < 0.75) return sayLine('winStreak', H.run); }
+            if (r.grid.includes('R') && Math.random() < 0.7) return sayLine('winComeback');
+          } else {
+            if (g <= 8) return sayLine('loseClose');
+            if (official) { const H = chaseHistory(); if (!H.runWin && H.run >= 3 && Math.random() < 0.7) return sayLine('loseStreak', H.run); }
+          }
+          if (variant && LINES[variant] && Math.random() < 0.6) return sayLine(variant);
+          return sayLine(r.caught ? 'win' : 'lose');
+        } catch (e) { return r && r.caught ? 'Fine, you got me… today. 😤' : 'See you tomorrow! 😎'; }
+      }
+      function pickVariant(kind, list) {
+        let forced = null; try { forced = new URLSearchParams(location.search).get('anim_' + kind); } catch (e) {}
+        if (forced && list.includes(forced)) return forced;
+        let last = ''; try { last = localStorage.getItem('dcLastV_' + kind) || ''; } catch (e) {}
+        const pool = list.filter((v) => v !== last), v = pickOne(pool.length ? pool : list);
+        try { localStorage.setItem('dcLastV_' + kind, v); } catch (e) {}
+        return v;
+      }
+
       function renderQuiz() {
         const t = game.time, y = LANE_Y[1], a = QZ.anim;
         const surge = a && (a.type === 'surge' || a.type === 'lightning'), stumble = a && a.type === 'stumble', escape = a && a.type === 'escape';
@@ -6367,13 +7009,14 @@
         if (game.camShake) ctx.translate(Math.sin(t * 52) * game.camShake * 0.7, Math.cos(t * 41) * game.camShake * 0.45);
         drawBackyard(t, game.scrollFar, game.scrollMid, game.scrollLawn);
         const dx = QFX.lx;
-        if (QFX.spd > 1.15) {
-          ctx.save(); ctx.globalAlpha = Math.min(0.7, (QFX.spd - 1.1) * 0.7); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        const lineA = calm() ? 0 : Math.max(QFX.spd > 1.15 ? Math.min(0.7, (QFX.spd - 1.1) * 0.7) : 0, AN.zoom >= 2.6 ? Math.min(0.32, (AN.zoom - 2.6) * 0.3) : 0, AN.ten * 0.24, AN.photo ? 0.5 : 0);
+        if (lineA > 0.02) {
+          ctx.save(); ctx.globalAlpha = lineA; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
           for (let i = 0; i < 7; i++) { const ly = y - 100 + i * 15, lx = 160 + dx - ((t * 900 + i * 70) % 170); ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx - 40 - QFX.spd * 15, ly); ctx.stroke(); }
           ctx.restore();
         }
         const dash = escape ? Math.sin(Math.min(1, (1.6 - a.t) / 1.6) * Math.PI) * 70 : 0;
-        const cx = 420 + (QZ.gapVis / 100) * 440 + dash;
+        const cx = (window.dcFools ? 420 + (QZ.gapVis / 100) * 440 : COT_X(QZ.gapVis)) + dash;
         // the pups react to every answer: sparkly on a fast one, happy on a right one, puzzled on a wrong one, crushed when Cotton escapes
         const lowTime = !a && !QZ.locked && QZ.left < 6;
         const mood = !a ? (lowTime ? 'worried' : 'normal') : a.type === 'lightning' ? 'wow' : a.type === 'surge' ? 'happy' : stumble ? 'confused' : escape ? 'sad' : 'normal';
@@ -6388,38 +7031,79 @@
           if (stumble) drawSpeechBubble(305 + dx, y - 92, 'Oof! 😵', '#ffffff', '#0f172a', 0);
           renderParticlesAndTexts(); ctx.restore(); return;
         }
-        if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, 195 + dx * 0.8, y, game.scrollLawn, t); window.dcDrawTrail(pack.lead, 305 + dx, y, game.scrollLawn, t); }
-        drawAnnie(195 + dx * 0.8, y, Object.assign({}, o, { stride: game.stride + 0.65, jumpY: QFX.jy * 0.7, tilt: QFX.tilt * 0.8 }));
-        drawTeddy(305 + dx, y, Object.assign({}, o, { stride: game.stride, jumpY: QFX.jy }));
+        const fL = AN.fxL || BLANK, fR = AN.fxR || BLANK, P = AN.photo, C = AN.cb;
+        const xL = 305 + dx + fL.dx, xR = 195 + dx * 0.8 + fR.dx;
+        if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, xR, y, game.scrollLawn, t); window.dcDrawTrail(pack.lead, xL, y, game.scrollLawn, t); }
+        const pupEyes = (f) => (!STYLE2 ? o.eyes : f.eyes || (!a && AN.ten > 0.35 ? 'focus' : !a && AN.zoom > 4.6 ? 'focus' : o.eyes));
+        const drawPup = (slot, x, f) => {
+          const fn = slot === 'lead' ? drawTeddy : drawAnnie, baseTilt = slot === 'lead' ? QFX.tilt : QFX.tilt * 0.8;
+          ctx.save();
+          if (f.rot) { const px = x + f.pvx, py = y + f.pvy + f.jy; ctx.translate(px, py); ctx.rotate(f.rot); ctx.translate(-px, -py); }
+          if (f.sq) { const py = y + f.jy; ctx.translate(x, py); ctx.scale(1 + f.sq * 0.14, 1 - f.sq * 0.2); ctx.translate(-x, -py); }   // squash & stretch around the paws, so they never sink into the lawn
+          fn(x, y, Object.assign({}, o, { stride: f.sfix != null ? f.sfix : (slot === 'lead' ? AN.sL : AN.sR), jumpY: f.jy, tilt: baseTilt + f.tilt, eyes: pupEyes(f),
+            speedRatio: f.sr != null ? f.sr : o.speedRatio, earX: f.earX, headX: f.headX, tailSpeed: f.tail, pose: f.pose || 'run', lookUp: !!f.lookUp }));
+          ctx.restore();
+        };
+        drawPup('rear', xR, fR);
+        drawPup('lead', xL, fL);
         if (stumble && a.icy) {
           ctx.save(); ctx.globalAlpha = Math.min(1, a.t) * 0.7; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-          [175, 290].forEach((sx) => { ctx.beginPath(); ctx.moveTo(sx + dx - 10, y + 2); ctx.lineTo(sx + dx + 70, y + 2); ctx.stroke(); });
+          [xR - 20, xL - 15].forEach((sx) => { ctx.beginPath(); ctx.moveTo(sx - 10, y + 2); ctx.lineTo(sx + 70, y + 2); ctx.stroke(); });
           ctx.restore();
         }
         if (QZ.shortcutT > 0) {
-          const k2 = QZ.shortcutT / 1.1, hx = 520 - (1 - k2) * 520;
-          ctx.save(); ctx.globalAlpha = Math.min(1, k2 * 2);
+          const k2 = QZ.shortcutT / 1.1, hx = 520 - (1 - k2) * 520, ht = AN.hedgeHit ? game.time - AN.hedgeHit : 9, wob = calm() ? 0 : Math.sin(ht * 30) * 0.16 * Math.exp(-ht * 5);
+          ctx.save(); ctx.globalAlpha = Math.min(1, k2 * 2); ctx.translate(hx, y + 4); ctx.rotate(wob); ctx.translate(-hx, -(y + 4));
           ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.roundRect(hx - 30, y - 70, 60, 74, 22); ctx.fill();
           ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(hx - 10, y - 52, 16, 0, Math.PI * 2); ctx.arc(hx + 12, y - 40, 14, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#0f3d22'; ctx.beginPath(); ctx.ellipse(hx, y - 20, 16, 22, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        if (stumble) {                                                                   // little stars circling dizzy heads
-          [[195 + dx * 0.8, y - 112], [305 + dx, y - 118]].forEach(([hx, hy], j) => {
-            for (let i = 0; i < 3; i++) { const ang = t * 6 + i * 2.1 + j; xmasStar(hx + Math.cos(ang) * 22, hy + Math.sin(ang) * 6, 5, t); }
-          });
+        [[xR, fR, 0], [xL, fL, 1]].forEach(([hx, f, j]) => {                 // little stars circling dizzy heads
+          if (!f.stars) return;
+          for (let i = 0; i < 3; i++) { const ang = t * 6 + i * 2.1 + j; xmasStar(hx + 50 + Math.cos(ang) * 22, y - 112 + f.jy + Math.sin(ang) * 6, 5, t); }
+        });
+        // Cotton: position from the chase gap; personality from her mood
+        const panic = C.tier === 'panic', nerv = C.tier === 'nervous', laughing = C.act === 'laugh';
+        let ccx = cx, chop, cOpt;
+        if (P) {
+          const ph = photoPh(P), st = eOut(ph.dive);
+          ccx = P.cx0 + 26 * st + (!P.caught ? 150 * eOut(ph.res) : 0);
+          chop = -20 * Math.sin(Math.PI * ph.dive * 0.9) * (1 - ph.res) + (!P.caught && ph.res > 0 ? -Math.abs(Math.sin(ph.res * 9)) * 18 : 0);
+          cOpt = { mood: P.caught && ph.res > 0.2 ? 'wow' : 'panic', stretch: st * (1 - (P.caught ? 0 : ph.res)), earsBack: 1, sweat: true, look: ph.wind < 1 ? 0.0 : 0 };
+        } else {
+          const amp = escape ? 30 : panic ? 30 : nerv ? 25 : 21 + (C.hopBoost > 0 ? 16 * Math.sin(Math.PI * C.hopBoost / 0.6) : 0);
+          chop = -Math.sin((QFX.hop % 1) * Math.PI) * amp + (laughing ? Math.sin(t * 40) * 2 : 0);
+          const mood = escape || laughing ? 'happy' : C.act === 'smug' ? 'smug' : C.act === 'yawn' ? 'closed' : panic ? (C.look > 0.5 ? 'panic' : 'worried') : nerv && C.look > 0.5 ? 'panic' : (a && a.type === 'lightning') ? 'worried' : 'normal';
+          cOpt = { mood, look: C.look, laugh: laughing, tongueOut: escape, wiggle: C.act === 'wiggle' ? 1 : 0, earsUp: nerv ? 0.7 : C.tier === 'comfy' ? 0.3 : 0, earsBack: panic ? 0.85 : 0,
+            sweat: C.sweat > 0 || (panic && Math.sin(t * 1.7) > 0.2), alert: escape && !STYLE2 };
         }
-        const hop = -Math.sin((QFX.hop % 1) * Math.PI) * (escape ? 30 : 22);
-        const cMood = escape ? 'happy' : (a && a.type === 'lightning') || QZ.gapVis < 25 ? 'worried' : 'normal';
-        drawCotton(cx, y, { scale: 1, t, hop, sprinting: true, sweat: QZ.gapVis < 25, alert: escape && !STYLE2, tongueOut: escape, mood: cMood });
-        if (escape) drawSpeechBubble(cx, y - 84, 'Too slow! 😜', '#fbcfe8', '#0f172a', 0);
-        else if (QZ.trick && QZ.trick.id === 'sleepy') {
-          ctx.save(); ctx.fillStyle = '#e0e7ff'; ctx.strokeStyle = '#312e81'; ctx.lineWidth = 3; ctx.font = '900 18px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center';
-          for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; ctx.globalAlpha = 1 - ph; const zx = cx + 18 + ph * 26, zy = y - 55 - ph * 40; ctx.strokeText('z', zx, zy); ctx.fillText('z', zx, zy); }
-          ctx.restore();
+        drawCotton(ccx, y, Object.assign({ scale: 1, t, hop: chop, sprinting: true }, cOpt));
+        if (!P) {
+          const bub = AN.bub;
+          if (escape) drawSpeechBubble(ccx, y - 84, AN.tauntTxt || 'Too slow! 😜', '#fbcfe8', '#0f172a', 0);
+          else if (bub && bub.who === 'cotton') { ctx.save(); ctx.globalAlpha = Math.min(1, bub.t * 6, (bub.dur - bub.t) * 5); drawSpeechBubble(ccx, y - 84, bub.text, '#fbcfe8', '#0f172a', 0); ctx.restore(); }
+          else if (QZ.trick && QZ.trick.id === 'sleepy') {
+            ctx.save(); ctx.fillStyle = '#e0e7ff'; ctx.strokeStyle = '#312e81'; ctx.lineWidth = 3; ctx.font = '900 18px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center';
+            for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; ctx.globalAlpha = 1 - ph; const zx = ccx + 18 + ph * 26, zy = y - 55 - ph * 40; ctx.strokeText('z', zx, zy); ctx.fillText('z', zx, zy); }
+            ctx.restore();
+          }
+          if (bub && bub.who === 'dogs') { ctx.save(); ctx.globalAlpha = Math.min(1, bub.t * 6, (bub.dur - bub.t) * 5); drawSpeechBubble(255, y - 142, bub.text, '#ffffff', '#0f172a', 0); ctx.restore(); }
         }
-        if (stumble) drawSpeechBubble(255, y - 122, STYLE2 ? 'Huh?! 🤔' : 'Whoops! 😵', '#ffffff', '#0f172a', 0);
         renderParticlesAndTexts();
+        drawBanner();
+        if (P) {                                                             // the decisive moment: flash, freeze, focus brackets
+          const fz = P.t >= 1.5 && P.t < 2.08;
+          if (fz) {
+            ctx.save(); ctx.fillStyle = 'rgba(15, 23, 42, 0.14)'; ctx.fillRect(-3000, -3000, 9000, 9000);
+            const x0 = 305 + P.dL + 30, x1 = ccx + 34, bx0 = Math.min(x0, x1) - 70, bx1 = Math.max(x0, x1) + 50, by0 = y - 120, by1 = y + 22, L = 26;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+            [[bx0, by0, 1, 1], [bx1, by0, -1, 1], [bx0, by1, 1, -1], [bx1, by1, -1, -1]].forEach(([qx, qy, sx, sy]) => { ctx.beginPath(); ctx.moveTo(qx + sx * L, qy); ctx.lineTo(qx, qy); ctx.lineTo(qx, qy + sy * L); ctx.stroke(); });
+            ctx.restore();
+            cinText('PHOTO FINISH', (bx0 + bx1) / 2, by0 - 26, 30, Math.min(1, (P.t - 1.5) * 6), 1, '#ffffff');
+          }
+          if (P.t >= 1.5 && P.t < 1.78) { ctx.save(); ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * (1 - (P.t - 1.5) / 0.28)})`; ctx.fillRect(-3000, -3000, 9000, 9000); ctx.restore(); }
+        }
         ctx.restore();
       }
       // camera: keep the chase in the space above the question panel, at a size that reads well on any screen
@@ -6438,9 +7122,18 @@
       }
       let cutOy = null;
       function quizCam() {
-        if (sideways()) return sideCam($('quizPanel'), 250, 570, 515, 880);
+        const qp = $('quizPanel'), live = qp && !qp.classList.contains('hidden-ui'), P = AN.photo;
+        if (live) { AN.panelH = qp.offsetHeight; AN.panelW = qp.offsetWidth; }
+        const base = quizCam0(live || AN.panelW == null ? qp : { offsetWidth: AN.panelW, offsetHeight: AN.panelH }), cw = canvas.width, ch = canvas.height;
+        if (!P) return base;
+        // photo finish: push in and centre on the dive (the question panel has gone)
+        const kk = eIO(P.t / 0.9), fx = (305 + P.dL + P.cx0) / 2 - 10, s2 = Math.min(cw / 760, ch / 330), tc = { s: s2, ox: cw / 2 - fx * s2, oy: ch * 0.58 - 470 * s2 };
+        return { s: base.s + (tc.s - base.s) * kk, ox: base.ox + (tc.ox - base.ox) * kk, oy: base.oy + (tc.oy - base.oy) * kk };
+      }
+      function quizCam0(qp) {
+        if (sideways()) return sideCam(qp, 250, 570, 515, 880);
         const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
-        const panel = (($('quizPanel') && $('quizPanel').offsetHeight) || 0) * k, hud = 46 * k;
+        const panel = ((qp && qp.offsetHeight) || 0) * k, hud = 46 * k;
         const avail = Math.max(70 * k, ch - panel - hud);
         const s = Math.max(cw / W, Math.min(cw / 820, avail / 300));
         return { s, ox: Math.max(cw - W * s, -100 * s), oy: (ch - panel - 4 * k) - 560 * s };
@@ -6612,7 +7305,7 @@
         if (m === 'title') { const t = game.time; z = 1.06; fx += Math.sin(t * 0.3) * 45; fy += Math.cos(t * 0.22) * 14; }
         else if (m === 'intro_cutscene') { const p = Math.min(1, game.introTime / 3.85); z = 1 + 0.12 * p * p; fx += 70 * p; fy += 24 * p; }
         else if (m === 'win_cutscene') { const p = cinEase(game.cutsceneTime / 3.2); z = 1.16 - 0.16 * p; fy += 20 * (1 - p); }
-        else if (m === 'lose_cutscene') { const p = Math.min(1, game.cutsceneTime / 3.5); z = 1 + 0.14 * p; fx += 130 * p; fy -= 70 * p; }
+        else if (m === 'lose_cutscene') { const p = Math.min(1, game.cutsceneTime / 3.5); if (!game.loseV || game.loseV === 'fence') { z = 1 + 0.14 * p; fx += 130 * p; fy -= 70 * p; } else { z = 1 + 0.05 * p; fx += 80 * p; fy += game.loseV === 'hedge' ? 35 * p : 60 * p; } }
         else return;
         const mx = W / 2 * (1 - 1 / z), my = H / 2 * (1 - 1 / z);
         fx = Math.max(W / 2 - mx, Math.min(W / 2 + mx, fx)); fy = Math.max(H / 2 - my, Math.min(H / 2 + my, fy));
@@ -6654,8 +7347,8 @@
           ctx.restore();
           if (ct > 0.45) {
             const p = (ct - 0.45) / 0.35, a = Math.min(1, p * 3) * (1 - cinEase((ct - 3.0) / 0.5));
-            cinText('CAUGHT!', W / 2, 150, 112, a, 1 + 1.2 * (1 - cinEase(p)), '#fde047');
-            cinText(`${game.elapsed.toFixed(2)}s`, W / 2, 232, 48, a * Math.min(1, Math.max(0, (ct - 0.9) * 3)), 1, '#ffffff');
+            cinText(game.winV === 'perfect' ? 'PERFECT!' : 'CAUGHT!', W / 2, 150, 112, a, 1 + 1.2 * (1 - cinEase(p)), '#fde047');
+            cinText(game.quizRun && QZ.final ? fmtT(dcScore(QZ.final)) : `${game.elapsed.toFixed(2)}s`, W / 2, 232, 48, a * Math.min(1, Math.max(0, (ct - 0.9) * 3)), 1, '#ffffff');
           }
         } else if (ct > 1.1) {
           const a = cinEase((ct - 1.1) / 0.4);
@@ -6706,9 +7399,10 @@
         else if (game.mode === 'yard') updateYard(dt);
         else if (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') updateCutscene(dt);
 
-        if (game.mode !== 'paused') updateParticlesAndTexts(dt);
-        if (game.mode !== 'paused') updateWeather(dt);
-        if (game.mode !== 'paused') updateGags(dt);
+        const tsc = animTS();
+        if (game.mode !== 'paused') updateParticlesAndTexts(dt * tsc);
+        if (game.mode !== 'paused') updateWeather(dt * tsc);
+        if (game.mode !== 'paused') updateGags(dt * tsc);
         musicMood();
 
         ctx.save();
