@@ -33,7 +33,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=c3f33293" />
+  <link rel="stylesheet" href="styles.css?v=fea1409d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -7653,7 +7653,9 @@
           const qq = document.createElement('div'); qq.className = 'font-bold leading-snug mt-0.5'; qq.textContent = q.q;
           const an = document.createElement('div'); an.className = 'text-emerald-300 font-bold mt-0.5'; an.textContent = '✔ ' + q.opts[q.ans];
           li.append(h, qq, an);
-          if (q.ex) { const ex = document.createElement('div'); ex.className = 'text-sky-100/90 text-xs mt-0.5'; ex.textContent = '💡 ' + q.ex; li.appendChild(ex); }
+          if (q.ex) { const ex = document.createElement('div'); ex.className = 'dykBox mt-1 rounded-lg bg-sky-400/10 border border-sky-300/20 px-2 py-1 text-xs text-sky-100';
+            const lb = document.createElement('span'); lb.className = 'font-extrabold text-sky-200'; lb.textContent = '💡 Did you know? ';
+            ex.append(lb, document.createTextNode(q.ex)); li.appendChild(ex); }
           // how everyone else did on this question
           const others = (window.dcDayRows ? window.dcDayRows(r.day) : []).filter((o) => o.grid && o.grid.length > i);
           const fs = (v) => (v < 60 ? Number(v).toFixed(1) + 's' : fmtT(v));
@@ -7708,7 +7710,7 @@
         const idx = qs.map((_, i) => i).filter(has);
         const missed = idx.filter((i) => r.grid[i] === 'R' || r.grid[i] === 'Y')
           .sort((a, b) => (r.grid[a] === 'R' ? 0 : 1) - (r.grid[b] === 'R' ? 0 : 1) || (crowd ? crowd(b) - crowd(a) : 0) || a - b);
-        if (missed.length) return { i: missed[0], kind: 'miss', x: qs[missed[0]].ex };
+        if (missed.length) return { i: missed[0], kind: r.grid[missed[0]] === 'R' ? 'miss' : 'tricky', x: qs[missed[0]].ex };
         const right = idx.filter((i) => r.grid[i] === 'F' || r.grid[i] === 'G').sort((a, b) => (crowd ? crowd(a) - crowd(b) : 0) || b - a);
         if (right.length) return { i: right[0], kind: 'hard', x: qs[right[0]].ex };
         const pick = idx.find((i) => qs[i].pick);
@@ -7727,7 +7729,7 @@
         }
         if (seq !== factSeq || QZ.final !== r) return;                    // a newer card is up
         const f = pickFact(r, qs); if (!f) return;
-        const lead = f.kind === 'miss' ? `Q${f.i + 1}, the one that got away:` : f.kind === 'hard' ? `Nice one on Q${f.i + 1}:` : 'Did you know?';
+        const lead = f.kind === 'miss' ? `Q${f.i + 1}, the one that got away:` : f.kind === 'tricky' ? `Q${f.i + 1}, the tricky one:` : f.kind === 'hard' ? `Nice one on Q${f.i + 1}:` : 'Did you know?';
         el.textContent = `💡 ${lead} ${f.x}`; el.style.webkitLineClamp = innerHeight < 640 ? '1' : '2'; el.classList.remove('hidden-ui');
         window.__fact = f;
       }
