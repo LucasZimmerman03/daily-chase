@@ -26,7 +26,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="Daily Chase" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
@@ -1299,6 +1299,14 @@
       // vertical position in the game's own frame (works when the game is turned sideways)
       window.addEventListener('resize', resizeCanvas);
       window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 250));
+      // Home-screen app only: iOS can report a stale window height right after launch, which leaves a black strip.
+      // Measure again once things settle. (Never runs in the browser.)
+      const homeScreenApp = window.navigator.standalone === true || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
+      if (homeScreenApp) {
+        [150, 600, 1500].forEach((ms) => setTimeout(resizeCanvas, ms));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(resizeCanvas, 100); });
+        window.addEventListener('pageshow', () => setTimeout(resizeCanvas, 100));
+      }
       if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
       if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeCanvas);
       resizeCanvas();
