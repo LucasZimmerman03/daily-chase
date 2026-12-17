@@ -6996,7 +6996,8 @@
             if (tr === 'zoomies') { QZ.bonus += 3; bonusLine = '−3s Zoomies bonus'; QFX.lv += 250; }
           }
           if (fast && tr === 'shortcut') {
-            QZ.bonus += 2; QZ.shortcutT = 1.1; bonusLine = (bonusLine ? bonusLine + ' · ' : '') + '−2s Shortcut 🌳';
+            QZ.bonus += 2; QZ.shortcutT = 1.1;
+            { const C = AN.cb; if (C.tier === 'comfy') { C.act = 'smug'; C.actT = 1.2; } else { C.act = 'glance'; C.actT = 0.9; C.sweat = 1.6; } C.next = rnd(1.5, 2.4); } bonusLine = (bonusLine ? bonusLine + ' · ' : '') + '−2s Shortcut 🌳';
             for (let i = 0; i < 14; i++) addParticle(330 + Math.random() * 80, LANE_Y[1] - 40 - Math.random() * 50, 120 + Math.random() * 260, -100 - Math.random() * 140, 3 + Math.random() * 2.5, i % 3 ? '#16a34a' : '#4ade80', 0.8, 'tuft', 320);
           }
           {                                                                // the one headline for this answer
@@ -7124,7 +7125,7 @@
       function resetAN() {
         Object.assign(AN, { lunge: null, slip: null, zoom: 0, ten: 0, banner: null, fxL: null, fxR: null, sL: 0, sR: 0.65, kickL: 0, kickR: 0, breathT: 0.3, photo: null, bub: null,
           hedgeHit: 0, lastHop: 0, panelH: null, panelW: null, lastSlip: '', tauntTxt: '', rx: rearX(),
-          cb: { look: 0, want: 0, next: 1.6, act: '', actT: 0, sweat: 0, hopBoost: 0, tier: 'comfy' } });
+          cb: { look: 0, want: 0, next: 1.6, act: '', actT: 0, sweat: 0, hopBoost: 0, tier: 'comfy', lvl: 0, dwell: 0, doze: 1, blink: 2.5, blinkT: 0, wob: 0, lastRun: 0 } });
       }
       resetAN();
       const fastRun = () => { let n = 0; for (let i = QZ.results.length - 1; i >= 0 && QZ.results[i] === 'F'; i--) n++; return n; };
@@ -7257,25 +7258,54 @@
         return f;
       }
       // ---- Cotton's mood: smug when comfortably ahead, nervous when the pups gain, frantic when they're right behind ----
+      // target calm(0)..panic(1) from the real state: distance first, then a hot combo or a genuinely close finish
+      function reactTarget() {
+        const gap = QZ.gapVis, left = QZ.list.length - QZ.results.length;
+        let lv = clamp01((75 - gap) / 60);
+        lv = Math.max(lv, AN.zoom >= 6.5 ? 0.88 : AN.zoom >= 4 ? 0.5 : 0, AN.ten * 0.85);
+        if (left > 0 && gap - (CH.base + CH.speed) * left > 0) lv *= 0.45;          // out of reach: she knows it, so she relaxes
+        return lv;
+      }
+      const TIER_UP = { comfy: ['nervous', 0.36], nervous: ['panic', 0.85] }, TIER_DOWN = { panic: ['nervous', 0.72], nervous: ['comfy', 0.26] };
+      function reactStep(dt) {
+        const C = AN.cb, tgt = reactTarget();
+        C.lvl += (tgt - C.lvl) * Math.min(1, dt * (tgt > C.lvl ? 3.2 : 0.45));        // alarm is quick, confidence returns slowly
+        C.dwell += dt;
+        const up = TIER_UP[C.tier], dn = TIER_DOWN[C.tier];
+        if (up && C.lvl >= up[1] && C.dwell > 0.5) { C.tier = up[0]; C.dwell = 0; if (C.tier === 'panic' && C.act !== 'wobble') { C.act = ''; C.actT = 0; C.next = 0.2; } }
+        else if (dn && C.lvl <= dn[1] && C.dwell > 1.2) { C.tier = dn[0]; C.dwell = 0; }
+        // Sleepy Cotton: drowsiness fades as the pups close in, and only creeps back when they've fallen well behind
+        const sleepy = QZ.trick && QZ.trick.id === 'sleepy', dz = sleepy ? clamp01(1 - C.lvl / 0.62) : 0;
+        C.doze += (dz - C.doze) * Math.min(1, dt * (dz < C.doze ? 2.5 : 0.35));
+        if (sleepy && C.tier === 'comfy') { C.blink -= dt; if (C.blink <= 0) { C.blinkT = 0.34 + 0.3 * C.doze; C.blink = rnd(2.2, 4.2) - C.doze; } }
+        C.blinkT = Math.max(0, C.blinkT - dt); C.wob = Math.max(0, C.wob - dt);
+        // Zoomies: a big streak just broke, so she can breathe again
+        const run = fastRun(); if (C.lastRun >= 3 && run === 0 && C.tier !== 'panic' && !C.act) { C.act = 'smug'; C.actT = 1.1; C.next = rnd(2, 3); }
+        C.lastRun = run;
+      }
+      window.__react = () => ({ lvl: AN.cb.lvl, tier: AN.cb.tier, doze: AN.cb.doze, act: AN.cb.act });
       function cottonBrain(dt) {
         const C = AN.cb, gap = QZ.gapVis, z = AN.zoom, ten = AN.ten;
-        C.tier = gap <= 22 || z >= 6.5 ? 'panic' : gap <= 55 || ten > 0.3 ? 'nervous' : 'comfy';
+        reactStep(dt);
+        const icy = QZ.trick && QZ.trick.id === 'ice', sleepy = QZ.trick && QZ.trick.id === 'sleepy';
         C.actT = Math.max(0, C.actT - dt); if (C.actT <= 0) C.act = '';
         C.next -= dt; C.sweat = Math.max(0, C.sweat - dt); C.hopBoost = Math.max(0, C.hopBoost - dt);
         const esc = QZ.anim && QZ.anim.type === 'escape';
         if (C.next <= 0 && !C.act && !esc) {
           const r = Math.random();
           if (C.tier === 'comfy') {
-            if (QZ.trick && QZ.trick.id === 'sleepy' && r < 0.25) { C.act = 'yawn'; C.actT = 1.3; }
+            if (sleepy && r < 0.15 + 0.35 * C.doze) { C.act = 'yawn'; C.actT = 1.3 + 0.4 * C.doze; }
             else if (r < 0.45) { C.act = 'smug'; C.actT = rnd(1.0, 1.4); }
             else if (r < 0.72) { C.act = 'hop'; C.actT = 0.6; C.hopBoost = 0.6; }
             else { C.act = 'wiggle'; C.actT = 1.0; }
             C.next = rnd(2.8, 5.2);
           } else if (C.tier === 'nervous') {
-            if (r < 0.62 + ten * 0.2) { C.act = 'glance'; C.actT = rnd(0.55, 0.8); } else C.sweat = 1.4;
+            if (icy && r < 0.3) { C.act = 'wobble'; C.actT = 0.7; C.wob = 0.7; }                 // nervous on ice: loses her footing
+            else if (r < 0.62 + ten * 0.2) { C.act = 'glance'; C.actT = rnd(0.55, 0.8); } else C.sweat = 1.4;
             C.next = rnd(1.3, 2.6) * (1 - ten * 0.35);
           } else {
-            if (r < (z >= 6.5 ? 0.75 : 0.5)) { C.act = 'glance'; C.actT = rnd(0.42, 0.6); } else C.sweat = 1.2;
+            if (icy && r < 0.35) { C.act = 'wobble'; C.actT = 0.6; C.wob = 0.6; }
+            else if (r < (z >= 6.5 ? 0.75 : 0.5)) { C.act = 'glance'; C.actT = rnd(0.42, 0.6); } else C.sweat = 1.2;
             C.next = rnd(0.8, 1.6);
           }
         }
@@ -7513,20 +7543,28 @@
           chop = -20 * Math.sin(Math.PI * ph.dive * 0.9) * (1 - ph.res) + (!P.caught && ph.res > 0 ? -Math.abs(Math.sin(ph.res * 9)) * 18 : 0);
           cOpt = { mood: P.caught && ph.res > 0.2 ? 'wow' : 'panic', stretch: st * (1 - (P.caught ? 0 : ph.res)), earsBack: 1, sweat: true, look: ph.wind < 1 ? 0.0 : 0 };
         } else {
-          const amp = escape ? 30 : panic ? 30 : nerv ? 25 : 21 + (C.hopBoost > 0 ? 16 * Math.sin(Math.PI * C.hopBoost / 0.6) : 0);
+          const tk = QZ.trick && QZ.trick.id, glide = tk === 'ice' && C.tier === 'comfy' && !escape ? 0.45 : 1, lazy = tk === 'sleepy' ? 1 - 0.35 * C.doze : 1;
+          const amp = (escape ? 30 : panic ? 30 : nerv ? 25 : 21 + (C.hopBoost > 0 ? 16 * Math.sin(Math.PI * C.hopBoost / 0.6) : 0)) * (escape ? 1 : glide * lazy);
           chop = -Math.sin((QFX.hop % 1) * Math.PI) * amp + (laughing ? Math.sin(t * 40) * 2 : 0);
-          const mood = escape || laughing ? 'happy' : C.act === 'smug' ? 'smug' : C.act === 'yawn' ? 'closed' : panic ? (C.look > 0.5 ? 'panic' : 'worried') : nerv && C.look > 0.5 ? 'panic' : (a && a.type === 'lightning') ? 'worried' : 'normal';
+          // priority: escaping/laughing > panic > wobbling on ice > a chosen act > tier > the trick's resting face
+          const mood = escape || laughing ? 'happy' : panic ? (C.look > 0.5 || C.wob > 0 ? 'panic' : 'worried') : C.wob > 0 ? 'panic' : C.act === 'smug' ? 'smug' : C.act === 'yawn' ? 'closed'
+            : nerv && C.look > 0.5 ? 'panic' : (a && a.type === 'lightning') ? 'worried' : nerv ? 'normal' : tk === 'sleepy' && C.blinkT > 0 ? 'closed' : tk === 'sleepy' && C.doze > 0.55 ? 'tired' : 'normal';
           cOpt = { mood, look: C.look, laugh: laughing, tongueOut: escape, wiggle: C.act === 'wiggle' ? 1 : 0, earsUp: nerv ? 0.7 : C.tier === 'comfy' ? 0.3 : 0, earsBack: panic ? 0.85 : 0,
             sweat: C.sweat > 0 || (panic && Math.sin(t * 1.7) > 0.2), alert: escape && !STYLE2 };
         }
-        drawCotton(ccx, y, Object.assign({ scale: 1, t, hop: chop, sprinting: true }, cOpt));
+        { const wob = !P && C.wob > 0 && !(QZ.anim && QZ.anim.type === 'escape') ? Math.sin(t * 22) * 0.16 * (C.wob / 0.7) * (calm() ? 0.35 : 1) : 0;   // icy wobble
+          if (wob) { ctx.save(); ctx.translate(ccx, y); ctx.rotate(wob); ctx.translate(-ccx - wob * 30, -y); }
+          drawCotton(ccx, y, Object.assign({ scale: 1, t, hop: chop, sprinting: true }, cOpt));
+          if (wob) ctx.restore();
+          if (!P && QZ.trick && QZ.trick.id === 'ice' && C.tier === 'comfy' && !calm() && Math.random() < 0.12) addParticle(ccx - 30, y - 2, -40 - Math.random() * 30, -10 - Math.random() * 10, 2.2, '#e0f2fe', 0.5, 'circle', 40); }
         if (!P) {
           const bub = AN.bub;
           if (escape) drawSpeechBubble(ccx, y - 84, AN.tauntTxt || 'Too slow! 😜', '#fbcfe8', '#0f172a', 0);
           else if (bub && bub.who === 'cotton') { ctx.save(); ctx.globalAlpha = Math.min(1, bub.t * 6, (bub.dur - bub.t) * 5); drawSpeechBubble(ccx, y - 84, bub.text, '#fbcfe8', '#0f172a', 0); ctx.restore(); }
-          else if (QZ.trick && QZ.trick.id === 'sleepy') {
+          else if (QZ.trick && QZ.trick.id === 'sleepy' && C.doze > 0.08 && C.tier !== 'panic') {
+            const nz = C.doze > 0.66 ? 3 : C.doze > 0.33 ? 2 : 1, sp = calm() ? 0.3 : 0.6;
             ctx.save(); ctx.fillStyle = '#e0e7ff'; ctx.strokeStyle = '#312e81'; ctx.lineWidth = 3; ctx.font = '900 18px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center';
-            for (let i = 0; i < 3; i++) { const ph = (t * 0.6 + i / 3) % 1; ctx.globalAlpha = 1 - ph; const zx = ccx + 18 + ph * 26, zy = y - 55 - ph * 40; ctx.strokeText('z', zx, zy); ctx.fillText('z', zx, zy); }
+            for (let i = 0; i < nz; i++) { const ph = (t * sp + i / 3) % 1; ctx.globalAlpha = (1 - ph) * Math.min(1, C.doze * 1.6); const zx = ccx + 18 + ph * 26, zy = y - 55 - ph * 40; ctx.strokeText('z', zx, zy); ctx.fillText('z', zx, zy); }
             ctx.restore();
           }
           if (bub && bub.who === 'dogs') { ctx.save(); ctx.globalAlpha = Math.min(1, bub.t * 6, (bub.dur - bub.t) * 5); drawSpeechBubble(255, y - 142, bub.text, '#ffffff', '#0f172a', 0); ctx.restore(); }
