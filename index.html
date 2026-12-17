@@ -857,6 +857,9 @@
       const LAUNCH_DAY = '2026-12-13';   // Daily Chase #1
       const HOLIDAY = (() => { let q = null; try { q = new URLSearchParams(location.search).get('holiday'); } catch (e) {} if (q === '1') return true; if (q === '0') return false; return dayKey().slice(5, 7) === '12'; })();
       window.dcHoliday = HOLIDAY;
+      // April Fools: Cotton chases the pups (same rules, roles swapped). ?fools=1 previews it any day.
+      const FOOLS = window.dcFools = (() => { let q = null; try { q = new URLSearchParams(location.search).get('fools'); } catch (e) {} if (q === '1') return true; if (q === '0') return false; return dayKey().slice(5) === '04-01'; })();
+      window.dcF2 = (normal, fools) => (window.dcFools ? fools : normal);
       const dayIndex = (k) => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
       window.chaseNo = () => dayIndex(dayKey()) - dayIndex(LAUNCH_DAY) + 1;
       const prevDay = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10); };
@@ -5689,19 +5692,20 @@
           drawAnnie(240, 515, { scale: 1.1, pose: 'lounge', eyes: it > 1.7 ? 'normal' : 'closed', tailSpeed: 4, t });
           drawTeddy(410, 530, { scale: 1.12, pose: 'lounge', eyes: it > 1.7 ? 'normal' : 'closed', tailSpeed: 4, t });
           drawCotton(680, 525, { scale: 1.1, t, standUp: true, tongueOut: true, flipX: -1 });
-          drawSpeechBubble(680, 425, 'Catch me if you can, slowpokes! 😜', '#fef08a', '#0f172a', 0);
+          drawSpeechBubble(680, 425, window.dcF2('Catch me if you can, slowpokes! 😜', 'April Fools! Today I’m chasing YOU! 😈'), '#fef08a', '#0f172a', 0);
         } else {
           // Beat 3: Annie & Teddy pop up onto all four paws excitedly & Cotton bolts!
           const p = (it - 2.6) / 1.25;
           const popHop = p < 0.25 ? Math.sin((p / 0.25) * Math.PI) * -28 : 0;
-          drawAnnie(220 + p * 30, 515, { scale: 1.05, pose: p > 0.35 ? 'run' : 'stand', stride: p * 18, jumpY: popHop, eyes: 'happy', tailSpeed: 20, t });
-          drawTeddy(360 + p * 35, 530, { scale: 1.08, pose: p > 0.35 ? 'run' : 'stand', stride: p * 18 + 0.6, jumpY: popHop, eyes: 'happy', tailSpeed: 20, t });
+          const fl = window.dcFools ? { flipX: -1 } : {}, fx = window.dcFools ? -p * 520 : 0;   // April Fools: the pups flee
+          drawAnnie(220 + p * 30 + fx, 515, Object.assign({ scale: 1.05, pose: p > 0.35 ? 'run' : 'stand', stride: p * 18, jumpY: popHop, eyes: 'happy', tailSpeed: 20, t }, fl));
+          drawTeddy(360 + p * 35 + fx, 530, Object.assign({ scale: 1.08, pose: p > 0.35 ? 'run' : 'stand', stride: p * 18 + 0.6, jumpY: popHop, eyes: 'happy', tailSpeed: 20, t }, fl));
 
-          drawSpeechBubble(350, 415, 'WOOF! Game on! 🐾', '#a7f3d0', '#0f172a', 0);
+          drawSpeechBubble(window.dcFools ? 300 + fx : 350, 415, window.dcF2('WOOF! Game on! 🐾', 'Yikes! RUN! 🐾'), '#a7f3d0', '#0f172a', 0);
 
-          const cx = 680 + p * 420;
+          const cx = window.dcFools ? 680 - p * 460 : 680 + p * 420;
           const hop = Math.abs(Math.sin(it * 18)) * -26;
-          drawCotton(cx, 525, { scale: 1.05, t, hop, sprinting: true, flipX: 1 });
+          drawCotton(cx, 525, { scale: 1.05, t, hop, sprinting: true, flipX: window.dcFools ? -1 : 1 });
         }
         renderParticlesAndTexts();
       }
@@ -5750,7 +5754,8 @@
           drawAnnie(340 + p * 105, groundY, { scale: 1.15, pose: 'run', jumpY: arc, eyes: 'happy', tailSpeed: 20, t });
           drawTeddy(860 - p * 105, groundY, { scale: 1.18, pose: 'run', jumpY: arc, eyes: 'happy', tailSpeed: 20, flipX: -1, t });
           drawCotton(600, groundY, { scale: 1.05, t, hop: Math.sin(p * Math.PI) * -22 });
-          drawSpeechBubble(860 - p * 105, 325, "TAG! YOU'RE IT! 🐾", '#fef08a', '#0f172a', 0);
+          if (window.dcFools) drawSpeechBubble(600, 340, 'TAG! Gotcha, pups! 🐰', '#fef08a', '#0f172a', 0);
+          else drawSpeechBubble(860 - p * 105, 325, "TAG! YOU'RE IT! 🐾", '#fef08a', '#0f172a', 0);
         } else {
           // Beat 2: 100% Grounded, heartwarming celebration!
           // Annie sits proudly on the left (all paws & haunches grounded on shadow, doing gentle front-paw tap)
@@ -5773,7 +5778,8 @@
           const happyHop = Math.abs(Math.sin(t * 7)) * -14;
           drawCotton(585, groundY - 2, { scale: 1.05, t, hop: happyHop, flipX: 1 });
 
-          drawSpeechBubble(755, 312, "TAG! YOU'RE IT! ❤️", '#ffffff', '#0f172a', 0);
+          if (window.dcFools) drawSpeechBubble(585, 350, 'April Fools! 🤡❤️', '#ffffff', '#0f172a', 0);
+          else drawSpeechBubble(755, 312, "TAG! YOU'RE IT! ❤️", '#ffffff', '#0f172a', 0);
         }
 
         renderParticlesAndTexts();
@@ -5798,7 +5804,7 @@
         });
         if (ct > 0.85) {
           if (!game.quizRun) drawSpeechBubble(915, 210, 'Too slow! Better luck next time! 😎', '#fbcfe8', '#0f172a', 0);
-          else drawSpeechBubble(915, 222, 'See you tomorrow! 😎', '#fbcfe8', '#0f172a', 0);
+          else drawSpeechBubble(915, 222, window.dcF2('See you tomorrow! 😎', 'You got away this time, pups! 😎'), '#fbcfe8', '#0f172a', 0);
         }
 
         renderParticlesAndTexts();
@@ -6083,14 +6089,14 @@
         const left = n - QZ.results.length, lab = $('cmLabel'), qs = `${left} question${left === 1 ? '' : 's'} left`;
         const maxClose = CH.base + CH.speed, need = left ? gap / left : 0;   // average feet per answer still needed
         let reach = true;
-        if (left === 0) { lab.textContent = gap <= 0 ? (got === n ? 'Perfect catch! 🎉' : 'Caught! 🎉') : `${got}/${n} right · Cotton got away`; lab.className = gap <= 0 ? 'text-emerald-300' : 'text-rose-300'; }
-        else if (gap <= 0) { lab.textContent = `🐾 Cotton's cornered! Don't let her slip · ${qs}`; lab.className = 'text-emerald-300'; }
+        if (left === 0) { lab.textContent = gap <= 0 ? (got === n ? 'Perfect catch! 🎉' : 'Caught! 🎉') : `${got}/${n} right · ${window.dcF2('Cotton got away', 'the pups got away')}`; lab.className = gap <= 0 ? 'text-emerald-300' : 'text-rose-300'; }
+        else if (gap <= 0) { lab.textContent = `${window.dcF2("🐾 Cotton's cornered! Don't let her slip", "🐰 The pups are cornered! Don't let them slip")} · ${qs}`; lab.className = 'text-emerald-300'; }
         else if (need <= CH.base) {
-          lab.textContent = missed ? `💨 Cotton's ahead · answer the rest to catch her` : (n - got === 1 ? 'One more to catch Cotton!' : `${n - got} more right to catch Cotton`);
+          lab.textContent = missed ? window.dcF2(`💨 Cotton's ahead · answer the rest to catch her`, `💨 The pups are ahead · answer the rest to catch them`) : (n - got === 1 ? window.dcF2('One more to catch Cotton!', 'One more to catch the pups!') : `${n - got} more right to catch ${window.dcF2('Cotton', 'the pups')}`);
           lab.className = missed || n - got <= 3 ? 'text-amber-300' : 'text-emerald-300';
         } else if (need <= maxClose) {
           const sec = Math.floor(CH.slowAt - (CH.slowAt - CH.fastAt) * (need - CH.base) / CH.speed);
-          lab.textContent = sec >= 3 ? `⚡ Catch her: answer each in under ${sec}s · ${qs}` : `⚡ Lightning answers only! · ${qs}`;
+          lab.textContent = sec >= 3 ? `⚡ Catch ${window.dcF2('her', 'them')}: answer each in under ${sec}s · ${qs}` : `⚡ Lightning answers only! · ${qs}`;
           lab.className = 'text-amber-300';
         } else {   // out of reach now, but there's still something to play for
           reach = false;
@@ -6100,7 +6106,8 @@
           else lab.textContent = `💪 Finish strong · ${qs} · ${got}/${n} so far`;
           lab.className = 'text-amber-300';
         }
-        bun.textContent = !reach || (left === 0 && gap > 0) ? '🐰💨' : '🐰';
+        const quarry = window.dcF2('🐰', '🐶'); dog.textContent = window.dcF2(dog.textContent, '🐰');
+        bun.textContent = !reach || (left === 0 && gap > 0) ? quarry + '💨' : quarry;
         if (bump === 'hit') { dog.classList.remove('hop'); void dog.offsetWidth; dog.classList.add('hop'); }
         if (bump === 'miss') { bun.classList.remove('taunt'); void bun.offsetWidth; bun.classList.add('taunt'); }
       }
@@ -6212,7 +6219,7 @@
         QZ.anim = { type: 'escape', t: 1.6 };
         QFX.lv -= 160; QFX.tv += 0.8;
         sfx.giggle();
-        $('qNote').textContent = 'Too slow! Cotton dashed ahead 🐰💨';
+        $('qNote').textContent = window.dcF2('Too slow! Cotton dashed ahead 🐰💨', 'Too slow! The pups dashed ahead 🐶💨');
         QZ.pause = 1.9; renderDots(); renderMeter('miss'); updateQuizHud();
       }
       function finishQuiz() {
@@ -6280,6 +6287,16 @@
         const lowTime = !a && !QZ.locked && QZ.left < 6;
         const mood = !a ? (lowTime ? 'worried' : 'normal') : a.type === 'lightning' ? 'wow' : a.type === 'surge' ? 'happy' : stumble ? 'confused' : escape ? 'sad' : 'normal';
         const o = { scale: 0.95, pose: 'run', speedRatio: Math.min(1, 0.35 + QFX.spd * 0.33), tilt: QFX.tilt, eyes: STYLE2 ? mood : (stumble ? 'tired' : 'happy'), t };
+        if (window.dcFools) {   // April Fools: the pups run for it and Cotton gives chase
+          const px = 420 + (QZ.gapVis / 100) * 440 + dash, fhop = -Math.sin((QFX.hop % 1) * Math.PI) * 22;
+          const fe = STYLE2 ? (escape ? 'happy' : QZ.gapVis < 25 ? 'worried' : 'normal') : 'happy';
+          drawAnnie(px - 110, y, Object.assign({}, o, { eyes: fe, stride: game.stride + 0.65, tilt: 0 }));
+          drawTeddy(px, y, Object.assign({}, o, { eyes: fe, stride: game.stride, tilt: 0 }));
+          drawCotton(305 + dx, y, { scale: 1.12, t, hop: stumble ? 0 : fhop, sprinting: !stumble, mood: surge ? 'happy' : 'normal' });
+          if (escape) drawSpeechBubble(px - 55, y - 122, 'Can’t catch us! 😜', '#a7f3d0', '#0f172a', 0);
+          if (stumble) drawSpeechBubble(305 + dx, y - 92, 'Oof! 😵', '#ffffff', '#0f172a', 0);
+          renderParticlesAndTexts(); ctx.restore(); return;
+        }
         if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, 195 + dx * 0.8, y, game.scrollLawn, t); window.dcDrawTrail(pack.lead, 305 + dx, y, game.scrollLawn, t); }
         drawAnnie(195 + dx * 0.8, y, Object.assign({}, o, { stride: game.stride + 0.65, jumpY: QFX.jy * 0.7, tilt: QFX.tilt * 0.8 }));
         drawTeddy(305 + dx, y, Object.assign({}, o, { stride: game.stride, jumpY: QFX.jy }));
@@ -6326,7 +6343,7 @@
       const SHARE = { G: '🟩', F: '⚡', Y: '🟨', R: '🟥' };
       function shareText(r) {
         const n = window.dcChaseOf(r.day);
-        const head = r.caught ? `🐾 Daily Chase #${n} · Cotton caught!\n${r.correct === 10 ? 'Perfect 10/10' : r.correct + '/10'} in ${fmtT(dcScore(r))}` : `🐰 Daily Chase #${n} · Cotton got away!\n${r.correct}/10 correct · ${fmtT(dcScore(r))} final time`;
+        const head = r.caught ? `🐾 Daily Chase #${n} · ${window.dcF2('Cotton caught!', 'Pups caught! 🤡')}\n${r.correct === 10 ? 'Perfect 10/10' : r.correct + '/10'} in ${fmtT(dcScore(r))}` : `🐰 Daily Chase #${n} · ${window.dcF2('Cotton got away!', 'The pups got away! 🤡')}\n${r.correct}/10 correct · ${fmtT(dcScore(r))} final time`;
         const grid = r.grid.split('').map((c) => SHARE[c] || '⬜').join('');
         const fast = (r.grid.match(/F/g) || []).length, tk = TRICKS[r.trick];
         const extras = [fast ? `${fast}/10 lightning-fast` : '', tk ? `${tk.icon} ${tk.name} day` : ''].filter(Boolean).join(' · ');
@@ -6441,16 +6458,16 @@
         const n = window.dcChaseOf(r.day);
         ui.endRankBadge.textContent = r.caught ? (r.correct === 10 ? 'PERFECT CATCH' : 'CAUGHT!') : 'ESCAPED';
         ui.endRankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider ' + (r.caught ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-300' : 'bg-rose-500/25 border border-rose-400/50 text-rose-300');
-        ui.endCardTitle.textContent = r.caught ? `Caught Cotton in ${fmtT(dcScore(r))}!` : `Cotton escaped · ${r.correct}/10 correct`;
+        ui.endCardTitle.textContent = r.caught ? window.dcF2(`Caught Cotton in ${fmtT(dcScore(r))}!`, `Cotton caught the pups in ${fmtT(dcScore(r))}!`) : `${window.dcF2('Cotton escaped', 'The pups escaped')} · ${r.correct}/10 correct`;
         { const miss = 10 - r.correct, eb = $('endBreak');
           const bon = r.bonus ? ` (incl. −${r.bonus}s ${(TRICKS[r.trick] || {}).icon || ''} bonus)` : '';
           eb.textContent = r.caught && !miss ? `Perfect 10/10 · no penalties${bon}${r.wrongs ? '' : ' · not a single wrong tap!'}` : `Play time ${fmtT(r.time)}${bon} · +${fmtT(miss * MISS_PEN)} penalties (${miss} missed × ${MISS_PEN}s) = ${fmtT(dcScore(r))}`;
           // tell a near-miss exactly what would have flipped it (only when the rules back it up)
           const misses = r.grid.split('').map((c, i) => (c === 'R' ? i + 1 : 0)).filter(Boolean), notes = [];
           const gap = r.gap != null ? r.gap : chaseGap(r.grid, r.splits);
-          if (r.caught && misses.length) notes.push(`${misses.length === 1 ? 'A miss' : misses.length + ' misses'}, but your quick answers caught Cotton anyway! 💪`);
-          else if (!r.caught && misses.length && gap - (CH.miss + CH.base) <= 0) notes.push(`So close! Answer Q${misses[0]} in time and you'd have caught Cotton.`);
-          else if (!r.caught && misses.length <= 2) notes.push(`Cotton got away by ${Math.max(1, Math.round(gap))} ft. Faster answers close the gap quicker ⚡`);
+          if (r.caught && misses.length) notes.push(`${misses.length === 1 ? 'A miss' : misses.length + ' misses'}, but your quick answers caught ${window.dcF2('Cotton', 'the pups')} anyway! 💪`);
+          else if (!r.caught && misses.length && gap - (CH.miss + CH.base) <= 0) notes.push(`So close! Answer Q${misses[0]} in time and ${window.dcF2("you'd have caught Cotton", "Cotton would have caught the pups")}.`);
+          else if (!r.caught && misses.length <= 2) notes.push(`${window.dcF2('Cotton', 'The pups')} got away by ${Math.max(1, Math.round(gap))} ft. Faster answers close the gap quicker ⚡`);
           const vs = window.dcVsResult && window.dcVsResult(r); if (vs) notes.push(vs);
           const en = $('endNote'); en.textContent = notes.join(' '); en.classList.toggle('hidden-ui', !notes.length); }
         $('reviewBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' && !QZ.list.length);
@@ -6471,6 +6488,7 @@
         refreshStartBtn(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); if (window.dcRefreshCrates) window.dcRefreshCrates();
       }
       refreshStartBtn();
+      if (window.dcFools) { const tg = $('tagline'); if (tg) tg.textContent = '🤡 April Fools! Cotton is chasing the pups today. Answer fast to help her catch them!'; }
       if (HOLIDAY) { game.weather = 'snow'; game.weatherActive = true; window.curWeather = 'snow'; const tg = $('tagline'); if (tg) tg.textContent = '🎄 Happy Howlidays! Answer 10 questions fast to help the pups catch Cotton!'; }
 
       // ==================== MASTER 60FPS LOOP ====================
