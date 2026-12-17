@@ -51,8 +51,8 @@
       -webkit-user-select: none;
     }
     .font-display { font-family: 'Fredoka', 'Inter', sans-serif; }
-    .dc-logo svg { display: block; width: 260px; height: auto; overflow: hidden; filter: drop-shadow(0 4px 6px rgba(15,23,42,0.18)); }
-    @media (min-width: 640px) { .dc-logo svg { width: 360px; } }
+    .dc-logo svg { display: block; width: 190px; height: auto; overflow: hidden; filter: drop-shadow(0 4px 6px rgba(15,23,42,0.18)); }
+    @media (min-width: 640px) { .dc-logo svg { width: 270px; } }
     .hidden-ui { display: none !important; pointer-events: none !important; }
     #lbName { user-select: text; -webkit-user-select: text; }
     html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
@@ -69,7 +69,7 @@
       .touch-only { display: inline; }
     }
     html, body { height: var(--gh, 100%); }
-    html.narrow #titleOverlay h1.dc-logo svg { width: 230px; }
+    html.narrow #titleOverlay h1.dc-logo svg { width: 175px; }
     /* Phones held upright: keep the menus compact so the pups stay visible */
     html.narrow #titleOverlay .inline-flex { display: none; }
     html.narrow #tagline { font-size: 11px; margin-top: 2px; }
@@ -105,7 +105,7 @@
     html.short #titlePanel > div:first-child { gap: 0.25rem !important; }
     html.short #titleOverlay .inline-flex { display: none; }
     html.short #titleOverlay h1.dc-logo { margin-top: 0; }
-    html.short #titleOverlay h1.dc-logo svg { width: 170px; }
+    html.short #titleOverlay h1.dc-logo svg { width: 140px; }
     html.short #dailyInfo { margin-top: 2px; }
     html.short #dailyInfo span { font-size: 10px !important; padding: 2px 8px !important; }
     html.short #endCardOverlay .slide-up-card { padding: 0.6rem 0.85rem; }
@@ -322,14 +322,10 @@
             🧠 Daily trivia · 🐶 Catch Cotton
           </div>
           <h1 class="dc-logo mt-1"><span class="sr-only">Daily Chase</span>
-            <svg viewBox="72 24 496 200" role="img" aria-label="Daily Chase" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="72 24 496 196" role="img" aria-label="Daily Chase" xmlns="http://www.w3.org/2000/svg">
               <defs><path id="dcSignArc" d="M 110 178 Q 320 80 530 178"/>
                 <linearGradient id="dcSignWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98543"/><stop offset="1" stop-color="#a5672f"/></linearGradient>
-                <linearGradient id="dcSignPost" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5424"/><stop offset=".5" stop-color="#a86a32"/><stop offset="1" stop-color="#7a4a1e"/></linearGradient></defs>
-              <g stroke="#4a2a10" stroke-width="6" stroke-linejoin="round">
-                <rect x="132" y="92" width="30" height="190" rx="4" fill="url(#dcSignPost)"/><path d="M 128 96 L 147 74 L 166 96 Z" fill="#8a5424"/>
-                <rect x="478" y="92" width="30" height="190" rx="4" fill="url(#dcSignPost)"/><path d="M 474 96 L 493 74 L 512 96 Z" fill="#8a5424"/>
-              </g>
+                </defs>
               <g transform="translate(431 97.5) rotate(12.7)" stroke="#4a2a10" stroke-width="6">
                 <ellipse cx="-14" cy="-30" rx="12" ry="34" transform="rotate(-14 -14 -30)" fill="#fff7e6"/><ellipse cx="-14" cy="-28" rx="5" ry="22" transform="rotate(-14 -14 -28)" fill="#f9a8d4" stroke="none"/>
                 <ellipse cx="14" cy="-30" rx="12" ry="34" transform="rotate(16 14 -30)" fill="#fff7e6"/><ellipse cx="14" cy="-28" rx="5" ry="22" transform="rotate(16 14 -28)" fill="#f9a8d4" stroke="none"/>
@@ -337,7 +333,7 @@
               <path d="M 80 162 Q 320 40 560 162 L 560 214 Q 320 120 80 214 Z" fill="url(#dcSignWood)" stroke="#4a2a10" stroke-width="7" stroke-linejoin="round"/>
               <path d="M 96 182 Q 320 72 544 182" stroke="#9a5f2b" stroke-width="3" fill="none"/>
               <path d="M 90 200 Q 320 96 550 200" stroke="#9a5f2b" stroke-width="2.5" fill="none" opacity=".7"/>
-              <circle cx="147" cy="152" r="6" fill="#4a2a10"/><circle cx="147" cy="186" r="6" fill="#4a2a10"/><circle cx="493" cy="152" r="6" fill="#4a2a10"/><circle cx="493" cy="186" r="6" fill="#4a2a10"/>
+              <circle cx="100" cy="182" r="6" fill="#4a2a10"/><circle cx="540" cy="182" r="6" fill="#4a2a10"/>
               <text font-family="Fredoka, Inter, sans-serif" font-weight="700" font-size="60" fill="#fff7e6" stroke="#4a2a10" stroke-width="10" paint-order="stroke" letter-spacing="4" text-anchor="middle"><textPath href="#dcSignArc" startOffset="50%">DAILY CHASE</textPath></text>
               <g fill="#fff7e6" stroke="#4a2a10" stroke-width="3" transform="translate(0 40)"><ellipse cx="320" cy="150" rx="12" ry="10"/><circle cx="306" cy="136" r="5"/><circle cx="315" cy="129" r="5"/><circle cx="326" cy="129" r="5"/><circle cx="335" cy="136" r="5"/></g>
             </svg>
