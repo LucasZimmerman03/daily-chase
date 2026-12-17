@@ -6563,13 +6563,14 @@
         const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
         const vis = (el) => el && !el.classList.contains('hidden-ui') && el.offsetParent !== null;
         let top = 0, bottom = ch, cx = 600, want = 820, foot = 590, head = 380;
+        const c0 = canvas.getBoundingClientRect().top;   // page positions → canvas positions (the canvas isn't always at the very top of the screen)
         if (game.mode === 'title') {
           const info = $('dailyInfo'), panel = $('titlePanel');
-          if (info) top = info.getBoundingClientRect().bottom * k + 6 * k;
-          if (panel) bottom = panel.getBoundingClientRect().top * k - 4 * k;
+          if (info) top = (info.getBoundingClientRect().bottom - c0) * k + 6 * k;
+          if (panel) bottom = (panel.getBoundingClientRect().top - c0) * k - 4 * k;
         } else {
           const card = $('endCardOverlay');
-          bottom = vis(card) ? card.getBoundingClientRect().top * k - 2 * k : ch * 0.5;
+          bottom = vis(card) ? (card.getBoundingClientRect().top - c0) * k - 2 * k : ch * 0.5;
           top = 40 * k; cx = 630; want = 820; foot = 575; head = 200;
         }
         const s = Math.max(cw / W, Math.min(cw / want, (bottom - top) / Math.max(1, foot - head)));
