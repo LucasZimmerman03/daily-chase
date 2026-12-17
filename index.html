@@ -73,8 +73,8 @@
        keep the game out from under the clock/battery, where newer iPhones blur whatever is drawn,
        and always fill the full screen height */
     html.hsapp, html.hsapp body { height: 100vh; background: #0f172a; }
-    html.hsapp body { box-sizing: border-box; padding-top: env(safe-area-inset-top); align-items: stretch; }
-    html.hsapp #gameWrapper { height: calc(100vh - env(safe-area-inset-top)); max-height: none; }
+    html.hsapp body { box-sizing: border-box; padding-top: calc(env(safe-area-inset-top) + 14px); align-items: stretch; }
+    html.hsapp #gameWrapper { height: calc(100vh - env(safe-area-inset-top) - 14px); max-height: none; }
     html.hsapp #titleOverlay { padding-top: 1rem; }
     html.hsapp #topHud { padding-top: 0; }
     html.narrow #titleOverlay h1.dc-logo svg { width: 175px; }
