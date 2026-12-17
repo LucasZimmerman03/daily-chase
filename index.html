@@ -72,9 +72,11 @@
     /* Home-screen app only (html.hsapp is set before the page draws, never in a browser):
        keep the game out from under the clock/battery, where newer iPhones blur whatever is drawn,
        and always fill the full screen height */
-    html.hsapp, html.hsapp body { height: 100vh; background: #0f172a; }
-    html.hsapp body { box-sizing: border-box; padding-top: calc(env(safe-area-inset-top) + 14px); align-items: stretch; }
-    html.hsapp #gameWrapper { height: calc(100vh - env(safe-area-inset-top) - 14px); max-height: none; }
+    /* height = the screen space the app really has (100vh can count the status bar too and push the menu off the bottom) */
+    html.hsapp, html.hsapp body { height: 100%; height: 100dvh; background: #0f172a; }
+    /* when the game draws under the clock (older home-screen installs), leave that strip plus a little extra empty; otherwise no strip */
+    html.hsapp body { box-sizing: border-box; padding-top: calc(env(safe-area-inset-top) * 1.24); align-items: stretch; }
+    html.hsapp #gameWrapper { height: 100%; max-height: none; }
     html.hsapp #titleOverlay { padding-top: 1rem; }
     html.hsapp #topHud { padding-top: 0; }
     html.narrow #titleOverlay h1.dc-logo svg { width: 175px; }
