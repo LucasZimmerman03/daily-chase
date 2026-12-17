@@ -2704,6 +2704,7 @@
         setTimeout(nextToast, 2800);
       }
       function toast(t) { toastQ.push(t); if (!toastOn) nextToast(); }
+      window.dcToast = toast;
       // ---- Daily streak: consecutive days you've caught Cotton in the Daily Challenge ----
       function streakData() { try { return JSON.parse(localStorage.getItem('catchDailyStreak')) || { last: null, count: 0, best: 0 }; } catch (e) { return { last: null, count: 0, best: 0 }; } }
       window.dailyStreakInfo = () => { const s = streakData(), t = dayKey(), alive = s.last === t || s.last === prevDay(t); return { count: alive ? s.count : 0, doneToday: s.last === t, best: s.best || 0 }; };
@@ -6986,7 +6987,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2'];
+      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcBestCorrect'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -7007,6 +7008,8 @@
         }
         if (R.dcCrateDay != null && J(R.dcCrateDay, '') > J(store.get('dcCrateDay'), '')) store.set('dcCrateDay', R.dcCrateDay);
         if (R.dcLove != null) { const a = J(store.get('dcLove'), {}), b = J(R.dcLove, {}); if (!R.dcLoveV2) Object.keys(b).forEach((k) => { b[k] = Math.floor((Number(b[k]) || 0) / 3); }); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcLove', JSON.stringify(a)); }
+        if (R.dcBestCorrect != null) store.set('dcBestCorrect', JSON.stringify(Math.max(Number(J(store.get('dcBestCorrect'), -1)), Number(J(R.dcBestCorrect, -1)))));
+        if (R.dcFrisbeeBest != null) { const a = J(store.get('dcFrisbeeBest'), {}), b = J(R.dcFrisbeeBest, {}); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcFrisbeeBest', JSON.stringify(a)); }
         const isPt = (id) => /^k_pt_/.test(id || '') && !store.get('dcPlaytest');
         let ptGone = false;
         if (R.dcKennel != null) { const a = J(store.get('dcKennel'), []), ids = new Set(a.map((k) => k && k.id)); J(R.dcKennel, []).forEach((k) => { if (k && isPt(k.id)) { ptGone = true; return; } if (k && k.id && !ids.has(k.id)) a.push(k); }); store.set('dcKennel', JSON.stringify(a)); }
@@ -7017,10 +7020,11 @@
         Object.keys(R).forEach((k) => { if (SYNC_RX.test(k) && store.get(k) == null) store.set(k, R[k]); });
         return ptGone || JSON.stringify(gather()) !== before;   // ptGone: push so old play-test pups leave the account too
       }
-      let lastPushed = '', pulled = false;
+      let lastPushed = '', pulled = false, pullDone = false;   // never upload before this device has merged in what the account already has
       if (store.get('dcPlaytest')) { const xb = $('exitPlaytestBtn'); if (xb) { xb.classList.remove('hidden-ui'); xb.addEventListener('click', () => { location.href = location.pathname + '?playtest=off'; }); } }
       async function syncPush(force) {
         if (!L.sb || !verified() || store.get('dcPlaytest')) return;   // play-test unlocks never reach your account
+        if (!pullDone) { if (!pulled) syncPull(); return; }            // a fresh device must download first, or it would overwrite the account with an empty save
         const d = gather(), j = JSON.stringify(d);
         if (!force && j === lastPushed) return;
         try {
@@ -7032,17 +7036,22 @@
         if (pulled || !L.sb || !verified() || store.get('dcPlaytest')) return; pulled = true;
         try {
           const { data, error } = await L.sb.from('profiles').select('data,updated_at').eq('user_id', L.uid).maybeSingle();
-          if (error) return;
-          if (data && data.data && Object.keys(data.data).some((k) => /^dcDaily_/.test(k))) document.documentElement.classList.remove('newbie');
-          if (data && data.data && mergeIn(data.data, Date.parse(data.updated_at) || 0)) {
+          if (error) { pulled = false; setTimeout(syncPull, 5000); return; }   // try again shortly; uploads wait until this works
+          pullDone = true;
+          const cloud = data && data.data, fresh = !store.get('dcSyncAt');
+          if (cloud && Object.keys(cloud).some((k) => /^dcDaily_/.test(k))) document.documentElement.classList.remove('newbie');
+          if (cloud && mergeIn(cloud, Date.parse(data.updated_at) || 0)) {
             await syncPush(true);
+            if (fresh) sessionStorage.setItem('dcSyncMsg', '☁️ Your pups and progress are here from your account!');
             if (!sessionStorage.getItem('dcSyncReload')) { sessionStorage.setItem('dcSyncReload', '1'); location.reload(); return; }
           }
           sessionStorage.removeItem('dcSyncReload');
+          if (!cloud && fresh && window.dcToast) window.dcToast('☁️ Signed in! This account had no saved progress yet. Open the game where you played before and sign in there with this same email.');
           await syncPush(true);
-        } catch (e) {}
+        } catch (e) { pulled = false; }
       }
       window.dcSyncPush = () => syncPush(false);
+      try { const sm = sessionStorage.getItem('dcSyncMsg'); if (sm) { sessionStorage.removeItem('dcSyncMsg'); setTimeout(() => window.dcToast && window.dcToast(sm), 1200); } } catch (e) {}
       setInterval(() => syncPush(false), 30000);
       document.addEventListener('visibilitychange', () => { if (document.hidden) syncPush(false); });
 
