@@ -6637,6 +6637,9 @@
       const caught = (r) => (window.dcCaught ? window.dcCaught(r) : r.correct === 10);
       const byChase = (a, b) => (caught(b) - caught(a)) || (score(a) - score(b)) || (b.correct - a.correct) || (a.time - b.time);
       const ranked = (day) => L.rows.filter((r) => r.day === day).sort(byChase);
+      // exact ties share a place (two people on 1:13.7 with 9/10 are both #4)
+      const placeOf = (sorted, i) => { let k = i; while (k > 0 && byChase(sorted[k - 1], sorted[i]) === 0) k--; return k + 1; };
+      const placeMark = (k) => (k === 1 ? '🥇' : k === 2 ? '🥈' : k === 3 ? '🥉' : String(k));
       const resText = (r) => (caught(r) ? `🐶 ${fmt(score(r))}${r.correct < 10 ? ` · ${r.correct}/10` : ''}` : `🐰 ${fmt(score(r))} · ${r.correct}/10`);
 
       function render() {
@@ -6644,7 +6647,7 @@
         if (L.mode === 'packs') { renderPacks(); return; }
         const day = L.mode === 'today' ? today() : yday(today());
         const info = $('lbTwist');
-        info.textContent = `${L.mode === 'today' ? 'Today' : 'Yesterday'} · Daily Chase #${chaseOf(day)} · fastest time wins · +${window.dcMissPen || 30}s per missed question`;
+        info.textContent = `${L.mode === 'today' ? 'Today' : 'Yesterday'} · Daily Chase #${chaseOf(day)} · catchers first, then fastest time · +${window.dcMissPen || 30}s per missed question`;
         info.classList.remove('hidden-ui');
         const list = $('lbList'); list.textContent = '';
         const all = ranked(day), rows = all.slice(0, 100), ev = L.ev[day];
@@ -6676,7 +6679,7 @@
           const li = document.createElement('li'), me = r.id === L.uid;
           li.className = 'flex items-center gap-2 px-3 py-2 rounded-xl ' + (me ? 'bg-emerald-500/25 border border-emerald-400/50' : 'bg-slate-800/80');
           const rank = document.createElement('span'); rank.className = 'w-7 font-black text-amber-300 tabular-nums';
-          rank.textContent = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1);
+          rank.textContent = placeMark(placeOf(rows, i));
           const nm = document.createElement('span'); nm.className = 'flex-1 truncate font-bold'; nm.textContent = (r.name || 'Player') + (me ? ' (you)' : '');
           const tm = document.createElement('span'); tm.className = 'font-black text-sky-300 tabular-nums'; tm.textContent = resText(r);
           if (i === ghostAt) list.appendChild(ghost());
@@ -6688,7 +6691,7 @@
           const k = all.findIndex((x) => x.id === L.uid);
           if (k >= rows.length) {
             const r = all[k], li = document.createElement('li'); li.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50';
-            const rk = document.createElement('span'); rk.className = 'w-9 font-black text-amber-300 tabular-nums'; rk.textContent = String(k + 1);
+            const rk = document.createElement('span'); rk.className = 'w-9 font-black text-amber-300 tabular-nums'; rk.textContent = String(placeOf(all, k));
             const nm = document.createElement('span'); nm.className = 'flex-1 truncate font-bold'; nm.textContent = (r.name || 'Player') + ' (you)';
             const tm = document.createElement('span'); tm.className = 'font-black text-sky-300 tabular-nums'; tm.textContent = resText(r);
             li.append(rk, nm, tm); list.appendChild(li);
@@ -6742,7 +6745,7 @@
         const head = E('div', 'flex items-center gap-2');
         const title = E('div', 'flex-1 font-display text-lg font-bold truncate', '🐾 ' + p.name);
         head.append(B('px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200', '‹ Packs', () => { L.packSel = null; renderPacks(); }), title);
-        box.append(head, E('div', 'text-[11px] font-bold text-amber-200', `Today · Daily Chase #${chaseOf(today())} · fastest time wins`));
+        box.append(head, E('div', 'text-[11px] font-bold text-amber-200', `Today · Daily Chase #${chaseOf(today())} · catchers first, then fastest time`));
         const rowsBox = E('div', 'space-y-1.5'); rowsBox.append(E('div', 'text-slate-400 text-center py-6', 'Loading…')); box.append(rowsBox);
         let d; try { d = await packRpc('pack_board', { p_id: p.id, p_day: today() }); } catch (e) { rowsBox.textContent = ''; rowsBox.append(E('div', 'text-rose-200 text-center py-6 text-xs', packErr(e))); return; }
         if (L.mode !== 'packs' || L.packSel !== p.id) return;
@@ -6751,7 +6754,7 @@
         const rows = (d && d.rows) || [], played = rows.filter((r) => r.played).map((r) => Object.assign(r, { time: Number(r.time) })).sort(byChase), rest = rows.filter((r) => !r.played);
         played.concat(rest).forEach((r, i) => {
           const li = E('div', 'flex items-center gap-2 px-2 py-1.5 rounded-xl ' + (r.me ? 'bg-emerald-500/25 border border-emerald-400/50' : 'bg-slate-800/80'));
-          li.append(E('span', 'w-6 text-center font-black text-amber-300 tabular-nums', r.played ? (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1)) : '·'));
+          li.append(E('span', 'w-6 text-center font-black text-amber-300 tabular-nums', r.played ? placeMark(placeOf(played, i)) : '·'));
           const pups = E('span', 'flex -space-x-3 shrink-0');
           ['lead', 'rear'].forEach((slot) => { const cv = E('canvas', 'w-10 h-10'); cv.width = 80; cv.height = 80; pups.append(cv); if (window.dcDrawLooks) window.dcDrawLooks(cv, r.looks || {}, slot); });
           li.append(pups, E('span', 'flex-1 truncate font-bold', String(r.name || 'Player') + (r.me ? ' (you)' : '')),
@@ -6956,7 +6959,7 @@
             L.rows = L.rows.filter((x) => !(x.id === L.uid && x.day === r.day)).concat([{ id: L.uid, day: r.day, name: body.name, correct: r.correct, time: r.time, grid: r.grid }]);
           } catch (e) { return { text: 'Couldn’t reach the leaderboard.' }; }
         } else return { text: 'Saved on this device.' };
-        const better = ranked(r.day).filter((x) => x.id !== L.uid && (score(x) < score(r) || (score(x) === score(r) && x.correct > r.correct))).length;
+        const better = ranked(r.day).filter((x) => x.id !== L.uid && byChase(x, r) < 0).length;
         return { text: better === 0 ? 'You’re #1 today! 👑' : `You’re #${better + 1} today 🏆`, top: better === 0 };
       }
       async function post(r) {
