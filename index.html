@@ -779,6 +779,7 @@
               🔁 Practice
             </button>
             <button id="reviewBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🔍 Review</button>
+            <button id="replayEndBtn" type="button" title="Replay the ending" aria-label="Replay the ending" class="hidden-ui btn-pop px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">↻</button>
             <button id="lbEndBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🏆 Board</button>
             <button id="endTitleBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-transparent hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer">
               Title Screen
@@ -1574,13 +1575,15 @@
 
 
       function triggerWinCutscene() {
+        const quiet = game.quietEnd = !!game.resultView; game.resultView = false;
         game.mode = 'win_cutscene';
         game.gap = 0;
         game.closestGap = 0;
-        game.cutsceneTime = 0;
+        game.cutsceneTime = quiet ? END_SETTLED : 0;
         game.endCardShown = false;
         entities.bgConfetti.length = 0;
-        for (let i = 0; i < 36; i++) {
+        if (quiet) { entities.particles.length = 0; entities.floatTexts.length = 0; }
+        for (let i = 0; i < (quiet ? 0 : 36); i++) {
           entities.bgConfetti.push({
             x: Math.random() * W,
             y: Math.random() * 260,
@@ -1594,28 +1597,32 @@
         hide(ui.topHud);
         hide(ui.bottomDock);
         hide(ui.pounceBanner);
-        sfx.winFanfare(); sfx.yips();
+        if (!quiet) { sfx.winFanfare(); sfx.yips(); }
         { const R = game.quizRun ? QZ.final : null, perfectRun = !!(R && R.correct === 10 && !R.wrongs);
           game.fxOnce = {}; game.elite = !!(R && /^F{10}$/.test(R.grid || ''));
           game.comeback = !!(R && !window.dcFools && window.dcPreviewOn('comeback') && R.caught && (R.grid || '').split('R').length - 1 >= 2);
-          game.winV = window.dcFools || !R ? 'classic' : perfectRun ? 'perfect' : pickVariant('win', ['classic', 'pile', 'surrender', 'oneCatch', 'synchro', 'lastDash']);
+          game.winV = window.dcFools || !R ? 'classic' : perfectRun ? 'perfect' : endVariant('win', R, () => pickVariant('win', ['classic', 'pile', 'surrender', 'oneCatch', 'synchro', 'lastDash']));
           if (game.comeback && game.winV !== 'perfect') game.winV = 'lastDash';
           game.endLine = R && !window.dcFools ? (game.comeback ? sayLine('winComeback') : endLine(R, game.winV)) : null; game.dogLine = window.dcFools ? null : sayLine('dogWin');
           if (game.winV === 'perfect') { const gold = ['#fde047', '#facc15', '#fef08a', '#ffffff', '#fbbf24']; entities.bgConfetti.forEach((c, i) => { c.color = gold[i % 5]; }); } }
+        if (quiet) showEndCard(true);                                      // returning: the card is ready in the same frame
       }
 
       function triggerLoseCutscene() {
+        const quiet = game.quietEnd = !!game.resultView; game.resultView = false;
         game.mode = 'lose_cutscene';
-        game.cutsceneTime = 0;
+        game.cutsceneTime = quiet ? END_SETTLED : 0;
         game.endCardShown = false;
         hide(ui.topHud);
         hide(ui.bottomDock);
         hide(ui.pounceBanner);
-        sfx.loseTrombone(); setTimeout(() => sfx.whimper(true), 900); setTimeout(() => sfx.pant(), 2100);
+        if (quiet) { entities.particles.length = 0; entities.floatTexts.length = 0; entities.bgConfetti.length = 0; }
+        else { sfx.loseTrombone(); setTimeout(() => sfx.whimper(true), 900); setTimeout(() => sfx.pant(), 2100); }
         { const R = game.quizRun ? QZ.final : null; game.fxOnce = {};
-          game.loseV = window.dcFools || !R ? 'fence' : pickVariant('lose', ['fence', 'hole', 'hedge', 'wave', 'skid', 'party']);
+          game.loseV = window.dcFools || !R ? 'fence' : endVariant('lose', R, () => pickVariant('lose', ['fence', 'hole', 'hedge', 'wave', 'skid', 'party']));
           game.endLine = R && !window.dcFools ? endLine(R, game.loseV) : null; game.dogLine = window.dcFools ? null : sayLine('dogLose'); }
-        burstGrass(460, 495, 12, '#86efac');
+        if (!quiet) burstGrass(460, 495, 12, '#86efac');
+        if (quiet) showEndCard(false);
       }
 
       window.gameCelebrate = function () {
@@ -6258,12 +6265,12 @@
             if (c.y > 260) { c.y = -15; c.x = Math.random() * W; }
           });
           // Gentle floating pink hearts above them
-          if (Math.random() < 0.14) {
+          if (!game.quietEnd && Math.random() < 0.14) {
             addParticle(470 + Math.random() * 260, 360, (Math.random() - 0.5) * 35, -55 - Math.random() * 40, 6, '#f43f5e', 1.4, 'heart', -10);
           }
           if (ct >= 1.9 && !game.endCardShown) showEndCard(true);
         } else if (game.mode === 'lose_cutscene') {
-          if (Math.random() < 0.1) {
+          if (!game.quietEnd && Math.random() < 0.1) {
             addParticle(300 + Math.random() * 400, 470, 25 + Math.random() * 30, -20 - Math.random() * 25, 3.5, '#ffffff', 1.8, 'circle', -5);
           }
           if (ct >= 1.9 && !game.endCardShown) showEndCard(false);
@@ -6770,13 +6777,26 @@
         QZ.startP.catch(() => {});
         startIntroCutscene();
       }
-      function showSavedResult(r) {
-        ensureAudio();
-        Object.assign(QZ, { final: r, fresh: false, mode: 'review', day: r.day });
+      function showSavedResult(r, replay) {
+        if (replay) ensureAudio();
+        let due = null; try { due = localStorage.getItem('dcRewardDue'); } catch (e) {}
+        const owed = !replay && due === r.day && r.day === dayKey();                 // first ending was interrupted before rewards: pay once now
+        Object.assign(QZ, { final: r, fresh: owed, mode: owed ? 'official' : 'review', day: r.day });
         game.weather = r.weather || game.weather; game.weatherActive = true; window.curWeather = game.weather;
         game.elapsed = r.time; game.quizRun = true;
-        hide(ui.titleOverlay);
+        game.resultView = !replay;
+        hide(ui.titleOverlay); hide(ui.endCardOverlay);
         if (r.caught) triggerWinCutscene(); else triggerLoseCutscene();
+      }
+      window.dcShowSavedResult = showSavedResult;
+      const END_SETTLED = 6;                                             // every ending has settled into its final poses by ~3.5s
+      function endVariant(kind, R, pick) {                                // the same ending comes back on later views of the day
+        const key = 'dcEndV_' + (R && R.day);
+        if (!R || window.dcFools) return pick();
+        if (!QZ.fresh) { try { const v = localStorage.getItem(key); if (v && v.startsWith(kind + ':')) return v.slice(kind.length + 1); } catch (e) {} }
+        const v = pick();
+        try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('dcEndV_') && k !== key) localStorage.removeItem(k); } localStorage.setItem(key, kind + ':' + v); } catch (e) {}
+        return v;
       }
       // springy motion for the chase: dogs lunge/lean/jump on answers, everything eases instead of snapping
       const QFX = { spd: 1, lx: 0, lv: 0, tilt: 0, tv: 0, jy: 0, jv: 0, cv: 0, hop: 0 };
@@ -7055,7 +7075,7 @@
         QZ.final = r; game.elapsed = r.time; game.closestGap = QZ.gap;
         if (r.correct > load('dcBestCorrect', -1)) store('dcBestCorrect', r.correct);
         if (QZ.mode === 'official') {
-          store(resultKey(QZ.day), r); QZ.fresh = true;
+          store(resultKey(QZ.day), r); QZ.fresh = true; try { localStorage.setItem('dcRewardDue', QZ.day); } catch (e) {}
           track('finish', { info: { c: r.caught ? 1 : 0, close: (r.caught ? r.gap > -7 : r.gap <= 8) ? 1 : 0, n: r.correct, t: r.time, slow: QZ.fr ? Math.round(1000 * QZ.slowFr / QZ.fr) / 10 : null, skip: game.introSkipped ? 1 : 0 } });
           if (window.dcVs && window.dcVs()) track('ref_finish');
         }
@@ -7694,6 +7714,7 @@
         show($('reviewModal'));
       }
       $('reviewBtn').addEventListener('click', openReview);
+      $('replayEndBtn').addEventListener('click', () => { const r = QZ.final; if (!r || QZ.mode === 'practice') return; showSavedResult(r, true); });   // cosmetic: no rewards, posts or events
       $('reviewClose').addEventListener('click', () => hide($('reviewModal')));
       function quizRewards(r) {
         game.dayAtStart = r.day;
@@ -7763,6 +7784,8 @@
           const vs = window.dcVsResult && window.dcVsResult(r); if (vs) notes.push(vs);
           const en = $('endNote'); en.textContent = notes.join(' '); en.classList.toggle('hidden-ui', !notes.length); }
         $('reviewBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' && !QZ.list.length);
+        $('replayEndBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' || !game.quizRun);
+        if (game.quietEnd && window.dcBoardRefresh) window.dcBoardRefresh();   // returning: refresh a stale board without blocking the card
         ui.endCardSub.textContent = (QZ.mode === 'practice' ? 'Practice run · not ranked' : `Daily Chase #${n}`) + ` · Next chase in ${window.dcNextIn()}`;
         ui.stat1Label.textContent = 'Correct'; ui.stat1Val.textContent = `${r.correct}/10`;
         $('stat2Label').textContent = r.caught && r.correct === 10 ? 'Time' : 'Final time'; ui.stat2Val.textContent = fmtT(dcScore(r));
@@ -7771,7 +7794,7 @@
         ui.stat4Val.style.fontSize = '10px'; ui.stat4Val.style.letterSpacing = '-1px';
         $('endBones').textContent = '';
         if (QZ.mode === 'official' && QZ.fresh) {
-          QZ.fresh = false;
+          QZ.fresh = false; try { localStorage.removeItem('dcRewardDue'); } catch (e) {}   // cleared before paying: can never pay twice
           quizRewards(r);
           if (window.triviaPost) window.triviaPost(r);
         }
@@ -8341,6 +8364,7 @@
         pb.classList.toggle('hidden-ui', !btn);
       }
       window.dcRenderCard = renderCard;
+      window.dcBoardRefresh = () => { if (L.sb && Date.now() - (L.loadedAt || 0) > 30000) sbLoad(); };
 
       // ---------- storage backends ----------
       L.loadSeq = 0; L.loadedAt = 0;
