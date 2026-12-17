@@ -195,6 +195,25 @@
     html.short .qopt { min-height: 38px; padding: 6px 10px; font-size: 13px; }
     html.short #qOpts { grid-template-columns: 1fr 1fr; gap: 6px; }
     html.short #tagline { display: none; }
+    /* Phones held sideways (html.short): the question card sits in a column on the right so the chase stays visible on the left.
+       Upright phones, tablets and computers never get html.short. */
+    html.short #quizHud { left: max(8px, env(safe-area-inset-left)) !important; right: max(8px, env(safe-area-inset-right)) !important; top: 6px !important; z-index: 25; }
+    html.short #quizPanel { left: auto !important; right: 0 !important; top: 0; bottom: 0; width: calc(min(440px, 52vw) + 8px);
+      padding: 44px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 8px !important;
+      background: linear-gradient(90deg, rgba(2, 6, 23, 0.6), rgba(2, 6, 23, 0.97) 36px); box-shadow: -10px 0 24px rgba(2, 6, 23, 0.25); }
+    html.short #quizPanel:not(.hidden-ui) { display: flex; flex-direction: column; justify-content: center; }
+    html.short #quizPanel > div { max-height: 100%; width: 100%; max-width: none; overflow-y: auto; }
+    html.short #chaseMeter { margin-bottom: 6px; }
+    html.short #cmTrack { height: 22px; }
+    html.short #cmDog, html.short #cmBun { font-size: 15px; }
+    html.short #quizPanel .h-2\.5 { height: 6px; margin-bottom: 6px; }
+    html.short #qNote { margin-top: 4px; font-size: 10.5px; line-height: 1.25; min-height: 0; }
+    html.short #endCardOverlay { left: auto !important; right: 0 !important; top: 0; bottom: 0 !important;
+      width: calc(min(440px, 52vw) + 8px) !important; max-width: none !important; transform: none !important; --tw-translate-x: 0; display: flex; flex-direction: column; justify-content: center;
+      padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 8px;
+      background: linear-gradient(90deg, rgba(2, 6, 23, 0.6), rgba(2, 6, 23, 0.97) 36px); box-shadow: -10px 0 24px rgba(2, 6, 23, 0.25); }
+    html.short #endCardOverlay .slide-up-card { max-height: 100%; overflow-y: auto; }
+    html.short #endCardOverlay .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     .btn-pop { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, background-color 0.15s ease; }
     .btn-pop:active { transform: scale(0.93); }
 
@@ -6332,7 +6351,21 @@
         ctx.restore();
       }
       // camera: keep the chase in the space above the question panel, at a size that reads well on any screen
+      // phone held sideways: the question card is a column on the right, so frame the chase in the space to its left
+      const sideways = () => document.documentElement.classList.contains('short') && canvas.width / Math.max(1, canvas.height) >= 1.25;
+      window.dcSideways = sideways;
+      function sideCam(el, band0, band1, cx, wide, cover) {
+        const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
+        const pw = ((el && el.offsetWidth) || 0) * k + 8 * k, top = cover ? 0 : 40 * k;
+        const aw = Math.max(160 * k, cw - pw), ah = ch - top;
+        let s = Math.min(aw / wide, ah / (band1 - band0));
+        if (cover) s = Math.max(s, ch / 560);   // the cutscene yard only covers about y 50–615 (no extra sky or lawn): always fill top to bottom
+        let oy = top + ah / 2 - ((band0 + band1) / 2) * s;
+        if (cover) oy = Math.min(-50 * s, Math.max(ch - 612 * s, oy));
+        return { s, ox: aw / 2 - cx * s, oy };
+      }
       function quizCam() {
+        if (sideways()) return sideCam($('quizPanel'), 250, 570, 515, 880);
         const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
         const panel = (($('quizPanel') && $('quizPanel').offsetHeight) || 0) * k, hud = 46 * k;
         const avail = Math.max(70 * k, ch - panel - hud);
@@ -6609,6 +6642,7 @@
         const vy = (game.mode === 'title' && view.oyTitle != null) ? view.oyTitle : (scene && view.oyScene !== null ? view.oyScene : view.oy);
         let cam = game.mode === 'quiz' ? quizCam() : game.mode === 'yard' ? yardCam() : { s: view.s, ox: view.ox, oy: vy };
         if (view.fit && (game.mode === 'title' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) cam = portraitCam(cam);
+        else if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && window.dcSideways && window.dcSideways()) cam = sideCam($('endCardOverlay'), 190, 560, game.mode === 'win_cutscene' ? 600 : 680, 760, true);
         ctx.translate(cam.ox, cam.oy); ctx.scale(cam.s, cam.s);
         ctx.save(); cinemaCam();
         if (game.mode === 'title') renderTitle();
