@@ -7289,6 +7289,8 @@
           if (window.triviaPost) window.triviaPost(r);
         }
         $('postBtn').classList.toggle('hidden-ui', !(QZ.mode !== 'practice' && window.dcNeedsPost && window.dcNeedsPost()));
+        window.dcCardDay = QZ.mode === 'practice' ? null : r.day;
+        if (window.dcRenderCard) window.dcRenderCard();                   // placement line + button from one board snapshot
         show(ui.endCardOverlay);
         refreshStartBtn(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); if (window.dcRefreshCrates) window.dcRefreshCrates();
       }
@@ -7493,12 +7495,12 @@
         const mineRes = day === today() && window.dcTodayResult ? window.dcTodayResult() : null, onBoard = all.some((x) => x.id === L.uid);
         if (ev && ev.players && ev.players >= all.length) {
           const c = document.createElement('li'); c.className = 'list-none text-[11px] font-bold text-slate-300 text-center pb-1';
-          c.textContent = `👥 ${ev.players} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : 'yesterday'} · ${all.length} posted to the board` + (evLine(ev) ? ` · ${evLine(ev).replace('today', 'overall')}` : '');
+          c.textContent = `👥 ${ev.players} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : 'yesterday'}, guests included · ${all.length} posted to the board` ;   // counts only: the one placement shown is the board's
           list.appendChild(c);
         }
         // haven't posted today? show where you'd slot in
         let ghostAt = -1;
-        if (mineRes && !onBoard && mineRes.day === day) ghostAt = all.filter((x) => score(x) < score(mineRes) || (score(x) === score(mineRes) && x.correct > mineRes.correct)).length;
+        if (mineRes && !onBoard && mineRes.day === day) ghostAt = all.filter((x) => byChase(x, mineRes) < 0).length;   // same rule as boardPlace()
         const ghost = () => {
           const li = document.createElement('li'); li.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-dashed border-emerald-400/60 bg-emerald-500/10';
           const rk = document.createElement('span'); rk.className = 'w-7 font-black text-emerald-300 tabular-nums'; rk.textContent = String(ghostAt + 1);
@@ -7763,17 +7765,50 @@
         setTimeout(() => b.classList.add('hidden-ui'), 3800);
       }
 
+      // ---------- placement: ONE source (today's board, as last loaded) for every rank the results card states ----------
+      // Board scope only: the rank you get (or would get) on the leaderboard. Ties share a place, catch-first ordering, same as the list.
+      const FRESH_MS = 120000;
+      function boardPlace(r) {
+        if (!r || r.day !== today() || !L.loadedAt) return null;              // board never loaded: make no claim
+        const all = ranked(r.day), mine = L.uid ? all.find((x) => x.id === L.uid) : null;
+        const others = all.filter((x) => !L.uid || x.id !== L.uid), better = others.filter((x) => byChase(x, mine || r) < 0).length;
+        return { k: better + 1, n: others.length + 1, posted: !!mine, fresh: Date.now() - L.loadedAt < FRESH_MS };
+      }
+      L.cardMsg = ''; L.posting = false;
+      // the results card's placement line + its button, always drawn together from the same snapshot
+      function renderCard() {
+        const sub = $('endCardSub'), pb = $('postBtn'), r = window.dcTodayResult && window.dcTodayResult();
+        if (!sub || !pb || !L.sb || !r || r.day !== today() || window.dcCardDay !== today()) return;
+        const pl = boardPlace(r);
+        let mid = '', btn = null;
+        if (pl && pl.posted) mid = pl.fresh ? `You’re #${pl.k} of ${pl.n} on today’s board${pl.k === 1 ? ' 👑' : ''}` : 'On today’s board ✓';
+        else if (verified()) { mid = L.posting ? 'Posting to the board…' : L.cardMsg; if (L.pending && !L.posting) btn = '🔁 Try posting again'; }
+        else if (!r.verified) mid = 'This run wasn’t checked by the server, so it can’t go on the board';
+        else if (pl && pl.fresh && pl.n > 1) { mid = `You’d be #${pl.k} of ${pl.n} on today’s board right now. Sign in to save your score and keep your pups`; btn = `🏆 Save my score · #${pl.k} right now`; }
+        else if (pl && pl.fresh) { mid = 'No one’s on today’s board yet. Sign in to be first and keep your pups'; btn = '🏆 Save my score'; }
+        else { mid = 'Sign in to save your score to today’s board and keep your pups'; btn = '💾 Save my score'; }   // placement unknown: promise nothing
+        sub.textContent = [`Daily Chase #${chaseOf(r.day)}`, mid, `Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`].filter(Boolean).join(' · ');
+        if (btn) pb.textContent = btn;
+        pb.classList.toggle('hidden-ui', !btn);
+      }
+      window.dcRenderCard = renderCard;
+
       // ---------- storage backends ----------
+      L.loadSeq = 0; L.loadedAt = 0;
       async function sbLoad() {
-        if (!L.sb) return;
+        if (!L.sb) return false;
+        const seq = ++L.loadSeq;
         try {
           const t = today();
           let { data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught,splits').in('day', [t, yday(t)]).limit(5000);
           if (error && /splits/.test(String(error.message))) ({ data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught').in('day', [t, yday(t)]).limit(5000));
-          if (error) { msg('Couldn’t load the leaderboard. (' + [error.code, error.message].filter(Boolean).join(' ').slice(0, 140) + ')'); return; }
+          if (seq !== L.loadSeq) return false;                         // an older answer arriving late: a newer request owns the board now
+          if (error) { msg('Couldn’t load the leaderboard. (' + [error.code, error.message].filter(Boolean).join(' ').slice(0, 140) + ')'); renderCard(); return false; }
           L.rows = (data || []).map((r) => ({ id: r.user_id, day: String(r.day).slice(0, 10), name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null, caught: r.caught }));
-          render(); renderTitleInfo();
-        } catch (e) {}
+          L.loadedAt = Date.now();
+          render(); renderTitleInfo(); renderCard();
+          return true;
+        } catch (e) { if (seq === L.loadSeq) renderCard(); return false; }
       }
       async function push(r) {
         if (L.sb) {
@@ -7785,7 +7820,7 @@
             const { error } = await L.sb.rpc('chase_post', { p_run: cr.run, p_token: cr.token, p_name: L.name || 'Player' });
             if (error) {
               const m = String(error.message || '');
-              if (/already_posted/.test(m) || String(error.code) === '23505') return { text: 'Today’s run is already on the board.' };
+              if (/already_posted/.test(m) || String(error.code) === '23505') { await sbLoad(); return { text: 'Today’s run is already on the board.', posted: true }; }
               if (/too_late/.test(m)) return { text: 'That chase is over, so it can’t be posted now.' };
               if (/not_first_run/.test(m)) return { text: 'Only the first run played on this device today can go on the board. Sign in before you play tomorrow!' };
               if (/already_played/.test(m)) return { text: 'Your account already played today’s chase, so this run can’t be posted.' };
@@ -7798,7 +7833,8 @@
           }
           if (window.dcTrack) window.dcTrack('post');
           if (window.dcSyncPush) window.dcSyncPush();
-          await sbLoad();
+          const fresh = await sbLoad(), pl = fresh ? boardPlace(r) : null;
+          return pl && pl.posted ? { text: pl.k === 1 ? 'You’re #1 today! 👑' : `You’re #${pl.k} today 🏆`, top: pl.k === 1, posted: true } : { text: 'Posted to today’s board ✓', posted: true };
         } else if (L.db && L.uid && L.canWrite) {
           try {
             const ref = L.db.doc('trivia/' + L.uid), snap = await ref.get(), cur = snap.exists ? snap.data() : {};
@@ -7813,46 +7849,33 @@
         return { text: better === 0 ? 'You’re #1 today! 👑' : `You’re #${better + 1} today 🏆`, top: better === 0 };
       }
       async function post(r) {
-        const res = await push(r);
+        if (L.posting) return;                                           // a second tap (or sign-in racing a tap) never posts twice
+        L.posting = true; L.cardMsg = ''; renderCard();
+        let res;
+        try { res = await push(r); } finally { L.posting = false; }
         msg(res.text);
-        const pb = $('postBtn');
-        if (res.fail) { L.pending = r; if (pb) { pb.textContent = '🔁 Try posting again'; pb.classList.remove('hidden-ui'); } }
-        else if (pb) { pb.classList.add('hidden-ui'); pb.textContent = '✉️ Post to leaderboard'; }
-        const sub = $('endCardSub'), ev = await everyone(r.day);
-        if (sub) sub.textContent = `Daily Chase #${chaseOf(r.day)} · ${res.text}${evLine(ev) ? ' · ' + evLine(ev) : ''} · Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`;
+        L.pending = res.fail ? r : null;
+        L.cardMsg = res.posted ? '' : res.text;                          // once posted, the card shows the board rank instead
+        renderCard();
+        everyone(r.day);                                                 // refresh the "everyone who finished" count shown in the leaderboard
         if (res.top) { banner('👑 #1 TODAY!'); if (window.gameCelebrate) window.gameCelebrate(); }
         render(); renderTitleInfo();
       }
       // rank among everyone who finished (guests too), from the server's checked runs
-      L.ev = {};
+      L.ev = {}; L.evSeq = {};
       async function everyone(day) {
         if (!L.sb) return null;
+        const seq = (L.evSeq[day] = (L.evSeq[day] || 0) + 1);
         try {
           const cr = (window.dcProofFor && window.dcProofFor(day)) || {};
           const { data, error } = await L.sb.rpc('chase_everyone', { p_day: day, p_run: cr.run || null, p_token: cr.token || null });
-          if (error || !data) return L.ev[day] || null;
-          L.ev[day] = data; return data;
+          if (seq !== L.evSeq[day] || error || !data) return L.ev[day] || null;
+          L.ev[day] = data; if (!$('lbModal').classList.contains('hidden-ui')) render(); return data;
         } catch (e) { return L.ev[day] || null; }
-      }
-      const evLine = (ev) => (ev && ev.rank && ev.players ? `You’re #${ev.rank} of ${ev.players} ${ev.players === 1 ? 'player' : 'players'} today` : '');
-      // where a run would land on today's board (for players who haven't signed in yet)
-      function provisional(r) {
-        if (!r || r.day !== today()) return null;
-        const rows = ranked(r.day).filter((x) => x.id !== L.uid), better = rows.filter((x) => byChase(x, r) < 0).length;
-        return { k: better + 1, n: rows.length + 1 };
       }
       window.triviaPost = function (r) {
         if (L.sb && !verified()) {
-          L.pending = r;
-          const showPos = () => {
-            if (L.pending !== r || verified()) return;
-            const pos = provisional(r), ev = L.ev[r.day], sub = $('endCardSub'), pb = $('postBtn'), nxt = `Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`;
-            if (sub) sub.textContent = ev && ev.rank && ev.players > 1 ? `${evLine(ev)}! Sign in to put it on the leaderboard and keep your pups · ${nxt}`
-              : pos && pos.n > 1 ? `You’d be #${pos.k} of ${pos.n} on today’s board! Sign in to lock in your spot and keep your pups · ${nxt}`
-              : `Daily Chase #${chaseOf(r.day)} · Sign in to put this on today’s board and keep your pups · ${nxt}`;
-            if (pb) { pb.textContent = pos && pos.n > 1 ? `🏆 Lock in #${pos.k} on the board` : '🏆 Put it on the board'; pb.classList.remove('hidden-ui'); }
-          };
-          showPos(); sbLoad().then(showPos); everyone(r.day).then(showPos);
+          L.pending = r; renderCard(); sbLoad(); everyone(r.day);   // the card redraws itself when the board arrives
           return;
         }
         if (!L.name) { L.pending = r; open('today'); msg('Enter a name to post today’s result.'); return; }
@@ -7932,8 +7955,8 @@
       $('postBtn').addEventListener('click', () => {
         const r = L.pending || (window.dcTodayResult && window.dcTodayResult());
         if (verified() && r) { L.pending = null; post(r); return; }
-        const pos = provisional(r);
-        openAuth((pos && pos.n > 1 ? `You’re #${pos.k} of ${pos.n} today! ` : '') + 'Sign in with your email to lock in your spot on the leaderboard and keep your pups, bones and streak on every device. No password: we email you a 6-digit code.');
+        const pos = boardPlace(r);
+        openAuth((pos && pos.fresh && pos.n > 1 ? `You’d be #${pos.k} of ${pos.n} on today’s board right now. ` : '') + 'Sign in with your email to lock in your spot on the leaderboard and keep your pups, bones and streak on every device. No password: we email you a 6-digit code.');
       });
       $('authSend').addEventListener('click', sendCode);
       $('authVerify').addEventListener('click', verifyCode);
