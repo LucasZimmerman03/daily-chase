@@ -4885,17 +4885,7 @@
 
           // front paws: on hips (cheeky), waving, clapping, or holding up a little white flag
           ctx.fillStyle = '#cbb7a2';
-          if (wave || flag) {
-            ctx.save(); ctx.translate(8, -32); ctx.rotate(wave ? -2.35 + Math.sin(t * 11) * 0.42 : -2.6 + Math.sin(t * 3) * 0.08);
-            ctx.beginPath(); ctx.ellipse(0, 9, 4.4, 9.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            if (flag) {                                                        // stick + a white flag flapping in the breeze
-              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, 14 + 34 * flag); ctx.stroke();
-              const fx = 0, fy = 14 + 34 * flag, wv = Math.sin(t * 7) * 3;
-              ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4; ctx.beginPath();
-              ctx.moveTo(fx, fy); ctx.quadraticCurveTo(fx + 7, fy - 4 + wv, fx + 15, fy - 1); ctx.lineTo(fx + 15, fy - 15); ctx.quadraticCurveTo(fx + 7, fy - 17 + wv, fx, fy - 13); ctx.closePath();
-              ctx.globalAlpha = flag; ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1; ctx.strokeStyle = outline; ctx.lineWidth = 2.2;
-            }
-            ctx.restore();
+          if (wave || flag) {                                                // the raised arm is drawn after the head (below), so the head can't hide it
           } else if (clap) {
             const c = (Math.sin(t * 15) + 1) * 3.4;
             ctx.beginPath(); ctx.ellipse(14 - c, -30, 4.2, 6.5, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -4927,7 +4917,23 @@
             ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.ellipse(10.5, 6.8, 2.4, 3, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
+          ctx.save(); ctx.translate(-1.5, 0); cottonAcc(); ctx.restore();          // her hat / bow / crown / shades stay on when she stands up too
           ctx.restore();
+          if (wave || flag) {                                              // an arm raised beside her head: waving, or holding up a little white flag
+            ctx.save(); ctx.translate(14, -29);
+            const ang = wave ? -0.62 + Math.sin(t * 11) * 0.36 : -0.72 + Math.sin(t * 3) * 0.05;
+            ctx.rotate(ang); ctx.fillStyle = '#cbb7a2'; ctx.strokeStyle = outline; ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.ellipse(12, 0, 13, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (flag) {
+              ctx.translate(23, 0); ctx.rotate(-ang);                       // the stick stays upright whatever the arm does
+              const up = 36 * flag, wv = Math.sin(t * 7) * 2.5;
+              ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -up); ctx.stroke();
+              ctx.globalAlpha = flag; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.beginPath();
+              ctx.moveTo(0, -up); ctx.quadraticCurveTo(8, -up - 3 + wv, 17, -up + 1); ctx.lineTo(17, -up + 14); ctx.quadraticCurveTo(8, -up + 11 + wv, 0, -up + 13); ctx.closePath();
+              ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+            }
+            ctx.restore();
+          }
           ctx.restore();
           return;
         }
