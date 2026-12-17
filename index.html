@@ -33,7 +33,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=64628ae8" />
+  <link rel="stylesheet" href="styles.css?v=c3f33293" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -544,6 +544,7 @@
           <h2 class="font-display text-2xl font-bold">🏅 Badges <span id="badgeCount" class="text-base text-amber-300"></span></h2>
           <button id="badgeClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
         </div>
+        <div id="statsBox" class="hidden-ui mb-3 space-y-2"></div>
         <ol id="badgeList" class="space-y-1.5"></ol>
       </div>
     </div>
@@ -571,6 +572,12 @@
           <button id="crateEquip" type="button" class="hidden-ui btn-pop px-4 py-2.5 rounded-2xl text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950"></button>
         </div>
         <p id="crateOdds" class="mt-3 text-[10px] text-slate-400"></p>
+        <div id="sitterRow" class="hidden-ui mt-3 pt-3 border-t border-white/10 flex items-center gap-2 text-left">
+          <div class="text-3xl leading-none">🐕‍🦺</div>
+          <div class="flex-1 min-w-0"><div class="font-bold text-sm">Dog Sitter <span id="sitterHave" class="text-[11px] font-black text-emerald-300"></span></div>
+            <div class="text-[11px] text-slate-300 leading-snug">Miss a day? A sitter keeps your 🔥 streak going. Used automatically, one per missed day.</div></div>
+          <button id="sitterBuy" type="button" class="btn-pop shrink-0 px-3 py-2 rounded-xl text-xs font-black"></button>
+        </div>
       </div>
     </div>
 
@@ -758,11 +765,13 @@
             </div>
             <p id="endBreak" class="text-xs font-bold text-amber-200 mt-0.5"></p>
             <p id="endNote" class="hidden-ui text-sm font-extrabold text-emerald-300 mt-1"></p>
+            <p id="endFact" class="hidden-ui text-xs text-sky-100 mt-1 leading-snug cursor-pointer" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden" title="Tap for the full answers"></p>
             <p id="endCardSub" class="text-xs text-slate-300 mt-0.5">The pack and Cotton share a giant carrot together!</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <button id="shareBtn" type="button" class="btn-pop px-6 py-2.5 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer">📤 Share</button>
+            <button id="shareImgBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-sky-400/20 hover:bg-sky-400/30 text-sky-100 border border-sky-300/50 cursor-pointer">🖼️ Image</button>
             <button id="endCrateBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🎁 Open your free crate</button>
             <button id="endYardBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🐾 Visit your pups</button>
             <button id="postBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-transparent hover:bg-rose-500/15 border border-rose-400/60 text-rose-200 cursor-pointer">✉️ Post to leaderboard</button>
@@ -834,6 +843,20 @@
   <script>
     // brand-new players see just the Play button; everything else unlocks after their first chase
     (function () { try { const ks = Object.keys(localStorage); if (!localStorage.getItem('dcPlaytest') && !ks.some((k) => /^dcDaily_/.test(k)) && !localStorage.getItem('catchDailyStreak') && !localStorage.getItem('dcKennel')) document.documentElement.classList.add('newbie'); } catch (e) {} })();
+  </script>
+  <script>
+    // ---- roadmap preview switch (device-local; nothing ships on by default) ----
+    (function () {
+      const KEY = 'dcPreview';
+      let on = [];
+      try {
+        const m = /[?&]preview=([a-z0-9,_-]*)/i.exec(location.search);
+        if (m) { if (/^(off|none|)$/i.test(m[1])) localStorage.removeItem(KEY); else localStorage.setItem(KEY, m[1].toLowerCase()); }
+        on = (localStorage.getItem(KEY) || '').split(',').map((s) => s.trim()).filter(Boolean);
+      } catch (e) {}
+      window.dcPreviewList = () => on.slice();
+      window.dcPreviewOn = (k) => on.includes(k) || on.includes('all');
+    })();
   </script>
   <script>
     /**
@@ -1545,7 +1568,7 @@
         hide(ui.topHud);
         hide(ui.bottomDock);
         hide(ui.pounceBanner);
-        show(ui.skipIntroBtn);
+        show(ui.skipIntroBtn); game.introSkipped = false;
         game.introLine = window.dcFools ? null : introLine();
       }
 
@@ -1574,8 +1597,10 @@
         sfx.winFanfare(); sfx.yips();
         { const R = game.quizRun ? QZ.final : null, perfectRun = !!(R && R.correct === 10 && !R.wrongs);
           game.fxOnce = {}; game.elite = !!(R && /^F{10}$/.test(R.grid || ''));
+          game.comeback = !!(R && !window.dcFools && window.dcPreviewOn('comeback') && R.caught && (R.grid || '').split('R').length - 1 >= 2);
           game.winV = window.dcFools || !R ? 'classic' : perfectRun ? 'perfect' : pickVariant('win', ['classic', 'pile', 'surrender', 'oneCatch', 'synchro', 'lastDash']);
-          game.endLine = R && !window.dcFools ? endLine(R, game.winV) : null; game.dogLine = window.dcFools ? null : sayLine('dogWin');
+          if (game.comeback && game.winV !== 'perfect') game.winV = 'lastDash';
+          game.endLine = R && !window.dcFools ? (game.comeback ? sayLine('winComeback') : endLine(R, game.winV)) : null; game.dogLine = window.dcFools ? null : sayLine('dogWin');
           if (game.winV === 'perfect') { const gold = ['#fde047', '#facc15', '#fef08a', '#ffffff', '#fbbf24']; entities.bgConfetti.forEach((c, i) => { c.color = gold[i % 5]; }); } }
       }
 
@@ -1660,7 +1685,7 @@
 
       // ==================== INPUT LISTENERS ====================
       $('startChaseBtn').addEventListener('click', () => onStart());
-      $('skipIntroBtn').addEventListener('click', () => beginQuiz(false));
+      $('skipIntroBtn').addEventListener('click', () => { game.introSkipped = true; track('intro_skip'); beginQuiz(false); });
       $('playAgainBtn').addEventListener('click', () => beginQuiz(true));
       $('endTitleBtn').addEventListener('click', goToTitle);
       $('titleGearBtn').addEventListener('click', openSettings);
@@ -2305,6 +2330,67 @@
       }
       function jingle() { [0, 0.12, 0.24, 0.5, 0.62, 0.74].forEach((d, i) => { tone('triangle', 2400 + (i % 3) * 260, 2300 + (i % 3) * 240, 0.09, 0.018, d); tone('sine', 3600, 3500, 0.06, 0.008, d + 0.03); }); }
 
+      // ---- daily scenes (preview) ----
+      const SCENES = ['sunrise', 'sunset', 'kites', 'balloons', 'bunting', 'rainbow', 'plane'];
+      const SCENE_Q = (() => { try { return (new URLSearchParams(location.search).get('scene') || '').toLowerCase(); } catch (e) { return ''; } })();
+      function sceneFor(day) {
+        if (SCENES.includes(SCENE_Q)) return SCENE_Q;
+        if (SCENE_Q === 'none' || window.dcFools || !(window.dcPreviewOn && window.dcPreviewOn('scenes'))) return null;
+        return SCENES[hashStr(String(day || dayKey()) + '|scene') % SCENES.length];
+      }
+      window.dcSceneFor = sceneFor;
+      function drawScene(layer, t, scrollFar, extra) {
+        const sc = sceneFor(game.dayAtStart || dayKey()); if (!sc) return;
+        const wx = game.weatherActive, tt = calm() ? 0 : t;
+        if (wx && sc !== 'bunting') return;
+        ctx.save();
+        if (layer === 'tint' && (sc === 'sunrise' || sc === 'sunset')) {
+          const g = ctx.createLinearGradient(0, -60, 0, 300);
+          if (sc === 'sunrise') { g.addColorStop(0, 'rgba(251,146,160,0.45)'); g.addColorStop(0.7, 'rgba(253,186,116,0.32)'); g.addColorStop(1, 'rgba(254,215,170,0.45)'); }
+          else { g.addColorStop(0, 'rgba(91,33,182,0.30)'); g.addColorStop(0.6, 'rgba(244,114,182,0.22)'); g.addColorStop(1, 'rgba(251,146,60,0.42)'); }
+          ctx.fillStyle = g; ctx.fillRect(-60, -3000, W + 120, 3360);
+        }
+        if (layer === 'sky') {
+          if (sc === 'rainbow') {
+            ctx.globalAlpha = 0.32; ctx.lineWidth = 9;
+            ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#8b5cf6'].forEach((c, i) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(330, 330, 250 - i * 9, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); });
+          } else if (sc === 'kites') {
+            [[700, 110, '#f43f5e', 0], [880, 150, '#0ea5e9', 1.7]].forEach(([x0, y0, c, ph]) => {
+              const x = x0 + Math.sin(tt * 0.7 + ph) * 18, y = y0 + Math.sin(tt * 1.1 + ph) * 10;
+              ctx.strokeStyle = 'rgba(71,85,105,0.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y + 22); ctx.quadraticCurveTo(x - 60, y + 140, x - 120, 300); ctx.stroke();
+              ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y - 22); ctx.lineTo(x + 15, y); ctx.lineTo(x, y + 22); ctx.lineTo(x - 15, y); ctx.closePath(); ctx.fill();
+              ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.moveTo(x, y - 22); ctx.lineTo(x, y + 22); ctx.moveTo(x - 15, y); ctx.lineTo(x + 15, y); ctx.stroke();
+              for (let k = 0; k < 3; k++) { ctx.fillStyle = k % 2 ? '#fde047' : c; ctx.beginPath(); ctx.arc(x - 6 - k * 10, y + 30 + k * 9 + Math.sin(tt * 3 + k) * 2, 3, 0, 7); ctx.fill(); }
+            });
+          } else if (sc === 'balloons') {
+            [[0, '#f97316', 1], [1, '#a855f7', 0.75], [2, '#22c55e', 0.6]].forEach(([i, c, s]) => {
+              const span = W + 300, x = (((i * 430 + 150 - tt * (6 + i * 2) - scrollFar * 0.05) % span) + span) % span - 150, y = 70 + i * 34 + Math.sin(tt * 0.5 + i) * 6;
+              ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, 22 * s, 27 * s, 0, 0, 7); ctx.fill();
+              ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(x - 7 * s, y - 8 * s, 6 * s, 10 * s, -0.3, 0, 7); ctx.fill();
+              ctx.strokeStyle = 'rgba(71,85,105,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x - 10 * s, y + 22 * s); ctx.lineTo(x - 5 * s, y + 38 * s); ctx.moveTo(x + 10 * s, y + 22 * s); ctx.lineTo(x + 5 * s, y + 38 * s); ctx.stroke();
+              ctx.fillStyle = '#92400e'; ctx.fillRect(x - 6 * s, y + 38 * s, 12 * s, 9 * s);
+            });
+          } else if (sc === 'plane') {
+            const span = W + 700, x = (((900 - tt * 30 - scrollFar * 0.04) % span) + span) % span - 250, y = 64 + Math.sin(tt * 0.8) * 4;
+            ctx.strokeStyle = 'rgba(71,85,105,0.7)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x + 34, y); ctx.lineTo(x + 70, y); ctx.stroke();
+            ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.roundRect(x + 70, y - 14, 190, 28, 4); ctx.fill(); ctx.strokeStyle = '#f59e0b'; ctx.stroke();
+            ctx.fillStyle = '#b45309'; ctx.font = '700 15px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🐾 GO PUPS GO! 🐾', x + 165, y + 1);
+            ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.ellipse(x, y, 34, 9, 0, 0, 7); ctx.fill();
+            ctx.fillStyle = '#b91c1c'; ctx.beginPath(); ctx.moveTo(x + 20, y); ctx.lineTo(x + 34, y - 16); ctx.lineTo(x + 36, y); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(x + 2, y + 2, 7, 22, 0.15, 0, 7); ctx.fill();
+            ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.ellipse(x - 16, y - 3, 7, 4, 0, 0, 7); ctx.fill();
+          } else if (sc === 'bunting') {
+            const cols = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80', '#c084fc'];
+            for (let r = 0; r < 2; r++) {
+              const y0 = 26 + r * 34, sag = 26;
+              ctx.strokeStyle = 'rgba(71,85,105,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-20, y0); ctx.quadraticCurveTo(W / 2, y0 + sag * 2, W + 20, y0); ctx.stroke();
+              for (let k = 0; k < 22; k++) { const u = (k + 0.5 + r * 0.5) / 22, x = -20 + u * (W + 40), y = y0 + 4 * sag * u * (1 - u) + Math.sin(tt * 2 + k) * (calm() ? 0 : 1.2);
+                ctx.fillStyle = cols[(k + r) % 5]; ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.lineTo(x, y + 18); ctx.closePath(); ctx.fill(); }
+            }
+          }
+        }
+        ctx.restore();
+      }
       function drawBackyardBase(t, scrollFar, scrollMid, scrollLawn, drawBgConfetti = false) {
         const wint = game.weatherActive && game.weather === 'snow';    // winter scenery on snow days
         // ---- Sky: deep blue fading to a warm horizon haze ----
@@ -2315,6 +2401,7 @@
         sky.addColorStop(1, '#fde8bd');
         ctx.fillStyle = sky;
         ctx.fillRect(-60, -3000, W + 120, 3360);
+        drawScene('tint', t, scrollFar);
 
         // ---- Sun with soft glow ----
         const sunG = ctx.createRadialGradient(1010, 96, 20, 1010, 96, 170);
@@ -2345,6 +2432,7 @@
         }
 
         drawGags('sky');
+        drawScene('sky', t, scrollFar);
 
         // ---- Birds gliding across ----
         ctx.strokeStyle = 'rgba(51, 65, 85, 0.65)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
@@ -2777,11 +2865,27 @@
       window.dcToast = toast;
       // ---- Daily streak: consecutive days you've caught Cotton in the Daily Challenge ----
       function streakData() { try { return JSON.parse(localStorage.getItem('catchDailyStreak')) || { last: null, count: 0, best: 0 }; } catch (e) { return { last: null, count: 0, best: 0 }; } }
-      window.dailyStreakInfo = () => { const s = streakData(), t = dayKey(), alive = s.last === t || s.last === prevDay(t); return { count: alive ? s.count : 0, doneToday: s.last === t, best: s.best || 0 }; };
+      window.dailyStreakInfo = () => { const s = streakData(), t = dayKey(), alive = s.last === t || s.last === prevDay(t) || (window.dcSitter && window.dcSitter().on && s.last && s.count > 0 && window.dcSitterCovers && window.dcSitterCovers(s.last, t)); return { count: alive ? s.count : 0, doneToday: s.last === t, best: s.best || 0 }; };
+      const SITTER = { price: 150, max: 2 };
+      const sitterOn = () => !!(window.dcPreviewOn && window.dcPreviewOn('sitter'));
+      function sitterData() { try { const v = JSON.parse(localStorage.getItem('dcSitter')) || {}; return { bought: Math.max(0, Number(v.bought) || 0), used: Array.isArray(v.used) ? v.used.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : [] }; } catch (e) { return { bought: 0, used: [] }; } }
+      const sitterHave = (d) => Math.max(0, Math.min(SITTER.max, (d || sitterData()).bought - (d || sitterData()).used.length));
+      function saveSitter(d) { try { localStorage.setItem('dcSitter', JSON.stringify(d)); } catch (e) {} if (window.dcSyncPush) window.dcSyncPush(); }
+      window.dcSitterCovers = (last, t) => { const m = missedDays(last, t), d = sitterData(); return m.length > 0 && m.every((k) => !d.used.includes(k)) && m.length <= sitterHave(d); };
+      window.dcSitter = () => ({ have: sitterHave(), price: SITTER.price, max: SITTER.max, on: sitterOn(), used: sitterData().used.slice() });
+      // days missed between the last streak day and today (exclusive), as day keys
+      function missedDays(last, t) { const out = []; if (!last) return out; for (let k = prevDay(t); k > last && out.length < 40; k = prevDay(k)) out.push(k); return out; }
       function bumpStreak() {
         const s = streakData(), t = game.dayAtStart;
         if (s.last === t) return s.count;
-        s.count = s.last === prevDay(t) ? s.count + 1 : 1;
+        let covered = 0;
+        if (sitterOn() && s.last && s.last < prevDay(t) && s.count > 0) {
+          const miss = missedDays(s.last, t), d = sitterData();
+          const fresh = miss.filter((k) => !d.used.includes(k));
+          if (fresh.length && fresh.length <= sitterHave(d) && fresh.length === miss.length) { d.used.push(...fresh); saveSitter(d); covered = fresh.length; }
+        }
+        s.count = s.last === prevDay(t) || covered ? s.count + 1 : 1;
+        if (covered) setTimeout(() => toast(`🐕‍🦺 Your Dog Sitter covered ${covered === 1 ? 'the day you missed' : covered + ' missed days'}. Streak saved!`), 1600);
         s.last = t; s.best = Math.max(s.best || 0, s.count);
         try { localStorage.setItem('catchDailyStreak', JSON.stringify(s)); } catch (e) {}
         toast(`🔥 Daily streak: ${s.count} day${s.count > 1 ? 's' : ''}!`);
@@ -2801,7 +2905,69 @@
         BADGES.forEach((b) => { if (ok[b.id] && !hasBadge(b.id)) { badgeSet.add(b.id); got.push(b); } });
         if (got.length) { saveBadges(); setWallet(wallet + 20 * got.length); got.forEach((b) => toast(`🏅 ${b.name}! +20 🦴` + (b.dog ? ` · Unlocked ${DOGS[b.dog].name}` : ''))); }
       }
+      // ---- your stats, chase style and year recap (preview) ----
+      function myRuns(year) {
+        const out = [];
+        try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!/^dcDaily_\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+          const r = JSON.parse(localStorage.getItem(k)); if (r && r.day && typeof r.grid === 'string' && r.grid.length === 10 && (!year || r.day.slice(0, 4) === String(year))) out.push(r); } } catch (e) {}
+        return out.sort((a, b) => (a.day < b.day ? -1 : 1));
+      }
+      function statsOf(runs) {
+        const n = runs.length, caught = runs.filter((r) => chaseCaught(r)), cells = runs.map((r) => r.grid).join('');
+        const right = (from, to) => { let a = 0, t = 0; runs.forEach((r) => { for (let q = from; q <= to; q++) { t++; if (r.grid[q] !== 'R') a++; } }); return t ? a / t : 0; };
+        const lightning = cells ? (cells.match(/F/g) || []).length / cells.length : 0;
+        const comebacks = caught.filter((r) => (r.grid.match(/R/g) || []).length >= 2).length, perfect = runs.filter((r) => r.correct === 10 && !r.wrongs).length;
+        const best = caught.length ? Math.min(...caught.map((r) => dcScore(r))) : null;
+        const splits = runs.flatMap((r) => (Array.isArray(r.splits) ? r.splits.filter((s, q) => typeof s === 'number' && r.grid[q] !== 'R') : []));
+        let run = 0, longest = 0, prev = null; runs.forEach((r) => { run = prev && dayIndex(r.day) - dayIndex(prev) === 1 ? run + 1 : 1; longest = Math.max(longest, run); prev = r.day; });
+        return { n, catches: caught.length, rate: n ? caught.length / n : 0, lightning, early: right(0, 2), mid: right(3, 6), late: right(7, 9), comebacks, perfect, best,
+          fastest: splits.length ? Math.min(...splits) : null, longest, right: cells.replace(/R/g, '').length };
+      }
+      function styleOf(s) {
+        if (s.n < 5) return null;
+        if (s.lightning >= 0.5) return { t: '⚡ Lightning Paws', d: `Half or more of your answers are lightning-fast (${Math.round(s.lightning * 100)}%).` };
+        if (s.comebacks >= 3) return { t: '💪 Comeback Pup', d: `You've caught Cotton ${s.comebacks} times after missing two or more.` };
+        if (s.late >= s.early + 0.1) return { t: '🏁 Strong Finisher', d: `You get more of the last three right (${Math.round(s.late * 100)}%) than the first three (${Math.round(s.early * 100)}%).` };
+        if (s.rate >= 0.8) return { t: '🎯 Steady Tracker', d: `You catch Cotton in ${Math.round(s.rate * 100)}% of your chases.` };
+        return { t: '🐾 Rising Chaser', d: 'Keep chasing: your style shows up as your record grows.' };
+      }
+      window.dcMyStats = (y) => { const s = statsOf(myRuns(y)); return Object.assign(s, { style: styleOf(s) }); };
+      function recapYear() { const q = (() => { try { return new URLSearchParams(location.search).get('recap'); } catch (e) { return null; } })();
+        if (/^\d{4}$/.test(q || '')) return q; const t = dayKey(), m = t.slice(5, 7), d = Number(t.slice(8, 10));
+        if (!(window.dcPreviewOn && window.dcPreviewOn('recap'))) return null;
+        return m === '12' ? t.slice(0, 4) : m === '01' && d <= 15 ? String(Number(t.slice(0, 4)) - 1) : null; }
+      function recapText(y, s) {
+        return `🐾 My ${y} in Daily Chase\n${s.n} chases · ${s.catches} catches${s.perfect ? ` · ${s.perfect} perfect` : ''}\n` + (s.best != null ? `Best time ${fmtT(s.best)} · ` : '') + `${s.right} right answers · longest run ${s.longest} day${s.longest === 1 ? '' : 's'}`;
+      }
+      function renderStats() {
+        const box = $('statsBox'); box.textContent = '';
+        const on = window.dcPreviewOn && window.dcPreviewOn('stats'), y = recapYear();
+        const E2 = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; if (txt != null) e.textContent = txt; return e; };
+        if (on) { const s = window.dcMyStats();
+          if (s.n) { const card = E2('div', 'rounded-2xl bg-slate-800/80 border border-white/10 p-3'); card.id = 'myStats';
+            const st = s.style; card.append(E2('div', 'text-xs font-extrabold uppercase tracking-wider text-sky-300', '📊 Your chase'));
+            if (st) card.append(E2('div', 'font-display text-lg font-bold mt-0.5', st.t), E2('div', 'text-[11px] text-slate-300', st.d));
+            else card.append(E2('div', 'text-[11px] text-slate-400 mt-0.5', `Your chase style appears after 5 chases (${s.n}/5).`));
+            const g = E2('div', 'grid grid-cols-3 gap-1.5 mt-2 text-center');
+            [['Chases', s.n], ['Caught', `${Math.round(s.rate * 100)}%`], ['Best', s.best != null ? fmtT(s.best) : '–'], ['⚡ Fast', `${Math.round(s.lightning * 100)}%`],
+             ['Q1–3', `${Math.round(s.early * 100)}%`], ['Q8–10', `${Math.round(s.late * 100)}%`]].forEach(([k, v]) => {
+              const c = E2('div', 'rounded-xl bg-slate-950/60 py-1'); c.append(E2('div', 'text-[10px] font-bold uppercase text-slate-400', k), E2('div', 'text-sm font-black text-amber-200 tabular-nums', String(v))); g.append(c); });
+            card.append(g); box.append(card); } }
+        if (y) { const s = statsOf(myRuns(y));
+          if (s.n) { const card = E2('div', 'rounded-2xl bg-gradient-to-br from-fuchsia-600/40 to-amber-500/30 border border-amber-300/40 p-3'); card.id = 'myRecap';
+            card.append(E2('div', 'text-xs font-extrabold uppercase tracking-wider text-amber-200', `🎉 Your ${y} recap`));
+            const lines = [`${s.n} chase${s.n === 1 ? '' : 's'} played, ${s.catches} catch${s.catches === 1 ? '' : 'es'}${s.perfect ? `, ${s.perfect} perfect` : ''}`,
+              s.best != null ? `Best time: ${fmtT(s.best)}` : null, s.fastest != null ? `Fastest right answer: ${s.fastest.toFixed(1)}s` : null,
+              `${s.right} right answers · longest run of days: ${s.longest}`, s.comebacks ? `${s.comebacks} comeback catch${s.comebacks === 1 ? '' : 'es'}` : null].filter(Boolean);
+            lines.forEach((t) => card.append(E2('div', 'text-sm font-bold', t)));
+            const b = E2('button', 'btn-pop mt-2 px-3 py-1.5 rounded-xl text-xs font-black bg-amber-300 text-slate-950', '📤 Share my year'); b.type = 'button';
+            b.addEventListener('click', async () => { const text = recapText(y, s); try { if (navigator.share && !window.claude) { await navigator.share({ text }); return; } await navigator.clipboard.writeText(text); b.textContent = '✅ Copied!'; } catch (e) {} });
+            card.append(b); box.append(card); } }
+        box.classList.toggle('hidden-ui', !box.childElementCount);
+      }
+      window.dcRecapText = (y) => recapText(y, statsOf(myRuns(y)));
       function renderBadges() {
+        renderStats();
         const list = $('badgeList'); list.textContent = '';
         BADGES.forEach((b) => {
           const on = hasBadge(b.id), li = document.createElement('li');
@@ -3263,7 +3429,21 @@
           : `Need ${CRATE_COST} 🦴 (${CRATE_COST - wallet} to go) · ` + (playedToday() ? 'next free crate tomorrow' : 'finish today’s chase for a free one');
         btn.className = 'btn-pop px-5 py-2.5 rounded-2xl font-display text-base font-bold ' + (!can ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 hover:brightness-110');
         refreshCrateBtns();
+        renderSitter();
       }
+      function renderSitter() {
+        const row = $('sitterRow'); if (!row) return;
+        row.classList.toggle('hidden-ui', !sitterOn()); if (!sitterOn()) return;
+        const have = sitterHave(), full = have >= SITTER.max, can = !full && wallet >= SITTER.price, b = $('sitterBuy');
+        $('sitterHave').textContent = `· ${have}/${SITTER.max}`;
+        b.disabled = !can; b.textContent = full ? 'Full (2/2)' : `Hire · ${SITTER.price} 🦴`;
+        b.className = 'btn-pop shrink-0 px-3 py-2 rounded-xl text-xs font-black ' + (can ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950' : 'bg-slate-700 text-slate-400 cursor-not-allowed');
+      }
+      $('sitterBuy').addEventListener('click', () => {
+        const d = sitterData(); if (!sitterOn() || sitterHave(d) >= SITTER.max || wallet < SITTER.price) return;
+        d.bought += 1; setWallet(wallet - SITTER.price); saveSitter(d);
+        toast(`🐕‍🦺 Dog Sitter hired! You have ${sitterHave(d)}/${SITTER.max}.`); renderCrate();
+      });
       // ---- crate effects: a glow that slowly takes the prize's rarity color, then a flash, light rays and confetti
       const CFX = { on: false, t0: 0, build: 1.3, color: '#ffffff', rar: 'C', parts: [], popped: false, raf: 0 };
       const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; };
@@ -3320,6 +3500,7 @@
       function openCrate() {
         const free = freeCrateReady();
         if ((!free && wallet < CRATE_COST) || CFX.busy) return;
+        track('crate');
         ensureAudio();
         if (free) { store('dcCrateDay', playedToday().day); if (window.dcSyncPush) window.dcSyncPush(); } else setWallet(wallet - CRATE_COST);
         const rolled = rollItem();
@@ -3815,6 +3996,22 @@
       const dogModal = $('dogModal');
       // little portraits: draw the pup big off-screen, find its edges, then shrink it to fit the card (so tall breeds never get cut off)
       const pvBuf = document.createElement('canvas'); pvBuf.width = 320; pvBuf.height = 320;
+      // measure a pup as it's actually drawn (run pose, its own outfit): how far it reaches in front of and behind its x
+      const PUPB = {}, pbBuf = document.createElement('canvas'); pbBuf.width = 420; pbBuf.height = 320;
+      function pupBounds(id) {
+        const key = id + '|' + JSON.stringify(outfit[id] || {}) + '|' + (HOLIDAY ? 'h' : '');
+        if (PUPB[key]) return PUPB[key];
+        const bc = pbBuf.getContext('2d'); patchCtx(bc); const prev = ctx; ctx = bc; NOFX = true;
+        let x0 = 1e9, x1 = -1e9;
+        try {
+          for (const st of [0, 1.57, 3.14, 4.71]) {                       // a few points in the stride (tail and legs move)
+            bc.clearRect(0, 0, 420, 320); drawDog(id, 210, 300, { scale: 1, pose: 'run', stride: st, t: st, jumpY: -8, speedRatio: 0.9 });
+            const px = bc.getImageData(0, 0, 420, 320).data;
+            for (let y = 0; y < 300; y += 2) for (let x = 0; x < 420; x += 2) if (px[(y * 420 + x) * 4 + 3] > 140) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+          }
+        } catch (e) {} finally { ctx = prev; NOFX = false; }
+        return (PUPB[key] = x1 > x0 ? { front: x1 - 210, back: 210 - x0 } : { front: 86, back: 48 });
+      }
       function previewDog(cv, id) {
         const bc = pvBuf.getContext('2d'); patchCtx(bc); const prev = ctx; ctx = bc; NOFX = true;
         try { bc.clearRect(0, 0, 320, 320); drawDog(id, 160, 300, { scale: 1, pose: 'sit', eyes: 'happy', t: 0 }); } catch (e) {} finally { ctx = prev; NOFX = false; }
@@ -4998,6 +5195,8 @@
         ctx.beginPath(); ctx.ellipse(2, 0, 13.5, 11.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         if (S2) {
           ctx.fillStyle = '#f5ece1'; ctx.beginPath(); ctx.ellipse(9, 5, 6.5, 4.6, 0, 0, Math.PI * 2); ctx.fill();          // fluffy cheek
+          if (!laugh && cm === 'panic') { ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(12.4, 8, 1.9, 2.7, 0, 0, Math.PI * 2); ctx.fill(); }
+          else if (!laugh && cm === 'worried') { ctx.strokeStyle = '#5b3a29'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(9.8, 8.6); ctx.quadraticCurveTo(11.1, 7.1, 12.4, 8.5); ctx.quadraticCurveTo(13.7, 9.8, 15, 8.3); ctx.stroke(); }
           if (laugh) { ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(12, 7.6, 2.3, 2 + Math.abs(Math.sin(t * 18)) * 1.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(12, 8.8, 1.4, 0.9, 0, 0, Math.PI * 2); ctx.fill(); }
           else if (cm === 'happy' && (tongueOut || Math.sin(t * 1.4 + 2) > 0.7)) { ctx.fillStyle = '#fb7185'; ctx.strokeStyle = '#be123c'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.ellipse(12.2, 7.4, 1.7, 2.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
           ctx.strokeStyle = outline; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(10.6, 5.2, 1.6, 0, Math.PI * 0.9); ctx.arc(13.8, 5.2, 1.6, Math.PI * 0.1, Math.PI); ctx.stroke(); ctx.lineWidth = 2.2;
@@ -5161,7 +5360,101 @@
         });
         $('pupsNote').textContent = `Pick up to ${YARD_MAX} pups for the backyard · ${pupsSel.length} chosen`;
       }
+      // ---- Cotton's Backyard surprises (preview) ----
+      const SURPRISES = { carrot: '🥕', gift: '🎁', burrow: '🕳️', prints: '🐾', flowers: '🌼' };
+      const SURP_Q = (() => { try { return (new URLSearchParams(location.search).get('surprise') || '').toLowerCase(); } catch (e) { return ''; } })();
+      function surpriseFor(day) {
+        if (SURPRISES[SURP_Q]) return SURP_Q;
+        if (SURP_Q === 'none' || !(window.dcPreviewOn && window.dcPreviewOn('surprises'))) return null;
+        const h = hashStr(String(day) + '|surprise'), keys = Object.keys(SURPRISES);
+        return h % 7 < 4 ? keys[(h >>> 3) % keys.length] : null;       // about 4 days in 7, never more than one
+      }
+      window.dcSurpriseFor = surpriseFor;
+      const surpKey = (day) => 'dcSurprise_' + day;
+      function setupSurprise() {
+        const day = dayKey(), kind = surpriseFor(day);
+        Y.surp = kind ? { kind, day, x: (hashStr(day + '|sx') % 2 ? 330 : 870), y: YG0 + 34, found: !!load(surpKey(day), false) && !SURP_Q, t: 0, pop: 0 } : null;
+        try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('dcSurprise_') && k !== surpKey(day)) localStorage.removeItem(k); } } catch (e) {}
+      }
+      function surpriseHit(p) { const s = Y.surp; return !!(s && !s.found && Math.abs(p.x - s.x) < 46 && Math.abs(p.y - s.y) < 40); }
+      function findSurprise() {
+        const s = Y.surp; if (!s || s.found) return;
+        s.found = true; s.pop = 0.001; try { localStorage.setItem(surpKey(s.day), 'true'); } catch (e) {}
+        const near = Y.dogs.slice().sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0];
+        const lines = { carrot: 'Cotton left a carrot! 🥕 Sniff sniff…', gift: 'A present from Cotton?! 🎁', burrow: 'Was that Cotton?! 👀', prints: 'Bunny tracks! She was HERE! 🐾', flowers: 'Cotton planted flowers! 🌼' };
+        if (near) say(near, lines[s.kind], 2.6);
+        if (!calm() && typeof sparkleBurst === 'function') try { sparkleBurst(s.x, s.y - 20, 12); } catch (e) {}
+      }
+      function drawSurprise() {
+        const s = Y.surp; if (!s) return;
+        const t = calm() ? 0 : game.time, x = s.x, y = s.y, a = s.found ? Math.max(0, 1 - s.pop * 0.6) : 1;
+        if (a <= 0 && s.kind !== 'prints' && s.kind !== 'flowers') return;
+        ctx.save(); ctx.globalAlpha = s.kind === 'prints' || s.kind === 'flowers' ? 1 : a;
+        if (s.kind === 'carrot') { ctx.translate(x, y - 6); ctx.rotate(-0.5 + Math.sin(t * 2) * 0.04);
+          ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(-26, 0); ctx.quadraticCurveTo(0, -11, 22, -3); ctx.quadraticCurveTo(0, 10, -26, 0); ctx.fill();
+          ctx.fillStyle = '#16a34a'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(26, -4 + (k - 1) * 5, 10, 3, (k - 1) * 0.5, 0, 7); ctx.fill(); } }
+        else if (s.kind === 'gift') { const b = s.found ? -s.pop * 60 : Math.abs(Math.sin(t * 3)) * -3;
+          ctx.fillStyle = '#ec4899'; ctx.fillRect(x - 18, y - 30, 36, 30); ctx.fillStyle = '#fde047'; ctx.fillRect(x - 3, y - 30, 6, 30);
+          ctx.fillStyle = '#db2777'; ctx.fillRect(x - 21, y - 38 + b, 42, 10); ctx.fillStyle = '#fde047'; ctx.fillRect(x - 3, y - 38 + b, 6, 10);
+          ctx.beginPath(); ctx.ellipse(x - 7, y - 42 + b, 7, 4, -0.5, 0, 7); ctx.ellipse(x + 7, y - 42 + b, 7, 4, 0.5, 0, 7); ctx.fill(); }
+        else if (s.kind === 'burrow') { ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.ellipse(x, y, 34, 11, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#451a03'; ctx.beginPath(); ctx.ellipse(x, y + 1, 20, 6, 0, 0, 7); ctx.fill();
+          if (!s.found) { const up = 6 + Math.max(0, Math.sin(t * 1.6)) * 10; ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+            [-7, 7].forEach((dx) => { ctx.beginPath(); ctx.ellipse(x + dx, y - up, 5, 13, dx * 0.03, 0, 7); ctx.fill(); ctx.stroke(); }); } }
+        else if (s.kind === 'prints') { ctx.fillStyle = 'rgba(120,83,52,0.45)';
+          for (let k = 0; k < 7; k++) { const px = x - 150 + k * 50, py = y + Math.sin(k) * 10; [[-6, 0], [6, -3]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.ellipse(px + dx, py + dy, 4, 7, 0.3, 0, 7); ctx.fill(); }); } }
+        else if (s.kind === 'flowers') { for (let k = 0; k < 5; k++) { const fx = x - 40 + k * 20, fy = y + (k % 2) * 8, sway = Math.sin(t * 1.5 + k) * 2;
+            ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + sway, fy - 18); ctx.stroke();
+            ctx.fillStyle = ['#fde047', '#f9a8d4', '#ffffff', '#fdba74', '#c4b5fd'][k]; for (let pt = 0; pt < 5; pt++) { const an = pt / 5 * 6.283; ctx.beginPath(); ctx.arc(fx + sway + Math.cos(an) * 4, fy - 18 + Math.sin(an) * 4, 3.4, 0, 7); ctx.fill(); }
+            ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(fx + sway, fy - 18, 2.4, 0, 7); ctx.fill(); } }
+        if (!s.found) { ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(game.time * 2.2)); ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(x + 30, y - 46, 4, 0, 7); ctx.fill(); }
+        ctx.restore();
+      }
+      window.__surp = () => Y.surp; window.__yc = () => Y.cam;
+      // ---- progress decorations (preview) ----
+      const DECOR = [{ id: 'bowl', at: 1, name: 'a food bowl' }, { id: 'house', at: 7, name: 'a doghouse' }, { id: 'flowers', at: 25, name: 'a flower bed' }];
+      const DECOR_Q = (() => { try { return (new URLSearchParams(location.search).get('decor') || '').toLowerCase(); } catch (e) { return ''; } })();
+      function decorNow() {
+        if (DECOR_Q === 'none') return [];
+        if (DECOR_Q === 'all') return DECOR.map((d) => d.id);
+        if (!(window.dcPreviewOn && window.dcPreviewOn('decor'))) return [];
+        const n = chaseHistory().catches; return DECOR.filter((d) => n >= d.at).map((d) => d.id);
+      }
+      window.dcDecor = () => ({ have: decorNow(), catches: chaseHistory().catches, slots: DECOR.map((d) => ({ id: d.id, at: d.at })) });
+      function drawDecor(id) {
+        const name = ((typeof pack !== 'undefined' && DOGS[pack.lead]) || {}).name || 'Pup';
+        ctx.save();
+        if (id === 'bowl') { const x = 170, y = YG0 + 18;
+          ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(x, y + 3, 30, 7, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(x - 28, y - 14); ctx.lineTo(x + 28, y - 14); ctx.lineTo(x + 22, y); ctx.lineTo(x - 22, y); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.ellipse(x, y - 14, 28, 6, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#a16207'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(x - 15 + k * 6, y - 16 + (k % 2) * 2, 3, 0, 7); ctx.fill(); }
+          ctx.fillStyle = '#fef3c7'; ctx.font = '900 9px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🦴', x, y - 4); }
+        else if (id === 'house') { const x = 1040, y = YG0 - 6;
+          ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(x, y + 4, 78, 12, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = '#b45309'; ctx.fillRect(x - 62, y - 78, 124, 80);
+          ctx.strokeStyle = 'rgba(120,53,15,0.5)'; ctx.lineWidth = 2; for (let k = 1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x - 62, y - 78 + k * 16); ctx.lineTo(x + 62, y - 78 + k * 16); ctx.stroke(); }
+          ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.moveTo(x - 76, y - 76); ctx.lineTo(x, y - 128); ctx.lineTo(x + 76, y - 76); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.moveTo(x - 26, y + 2); ctx.lineTo(x - 26, y - 38); ctx.arc(x, y - 38, 26, Math.PI, 0); ctx.lineTo(x + 26, y + 2); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.roundRect(x - 34, y - 104, 68, 18, 5); ctx.fill();
+          ctx.fillStyle = '#78350f'; ctx.font = '900 11px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name.slice(0, 10).toUpperCase(), x, y - 95); }
+        else if (id === 'flowers') { const x0 = 470, y = YG0 - 4, t = calm() ? 0 : game.time;
+          ctx.fillStyle = '#713f12'; ctx.beginPath(); ctx.roundRect(x0 - 10, y - 6, 260, 14, 7); ctx.fill();
+          for (let k = 0; k < 12; k++) { const fx = x0 + k * 21, sway = Math.sin(t * 1.3 + k) * 2, h = 22 + (k % 3) * 6;
+            ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, y - 2); ctx.lineTo(fx + sway, y - h); ctx.stroke();
+            ctx.fillStyle = ['#f472b6', '#facc15', '#a78bfa', '#fb923c'][k % 4]; for (let pt = 0; pt < 5; pt++) { const an = pt / 5 * 6.283; ctx.beginPath(); ctx.arc(fx + sway + Math.cos(an) * 5, y - h + Math.sin(an) * 5, 4, 0, 7); ctx.fill(); }
+            ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(fx + sway, y - h, 2.6, 0, 7); ctx.fill(); } }
+        ctx.restore();
+      }
+      function decorHello() {
+        const have = decorNow(); if (!have.length || DECOR_Q) return;
+        let seen = []; try { seen = JSON.parse(localStorage.getItem('dcDecorSeen')) || []; } catch (e) {}
+        const fresh = DECOR.filter((d) => have.includes(d.id) && !seen.includes(d.id));
+        if (!fresh.length) return;
+        try { localStorage.setItem('dcDecorSeen', JSON.stringify([...new Set([...seen, ...have])])); } catch (e) {}
+        const d = Y.dogs[0]; if (d) setTimeout(() => say(d, `Look! We got ${fresh[fresh.length - 1].name}! 🏡`, 2.6), 2300);
+      }
       function enterYard() {
+        if (window.dcTrack) window.dcTrack('yard');
         if (Y.fz) endFrisbee();
         ensureAudio();
         game.mode = 'yard'; game.quizRun = false;
@@ -5175,6 +5468,7 @@
           jump: 0, vj: 0, happyT: 0, bubble: '', bubbleT: 0, pets: 0, munchT: 0
         }));
         Y.sel = 0; Y.toy = null; Y.treat = null; Y.rest = null; Y.pet = -1; Y.place = true;
+        setupSurprise(); Y.decor = decorNow(); decorHello();
         for (const k in yardHold) delete yardHold[k];
         if (Y.dogs[0]) say(Y.dogs[0], 'Play with us! 🐾', 2.2);
         yardUI();
@@ -5253,6 +5547,7 @@
         if (p >= 1) { o.st = 'ground'; o.z = 0; sfx.plop(); burstGrass(o.x, o.y, 4, game.weather === 'snow' && game.weatherActive ? '#e2e8f0' : '#22c55e'); }
       }
       function updateYard(dt) {
+        if (Y.surp && Y.surp.pop) Y.surp.pop += dt;
         game.time += dt; game.scrollFar += 8 * dt;
         if (Y.toy && Y.toy.st === 'air') flyStep(Y.toy, dt);
         if (Y.treat && Y.treat.st === 'air') flyStep(Y.treat, dt);
@@ -5373,6 +5668,8 @@
         if (Y.rest) items.push({ y: Y.rest.y, f: () => drawFlyer(Y.rest.id, Object.assign({ z: 0, st: 'ground' }, Y.rest)) });
         if (Y.toy && Y.toy.st !== 'held') items.push({ y: Y.toy.y + 0.5, f: () => drawFlyer(Y.toy.id, Y.toy) });
         if (Y.treat) items.push({ y: Y.treat.y + 0.5, f: () => drawFlyer('treat', Y.treat) });
+        if (Y.surp) items.push({ y: Y.surp.y - 1, f: drawSurprise });
+        (Y.decor || []).forEach((id) => items.push({ y: id === 'bowl' ? YG0 + 18 : YG0 - 6, f: () => drawDecor(id) }));
         if (Y.fz) fzDrawGround(items);
         items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
         if (Y.fz) fzDrawTop();
@@ -5425,6 +5722,7 @@
         if (game.mode !== 'yard' || !Y.cam) return;
         if (Y.fz) { fzPointer('down', yardPoint(e)); try { canvas.setPointerCapture(e.pointerId); } catch (er) {} return; }
         const p = yardPoint(e), i = dogAt(p);
+        if (i < 0 && surpriseHit(p)) { findSurprise(); return; }
         if (i >= 0) { Y.pet = i; petDog(i); try { canvas.setPointerCapture(e.pointerId); } catch (er) {} }
         else if (p.y > YG0 - 50) throwToy(p.x, p.y);
       });
@@ -5691,7 +5989,36 @@
         b.append(cv, nm, lt); previewDog(cv, id);
         return b;
       }
-      function renderNursery() {
+      function renderNursery() { renderNursery0(); if (window.dcPreviewOn && window.dcPreviewOn('clues')) clueJournal($('nurseryBody')); }
+      const LEG_HINT = { volt: ['⚡', 'Crackles like a summer storm'], blaze: ['🔥', 'Warm as a campfire'], frost: ['❄️', 'Cold as a snow day'], cosmo: ['🌌', 'Sparkles like the night sky'] };
+      function clueState() {
+        const kn = Object.values(DOGS).filter((d) => d.kennel), bred = kn.length;
+        const has = (r) => kn.some((d) => d.breed && BREEDS[d.breed] && BREEDS[d.breed].rar === r);
+        const found = Object.keys(LEG_HINT).filter((k) => kn.some((d) => d.breed === k));
+        const clues = [
+          { on: true, t: 'Legendary pups are rare: about 3 in every 100 litters to start.' },
+          { on: bred >= 1, t: 'Love matters: every 💕 love level above 1 on a parent adds +1.5% Legendary.', lock: 'Breed your first pup to reveal' },
+          { on: bred >= 3, t: 'Rarity runs in families: an Epic parent adds +1% Legendary, a Legendary parent +4%.', lock: 'Breed 3 pups to reveal' },
+          { on: has('E') || has('L'), t: 'Two Lv 5 parents add up to +12%. Bond in the Backyard before you breed.', lock: 'Raise an Epic pup to reveal' },
+          { on: found.length > 0, t: `There are 4 elemental pups. Pair a Legendary to pass on its spark.`, lock: 'Find a Legendary to reveal' }];
+        return { clues, found, bred };
+      }
+      window.dcClues = () => { const s = clueState(); return { open: s.clues.filter((c) => c.on).length, total: s.clues.length, found: s.found }; };
+      function clueJournal(box) {
+        const s = clueState(), det = document.createElement('details'); det.id = 'clueJournal';
+        det.className = 'mt-3 rounded-2xl bg-violet-950/50 border border-violet-400/30 px-3 py-2 text-left';
+        const sm = document.createElement('summary'); sm.className = 'cursor-pointer select-none text-sm font-black text-violet-200';
+        sm.textContent = `📜 Clue journal · ${s.clues.filter((c) => c.on).length}/${s.clues.length} clues · ${s.found.length}/4 legendaries`; det.append(sm);
+        const ul = document.createElement('div'); ul.className = 'mt-2 space-y-1 text-[11px]';
+        s.clues.forEach((c, i) => { const d = document.createElement('div'); d.className = c.on ? 'text-violet-100' : 'text-slate-500 italic'; d.textContent = `${i + 1}. ${c.on ? c.t : '🔒 ' + c.lock}`; ul.append(d); });
+        const lg = document.createElement('div'); lg.className = 'grid grid-cols-2 gap-1.5 mt-2';
+        Object.keys(LEG_HINT).forEach((k) => { const got = s.found.includes(k), d = document.createElement('div');
+          d.className = 'rounded-xl px-2 py-1.5 text-[11px] ' + (got ? 'bg-amber-400/20 text-amber-100 font-bold' : 'bg-slate-900/70 text-slate-300');
+          d.textContent = got ? `${LEG_HINT[k][0]} ${BREEDS[k].name} ${BREEDS[k].title || ''}` : `${LEG_HINT[k][0]} ??? · ${LEG_HINT[k][1]}`; lg.append(d); });
+        const note = document.createElement('div'); note.className = 'text-[10px] text-slate-400 mt-1.5'; note.textContent = 'Element hints are just for fun: which Legendary arrives is luck.';
+        det.append(ul, lg, note); box.append(det);
+      }
+      function renderNursery0() {
         const box = $('nurseryBody'); box.textContent = '';
         const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
         const l = litter();
@@ -6063,8 +6390,7 @@
           drawAnnie(ct < 0.7 ? 300 + 155 * p : 455, g, { scale: 1.16, pose: base, stride: ct * 15, jumpY: hj.jy, eyes: up ? 'wow' : 'happy', tailSpeed: 26, flipX: hj.n % 2 ? -1 : 1, t, earX: up ? 0.5 : 0, idle: !up && ct > 0.7 });
           drawTeddy(ct < 0.7 ? 900 - 155 * p : 745, g, { scale: 1.18, pose: base, stride: ct * 15 + 0.6, jumpY: hj.jy, eyes: up ? 'wow' : 'happy', tailSpeed: 26, flipX: hj.n % 2 ? 1 : -1, t, earX: up ? 0.5 : 0, idle: !up && ct > 0.7 });
           drawCotton(600, g, { scale: 1.1, t, standUp: ct > 0.35, clap: ct > 0.55, mood: ct > 0.55 ? 'wow' : 'panic', idle: true });
-          bubbleAt(745, 300, game.elite ? 'PERFECT CHASE! ⚡🏆' : 'PERFECT! 🏆', '#fef08a', 0.9, 2.3);
-          bubbleAt(600, 338, game.endLine, '#fbcfe8', 2.3, null);
+          bubbleAt(600, 338, game.endLine, '#fbcfe8', 0.9, null);              // Cotton's reaction is the only line
         }
       };
       function drawBurrow(x, g, front) {
@@ -6291,6 +6617,8 @@
           const v = new URLSearchParams(location.search).get('vs');
           if (v) {
             const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g, '+').replace(/_/g, '/')))));
+            if (o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.c >= 0 && o.c <= 10 && o.t > 0) setTimeout(() => window.dcTrack && window.dcTrack('land', { info: { stale: o.d !== dayKey() ? 1 : 0 } }), 0);
+            if (o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.d !== dayKey() && window.dcPreviewOn && window.dcPreviewOn('share')) setTimeout(() => toast(`👋 ${String(o.n || 'Your friend').slice(0, 16)} shared an earlier chase (#${window.dcChaseOf(o.d)}). Today’s is brand new: play it and send yours back!`), 1500);
             if (o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.c >= 0 && o.c <= 10 && o.t > 0) localStorage.setItem('dcVs', JSON.stringify({ n: String(o.n || 'Your friend').slice(0, 16) || 'Your friend', d: o.d, c: o.c | 0, t: Number(o.t), g: String(o.g || '').slice(0, 10) }));
             history.replaceState(null, '', location.pathname);
           }
@@ -6373,11 +6701,13 @@
       // the run that proves this device finished a day: kept inside the saved result (and in dcRun_ as a fallback)
       const proofFor = window.dcProofFor = (day) => { const r = load(resultKey(day), null); return (r && r.run && r.run.run ? r.run : null) || getRun(day) || {}; };
       const LOCKED_MSG = '🔒 This device can’t match that result to a finished run, so the answers unlock after midnight (Eastern).';
-      const toList = (qs, withAns) => (qs || []).map((x) => ({ q: x.q, cat: x.c, opts: x.o, ans: withAns ? x.a : null }));
+      const toList = (qs, withAns) => (qs || []).map((x) => ({ q: x.q, cat: x.c, opts: x.o, ans: withAns ? x.a : null,
+        ex: withAns && typeof x.x === 'string' ? x.x.trim().slice(0, 200) : '', pick: !!(withAns && x.pick) }));
       const trickObj = (id) => (TRICKS[id] ? Object.assign({ id }, TRICKS[id]) : null);
       async function loadInfo() { try { NET.info = await rpc('chase_info', {}, 2); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); } catch (e) {} }
       window.addEventListener('dc-sb', loadInfo);
       // anonymous counts: a random id for this device, one event per kind per day (no names, no emails)
+      const NEW_DEVICE = (() => { try { return !localStorage.getItem('dcDevice'); } catch (e) { return false; } })();
       const devId = (() => {
         try {
           let d = localStorage.getItem('dcDevice');
@@ -6385,18 +6715,41 @@
           return d;
         } catch (e) { return null; }
       })();
-      function track(kind) {
+      const BUILD = '2026-12-17';
+      const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
+      const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
+      const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
+      const devClass = () => { try { const w = Math.min(screen.width, screen.height), touch = matchMedia('(pointer: coarse)').matches, app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+        return (touch ? (w < 600 ? 'phone' : 'tablet') : 'desktop') + (app ? '-app' : ''); } catch (e) { return 'unknown'; } };
+      const evQueue = [];
+      (() => { try { const cut = dayIndex(dayKey()) - 2;   // tidy old "already sent" marks
+        for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i), m = /^dcEv_(\d{4}-\d{2}-\d{2})_/.exec(k || ''); if (m && dayIndex(m[1]) < cut) localStorage.removeItem(k); } } catch (e) {} })();
+      function track(kind, x) {
         try {
-          const day = dayKey(), k = 'dcEv_' + day + '_' + kind;
-          if (!devId || !window.dcSb || localStorage.getItem(k)) return;
+          x = x || {};
+          const day = x.day || ((/^(start|finish|q_|ref_|intro_skip)/.test(kind) && typeof QZ !== 'undefined' && QZ.day) || dayKey()), q = x.q != null ? x.q : null, k = 'dcEv_' + day + '_' + kind + (q != null ? '_' + q : '');
+          if (!devId || noTrack() || localStorage.getItem(k)) return;
+          if (!window.dcSb) { if (evQueue.length < 40) evQueue.push([kind, x]); return; }      // the database client isn't up yet: send when it is
           localStorage.setItem(k, '1');
-          const row = { device: devId, day, kind };
-          if (kind === 'visit') { const src = localStorage.getItem('dcSrc') || (document.referrer && !document.referrer.includes(location.host) ? 'ref-' + new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 19) : 'direct'); row.src = src; }
-          window.dcSb.from('chase_events').insert(row).then((r) => { if (r && r.error && kind === 'visit') { delete row.src; window.dcSb.from('chase_events').insert(row).then(() => {}, () => {}); } }, () => {});
+          const row = { device: devId, day, kind, dev: devClass(), build: BUILD };
+          if (q != null) row.q = q;
+          if (x.info) row.info = x.info;
+          if (internalRun()) row.internal = true;
+          const base = { device: devId, day, kind };
+          if (kind === 'visit' || kind === 'first_visit' || kind === 'land') { const src = localStorage.getItem('dcSrc') || (document.referrer && !document.referrer.includes(location.host) ? 'ref-' + new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 19) : 'direct'); row.src = src; }
+          setTimeout(() => {                                                // off the game's critical path
+            window.dcSb.from('chase_events').insert(row).then((r) => {
+              if (r && r.error && OLD_KINDS.includes(kind)) window.dcSb.from('chase_events').insert(base).then(() => {}, () => {});   // database not upgraded yet: log the basics only
+            }, () => {});
+          }, 0);
         } catch (e) {}
       }
       window.dcTrack = track;
-      window.addEventListener('dc-sb', () => track('visit'));
+      window.addEventListener('dc-sb', () => {
+        track('visit');
+        if (NEW_DEVICE) track('first_visit');                              // this browser had never been here before
+        evQueue.splice(0).forEach(([k, x]) => track(k, x));
+      });
       window.dcSpecial = (day) => { const i = NET.info; return i && i.title && (!day || day === i.day) ? { title: i.title, sub: i.sub } : null; };
       window.dcTrick = (day) => { const i = NET.info; if (i && (!day || day === i.day)) return trickObj(i.trick); return null; };
       function chaseError(e) {
@@ -6456,7 +6809,8 @@
           run: official ? { run: data.run, token: data.token } : null, waiting: false, serverResult: null, retryAt: 0 });
         QZ.trick = trickObj(data.trick); QZ.qtime = data.qtime || (QZ.trick && QZ.trick.qtime) || QTIME;
         if (!NET.info && official) NET.info = { day, title: data.title, sub: data.sub, trick: data.trick };
-        if (official) track('start');
+        if (official) { track('start'); if (window.dcVs && window.dcVs()) track('ref_start'); }
+        QZ.fr = 0; QZ.slowFr = 0; QZ.firstSent = {};
         game.mode = 'quiz'; game.quizRun = true; game.elapsed = 0; game.startGap = 100; game.gap = 100; game.closestGap = 100;
         game.lane = 1; game.teddyY = game.annieY = game.cottonY = LANE_Y[1]; game.jumpY = 0; game.isJumping = false;
         game.slowType = null; game.slowTimer = 0; game.muddy = 0; game.cottonBurrow = null; game.sprintTimer = 0; game.camShake = 0;
@@ -6467,9 +6821,35 @@
         $('qhWx').textContent = WEATHER[game.weather].icon + (QZ.trick ? ' ' + QZ.trick.icon : '');
         loadQuestion();
       }
+      // ---- the quiz clock ----
+      // Real (wall-clock) time since the question appeared, like the server's clock: frame rate, slow devices and
+      // backgrounding can't stretch or shrink it. Time spent waiting for the server's verdict on a tap is not counted
+      // (that's the network, not the player); the stun after a wrong tap IS counted (as before).
+      // Live total = the recorded splits so far (what the score is made of) - trick bonuses + the current question's time.
+      const nowS = () => performance.now() / 1000;
+      function qSpent() {
+        if (QZ.frozen != null) return QZ.frozen;
+        const t = nowS(); return Math.max(0, t - QZ.qT0 - QZ.held - (QZ.holdFrom != null ? t - QZ.holdFrom : 0));
+      }
+      function qHold(on) {                                                 // waiting on the server: pause the player's clock
+        if (on && QZ.holdFrom == null) QZ.holdFrom = nowS();
+        else if (!on && QZ.holdFrom != null) { QZ.held += nowS() - QZ.holdFrom; QZ.holdFrom = null; }
+      }
+      function qFreeze() { QZ.spent = qSpent(); QZ.frozen = QZ.spent; return QZ.spent; }
+      function qDone() {                                                   // total of what's been recorded, exactly as scored
+        let s = 0; for (let k = 0; k < QZ.results.length; k++) s += Number(QZ.splits[k]) || 0;
+        QZ.doneT = Math.max(0, Math.round((s - (QZ.bonus || 0)) * 10) / 10); return QZ.doneT;
+      }
+      function qTick() {                                                   // derive everything the HUD shows from the clock
+        const s = qSpent(); QZ.spent = s; QZ.left = QZ.dl - s; QZ.stun = Math.max(0, QZ.stunEnd - s);
+        QZ.total = QZ.locked ? QZ.doneT : Math.max(0, QZ.doneT + s);
+      }
       function loadQuestion() {
         const q = QZ.list[QZ.i];
-        Object.assign(QZ, { left: QZ.qtime || QTIME, stun: 0, pause: 0, spent: 0, wrongThis: 0, locked: false, waiting: false });
+        Object.assign(QZ, { left: QZ.qtime || QTIME, stun: 0, pause: 0, spent: 0, wrongThis: 0, locked: false, waiting: false,
+          qT0: nowS(), held: 0, holdFrom: null, frozen: null, dl: QZ.qtime || QTIME, stunEnd: 0 });
+        qDone();
+        if (QZ.mode === 'official') track('q_shown', { q: QZ.i });
         if (QZ.mode === 'official' && QZ.run) QZ.showP = rpc('chase_show', { p_run: QZ.run.run, p_token: QZ.run.token, p_q: QZ.i }).catch(() => null);
         $('qCat').textContent = q.cat;
         $('qText').textContent = q.q;
@@ -6501,6 +6881,7 @@
         const maxClose = CH.base + CH.speed, need = left ? gap / left : 0;   // average feet per answer still needed
         let reach = true;
         if (left === 0) { lab.textContent = gap <= 0 ? (got === n ? 'Perfect catch! 🎉' : 'Caught! 🎉') : `${got}/${n} right · ${window.dcF2('Cotton got away', 'the pups got away')}`; lab.className = gap <= 0 ? 'text-emerald-300' : 'text-rose-300'; }
+        else if (gap <= 0 && window.dcPreviewOn('comeback') && gap + left * CH.miss <= 0) { lab.textContent = `${window.dcF2('🐾 Cotton has nowhere to go. The catch is sealed!', '🐰 The pups have nowhere to go. The catch is sealed!')} · ${qs}`; lab.className = 'text-emerald-300'; }
         else if (gap <= 0) { lab.textContent = `${window.dcF2("🐾 Cotton's cornered! Don't let her slip", "🐰 The pups are cornered! Don't let them slip")} · ${qs}`; lab.className = 'text-emerald-300'; }
         else if (need <= CH.base) {
           lab.textContent = missed ? window.dcF2(`💨 Cotton's ahead · answer the rest to catch her`, `💨 The pups are ahead · answer the rest to catch them`) : (n - got === 1 ? window.dcF2('One more to catch Cotton!', 'One more to catch the pups!') : `${n - got} more right to catch ${window.dcF2('Cotton', 'the pups')}`);
@@ -6549,22 +6930,23 @@
         if (game.mode !== 'quiz' || QZ.locked || QZ.stun > 0 || QZ.waiting) return;
         const q = QZ.list[QZ.i], btn = $('qOpts').children[k];
         if (!btn || btn.disabled) return;
-        if (QZ.mode !== 'official') { if (k === q.ans) applyRight(k, null); else applyWrong(k); updateQuizHud(); return; }
-        QZ.waiting = true; btn.classList.add('q-pending');
+        if (QZ.mode !== 'official') { if (k === q.ans) applyRight(k, null); else applyWrong(k); qTick(); updateQuizHud(); return; }
+        const sentAt = qSpent(); QZ.waiting = true; qHold(true); btn.classList.add('q-pending');
         const qi = QZ.i;
-        serverAnswer(qi, k, Math.round(QZ.spent * 10) / 10).then((res) => {
-          QZ.waiting = false; btn.classList.remove('q-pending');
+        serverAnswer(qi, k, Math.round(sentAt * 10) / 10).then((res) => {
+          QZ.waiting = false; qHold(false); btn.classList.remove('q-pending');
           if (game.mode !== 'quiz' || QZ.i !== qi) return;
           if (res.correct) { q.ans = res.answer; applyRight(k, res); }
           else if (res.mark === 'R') { q.ans = res.answer; applyTimeout(res); }        // too late: counts as Cotton getting away
           else applyWrong(k);
           updateQuizHud();
-        }).catch((e) => { QZ.waiting = false; btn.classList.remove('q-pending'); netTrouble(e); });
+        }).catch((e) => { QZ.waiting = false; qHold(false); btn.classList.remove('q-pending'); netTrouble(e); });
       }
       function applyRight(k, res) {
         const q = QZ.list[QZ.i], btn = $('qOpts').children[k];
         {
-          QZ.locked = true; btn.classList.add('q-right');
+          qFreeze(); QZ.locked = true; btn.classList.add('q-right');
+          if (QZ.mode === 'official') { if (!QZ.wrongThis && !QZ.firstSent[QZ.i]) track('q_first', { q: QZ.i, info: { ok: 1, t: Math.round(QZ.spent * 10) / 10 } }); }
           const mark = res ? res.mark : (QZ.wrongThis ? 'Y' : (QZ.spent < 5 ? 'F' : 'G')), fast = mark === 'F';
           QZ.results.push(mark); QZ.splits[QZ.i] = res ? res.split : Math.round(QZ.spent * 10) / 10;
           if (res && res.done) QZ.serverResult = res.result;
@@ -6574,22 +6956,28 @@
           if (window.dcFools) { QFX.lv += fast ? 560 : 400; QFX.tv -= fast ? 1.6 : 1.2; if (fast) QFX.jv = -430; burstGrass(175, LANE_Y[1], fast ? 9 : 6, puffColor()); burstGrass(285, LANE_Y[1], fast ? 9 : 6, puffColor()); }
           else startLunge(fast);
           const zr = fastRun(), zoomMsg = !fast || window.dcFools ? null : zr === 10 ? ['PERFECT CHASE! ⚡', '#fde047', true] : zr === 7 ? ['MEGA ZOOMIES!', '#f9a8d4'] : zr === 5 ? ['SUPER ZOOMIES!', '#fdba74'] : zr === 3 ? ['ZOOMIES!', '#fde68a'] : null;
-          if (zoomMsg) comboBanner(zoomMsg[0], zoomMsg[1], zoomMsg[2]);
-          if (zr === 10 && !window.dcFools) { sparkleBurst(250, LANE_Y[1] - 70, 22, ['#fde047', '#facc15', '#ffffff', '#fef08a'], 300); setTimeout(() => { sfx.barkAnnie(); sfx.winFanfare(); }, 120); }
+          if (zr === 10 && !window.dcFools) { sparkleBurst(250, LANE_Y[1] - 70, 22, ['#fde047', '#facc15', '#ffffff', '#fef08a'], 300); setTimeout(() => sfx.barkAnnie(), 120); }   // the fanfare plays once, with the ending
           if (fast) for (let i = 0; i < (window.dcFools ? 10 : 6); i++) addParticle(260 + Math.random() * 80, LANE_Y[1] - 90 + Math.random() * 60, (Math.random() - 0.3) * 220, -120 - Math.random() * 160, 2.5 + Math.random() * 2, i % 2 ? '#fde047' : '#ffffff', 0.7, 'circle', 260);
-          if (fast) { sfx.focus(); addFloatText(300, LANE_Y[1] - 124, '⚡ LIGHTNING!', '#fde68a'); } else sfx.hurdle();
+          if (fast) sfx.focus(); else sfx.hurdle();
+          let bonusLine = '';
           const tr = QZ.trick ? QZ.trick.id : '';
           if (QZ.streak >= 3 && QZ.streak % 3 === 0) {
             setTimeout(() => sfx.barkTeddy(), 150);
-            if (tr === 'zoomies') { QZ.total = Math.max(0, QZ.total - 3); QZ.bonus += 3; addFloatText(W / 2, 240, `ZOOMIES! ${QZ.streak} in a row · −3s ⚡`, '#fde68a'); QFX.lv += 250; }
-            else if (!zoomMsg) addFloatText(W / 2, 240, `🔥 ${QZ.streak} in a row!`, '#fca5a5');
+            if (tr === 'zoomies') { QZ.bonus += 3; bonusLine = '−3s Zoomies bonus'; QFX.lv += 250; }
           }
           if (fast && tr === 'shortcut') {
-            QZ.total = Math.max(0, QZ.total - 2); QZ.bonus += 2; QZ.shortcutT = 1.1;
-            addFloatText(420, LANE_Y[1] - 150, 'SHORTCUT! −2s 🌳', '#86efac');
+            QZ.bonus += 2; QZ.shortcutT = 1.1; bonusLine = (bonusLine ? bonusLine + ' · ' : '') + '−2s Shortcut 🌳';
             for (let i = 0; i < 14; i++) addParticle(330 + Math.random() * 80, LANE_Y[1] - 40 - Math.random() * 50, 120 + Math.random() * 260, -100 - Math.random() * 140, 3 + Math.random() * 2.5, i % 3 ? '#16a34a' : '#4ade80', 0.8, 'tuft', 320);
           }
+          {                                                                // the one headline for this answer
+            const streakMsg = QZ.streak >= 3 && QZ.streak % 3 === 0 ? `🔥 ${QZ.streak} in a row!` : null;
+            const head = zoomMsg ? { text: zoomMsg[0], color: zoomMsg[1], big: zoomMsg[2] } : streakMsg ? { text: streakMsg, color: '#fca5a5' }
+              : fast ? { text: '⚡ Lightning!', color: '#fde68a', small: true } : bonusLine ? { text: bonusLine, color: '#86efac', small: true } : null;
+            if (head) comboBanner(head.text, head.color, head.big, head.text === bonusLine ? '' : bonusLine, head.small);
+          }
           $('qNote').textContent = fast ? '⚡ Lightning fast! The pups surge ahead!' : (QZ.wrongThis ? 'Got it! The pups are back on the trail.' : 'Correct! The pups close in!');
+          qDone(); QZ.total = QZ.doneT;
+          if (QZ.mode === 'official') track('q_final', { q: QZ.i, info: { m: mark, t: QZ.splits[QZ.i] } });
           QZ.pause = 1.05; renderDots(); renderMeter('hit');
         }
       }
@@ -6597,10 +6985,11 @@
         const q = QZ.list[QZ.i], btn = $('qOpts').children[k];
         {
           btn.classList.add('q-wrong'); btn.disabled = true;
+          if (QZ.mode === 'official' && !QZ.wrongThis && !QZ.firstSent[QZ.i]) { QZ.firstSent[QZ.i] = 1; track('q_first', { q: QZ.i, info: { ok: 0, t: Math.round(qSpent() * 10) / 10 } }); }
           QZ.wrongThis++; QZ.wrongs++; QZ.streak = 0;
           const stunT = (QZ.trick && QZ.trick.stun) || STUN, icy = QZ.trick && QZ.trick.id === 'ice';
           (QZ.picks[QZ.i] = QZ.picks[QZ.i] || []).push(q.opts[k]);
-          QZ.left = QZ.left / 2; QZ.stun = stunT;
+          { const s = qSpent(); QZ.dl = s + Math.max(0, QZ.dl - s) / 2; QZ.stunEnd = s + stunT; qTick(); }
           QZ.anim = { type: 'stumble', t: stunT, icy }; game.camShake = calm() ? 0 : 5;
           if (window.dcFools) { QFX.lv -= icy ? 620 : 300; QFX.tv += icy ? 3.4 : 2.4; }
           else {
@@ -6609,7 +6998,7 @@
             else sayBub('dogs', sayLine('oops'), 1.1);
           }
           if (icy) {
-            addFloatText(250, LANE_Y[1] - 150, 'SKID! 🧊', '#bae6fd');
+            comboBanner('SKID! 🧊', '#bae6fd', false, '', true);
             for (let i = 0; i < 16; i++) addParticle(200 + Math.random() * 120, LANE_Y[1] - 4, -260 - Math.random() * 200, -40 - Math.random() * 90, 2 + Math.random() * 2.5, i % 2 ? '#e0f2fe' : '#7dd3fc', 0.6, 'circle', 300);
           }
           if (window.dcFools) burstGrass(300, LANE_Y[1], 8, puffColor());
@@ -6620,16 +7009,16 @@
       function timeoutQ() {
         if (QZ.mode !== 'official') { applyTimeout(null); return; }
         if (QZ.waiting || game.time < QZ.retryAt) return;
-        QZ.waiting = true; QZ.left = 0;
+        QZ.waiting = true; qHold(true); QZ.left = 0;
         const qi = QZ.i;
         serverAnswer(qi, -1, null).then((res) => {
-          QZ.waiting = false;
+          QZ.waiting = false; qHold(false);
           if (game.mode !== 'quiz' || QZ.i !== qi) return;
           QZ.list[qi].ans = res.answer; applyTimeout(res);
-        }).catch((e) => { QZ.waiting = false; netTrouble(e); });
+        }).catch((e) => { QZ.waiting = false; qHold(false); netTrouble(e); });
       }
       function applyTimeout(res) {
-        QZ.locked = true; QZ.left = 0;
+        qFreeze(); QZ.locked = true; QZ.left = 0;
         const q = QZ.list[QZ.i], btn = $('qOpts').children[q.ans];
         if (btn) btn.classList.add('q-reveal');
         QZ.results.push('R'); QZ.streak = 0; QZ.splits[QZ.i] = res ? res.split : Math.round(QZ.spent * 10) / 10;
@@ -6639,12 +7028,15 @@
         QFX.lv -= 160; QFX.tv += 0.8;
         sfx.giggle();
         $('qNote').textContent = window.dcF2('Too slow! Cotton dashed ahead 🐰💨', 'Too slow! The pups dashed ahead 🐶💨');
+        qDone(); QZ.total = QZ.doneT;
+        if (QZ.mode === 'official') track('q_final', { q: QZ.i, info: { m: 'R', t: QZ.splits[QZ.i] } });
         QZ.pause = 1.9; renderDots(); renderMeter('miss'); updateQuizHud();
       }
       function finishQuiz() {
+        window.__clockLog = { live: Math.round(QZ.total * 10) / 10, splits: (QZ.splits || []).slice(), bonus: QZ.bonus };
         hide($('quizPanel')); hide($('quizHud'));
         const correct = QZ.results.filter((r) => r !== 'R').length;
-        const r = { day: QZ.day, correct, time: Math.round(QZ.total * 10) / 10, grid: QZ.results.join(''), caught: false,
+        const r = { day: QZ.day, correct, time: qDone(), grid: QZ.results.join(''), caught: false,
           wrongs: QZ.wrongs, maxStreak: QZ.maxStreak, weather: game.weather, bonus: QZ.bonus || 0, picks: QZ.picks || [], trick: QZ.trick ? QZ.trick.id : null, splits: QZ.splits || [] };
         const sr = QZ.mode === 'official' && QZ.serverResult;
         if (sr) Object.assign(r, { correct: sr.correct, time: Number(sr.time), grid: sr.grid, caught: !!sr.caught, splits: sr.splits || r.splits, bonus: Number(sr.bonus) || 0, verified: true });
@@ -6652,7 +7044,11 @@
         r.gap = chaseGap(r.grid, r.splits); r.caught = r.gap <= 0;
         QZ.final = r; game.elapsed = r.time; game.closestGap = QZ.gap;
         if (r.correct > load('dcBestCorrect', -1)) store('dcBestCorrect', r.correct);
-        if (QZ.mode === 'official') { store(resultKey(QZ.day), r); QZ.fresh = true; track('finish'); }
+        if (QZ.mode === 'official') {
+          store(resultKey(QZ.day), r); QZ.fresh = true;
+          track('finish', { info: { c: r.caught ? 1 : 0, close: (r.caught ? r.gap > -7 : r.gap <= 8) ? 1 : 0, n: r.correct, t: r.time, slow: QZ.fr ? Math.round(1000 * QZ.slowFr / QZ.fr) / 10 : null, skip: game.introSkipped ? 1 : 0 } });
+          if (window.dcVs && window.dcVs()) track('ref_finish');
+        }
         if (photoWorthy(r)) startPhoto(r);                                 // the official time and result are already locked in above
         else if (r.caught) triggerWinCutscene(); else triggerLoseCutscene();
       }
@@ -6683,12 +7079,12 @@
         game.gap = QZ.gapVis;
         if (a) { a.t -= dt; if (a.t <= 0) QZ.anim = null; }
         if (game.camShake > 0.1) game.camShake *= Math.pow(0.03, dt); else game.camShake = 0;
-        if (QZ.pause > 0) { QZ.pause -= dt; if (QZ.pause <= 0) { QZ.i++; if (QZ.i >= QZ.list.length) finishQuiz(); else loadQuestion(); } return; }
+        const rt = nowS(), rdt = Math.min(0.5, Math.max(dt, rt - (QZ.lastTick || rt))); QZ.lastTick = rt;   // real seconds since last frame
+        if (QZ.pause > 0) { QZ.pause -= rdt; if (QZ.pause <= 0) { QZ.i++; if (QZ.i >= QZ.list.length) finishQuiz(); else loadQuestion(); } return; }
         if (QZ.locked) return;
+        qTick();
         if (QZ.waiting) { updateQuizHud(); return; }
-        QZ.spent += dt; QZ.total += dt; QZ.left -= dt;
-        if (QZ.stun > 0) QZ.stun = Math.max(0, QZ.stun - dt);
-        if (QZ.left < 5 && QZ.left > 0) { QZ.beat -= dt; if (QZ.beat <= 0) { sfx.heartbeat(); QZ.beat = 0.9; } }
+        if (QZ.left < 5 && QZ.left > 0) { QZ.beat -= rdt; if (QZ.beat <= 0) { sfx.heartbeat(); QZ.beat = 0.9; } }
         if (QZ.left <= 0) timeoutQ(); else updateQuizHud();
       }
 
@@ -6697,11 +7093,16 @@
       const AN = {};
       function resetAN() {
         Object.assign(AN, { lunge: null, slip: null, zoom: 0, ten: 0, banner: null, fxL: null, fxR: null, sL: 0, sR: 0.65, kickL: 0, kickR: 0, breathT: 0.3, photo: null, bub: null,
-          hedgeHit: 0, lastHop: 0, panelH: null, panelW: null, lastSlip: '', tauntTxt: '',
+          hedgeHit: 0, lastHop: 0, panelH: null, panelW: null, lastSlip: '', tauntTxt: '', rx: rearX(),
           cb: { look: 0, want: 0, next: 1.6, act: '', actT: 0, sweat: 0, hopBoost: 0, tier: 'comfy' } });
       }
       resetAN();
       const fastRun = () => { let n = 0; for (let i = QZ.results.length - 1; i >= 0 && QZ.results[i] === 'F'; i--) n++; return n; };
+      const REAR_DY = -10;                                                // the back pup runs a little further back in the yard
+      function rearX() {
+        const L = pupBounds(pack.lead), R = pupBounds(pack.rear);
+        return Math.max(130, Math.min(205, 305 - 0.95 * (L.back + R.front) - 6));
+      }
       const COT_X = (gap) => 448 + (gap / 100) * 412;                 // where Cotton is drawn for a given gap (a touch of breathing room when she's cornered)
       // late in the chase, with the catch genuinely within reach: build the tension (never when it isn't really close)
       function tension() {
@@ -6729,13 +7130,13 @@
           f.jy -= L.H * Math.sin(Math.PI * p); f.dx += D * eOut(p);
           f.sq += p < 0.3 ? -0.42 * Math.sin(Math.PI * p / 0.3) : 0;
           f.tilt += -0.22 + 0.34 * p; f.earX += 0.62 * Math.cos(Math.PI * p); f.k = L.fast ? 1.9 : 1.5; f.sr = 1; f.tail = 26;
-          if (L.fast && Math.random() < 0.5) addParticle((slot === 'lead' ? 305 : 195) + f.dx - 20, LANE_Y[1] - 60 + f.jy, -rnd(60, 140), rnd(-30, 30), rnd(2, 3.5), Math.random() < 0.5 ? '#fde047' : '#ffffff', 0.45, 'star', 0);
+          if (L.fast && Math.random() < 0.5) addParticle((slot === 'lead' ? 305 : AN.rx) + f.dx - 20, LANE_Y[1] - 60 + f.jy + (slot === 'lead' ? 0 : REAR_DY), -rnd(60, 140), rnd(-30, 30), rnd(2, 3.5), Math.random() < 0.5 ? '#fde047' : '#ffffff', 0.45, 'star', 0);
         } else if (tau < a + air + land) {
           const q = (tau - a - air) / land;
           if (!L.landed[slot]) {                                         // touchdown: a puff of whatever the yard is made of
             L.landed[slot] = true;
-            const bx = (slot === 'lead' ? 305 : 195) + D;
-            envKick(bx - 26, LANE_Y[1], 1, L.fast ? 7 : 4, 1.1); envKick(bx + 24, LANE_Y[1], -1, L.fast ? 4 : 2, 0.7);
+            const bx = (slot === 'lead' ? 305 : AN.rx) + D, gy = LANE_Y[1] + (slot === 'lead' ? 0 : REAR_DY);
+            envKick(bx - 26, gy, 1, L.fast ? 7 : 4, 1.1); envKick(bx + 24, gy, -1, L.fast ? 4 : 2, 0.7);
             if (L.icy) envKick(bx + 10, LANE_Y[1], -1, 5, 1, 'ice');
           }
           f.dx += D + (L.icy ? 14 * Math.sin(Math.PI * q) : 0); f.sq += 0.6 * Math.sin(Math.PI * q); f.tilt += 0.12 * (1 - q); f.earX -= 0.4 * Math.sin(Math.PI * q); f.k = 0.8; f.skid = L.icy;
@@ -6860,40 +7261,41 @@
         AN.zoom += (want - AN.zoom) * Math.min(1, dt * (want > AN.zoom ? 4 : 2.2));   // combo effects ease out when the streak ends
         AN.ten += (tension() - AN.ten) * Math.min(1, dt * 2);
         const fL = choreo('lead'), fR = choreo('rear');
-        if (fR.dx > fL.dx + 30) fR.dx = fL.dx + 30;                       // never run into the pup in front (and get bumped back if it slides into you)
+        if (fR.dx > fL.dx + 6) fR.dx = fL.dx + 6;                       // never run into the pup in front (and get bumped back if it slides into you)
         AN.fxL = fL; AN.fxR = fR;
         const sp = Math.min(1.7, Math.max(0.5, QFX.spd)), y = LANE_Y[1];
         AN.sL += dt * 15 * sp * fL.k; AN.sR += dt * 15 * sp * fR.k;
         const base = envKind() === 'grass' ? 0 : 1.5, rate = base + (AN.zoom >= 1.6 ? 8 : 0) + AN.ten * 4;
-        [['kickL', fL, 305], ['kickR', fR, 195]].forEach(([key, f, bx]) => {
-          if (f.skid && f.jy > -4) { AN[key] += dt * 16; while (AN[key] >= 1) { AN[key] -= 1; envKick(bx + f.dx + 26, y, -1, 1, 0.7); } return; }
+        [['kickL', fL, 305, 0], ['kickR', fR, AN.rx, REAR_DY]].forEach(([key, f, bx, dy]) => {
+          if (f.skid && f.jy > -4) { AN[key] += dt * 16; while (AN[key] >= 1) { AN[key] -= 1; envKick(bx + f.dx + 26, y + dy, -1, 1, 0.7); } return; }
           if (f.jy < -4 || f.k < 0.4) return;
           AN[key] += dt * rate * sp * (f.k > 1.5 ? 1.5 : 1);
-          while (AN[key] >= 1) { AN[key] -= 1; envKick(bx + f.dx - 34, y, 1, 1, 0.8 + AN.zoom * 0.05); }
+          while (AN[key] >= 1) { AN[key] -= 1; envKick(bx + f.dx - 34, y + dy, 1, 1, 0.8 + AN.zoom * 0.05); }
         });
         const cx = COT_X(QZ.gapVis), hp = QFX.hop % 1;                 // Cotton kicks up a little too, each time she lands a hop
         if (hp < AN.lastHop && base > 0) envKick(cx - 14, y, 1, 1, 0.6);
         AN.lastHop = hp;
-        if (coldDay()) { AN.breathT -= dt; if (AN.breathT <= 0) { AN.breathT = rnd(0.5, 0.8); breath(305 + fL.dx + 76, y - 58 + fL.jy, 1); breath(195 + fR.dx + 74, y - 56 + fR.jy, 1); breath(cx + 36, y - 24, 1); } }
+        if (coldDay()) { AN.breathT -= dt; if (AN.breathT <= 0) { AN.breathT = rnd(0.5, 0.8); breath(305 + fL.dx + 76, y - 58 + fL.jy, 1); breath(AN.rx + fR.dx + 74, y - 56 + fR.jy + REAR_DY, 1); breath(cx + 36, y - 24, 1); } }
         if (QZ.shortcutT > 0) {                                         // hedge shortcut: the hedge shakes and sheds leaves as the pups burst through
           const hx = 520 - (1 - QZ.shortcutT / 1.1) * 520;
           if (!AN.hedgeHit && hx < 345) { AN.hedgeHit = game.time; envKick(hx, y - 30, 1, 8, 1.2, 'hedge'); envKick(hx, y - 50, -1, 5, 0.8, 'hedge'); }
         } else AN.hedgeHit = 0;
         cottonBrain(dt);
       }
-      function comboBanner(text, color, big) { AN.banner = { text, color, t: 0, big: !!big }; }
+      function comboBanner(text, color, big, sub, small) { AN.banner = { text, color, t: 0, big: !!big, sub: sub || '', small: !!small }; }
       function drawBanner() {
         const b = AN.banner; if (!b) return;
-        const life = b.big ? 2.1 : 1.4, p = b.t / life; if (p >= 1) { AN.banner = null; return; }
+        const life = b.big ? 2.1 : b.small ? 0.95 : 1.4, p = b.t / life; if (p >= 1) { AN.banner = null; return; }
         const pop = calm() ? 1 : (b.t < 0.34 ? 0.35 + 0.65 * eBack(b.t / 0.34) : 1), a = Math.min(1, b.t * 8) * (1 - eIO((p - 0.72) / 0.28));
-        const size = b.big ? 54 : 46, x = 510, y = 312 - eOut(p) * 14;
-        if (!calm()) {                                                   // a few soft speed streaks trailing the word
+        const size = b.big ? 54 : b.small ? 34 : 46, x = 510, y = 312 - eOut(p) * 14;
+        if (!calm() && !b.small) {                                       // a few soft speed streaks trailing the word
           ctx.save(); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; const hw = ctx.measureText(b.text).width * pop / 2;
           ctx.globalAlpha = a * 0.6; ctx.strokeStyle = b.color; ctx.lineWidth = 4; ctx.lineCap = 'round';
           for (let i = -2; i <= 2; i++) { const ly = y + i * 11, len = 40 + (2 - Math.abs(i)) * 26, off = (b.t * 300 + i * 23) % 40; ctx.beginPath(); ctx.moveTo(x - hw - 14 - off, ly); ctx.lineTo(x - hw - 14 - off - len, ly); ctx.stroke(); }
           ctx.restore();
         }
         cinText(b.text, x, y, size, a, pop, b.color);
+        if (b.sub) cinText(b.sub, x, y + size * 0.78, 24, a, 1, '#ffffff');
       }
       function sayBub(who, text, dur) { AN.bub = { who, text, t: 0, dur: dur || 1.3 }; }
 
@@ -6981,6 +7383,9 @@
             if (!H.runWin) return sayLine('introLose1');
           }
         } catch (e) {}
+        { const t = window.dcTeamGet && window.dcTeamGet('yday'); if (t && Math.random() < (window.__teamLine || 0.35)) {   // optional, only when nothing personal to say
+          const pct = Math.round(t.pups / t.finished * 100);
+          return t.pups > t.cotton ? `The pups caught me ${pct}% of the time yesterday. Not today! 😤` : t.pups < t.cotton ? `I escaped ${100 - pct}% of you yesterday. 😎 Again?` : 'Yesterday was a dead heat. Tiebreaker time! 🐰'; } }
         return sayLine('intro');
       }
       function endLine(r, variant) {
@@ -7038,11 +7443,11 @@
           renderParticlesAndTexts(); ctx.restore(); return;
         }
         const fL = AN.fxL || BLANK, fR = AN.fxR || BLANK, P = AN.photo, C = AN.cb;
-        const xL = 305 + dx + fL.dx, xR = 195 + dx * 0.8 + fR.dx;
-        if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, xR, y, game.scrollLawn, t); window.dcDrawTrail(pack.lead, xL, y, game.scrollLawn, t); }
+        const yL = y, xL = 305 + dx + fL.dx, xR = (AN.rx || 195) + dx * 0.8 + fR.dx, yR = y + REAR_DY;
+        if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, xR, yR, game.scrollLawn, t); window.dcDrawTrail(pack.lead, xL, y, game.scrollLawn, t); }
         const pupEyes = (f) => (!STYLE2 ? o.eyes : f.eyes || (!a && AN.ten > 0.35 ? 'focus' : !a && AN.zoom > 4.6 ? 'focus' : o.eyes));
         const drawPup = (slot, x, f) => {
-          const fn = slot === 'lead' ? drawTeddy : drawAnnie, baseTilt = slot === 'lead' ? QFX.tilt : QFX.tilt * 0.8;
+          const fn = slot === 'lead' ? drawTeddy : drawAnnie, baseTilt = slot === 'lead' ? QFX.tilt : QFX.tilt * 0.8, y = slot === 'lead' ? yL : yR;
           ctx.save();
           if (f.rot) { const px = x + f.pvx, py = y + f.pvy + f.jy; ctx.translate(px, py); ctx.rotate(f.rot); ctx.translate(-px, -py); }
           if (f.sq) { const py = y + f.jy; ctx.translate(x, py); ctx.scale(1 + f.sq * 0.14, 1 - f.sq * 0.2); ctx.translate(-x, -py); }   // squash & stretch around the paws, so they never sink into the lawn
@@ -7054,7 +7459,7 @@
         drawPup('lead', xL, fL);
         if (stumble && a.icy) {
           ctx.save(); ctx.globalAlpha = Math.min(1, a.t) * 0.7; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-          [xR - 20, xL - 15].forEach((sx) => { ctx.beginPath(); ctx.moveTo(sx - 10, y + 2); ctx.lineTo(sx + 70, y + 2); ctx.stroke(); });
+          [[xR - 20, yR], [xL - 15, y]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(sx - 10, sy + 2); ctx.lineTo(sx + 70, sy + 2); ctx.stroke(); });
           ctx.restore();
         }
         if (QZ.shortcutT > 0) {
@@ -7067,7 +7472,7 @@
         }
         [[xR, fR, 0], [xL, fL, 1]].forEach(([hx, f, j]) => {                 // little stars circling dizzy heads
           if (!f.stars) return;
-          for (let i = 0; i < 3; i++) { const ang = t * 6 + i * 2.1 + j; xmasStar(hx + 50 + Math.cos(ang) * 22, y - 112 + f.jy + Math.sin(ang) * 6, 5, t); }
+          for (let i = 0; i < 3; i++) { const ang = t * 6 + i * 2.1 + j; xmasStar(hx + 50 + Math.cos(ang) * 22, y - 112 + f.jy + (j ? 0 : REAR_DY) + Math.sin(ang) * 6, 5, t); }
         });
         // Cotton: position from the chase gap; personality from her mood
         const panic = C.tier === 'panic', nerv = C.tier === 'nervous', laughing = C.act === 'laugh';
@@ -7158,7 +7563,7 @@
         try {
           const nm = (localStorage.getItem('catchName') || '').slice(0, 16);
           const code = btoa(unescape(encodeURIComponent(JSON.stringify({ n: nm, d: r.day, c: r.correct, t: r.time, g: r.grid })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-          link += '?vs=' + code;
+          link += '?vs=' + code + (window.dcPreviewOn && window.dcPreviewOn('share') ? '&src=share' : '');
         } catch (e) {}
         return head + (extras ? '\n' + extras : '') + '\n' + grid + (lead ? '\n' + lead : '') + '\n' + (r.caught ? 'Beat my chase 👉' : 'Can you catch him? 👉') + (window.claude ? '' : ' ' + link);
       }
@@ -7173,6 +7578,42 @@
         setTimeout(() => { btn.textContent = '📤 Share'; }, 2000);
       }
       $('shareBtn').addEventListener('click', shareResult);
+      // ---- share image (preview) ----
+      function shareCard(r) {
+        const S2 = 1080, cv = document.createElement('canvas'); cv.width = cv.height = S2; const c = cv.getContext('2d');
+        const g = c.createLinearGradient(0, 0, 0, S2); g.addColorStop(0, '#0f172a'); g.addColorStop(0.6, '#1e3a5f'); g.addColorStop(1, '#14532d'); c.fillStyle = g; c.fillRect(0, 0, S2, S2);
+        c.fillStyle = '#166534'; c.beginPath(); c.ellipse(S2 / 2, S2 + 120, 760, 330, 0, 0, 7); c.fill();
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        const F = (w, s) => `${w} ${s}px Fredoka, Inter, sans-serif`;
+        c.fillStyle = '#fde68a'; c.font = F(700, 54); c.fillText(`Daily Chase #${window.dcChaseOf(r.day)}`, S2 / 2, 110);
+        c.fillStyle = r.caught ? '#4ade80' : '#fda4af'; c.font = F(700, 104);
+        c.fillText(r.caught ? (r.correct === 10 && !r.wrongs ? 'PERFECT!' : window.dcF2('CAUGHT!', 'CAUGHT!')) : 'ESCAPED!', S2 / 2, 230);
+        c.fillStyle = '#ffffff'; c.font = F(700, 74); c.fillText(fmtT(dcScore(r)), S2 / 2, 340);
+        c.fillStyle = '#cbd5e1'; c.font = F(600, 38); c.fillText(`${r.correct}/10 right${TRICKS[r.trick] ? ' · ' + TRICKS[r.trick].icon + ' ' + TRICKS[r.trick].name : ''}`, S2 / 2, 410);
+        const col = { F: '#facc15', G: '#22c55e', Y: '#eab308', R: '#ef4444' }, sz = 74, gap = 14, x0 = S2 / 2 - (10 * sz + 9 * gap) / 2;
+        r.grid.split('').forEach((q, i) => { c.fillStyle = col[q] || '#475569'; c.beginPath(); c.roundRect(x0 + i * (sz + gap), 470, sz, sz, 16); c.fill();
+          if (q === 'F') { c.fillStyle = '#0f172a'; c.font = F(700, 44); c.fillText('⚡', x0 + i * (sz + gap) + sz / 2, 470 + sz / 2 + 2); } });
+        try { const pc = document.createElement('canvas'); pc.width = 560; pc.height = 360;
+          drawDogOn(pc, pack.rear, 190, 300, { scale: 1.25, pose: 'run', stride: 1.2, speedRatio: 0.8 }); c.drawImage(pc, S2 / 2 - 470, 560);
+          drawDogOn(pc, pack.lead, 330, 300, { scale: 1.35, pose: 'run', stride: 2.4, speedRatio: 0.8 }); c.drawImage(pc, S2 / 2 - 300, 560); } catch (e) {}
+        c.font = F(700, 120); c.fillText('🐰', S2 / 2 + 330, 800);
+        c.fillStyle = 'rgba(255,255,255,0.85)'; c.font = F(600, 34); c.fillText('playdailychase.com · can you catch Cotton?', S2 / 2, S2 - 60);
+        return cv;
+      }
+      window.dcShareCard = shareCard;
+      async function shareImage() {
+        const r = window.dcTodayResult() || QZ.final; if (!r) return;
+        track('share', { info: { img: 1 } });
+        const cv = shareCard(r), blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+        if (!blob) return;
+        const name = `daily-chase-${window.dcChaseOf(r.day)}.png`, file = new File([blob], name, { type: 'image/png' }), btn = $('shareImgBtn');
+        try {
+          if (navigator.canShare && navigator.canShare({ files: [file] }) && !window.claude) { await navigator.share({ files: [file], text: shareText(r) }); return; }
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000); btn.textContent = '✅ Saved'; setTimeout(() => { btn.textContent = '🖼️ Image'; }, 2000);
+      }
+      $('shareImgBtn').addEventListener('click', shareImage);
       // 1-tap question feedback: a thumbs up, or a flag with a quick reason
       function feedbackRow(day, i) {
         const key = day + ':' + i, row = document.createElement('div'); row.className = 'mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]';
@@ -7202,7 +7643,7 @@
           try { const cr = proofFor(r.day); const d = await rpc('chase_reveal', { p_day: r.day, p_run: cr.run || null, p_token: cr.token || null }); qs = toList(d.questions, true); QZ.reviewCache = { day: r.day, qs }; }
           catch (e) { toast(/finish_first/.test(String(e && e.message)) ? LOCKED_MSG : 'Couldn’t load the answers right now. Try again in a moment.'); return; }
         }
-        qs = qs.map((x) => ({ q: x.q, cat: x.cat, opts: x.opts, ans: x.ans }));
+        qs = qs.map((x) => ({ q: x.q, cat: x.cat, opts: x.opts, ans: x.ans, ex: x.ex || '' }));
         const list = $('reviewList'); list.textContent = '';
         const lab = { F: '⚡ Lightning fast', G: '✅ Correct', Y: '🟨 Right after a miss', R: '🟥 Time ran out' };
         qs.forEach((q, i) => {
@@ -7212,6 +7653,7 @@
           const qq = document.createElement('div'); qq.className = 'font-bold leading-snug mt-0.5'; qq.textContent = q.q;
           const an = document.createElement('div'); an.className = 'text-emerald-300 font-bold mt-0.5'; an.textContent = '✔ ' + q.opts[q.ans];
           li.append(h, qq, an);
+          if (q.ex) { const ex = document.createElement('div'); ex.className = 'text-sky-100/90 text-xs mt-0.5'; ex.textContent = '💡 ' + q.ex; li.appendChild(ex); }
           // how everyone else did on this question
           const others = (window.dcDayRows ? window.dcDayRows(r.day) : []).filter((o) => o.grid && o.grid.length > i);
           const fs = (v) => (v < 60 ? Number(v).toFixed(1) + 's' : fmtT(v));
@@ -7257,11 +7699,44 @@
         const got = []; BADGES.forEach((b) => { if (ok[b.id] && !hasBadge(b.id)) { badgeSet.add(b.id); got.push(b); } });
         if (got.length) { saveBadges(); setWallet(wallet + 20 * got.length); got.forEach((b) => toast(`🏅 ${b.name}! +20 🦴` + (b.dog ? ` · Unlocked ${DOGS[b.dog].name}` : ''))); }
       }
+      // one memorable fact: pick from questions that have an explanation (x)
+      function pickFact(r, qs) {
+        if (!r || !qs || !qs.length || !r.grid) return null;
+        const has = (i) => qs[i] && qs[i].ex;
+        const others = (window.dcDayRows ? window.dcDayRows(r.day) : []).filter((o) => o.grid && o.grid.length >= qs.length);
+        const crowd = others.length >= 10 ? (i) => others.filter((o) => o.grid[i] !== 'R').length / others.length : null;   // share who got it
+        const idx = qs.map((_, i) => i).filter(has);
+        const missed = idx.filter((i) => r.grid[i] === 'R' || r.grid[i] === 'Y')
+          .sort((a, b) => (r.grid[a] === 'R' ? 0 : 1) - (r.grid[b] === 'R' ? 0 : 1) || (crowd ? crowd(b) - crowd(a) : 0) || a - b);
+        if (missed.length) return { i: missed[0], kind: 'miss', x: qs[missed[0]].ex };
+        const right = idx.filter((i) => r.grid[i] === 'F' || r.grid[i] === 'G').sort((a, b) => (crowd ? crowd(a) - crowd(b) : 0) || b - a);
+        if (right.length) return { i: right[0], kind: 'hard', x: qs[right[0]].ex };
+        const pick = idx.find((i) => qs[i].pick);
+        return pick != null ? { i: pick, kind: 'pick', x: qs[pick].ex } : null;
+      }
+      let factSeq = 0;
+      async function showFact(r) {
+        const el = $('endFact'), seq = ++factSeq; el.textContent = ''; el.classList.add('hidden-ui');
+        if (!r) return;
+        let qs = QZ.mode === 'practice' && QZ.list && QZ.list.length && QZ.day === r.day ? QZ.list
+          : (QZ.reviewCache && QZ.reviewCache.day === r.day ? QZ.reviewCache.qs : null);
+        if (!qs) {
+          try { const cr = proofFor(r.day); const d = await rpc('chase_reveal', { p_day: r.day, p_run: cr.run || null, p_token: cr.token || null }, 1);
+            qs = toList(d.questions, true); QZ.reviewCache = { day: r.day, qs }; }
+          catch (e) { return; }                                             // optional: never blocks the card
+        }
+        if (seq !== factSeq || QZ.final !== r) return;                    // a newer card is up
+        const f = pickFact(r, qs); if (!f) return;
+        const lead = f.kind === 'miss' ? `Q${f.i + 1}, the one that got away:` : f.kind === 'hard' ? `Nice one on Q${f.i + 1}:` : 'Did you know?';
+        el.textContent = `💡 ${lead} ${f.x}`; el.style.webkitLineClamp = innerHeight < 640 ? '1' : '2'; el.classList.remove('hidden-ui');
+        window.__fact = f;
+      }
+      $('endFact').addEventListener('click', () => openReview());          // short screens clip it to one line: Review has it in full
       function showQuizEnd() {
         game.endCardShown = true;
         const r = QZ.final; if (!r) return;
         const n = window.dcChaseOf(r.day);
-        ui.endRankBadge.textContent = r.caught ? (r.correct === 10 ? 'PERFECT CATCH' : 'CAUGHT!') : 'ESCAPED';
+        ui.endRankBadge.textContent = r.caught ? (r.correct === 10 ? 'PERFECT CATCH' : window.dcPreviewOn('comeback') && !window.dcFools && r.grid.split('R').length - 1 >= 2 ? 'COMEBACK CATCH' : 'CAUGHT!') : 'ESCAPED';
         ui.endRankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider ' + (r.caught ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-300' : 'bg-rose-500/25 border border-rose-400/50 text-rose-300');
         ui.endCardTitle.textContent = r.caught ? window.dcF2(`Caught Cotton in ${fmtT(dcScore(r))}!`, `Cotton caught the pups in ${fmtT(dcScore(r))}!`) : `${window.dcF2('Cotton escaped', 'The pups escaped')} · ${r.correct}/10 correct`;
         { const miss = 10 - r.correct, eb = $('endBreak');
@@ -7289,8 +7764,10 @@
           if (window.triviaPost) window.triviaPost(r);
         }
         $('postBtn').classList.toggle('hidden-ui', !(QZ.mode !== 'practice' && window.dcNeedsPost && window.dcNeedsPost()));
+        $('shareImgBtn').classList.toggle('hidden-ui', !(window.dcPreviewOn && window.dcPreviewOn('share')) || QZ.mode === 'practice');
         window.dcCardDay = QZ.mode === 'practice' ? null : r.day;
         if (window.dcRenderCard) window.dcRenderCard();                   // placement line + button from one board snapshot
+        showFact(r);
         show(ui.endCardOverlay);
         refreshStartBtn(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); if (window.dcRefreshCrates) window.dcRefreshCrates();
       }
@@ -7355,8 +7832,8 @@
           ctx.restore();
           if (ct > 0.45) {
             const p = (ct - 0.45) / 0.35, a = Math.min(1, p * 3) * (1 - cinEase((ct - 3.0) / 0.5));
-            cinText(game.winV === 'perfect' ? 'PERFECT!' : 'CAUGHT!', W / 2, 150, 112, a, 1 + 1.2 * (1 - cinEase(p)), '#fde047');
-            cinText(game.quizRun && QZ.final ? fmtT(dcScore(QZ.final)) : `${game.elapsed.toFixed(2)}s`, W / 2, 232, 48, a * Math.min(1, Math.max(0, (ct - 0.9) * 3)), 1, '#ffffff');
+            cinText(game.winV === 'perfect' ? 'PERFECT!' : game.comeback ? 'COMEBACK!' : 'CAUGHT!', W / 2, 150, game.comeback ? 96 : 112, a, 1 + 1.2 * (1 - cinEase(p)), game.comeback ? '#fdba74' : '#fde047');
+            if (game.winV !== 'perfect') cinText(game.quizRun && QZ.final ? fmtT(dcScore(QZ.final)) : `${game.elapsed.toFixed(2)}s`, W / 2, 232, 48, a * Math.min(1, Math.max(0, (ct - 0.9) * 3)), 1, '#ffffff');
           }
         } else if (ct > 1.1) {
           const a = cinEase((ct - 1.1) / 0.4);
@@ -7398,8 +7875,9 @@
         requestAnimationFrame(frame);
       }
       function frameBody(now) {
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        const rawDt = (now - lastTime) / 1000, dt = Math.min(rawDt, 0.05);
         lastTime = now;
+        if (game.mode === 'quiz' && QZ.mode === 'official' && !document.hidden && rawDt < 2) { QZ.fr = (QZ.fr || 0) + 1; if (rawDt > 0.05) QZ.slowFr = (QZ.slowFr || 0) + 1; }
 
         if (game.mode === 'title') updateTitle(dt);
         else if (game.mode === 'intro_cutscene') updateIntro(dt);
@@ -7498,6 +7976,7 @@
           c.textContent = `👥 ${ev.players} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : 'yesterday'}, guests included · ${all.length} posted to the board` ;   // counts only: the one placement shown is the board's
           list.appendChild(c);
         }
+        { const tl = teamLine(day); if (tl) { const c = document.createElement('li'); c.className = 'list-none text-[11px] font-extrabold text-amber-200 text-center pb-1'; c.id = 'lbTeam'; c.textContent = tl; list.appendChild(c); } }
         // haven't posted today? show where you'd slot in
         let ghostAt = -1;
         if (mineRes && !onBoard && mineRes.day === day) ghostAt = all.filter((x) => byChase(x, mineRes) < 0).length;   // same rule as boardPlace()
@@ -7602,6 +8081,11 @@
             E('span', 'font-black tabular-nums ' + (r.played ? 'text-sky-300' : 'text-slate-500 text-xs'), r.played ? resText(r) : 'not yet'));
           rowsBox.append(li);
         });
+        if (window.dcPreviewOn && window.dcPreviewOn('packweek')) {
+          const wk = E('div', 'mt-2 rounded-2xl bg-slate-800/70 border border-white/10 p-2.5 space-y-2'); wk.id = 'packWeek';
+          wk.append(E('div', 'text-slate-400 text-center text-xs py-2', 'Loading this week…')); box.append(wk);
+          packWeek(p, rows, wk, rowsBox, played);
+        }
         const foot = E('div', 'flex gap-2 pt-1');
         foot.append(B('flex-1 px-3 py-2 rounded-xl text-sm font-black bg-gradient-to-r from-pink-400 to-rose-400 text-slate-950', '📨 Invite friends', () => invitePack(p)),
           B('px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300', 'Leave', async (ev) => {
@@ -7610,9 +8094,60 @@
           }));
         box.append(foot, E('div', 'text-[11px] text-slate-500 text-center', 'Invite code: ' + (p.code || '')));
       }
+      // ---- weekly cup, pack goal, head-to-head (preview) ----
+      const weekDays = (t) => { const [y, m, d] = t.split('-').map(Number), wd = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7, out = [];
+        for (let k = wd; k >= 0; k--) out.push(new Date(Date.UTC(y, m - 1, d - k)).toISOString().slice(0, 10)); return out; };
+      const cupPoints = (n, place) => (n < 2 ? 0 : Math.round(100 * (n - place) / (n - 1)));
+      const qRank = { F: 3, G: 2, Y: 1, R: 0 };
+      async function packWeek(p, todayRows, wk, rowsBox, playedToday) {
+        const seq = (L.pwSeq = (L.pwSeq || 0) + 1), days = weekDays(today());
+        const got = await Promise.all(days.map((d) => (d === today() ? Promise.resolve({ rows: todayRows }) : packRpc('pack_board', { p_id: p.id, p_day: d }).catch(() => null))));
+        if (seq !== L.pwSeq || L.mode !== 'packs' || L.packSel !== p.id) return;
+        const byDay = {}; days.forEach((d, i) => { byDay[d] = ((got[i] && got[i].rows) || []).filter((r) => r.played).map((r) => Object.assign({}, r, { time: Number(r.time) })).sort(byChase); });
+        const members = todayRows.map((r) => r.name || 'Player'), meName = (todayRows.find((r) => r.me) || {}).name;
+        const pts = {}; members.forEach((n) => { pts[n] = []; });
+        let catches = 0;
+        days.forEach((d) => { const pl = byDay[d]; pl.forEach((r, i) => { if (r.caught) catches++; const n = r.name || 'Player'; (pts[n] = pts[n] || []).push(cupPoints(pl.length, placeOf(pl, i))); }); });
+        const cup = Object.keys(pts).map((n) => { const best = pts[n].slice().sort((a, b) => b - a).slice(0, 5); return { n, total: best.reduce((a, b) => a + b, 0), days: pts[n].length }; })
+          .sort((a, b) => b.total - a.total || b.days - a.days || (a.n < b.n ? -1 : 1));
+        wk.textContent = '';
+        const goal = Math.min(40, 3 * Math.max(1, members.length)), pct = Math.min(100, Math.round(catches / goal * 100));
+        wk.append(E('div', 'text-xs font-extrabold uppercase tracking-wider text-amber-300', '🏆 Weekly Backyard Cup'),
+          E('div', 'text-[10px] text-slate-400', `Mon–Sun · 100 points for 1st each day down to 0 for last · best 5 days count · ${days.length} day${days.length > 1 ? 's' : ''} so far`));
+        const tb = E('div', 'space-y-1'); tb.id = 'cupRows';
+        cup.forEach((c, i) => { const row = E('div', 'flex items-center gap-2 text-sm ' + (c.n === meName ? 'text-emerald-200 font-black' : 'text-slate-100'));
+          row.append(E('span', 'w-6 text-center font-black text-amber-300', i === 0 && c.total > 0 ? '🏆' : String(i + 1)), E('span', 'flex-1 truncate', c.n), E('span', 'tabular-nums font-black', `${c.total}`), E('span', 'text-[10px] text-slate-400 w-12 text-right', `${c.days}d`)); tb.append(row); });
+        wk.append(tb);
+        const gl = E('div', 'pt-1'); gl.id = 'packGoal';
+        gl.append(E('div', 'text-xs font-extrabold uppercase tracking-wider text-sky-300', `🤝 Pack goal: ${goal} catches together`));
+        const bar = E('div', 'h-2.5 rounded-full bg-slate-900 overflow-hidden mt-1'), fill = E('div', 'h-full bg-gradient-to-r from-sky-400 to-emerald-400'); fill.style.width = pct + '%'; bar.append(fill);
+        gl.append(bar, E('div', 'text-[11px] text-slate-300 mt-0.5', catches >= goal ? `🎉 Goal reached: ${catches} catches this week!` : `${catches} of ${goal} this week · resets Monday`)); wk.append(gl);
+        // head-to-head: tap a member row
+        const me = (n) => n === meName;
+        [...rowsBox.children].forEach((li, idx) => {
+          const order = playedToday.concat(todayRows.filter((r) => !r.played)), r = order[idx]; if (!r || r.me) return;
+          li.classList.add('cursor-pointer'); li.title = 'Tap for head-to-head';
+          li.addEventListener('click', () => {
+            const nx = li.nextSibling; if (nx && nx.dataset && nx.dataset.h2h) { nx.remove(); return; }
+            let w = 0, l = 0, t = 0, solo = 0;
+            days.forEach((d) => { const pl = byDay[d], a = pl.findIndex((x) => me(x.name)), b = pl.findIndex((x) => x.name === r.name);
+              if (a < 0 || b < 0) { if (a >= 0 || b >= 0) solo++; return; } const pa = placeOf(pl, a), pb = placeOf(pl, b); if (pa < pb) w++; else if (pa > pb) l++; else t++; });
+            const box2 = E('div', 'ml-8 -mt-1 mb-1 rounded-xl bg-slate-900/80 border border-white/10 px-2.5 py-1.5 text-[11px] text-slate-200'); box2.dataset.h2h = '1'; box2.id = 'h2h';
+            const esc = (v) => String(v || 'Player').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])), nm = esc(r.name);
+            const lines = [`🆚 This week vs ${nm}: <b class="text-emerald-300">${w}</b>–<b class="text-rose-300">${l}</b>${t ? ` (${t} tie${t > 1 ? 's' : ''})` : ''}` + (solo ? ` · ${solo} day${solo > 1 ? 's' : ''} only one of you played` : '')];
+            const mine = playedToday.find((x) => x.me);
+            if (mine && r.played && mine.grid && r.grid) { let a = 0, b = 0; for (let q = 0; q < 10; q++) { const x = qRank[mine.grid[q]] || 0, y = qRank[r.grid[q]] || 0; if (x > y) a++; else if (y > x) b++; }
+              lines.push(`Today, question by question: you were ahead on <b>${a}</b>, ${nm} on <b>${b}</b>, even on ${10 - a - b}`); }
+            else lines.push(r.played ? 'Finish today’s chase to compare question by question.' : `${nm} hasn’t played today yet.`);
+            box2.innerHTML = lines.map((s2) => `<div>${s2}</div>`).join('');
+            li.after(box2);
+          });
+        });
+      }
+      window.__cupPoints = cupPoints; window.__weekDays = weekDays;
       async function joinPack(code) {
         code = String(code || '').trim().toUpperCase(); if (!code) return;
-        try { const p = await packRpc('pack_join', { p_code: code }); store.set('dcPendingPack', ''); L.packs = null; L.packSel = p.id; L.mode = 'packs'; $('lbModal').classList.remove('hidden-ui'); render(); msg(`Welcome to “${p.name}”! 🐾`); }
+        try { const p = await packRpc('pack_join', { p_code: code }); store.set('dcPendingPack', ''); if (window.dcTrack) window.dcTrack('pack_join'); L.packs = null; L.packSel = p.id; L.mode = 'packs'; $('lbModal').classList.remove('hidden-ui'); render(); msg(`Welcome to “${p.name}”! 🐾`); }
         catch (e) { store.set('dcPendingPack', ''); msg(packErr(e)); }
       }
       // invite links: ?pack=CODE
@@ -7689,7 +8224,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcBestCorrect'];
+      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcBestCorrect'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -7709,6 +8244,8 @@
           if (b && (!a || (b.last || '') > (a.last || '') || (b.last === a.last && (b.count || 0) > (a.count || 0)))) { if (a) b.best = Math.max(a.best || 0, b.best || 0); store.set('catchDailyStreak', JSON.stringify(b)); }
         }
         if (R.dcCrateDay != null && J(R.dcCrateDay, '') > J(store.get('dcCrateDay'), '')) store.set('dcCrateDay', R.dcCrateDay);
+        if (R.dcSitter != null) { const a = J(store.get('dcSitter'), {}), b = J(R.dcSitter, {});
+          store.set('dcSitter', JSON.stringify({ bought: Math.max(Number(a.bought) || 0, Number(b.bought) || 0), used: [...new Set([...(a.used || []), ...(b.used || [])])].sort() })); }
         if (R.dcLove != null) { const a = J(store.get('dcLove'), {}), b = J(R.dcLove, {}); if (!R.dcLoveV2) Object.keys(b).forEach((k) => { b[k] = Math.floor((Number(b[k]) || 0) / 3); }); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcLove', JSON.stringify(a)); }
         if (R.dcBestCorrect != null) store.set('dcBestCorrect', JSON.stringify(Math.max(Number(J(store.get('dcBestCorrect'), -1)), Number(J(R.dcBestCorrect, -1)))));
         if (R.dcFrisbeeBest != null) { const a = J(store.get('dcFrisbeeBest'), {}), b = J(R.dcFrisbeeBest, {}); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcFrisbeeBest', JSON.stringify(a)); }
@@ -7757,7 +8294,7 @@
       setInterval(() => syncPush(false), 30000);
       document.addEventListener('visibilitychange', () => { if (document.hidden) syncPush(false); });
 
-      function open(mode) { L.mode = mode || 'today'; $('lbModal').classList.remove('hidden-ui'); render(); renderAcct(); if (L.sb) { sbLoad(); Promise.all([everyone(today()), everyone(yday(today()))]).then(() => { if (!$('lbModal').classList.contains('hidden-ui')) render(); }); } }
+      function open(mode) { L.mode = mode || 'today'; $('lbModal').classList.remove('hidden-ui'); render(); renderAcct(); if (L.sb) { sbLoad(); window.dcTeamLoad(); Promise.all([everyone(today()), everyone(yday(today()))]).then(() => { if (!$('lbModal').classList.contains('hidden-ui')) render(); }); } }
       function close() { $('lbModal').classList.add('hidden-ui'); msg(''); }
       function banner(txt) {
         const b = $('recordBanner'); b.textContent = txt; b.classList.remove('hidden-ui');
@@ -7784,7 +8321,7 @@
         if (pl && pl.posted) mid = pl.fresh ? `You’re #${pl.k} of ${pl.n} on today’s board${pl.k === 1 ? ' 👑' : ''}` : 'On today’s board ✓';
         else if (verified()) { mid = L.posting ? 'Posting to the board…' : L.cardMsg; if (L.pending && !L.posting) btn = '🔁 Try posting again'; }
         else if (!r.verified) mid = 'This run wasn’t checked by the server, so it can’t go on the board';
-        else if (pl && pl.fresh && pl.n > 1) { mid = `You’d be #${pl.k} of ${pl.n} on today’s board right now. Sign in to save your score and keep your pups`; btn = `🏆 Save my score · #${pl.k} right now`; }
+        else if (pl && pl.fresh && pl.n > 1) { L.projK = pl.k; mid = `You’d be #${pl.k} of ${pl.n} on today’s board right now. Sign in to save your score and keep your pups`; btn = `🏆 Save my score · #${pl.k} right now`; }
         else if (pl && pl.fresh) { mid = 'No one’s on today’s board yet. Sign in to be first and keep your pups'; btn = '🏆 Save my score'; }
         else { mid = 'Sign in to save your score to today’s board and keep your pups'; btn = '💾 Save my score'; }   // placement unknown: promise nothing
         sub.textContent = [`Daily Chase #${chaseOf(r.day)}`, mid, `Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`].filter(Boolean).join(' · ');
@@ -7856,6 +8393,7 @@
         msg(res.text);
         L.pending = res.fail ? r : null;
         L.cardMsg = res.posted ? '' : res.text;                          // once posted, the card shows the board rank instead
+        if (res.posted && L.projK) { const pl = boardPlace(r); if (pl && pl.posted && window.dcTrack) window.dcTrack('rank_shift', { info: { p: L.projK, a: pl.k } }); L.projK = null; }
         renderCard();
         everyone(r.day);                                                 // refresh the "everyone who finished" count shown in the leaderboard
         if (res.top) { banner('👑 #1 TODAY!'); if (window.gameCelebrate) window.gameCelebrate(); }
@@ -7872,6 +8410,27 @@
           if (seq !== L.evSeq[day] || error || !data) return L.ev[day] || null;
           L.ev[day] = data; if (!$('lbModal').classList.contains('hidden-ui')) render(); return data;
         } catch (e) { return L.ev[day] || null; }
+      }
+      // ---- Team Pups vs Cotton (preview) ----
+      const TEAM = {}, TEAM_MIN = 20, teamSeq = {};
+      async function loadTeam(day) {
+        if (!L.sb || !(window.dcPreviewOn && window.dcPreviewOn('team')) || window.dcFools) return null;
+        const seq = (teamSeq[day] = (teamSeq[day] || 0) + 1);
+        try {
+          const { data, error } = await L.sb.rpc('chase_team', { p_day: day });
+          if (seq !== teamSeq[day] || error || !data || typeof data.finished !== 'number') return TEAM[day] || null;
+          TEAM[day] = data; if (!$('lbModal').classList.contains('hidden-ui')) render(); return data;
+        } catch (e) { return TEAM[day] || null; }
+      }
+      const teamReady = (t) => !!(t && t.finished >= TEAM_MIN && t.pups + t.cotton === t.finished);
+      window.dcTeamGet = (which) => { const t = TEAM[which === 'yday' ? yday(today()) : today()]; return teamReady(t) ? t : null; };
+      window.dcTeamLoad = () => Promise.all([loadTeam(today()), loadTeam(yday(today()))]);
+      window.addEventListener('dc-sb', () => { loadTeam(yday(today())); });
+      function teamLine(day) {
+        const t = TEAM[day]; if (!teamReady(t)) return null;
+        const pct = Math.round(t.pups / t.finished * 100), closed = t.final || day < today();
+        const lead = t.pups === t.cotton ? 'Dead even!' : closed ? (t.pups > t.cotton ? '🐶 Team Pups won!' : '🐰 Cotton won!') : (t.pups > t.cotton ? '🐶 Team Pups lead' : '🐰 Cotton leads');
+        return `${lead} ${t.pups} catches · ${t.cotton} escapes (${pct}% caught)${closed ? '' : ' · so far, final at midnight ET'}`;
       }
       window.triviaPost = function (r) {
         if (L.sb && !verified()) {
