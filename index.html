@@ -33,7 +33,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=f2febf60" />
+  <link rel="stylesheet" href="styles.css?v=64628ae8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -69,6 +69,14 @@
       .touch-only { display: inline; }
     }
     html, body { height: var(--gh, 100%); }
+    /* Home-screen app only (html.hsapp is set before the page draws, never in a browser):
+       keep the game out from under the clock/battery, where newer iPhones blur whatever is drawn,
+       and always fill the full screen height */
+    html.hsapp, html.hsapp body { height: 100vh; background: #0f172a; }
+    html.hsapp body { box-sizing: border-box; padding-top: env(safe-area-inset-top); align-items: stretch; }
+    html.hsapp #gameWrapper { height: calc(100vh - env(safe-area-inset-top)); max-height: none; }
+    html.hsapp #titleOverlay { padding-top: 1rem; }
+    html.hsapp #topHud { padding-top: 0; }
     html.narrow #titleOverlay h1.dc-logo svg { width: 175px; }
     /* Phones held upright: keep the menus compact so the pups stay visible */
     html.narrow #titleOverlay .inline-flex { display: none; }
@@ -224,6 +232,7 @@
   </style>
 </head>
 <body class="flex items-center justify-center bg-slate-950">
+  <script>(function () { try { if (window.navigator.standalone === true || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches))) document.documentElement.classList.add('hsapp'); } catch (e) {} })();</script>
 
   <!-- Full-Viewport Responsive Game Container -->
   <div id="gameWrapper" class="relative w-full h-full max-w-[1440px] max-h-[900px] overflow-hidden bg-sky-200 sm:rounded-2xl sm:shadow-2xl sm:border sm:border-slate-800/80">
