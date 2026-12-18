@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="dc-build" content="2026-12-18" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -846,8 +847,38 @@
     (function () { try { const ks = Object.keys(localStorage); if (!localStorage.getItem('dcPlaytest') && !ks.some((k) => /^dcDaily_/.test(k)) && !localStorage.getItem('catchDailyStreak') && !localStorage.getItem('dcKennel')) document.documentElement.classList.add('newbie'); } catch (e) {} })();
   </script>
   <script>
-    // ---- roadmap preview switch (device-local; nothing ships on by default) ----
+    // ---- updates for apps left open: reload into a newer release, only when resting on the title screen ----
     (function () {
+      const mine = () => { const m = document.querySelector('meta[name="dc-build"]'); return m ? m.content : ''; };
+      let hiddenAt = 0, busy = false;
+      const idle = () => { const t = document.getElementById('titleOverlay'); if (!t || t.classList.contains('hidden-ui')) return false;
+        return ![...document.querySelectorAll('[id$="Modal"], #endCardOverlay')].some((e) => !e.classList.contains('hidden-ui')); };
+      async function check() {
+        if (busy || !mine() || !idle()) return; busy = true;
+        try { const r = await fetch('./?build=' + Date.now(), { cache: 'no-store' }); const m = /<meta name="dc-build" content="([^"]+)"/.exec(await r.text());
+          if (m && m[1] !== mine() && idle()) location.reload(); } catch (e) {} finally { busy = false; }
+      }
+      document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000) check(); });
+      setInterval(() => { if (!document.hidden) check(); }, 60 * 60 * 1000);
+    })();
+    // ---- feature switches ----
+    // LIVE: released to every player (Dec 18 2026). EMERGENCY ROLLBACK: change a feature's true to false and publish;
+    // it switches off for everyone on their next visit, and saved progress is kept for when it comes back.
+    // Anything not listed here stays preview-only (?preview=name on one device), so future experiments never switch on by themselves.
+    (function () {
+      const LIVE = {
+        comeback: true,    // Comeback celebrations and race tension
+        team: true,        // Team Pups vs Cotton (needs SQL 12: chase_team)
+        scenes: true,      // Daily sky scenery
+        surprises: true,   // Cotton's Backyard surprises
+        sitter: true,      // Dog Sitter streak protection
+        decor: true,       // Backyard progress decorations
+        share: true,       // Shareable result image
+        packweek: true,    // Weekly Backyard Cup, pack goal, head-to-head
+        clues: true,       // Legendary breeding clue journal
+        stats: true,       // Personal chase statistics
+        recap: true        // Year recap (December to Jan 15 only)
+      };
       const KEY = 'dcPreview';
       let on = [];
       try {
@@ -855,8 +886,10 @@
         if (m) { if (/^(off|none|)$/i.test(m[1])) localStorage.removeItem(KEY); else localStorage.setItem(KEY, m[1].toLowerCase()); }
         on = (localStorage.getItem(KEY) || '').split(',').map((s) => s.trim()).filter(Boolean);
       } catch (e) {}
+      // QA only: ?preview=-team checks a live feature switched off on this device ('all' keeps meaning every feature, previews included)
       window.dcPreviewList = () => on.slice();
-      window.dcPreviewOn = (k) => on.includes(k) || on.includes('all');
+      window.dcLiveFeatures = () => Object.keys(LIVE).filter((k) => LIVE[k]);
+      window.dcPreviewOn = (k) => !on.includes('-' + k) && (LIVE[k] === true || on.includes(k) || on.includes('all'));
     })();
   </script>
   <script>
@@ -6775,7 +6808,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-17';
+      const BUILD = '2026-12-18';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
