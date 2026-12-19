@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-18-motion1" />
+  <meta name="dc-build" content="2026-12-18-motion2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -176,12 +176,6 @@
     .qopt.q-right { background: #059669; border-color: #6ee7b7; }
     .qopt.q-wrong { background: rgba(127, 29, 29, 0.9); border-color: #f87171; opacity: 0.85; }
     .qopt.q-reveal { border-color: #6ee7b7; box-shadow: inset 0 0 0 2px #6ee7b7; }
-    #routePick:not([hidden]) {display:flex;position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);pointer-events:auto;align-items:center;gap:5px;white-space:nowrap;background:#0f1d35ed;color:white;box-shadow:0 3px 10px #14244840;border-radius:16px;padding:4px 5px;font:700 12px system-ui}
-    #routePick span {padding:0 6px}
-    #routePick button {padding:0 11px;min-height:40px;border-radius:12px;background:#304562;touch-action:manipulation}
-    #routePick button[aria-pressed=true] {background:#85f2c6;color:#102336}
-    html.short #routePick:not([hidden]) {left:0;transform:none}
-    @media(max-width:360px),(max-height:380px){#routePick:not([hidden]){font-size:11px;gap:3px}#routePick button{padding:0 6px;min-height:34px}}
     #quizPanel.q-stunned .qopt:not(:disabled) { opacity: 0.5; filter: grayscale(0.4); }
     .qdot { width: 9px; height: 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); }
     .qd-now { background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
@@ -730,7 +724,6 @@
 
     <!-- ==================== DAILY TRIVIA: HUD + QUESTION PANEL ==================== -->
     <div id="quizHud" class="hidden-ui absolute top-2 left-2 right-2 sm:top-3 sm:left-4 sm:right-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
-      <div id="routePick" role="group" aria-labelledby="routeName" hidden><span id="routeName"></span><button type="button" id="route0"></button><button type="button" id="route1"></button></div>
       <div class="flex flex-wrap items-center gap-2 bg-slate-900/80 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-1.5 text-white text-xs font-extrabold shadow-lg">
         <span id="qhChase">Chase #1</span><span id="qhWx"></span>
         <span class="text-slate-500">·</span><span id="qhNum" class="tabular-nums">Q 1/10</span>
@@ -4320,7 +4313,7 @@
         if (turn) {
           ctx.translate(-13 * turn, -7 * turn);
           // Keep the face visible through a quick three-quarter turn.
-          const width = 1 - 0.36 * Math.sin(Math.PI * turn);
+          const width = 1;
           ctx.scale(turn < 0.5 ? width : -width, 1);
         }
         ctx.rotate(angle + DFX.head);
@@ -6879,7 +6872,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-18-motion1';
+      const BUILD = '2026-12-18-motion2';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -7132,7 +7125,6 @@
       function applyRight(k, res) {
         const q = QZ.list[QZ.i], btn = $('qOpts').children[k];
         {
-          $('routePick').hidden = true;
           qFreeze(); QZ.locked = true; btn.classList.add('q-right');
           if (QZ.mode === 'official') { if (!QZ.wrongThis && !QZ.firstSent[QZ.i]) track('q_first', { q: QZ.i, info: { ok: 1, t: Math.round(QZ.spent * 10) / 10 } }); }
           const mark = res ? res.mark : (QZ.wrongThis ? 'Y' : (QZ.spent < 5 ? 'F' : 'G')), fast = mark === 'F';
@@ -7209,7 +7201,6 @@
         }).catch((e) => { QZ.waiting = false; qHold(false); netTrouble(e); });
       }
       function applyTimeout(res) {
-        $('routePick').hidden=true;
         qFreeze(); QZ.locked = true; QZ.left = 0;
         const q = QZ.list[QZ.i], btn = $('qOpts').children[q.ans];
         if (btn) btn.classList.add('q-reveal');
@@ -7310,37 +7301,28 @@
         return clamp01(1.2 - gap / 42);
       }
       // Render-only route selection. Nothing here advances a question or changes the gap.
-      const crossings = [
-        {id:'drift', name:'Snowbank', choices:['Leap','Burst through']},
-        {id:'pond', name:'Frozen pond', choices:['Slide','Go around']},
-        {id:'log', name:'Fallen log', choices:['Jump','Duck under']},
-        {id:'spray', name:'Sprinkler', choices:['Dodge','Splash']}
-      ];
-      function routeChoice(i) {
-        if (!AN.route || QZ.waiting || QZ.locked) return;
-        AN.route.alt = !!i;
-        for (const k of [0,1]) $('route'+k).setAttribute('aria-pressed',String(i===k));
-      }
-      for (const i of [0,1]) $('route'+i).addEventListener('click',()=>routeChoice(i));
+      const crossings = ['drift','pond','log','spray'];
       function offerRoute() {
-        const obstacle = QZ.i < crossings.length * 2 && QZ.i % 2 && !window.dcFools && !calm() && QZ.trick?.id !== 'shortcut'
-          ? crossings[(QZ.i-1)/2] : null;
-        AN.route = obstacle ? {id:obstacle.id, alt:false} : null;
-        $('routePick').hidden = !obstacle;
-        if (!obstacle) return;
-        $('routeName').textContent=obstacle.name;
-        obstacle.choices.forEach((text,i)=>{ $('route'+i).textContent=text; });
-        routeChoice(0);
+        const id = QZ.i % 2 && crossings[(QZ.i-1)/2];
+        AN.route = id && !window.dcFools && !calm() && QZ.trick?.id !== 'shortcut'
+          ? {id, alt: Math.random()<.5, cottonAround: Math.random()<.5} : null;
       }
-      // Use a shared world position for contact and drawing. Each pup gets a
-      // separate takeoff and landing as the obstacle passes under its paws.
-      const obstacleX = L => 570 - 725 * L.t;
+      // Enter beyond the left edge, clear the full world before the next question.
+      const obstacleX = L => -168 + 1510 * L.t;
+      function cottonCrossing(L,x) {
+        const d = Math.abs(x-obstacleX(L));
+        const around = L.route.cottonAround;
+        const arc = 1 - eIO((d-77)/(around?126:107));
+        const height = around ? (L.route.id==='log'?165:102)
+          : ({log:162,drift:88,pond:61,spray:115})[L.route.id];
+        return {arc, around, lift: height*arc};
+      }
       function crossRoute(f,L,slot) {
         const {id,alt} = L.route, gait = gaitFor(slot);
         const lead = slot === 'lead', x = lead ? 305 : AN.rx, y = LANE_Y[1] + (lead ? 0 : REAR_DY);
-        const d = obstacleX(L) - x;
+        const d = x - obstacleX(L);
         if (alt && id === 'log') {
-          const pose = duckPose(d,slot);
+          const pose = duckPose(-d,slot);
           if (!pose.neck && !pose.tail && !pose.shoulders && !pose.hips) return;
           const bend = (pose.shoulders + pose.hips) / 2;
           f.duck = pose;
@@ -7393,7 +7375,7 @@
       function drawCrossing(L,y,front) {
         if (!L?.route || L.t>=1.04 || calm()) return;
         const {id,alt}=L.route, x=obstacleX(L);
-        const foreground = id==='spray' || (alt && id!=='pond' && id!=='log');
+        const foreground = id==='spray' || (alt && id==='drift') || (L.route.cottonAround && x > (305+COT_X(QZ.gapVis))/2);
         if (front!==foreground) return;
         ctx.save();ctx.translate(x,y);
         ctx.globalAlpha*=Math.min(1,L.t*10,(1.04-L.t)*10);
@@ -7408,7 +7390,7 @@
           for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);
           ctx.stroke();
         };
-        const passed = eIO((350-x)/75);
+        const passed = eIO((x-AN.rx+35)/75);
         oval(0,4,id==='pond'?119:72,10,'#23446d38');
         if(id==='pond'){
           oval(0,0,117,24,'#68badc','#468eba');
@@ -7546,7 +7528,7 @@
         } else if (gait.move === 'dash') {
           f.jy -= gait.bounce * lift * weight;
           f.tilt += 0.11;
-          f.sq += 0.42;
+          f.headX += .04;
           f.headX -= 0.16;
           f.earX += 0.63;
           f.sr = 1;
@@ -8065,7 +8047,8 @@
           const fn = slot === 'lead' ? drawTeddy : drawAnnie, baseTilt = slot === 'lead' ? QFX.tilt : QFX.tilt * 0.8, y = slot === 'lead' ? yL : yR;
           ctx.save();
           if (f.rot) { const px = x + f.pvx, py = y + f.pvy + f.jy; ctx.translate(px, py); ctx.rotate(f.rot); ctx.translate(-px, -py); }
-          if (f.sq) { const py = y + f.jy; ctx.translate(x, py); ctx.scale(1 + f.sq * 0.14, 1 - f.sq * 0.2); ctx.translate(-x, -py); }   // squash & stretch around the paws, so they never sink into the lawn
+          // Absorb impact with joint and torso rotation, preserving head proportions.
+          if (f.sq) { f = {...f, tilt:f.tilt+.085*f.sq, headX:f.headX-.08*f.sq}; }
           fn(x, y, Object.assign({}, o, { duck: f.duck, stride: f.sfix != null ? f.sfix : (slot === 'lead' ? AN.sL : AN.sR), jumpY: f.jy, flight: f.flight, pant: f.pant, turn: f.turn, tilt: baseTilt + f.tilt, eyes: pupEyes(f),
             speedRatio: f.sr != null ? f.sr : o.speedRatio, earX: f.earX, headX: f.headX, tailSpeed: f.tail, pose: f.pose || 'run', lookUp: !!f.lookUp }));
           ctx.restore();
@@ -8120,7 +8103,21 @@
           }
           // Startle on a surge. While safely ahead, turn back to tease a stumble.
           const t0 = AN.lunge?.t;
-          if (t0 != null && t0 < 0.95) {
+          if (AN.lunge?.route) {
+            const {arc,around,lift} = cottonCrossing(AN.lunge,ccx);
+            if (arc>0) {
+              cOpt.earsBack = arc;
+              cOpt.mood = around ? 'worried' : 'wow';
+              if (around) {
+                // Stay grounded in the farther lane, with a shallower running hop.
+                chop *= 1 - .55*arc;
+                cOpt.laneOffset = -lift;
+              } else {
+                chop = chop*(1-arc)-lift;
+                cOpt.stretch = .52*arc;
+              }
+            }
+          } else if (t0 != null && t0 < 0.95) {
             const glance = eIO(t0 / 0.15) * (1 - eIO((t0 - 0.53) / 0.25));
             const u = clamp01((t0 - 0.08) / 0.59);
             chop -= 54 * 4 * u * (1 - u);
@@ -8154,7 +8151,7 @@
         }
         { const wob = !P && C.wob > 0 && !(QZ.anim && QZ.anim.type === 'escape') ? Math.sin(t * 22) * 0.16 * (C.wob / 0.7) * (calm() ? 0.35 : 1) : 0;   // icy wobble
           if (wob) { ctx.save(); ctx.translate(ccx, y); ctx.rotate(wob); ctx.translate(-ccx - wob * 30, -y); }
-          drawCotton(ccx, y, Object.assign({ scale: 1, t, hop: chop, sprinting: true }, cOpt));
+          drawCotton(ccx, y + (cOpt.laneOffset || 0), Object.assign({ scale: 1, t, hop: chop, sprinting: true }, cOpt));
           if (wob) ctx.restore();
           if (!P && QZ.trick && QZ.trick.id === 'ice' && C.tier === 'comfy' && !calm() && Math.random() < 0.12) addParticle(ccx - 30, y - 2, -40 - Math.random() * 30, -10 - Math.random() * 10, 2.2, '#e0f2fe', 0.5, 'circle', 40); }
         if (!P) {
