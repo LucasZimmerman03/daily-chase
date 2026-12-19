@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-18" />
+  <meta name="dc-build" content="2026-12-18-motion1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -176,6 +176,12 @@
     .qopt.q-right { background: #059669; border-color: #6ee7b7; }
     .qopt.q-wrong { background: rgba(127, 29, 29, 0.9); border-color: #f87171; opacity: 0.85; }
     .qopt.q-reveal { border-color: #6ee7b7; box-shadow: inset 0 0 0 2px #6ee7b7; }
+    #routePick:not([hidden]) {display:flex;position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);pointer-events:auto;align-items:center;gap:5px;white-space:nowrap;background:#0f1d35ed;color:white;box-shadow:0 3px 10px #14244840;border-radius:16px;padding:4px 5px;font:700 12px system-ui}
+    #routePick span {padding:0 6px}
+    #routePick button {padding:0 11px;min-height:40px;border-radius:12px;background:#304562;touch-action:manipulation}
+    #routePick button[aria-pressed=true] {background:#85f2c6;color:#102336}
+    html.short #routePick:not([hidden]) {left:0;transform:none}
+    @media(max-width:360px),(max-height:380px){#routePick:not([hidden]){font-size:11px;gap:3px}#routePick button{padding:0 6px;min-height:34px}}
     #quizPanel.q-stunned .qopt:not(:disabled) { opacity: 0.5; filter: grayscale(0.4); }
     .qdot { width: 9px; height: 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); }
     .qd-now { background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
@@ -724,6 +730,7 @@
 
     <!-- ==================== DAILY TRIVIA: HUD + QUESTION PANEL ==================== -->
     <div id="quizHud" class="hidden-ui absolute top-2 left-2 right-2 sm:top-3 sm:left-4 sm:right-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
+      <div id="routePick" role="group" aria-labelledby="routeName" hidden><span id="routeName"></span><button type="button" id="route0"></button><button type="button" id="route1"></button></div>
       <div class="flex flex-wrap items-center gap-2 bg-slate-900/80 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-1.5 text-white text-xs font-extrabold shadow-lg">
         <span id="qhChase">Chase #1</span><span id="qhWx"></span>
         <span class="text-slate-500">·</span><span id="qhNum" class="tabular-nums">Q 1/10</span>
@@ -3860,7 +3867,7 @@
         if (eyes === 'sad' || eyes === 'worried') { ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(mx, my + 4, 5, Math.PI + 0.35, -0.35); ctx.stroke(); }
         else if (eyes === 'confused') { ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(mx - 6, my); ctx.quadraticCurveTo(mx - 3, my - 3, mx, my); ctx.quadraticCurveTo(mx + 3, my + 3, mx + 6, my - 1); ctx.stroke(); }
         else if (eyes === 'wow') { ctx.fillStyle = '#5c1313'; ctx.beginPath(); ctx.ellipse(mx, my + 1, 5.6, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(mx, my + 4.2, 3.8, 2.4, 0, 0, Math.PI * 2); ctx.fill(); }
-        else pupMouth(sn.n[0], sn.n[1], eyes === 'tired' ? 'tired' : (eyes === 'happy' || pose === 'run') ? 'open' : 'smile', t, KIT_OUT, g.snout === 'flat' ? 0.72 : g.snout === 'short' ? 0.85 : 1);
+        else pupMouth(sn.n[0], sn.n[1], o.pant || eyes === 'tired' ? 'tired' : (eyes === 'happy' || pose === 'run') ? 'open' : 'smile', t, KIT_OUT, g.snout === 'flat' ? 0.72 : g.snout === 'short' ? 0.85 : 1);
         // nose
         ctx.fillStyle = g.nose || '#16100c'; ctx.beginPath(); ctx.ellipse(sn.n[0], sn.n[1], sn.n[2], sn.n[3], 0, 0, Math.PI * 2); ctx.fill();
         if (!HQ) { ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.beginPath(); ctx.ellipse(sn.n[0] - 1.5, sn.n[1] - 1.4, 1.6, 0.9, -0.3, 0, Math.PI * 2); ctx.fill(); }
@@ -3932,6 +3939,41 @@
         }
         ctx.restore();
       }
+      // Keep the torso, head and limb lengths intact. The nose enters first
+      // and the hindquarters stay tucked until the back paws clear the trunk.
+      function duckPose(d, slot) {
+        const g = DOGS[pack[slot]].g || {};
+        const reach = 48 * (g.L || 1) * (g.size || 1);
+        const tuck = offset => 1 - eIO((Math.abs(d - offset) - 96) / 98);
+        return { neck: tuck(reach), shoulders: tuck(20), hips: tuck(-20), tail: tuck(-reach) };
+      }
+      function lowRun(pose, stride, length, depth, bodyY, tilt, bodyLength = 1) {
+        if (!pose) return null;
+        const { neck, shoulders, hips, tail } = pose;
+        const bend = (shoulders + hips) / 2;
+        const lowY = -Math.min(length + 1, 22 * depth + Math.max(0, length - 41) * .12);
+        const y = bodyY + (lowY - bodyY) * bend - 1.2 * bend * Math.sin(2 * stride);
+        const pitch = tilt * (1 - bend) + .16 * (shoulders - hips);
+        // Alternate the planted paw and the reaching paw. Solve the two
+        // joint angles for a fixed-length limb in the tilted torso frame.
+        function fold(draw) {
+          return (hx, hy, upper, lower, ...style) => {
+            const front = hx > 0, side = front ? 1 : -1;
+            const amount = front ? shoulders : hips;
+            const near = front ? hx > 25 * bodyLength : hx > -25 * bodyLength;
+            const phase = stride + (near ? Math.PI : 0) + (front ? 0 : Math.PI);
+            const reach = side * length * .55 + Math.min(12, length * .27) * Math.cos(phase);
+            const lift = Math.max(0, Math.sin(phase)) * Math.min(5, length * .14);
+            const drop = -y - hx * Math.sin(pitch) - hy * Math.cos(pitch) - 7 - lift;
+            const a = length * .51, b = length - a;
+            const r = Math.min(length, Math.max(1, Math.hypot(reach,drop)));
+            const knee = -side * Math.acos(Math.max(-1,Math.min(1,(r*r-a*a-b*b)/(2*a*b))));
+            const hip = Math.atan2(-reach,drop) - pitch - Math.atan2(b*Math.sin(knee),a+b*Math.cos(knee));
+            draw(hx, hy, upper + (hip-upper)*amount, lower + (knee-lower)*amount, ...style);
+          };
+        }
+        return { y, pitch, fold, neck, tail };
+      }
       function drawBodyKit(g, x, groundY, opts = {}) {
         const { scale = 1, pose = 'run', stride = 0, speedRatio = 0.5, tilt = 0, jumpY = 0, crouch = 0, eyes = 'normal', tailSpeed = 12, flipX = 1, t = 0, lookUp = false } = opts;
         const L = g.L || 1, D = g.D || 1, ll = g.ll || 1, th = g.th || 13, fl = g.fluff || 0, legLen = 41 * ll;
@@ -3942,7 +3984,7 @@
         ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         ctx.translate(x, groundY + jumpY); ctx.scale(sc * flipX, sc);
         const legC = g.leg || g.c1, paw = g.paw || legC;
-        const head = (hx, hy, rot) => { ctx.save(); ctx.translate(hx, hy); ctx.rotate(rot + DFX.head); ctx.translate(-2, -4); ctx.scale(1.3 * (g.hs || 1), 1.3 * (g.hs || 1)); kitHead(g, { eyes, t, pose, stride }); ctx.restore(); };
+        const head = (hx, hy, rot) => { ctx.save(); ctx.translate(hx, hy); turnPupHead(rot, opts.turn); ctx.translate(-2, -4); ctx.scale(1.3 * (g.hs || 1), 1.3 * (g.hs || 1)); kitHead(g, { eyes, t, pose, stride, pant: opts.pant }); ctx.restore(); };
         const torso = (kind, path) => {
           ctx.fillStyle = g.c1; ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 2.6; path(); ctx.fill();
           ctx.save(); path(); ctx.clip(); kitPattern(g, kind); ctx.restore();
@@ -3979,17 +4021,23 @@
         const isRun = pose === 'run', s = Math.sin(stride);
         const lift = isRun ? Math.max(0, -Math.cos(stride * 2)) * 7 * Math.min(1, ll) : 0;
         const bodyY = -(legLen + 1) - lift + crouch * 12;
-        ctx.save(); ctx.translate(0, bodyY); ctx.rotate(tilt);
+        const low = lowRun(opts.duck,stride,legLen,D,bodyY,tilt,L);
+        const stepLeg = low ? low.fold(kitLeg) : kitLeg;
+        const neck = low?.neck || 0;
+        ctx.save(); ctx.translate(0, low?.y ?? bodyY); ctx.rotate(low?.pitch ?? tilt);
         const sw = isRun ? (0.52 + speedRatio * 0.24) : 0;
-        const fL = isRun ? s * sw : 0.04, fR = isRun ? Math.sin(stride + 0.55) * sw : -0.04, bL = isRun ? -s * sw : -0.04, bR = isRun ? -Math.sin(stride + 0.55) * sw : 0.04;
+        const fL = flightAngle(isRun ? s * sw : 0.04, -0.94, opts.flight);
+        const fR = flightAngle(isRun ? Math.sin(stride + 0.55) * sw : -0.04, -1.16, opts.flight);
+        const bL = flightAngle(isRun ? -s * sw : -0.04, 1.04, opts.flight);
+        const bR = flightAngle(isRun ? -Math.sin(stride + 0.55) * sw : 0.04, 0.81, opts.flight);
         const darkLeg = kitShade(legC, -0.12);
-        kitLeg(-28 * L, 3, bL, isRun ? Math.max(0, -bL) * 0.5 : 0, legLen, darkLeg, paw, th);
-        kitLeg(22 * L, 3, fL, isRun ? Math.max(0, fL) * 0.45 : 0, legLen, darkLeg, paw, th);
-        ctx.save(); ctx.translate(-42 * L, -6 * D); kitTail(g, t, tailSpeed, 0.36); ctx.restore();
+        stepLeg(-28 * L, 3, bL, isRun ? Math.max(0, -bL) * 0.5 : 0, legLen, darkLeg, paw, th);
+        stepLeg(22 * L, 3, fL, isRun ? Math.max(0, fL) * 0.45 : 0, legLen, darkLeg, paw, th);
+        ctx.save(); ctx.translate(-42 * L, -6 * D); ctx.rotate(-.65 * (low?.tail || 0)); kitTail(g, t, tailSpeed, 0.36); ctx.restore();
         torso('run', () => kitBlob(-2, -6, 41 * L, 26 * D, fl * 0.7));
-        kitLeg(-20 * L, 3, bR, isRun ? Math.max(0, -bR) * 0.5 : 0, legLen, legC, paw, th + 1);
-        kitLeg(28 * L, 3, fR, isRun ? Math.max(0, fR) * 0.45 : 0, legLen, legC, paw, th + 1);
-        head(34 * L, -23 * D + Math.sin(stride - 0.5) * 2.5, lookUp ? -0.38 : 0);
+        stepLeg(-20 * L, 3, bR, isRun ? Math.max(0, -bR) * 0.5 : 0, legLen, legC, paw, th + 1);
+        stepLeg(28 * L, 3, fR, isRun ? Math.max(0, fR) * 0.45 : 0, legLen, legC, paw, th + 1);
+        head(34 * L + 16 * neck, -23 * D + Math.sin(stride - 0.5) * 2.5 * (1-neck) + 14 * neck, lookUp ? -0.38 : .12 * neck);
         ctx.restore(); ctx.restore();
       }
 
@@ -4268,6 +4316,19 @@
         ctx.restore();
       }
 
+      function turnPupHead(angle, turn) {
+        if (turn) {
+          ctx.translate(-13 * turn, -7 * turn);
+          // Keep the face visible through a quick three-quarter turn.
+          const width = 1 - 0.36 * Math.sin(Math.PI * turn);
+          ctx.scale(turn < 0.5 ? width : -width, 1);
+        }
+        ctx.rotate(angle + DFX.head);
+      }
+      // A leaping pup extends its forepaws and trails its back feet instead of pedalling in midair.
+      function flightAngle(running, extended, flight) {
+        return flight ? running + (extended - running) * flight : running;
+      }
       function drawBodyTeddy(x, groundY, opts = {}) {
         const {
           scale = 1, pose = 'run', stride = 0, speedRatio = 0.5, tilt = 0,
@@ -4303,7 +4364,7 @@
         const drawTeddyHead = (hx, hy, headRot) => {
           ctx.save();
           ctx.translate(hx, hy);
-          ctx.rotate(headRot + DFX.head);
+          turnPupHead(headRot, opts.turn);
           if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); } noteHead();      // new style: big cute head (outfits scale with it)
           dogNeck('teddy');
 
@@ -4362,7 +4423,7 @@
             ctx.fillStyle = '#5c1313'; ctx.beginPath(); ctx.ellipse(25, 14, 6, 6.5, 0, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.ellipse(25, 17.5, 4, 2.6, 0, 0, Math.PI * 2); ctx.fill();
           } else if (eyes === 'happy' || eyes === 'tired' || pose === 'run' || pose === 'stand') {
-            pupMouth(34, 3, pose === 'squat' ? 'smile' : eyes === 'tired' ? 'tired' : 'open', t, outline);
+            pupMouth(34, 3, opts.pant ? 'tired' : pose === 'squat' ? 'smile' : eyes === 'tired' ? 'tired' : 'open', t, outline);
           } else {
             pupMouth(34, 3, 'smile', t, outline);                         // peaceful closed smile
           }
@@ -4521,24 +4582,27 @@
         const bodyY = -44 - strideLift + (isSquat ? 10 : 0) + crouch * 12;
 
         ctx.save();
-        ctx.translate(0, bodyY);
-        ctx.rotate(tilt + (isSquat ? -0.32 : 0) + (isMudShake ? Math.sin(t * 62) * 0.12 : 0));
+        const low = lowRun(opts.duck,stride,41,1,bodyY,tilt);
+        const stepLeg = low ? low.fold(leg) : leg;
+        const neck = low?.neck || 0;
+        ctx.translate(0, low?.y ?? bodyY);
+        ctx.rotate((low?.pitch ?? tilt) + (isSquat ? -0.32 : 0) + (isMudShake ? Math.sin(t * 62) * 0.12 : 0));
         ctx.scale(1 + squash * 0.1, 1 - squash * 0.12);
 
         const swing = isRun ? (0.52 + speedRatio * 0.24) : 0;
-        const fl = isSquat ? -0.15 : isRun ? s * swing : 0.04;
-        const fr = isSquat ? -0.12 : isRun ? Math.sin(stride + 0.55) * swing : -0.04;
-        const bl = isSquat ? 0.55 : isRun ? -s * swing : -0.04;
-        const br = isSquat ? 0.58 : isRun ? -Math.sin(stride + 0.55) * swing : 0.04;
+        const fl = flightAngle(isSquat ? -0.15 : isRun ? s * swing : 0.04, -0.94, opts.flight);
+        const fr = flightAngle(isSquat ? -0.12 : isRun ? Math.sin(stride + 0.55) * swing : -0.04, -1.16, opts.flight);
+        const bl = flightAngle(isSquat ? 0.55 : isRun ? -s * swing : -0.04, 1.04, opts.flight);
+        const br = flightAngle(isSquat ? 0.58 : isRun ? -Math.sin(stride + 0.55) * swing : 0.04, 0.81, opts.flight);
 
         // Far legs
-        leg(-30, 4, bl, isRun ? Math.max(0, -bl) * 0.5 : 0, '#cfa472', '#f5e6cf', outline, 14);
-        leg(24, 4, fl, isRun ? Math.max(0, fl) * 0.45 : 0, '#cfa472', '#f5e6cf', outline, 14);
+        stepLeg(-30, 4, bl, isRun ? Math.max(0, -bl) * 0.5 : 0, '#cfa472', '#f5e6cf', outline, 14);
+        stepLeg(24, 4, fl, isRun ? Math.max(0, fl) * 0.45 : 0, '#cfa472', '#f5e6cf', outline, 14);
 
         // Fluffy tail
         ctx.save();
         ctx.translate(-46, -6);
-        ctx.rotate(Math.sin(t * tailSpeed) * 0.36);
+        ctx.rotate(Math.sin(t * tailSpeed) * 0.36 - .78 * (low?.tail || 0));
         ctx.fillStyle = '#e8c99e'; ctx.strokeStyle = outline; ctx.lineWidth = 2.4;
         ctx.beginPath();
         ctx.moveTo(0, 0); ctx.bezierCurveTo(-20, -10, -30, -28, -16, -38); ctx.bezierCurveTo(-4, -42, 4, -22, 4, -6);
@@ -4556,8 +4620,8 @@
         ctx.beginPath(); ctx.ellipse(36, 0, 14, 15, 0.2, 0, Math.PI * 2); ctx.fill();
 
         // Near legs (paws reach exact y = +44 -> groundY!)
-        leg(-22, 4, br, isRun ? Math.max(0, -br) * 0.5 : 0, '#e6c394', '#faf0df', outline, 15);
-        leg(30, 4, fr, isRun ? Math.max(0, fr) * 0.45 : 0, '#e6c394', '#faf0df', outline, 15);
+        stepLeg(-22, 4, br, isRun ? Math.max(0, -br) * 0.5 : 0, '#e6c394', '#faf0df', outline, 15);
+        stepLeg(30, 4, fr, isRun ? Math.max(0, fr) * 0.45 : 0, '#e6c394', '#faf0df', outline, 15);
 
         // Mud splatters
         if (muddy > 0) {
@@ -4567,7 +4631,7 @@
           });
         }
 
-        drawTeddyHead(S2 ? 36 : 42, (S2 ? -24 : -20) + Math.sin(stride - 0.5) * 2.5, lookUp ? -0.38 : (fidget > 0.65 ? 0.14 : 0));
+        drawTeddyHead((S2 ? 36 : 42) + 16 * neck, (S2 ? -24 : -20) + Math.sin(stride - 0.5) * 2.5 * (1-neck) + 14 * neck, lookUp ? -0.38 : .12 * neck + (fidget > 0.65 ? 0.14 : 0));
         ctx.restore();
         ctx.restore();
       }
@@ -4603,7 +4667,7 @@
         const drawAnnieHead = (hx, hy, headRot) => {
           ctx.save();
           ctx.translate(hx, hy);
-          ctx.rotate(headRot + DFX.head);
+          turnPupHead(headRot, opts.turn);
           if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); } noteHead();
           dogNeck('annie');
 
@@ -4778,23 +4842,26 @@
         const bodyY = -42 - strideLift + crouch * 12;
 
         ctx.save();
-        ctx.translate(0, bodyY);
-        ctx.rotate(tilt + (isMudShake ? Math.sin(t * 64) * 0.12 : 0));
+        const low = lowRun(opts.duck,stride,41,1,bodyY,tilt);
+        const stepLeg = low ? low.fold(leg) : leg;
+        const neck = low?.neck || 0;
+        ctx.translate(0, low?.y ?? bodyY);
+        ctx.rotate((low?.pitch ?? tilt) + (isMudShake ? Math.sin(t * 64) * 0.12 : 0));
         ctx.scale(1 + squash * 0.1, 1 - squash * 0.12);
 
         const swing = isRun ? (0.52 + speedRatio * 0.24) : 0;
-        const fl = isRun ? s * swing : 0.04;
-        const fr = isRun ? Math.sin(stride + 0.55) * swing : -0.04;
-        const bl = isRun ? -s * swing : -0.04;
-        const br = isRun ? -Math.sin(stride + 0.55) * swing : 0.04;
+        const fl = flightAngle(isRun ? s * swing : 0.04, -0.94, opts.flight);
+        const fr = flightAngle(isRun ? Math.sin(stride + 0.55) * swing : -0.04, -1.16, opts.flight);
+        const bl = flightAngle(isRun ? -s * swing : -0.04, 1.04, opts.flight);
+        const br = flightAngle(isRun ? -Math.sin(stride + 0.55) * swing : 0.04, 0.81, opts.flight);
 
-        leg(-28, 3, bl, isRun ? Math.max(0, -bl) * 0.5 : 0, '#17191f', '#ffffff', outline, 13);
-        leg(22, 3, fl, isRun ? Math.max(0, fl) * 0.45 : 0, '#17191f', '#ffffff', outline, 13);
+        stepLeg(-28, 3, bl, isRun ? Math.max(0, -bl) * 0.5 : 0, '#17191f', '#ffffff', outline, 13);
+        stepLeg(22, 3, fl, isRun ? Math.max(0, fl) * 0.45 : 0, '#17191f', '#ffffff', outline, 13);
 
         // Tail
         ctx.save();
         ctx.translate(-44, -5);
-        ctx.rotate(Math.sin(t * tailSpeed + 1) * 0.36);
+        ctx.rotate(Math.sin(t * tailSpeed + 1) * 0.36 - .78 * (low?.tail || 0));
         ctx.fillStyle = '#181a20'; ctx.strokeStyle = outline; ctx.lineWidth = 2.3;
         ctx.beginPath();
         ctx.moveTo(0, 0); ctx.bezierCurveTo(-19, -10, -27, -26, -15, -35); ctx.bezierCurveTo(-5, -38, 2, -22, 2, -6);
@@ -4810,8 +4877,8 @@
         ctx.fillStyle = '#c27c44';
         ctx.beginPath(); ctx.ellipse(-21, 11, 8.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
 
-        leg(-20, 3, br, isRun ? Math.max(0, -br) * 0.5 : 0, '#22252d', '#ffffff', outline, 14);
-        leg(28, 3, fr, isRun ? Math.max(0, fr) * 0.45 : 0, '#22252d', '#ffffff', outline, 14);
+        stepLeg(-20, 3, br, isRun ? Math.max(0, -br) * 0.5 : 0, '#22252d', '#ffffff', outline, 14);
+        stepLeg(28, 3, fr, isRun ? Math.max(0, fr) * 0.45 : 0, '#22252d', '#ffffff', outline, 14);
 
         if (muddy > 0) {
           ctx.fillStyle = `rgba(113, 63, 18, ${muddy * 0.88})`;
@@ -4820,7 +4887,7 @@
           });
         }
 
-        drawAnnieHead(S2 ? 34 : 39, (S2 ? -23 : -19) + Math.sin(stride - 0.5) * 2.5, lookUp ? -0.38 : 0);
+        drawAnnieHead((S2 ? 34 : 39) + 16 * neck, (S2 ? -23 : -19) + Math.sin(stride - 0.5) * 2.5 * (1-neck) + 14 * neck, lookUp ? -0.38 : .12 * neck);
         ctx.restore();
         ctx.restore();
       }
@@ -4852,7 +4919,7 @@
         const drawOllieHead = (hx, hy, headRot) => {
           ctx.save();
           ctx.translate(hx, hy);
-          ctx.rotate(headRot + DFX.head);
+          turnPupHead(headRot, opts.turn);
           if (S2) { ctx.translate(-2, -4); ctx.scale(1.3, 1.3); } noteHead();
           dogNeck('ollie');
 
@@ -5021,23 +5088,26 @@
         const bodyY = -42 - strideLift + crouch * 12;
 
         ctx.save();
-        ctx.translate(0, bodyY);
-        ctx.rotate(tilt + (isMudShake ? Math.sin(t * 64) * 0.12 : 0));
+        const low = lowRun(opts.duck,stride,41,1,bodyY,tilt);
+        const stepLeg = low ? low.fold(leg) : leg;
+        const neck = low?.neck || 0;
+        ctx.translate(0, low?.y ?? bodyY);
+        ctx.rotate((low?.pitch ?? tilt) + (isMudShake ? Math.sin(t * 64) * 0.12 : 0));
         ctx.scale(1 + squash * 0.1, 1 - squash * 0.12);
 
         const swing = isRun ? (0.52 + speedRatio * 0.24) : 0;
-        const fl = isRun ? s * swing : 0.04;
-        const fr = isRun ? Math.sin(stride + 0.55) * swing : -0.04;
-        const bl = isRun ? -s * swing : -0.04;
-        const br = isRun ? -Math.sin(stride + 0.55) * swing : 0.04;
+        const fl = flightAngle(isRun ? s * swing : 0.04, -0.94, opts.flight);
+        const fr = flightAngle(isRun ? Math.sin(stride + 0.55) * swing : -0.04, -1.16, opts.flight);
+        const bl = flightAngle(isRun ? -s * swing : -0.04, 1.04, opts.flight);
+        const br = flightAngle(isRun ? -Math.sin(stride + 0.55) * swing : 0.04, 0.81, opts.flight);
 
-        leg(-28, 3, bl, isRun ? Math.max(0, -bl) * 0.5 : 0, '#17191f', '#ffffff', outline, 13);
-        leg(22, 3, fl, isRun ? Math.max(0, fl) * 0.45 : 0, '#17191f', '#ffffff', outline, 13);
+        stepLeg(-28, 3, bl, isRun ? Math.max(0, -bl) * 0.5 : 0, '#17191f', '#ffffff', outline, 13);
+        stepLeg(22, 3, fl, isRun ? Math.max(0, fl) * 0.45 : 0, '#17191f', '#ffffff', outline, 13);
 
         // Tail
         ctx.save();
         ctx.translate(-44, -5);
-        ctx.rotate(Math.sin(t * tailSpeed + 1) * 0.36);
+        ctx.rotate(Math.sin(t * tailSpeed + 1) * 0.36 - .78 * (low?.tail || 0));
         ctx.fillStyle = '#181a20'; ctx.strokeStyle = outline; ctx.lineWidth = 2.3;
           ctx.beginPath(); ctx.ellipse(-3, -4, 8, 5.5, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
@@ -5050,8 +5120,8 @@
         ctx.fillStyle = '#c27c44';
         ctx.beginPath(); ctx.ellipse(-21, 11, 8.5, 4.5, 0, 0, Math.PI * 2); ctx.fill();
 
-        leg(-20, 3, br, isRun ? Math.max(0, -br) * 0.5 : 0, '#22252d', '#ffffff', outline, 14);
-        leg(28, 3, fr, isRun ? Math.max(0, fr) * 0.45 : 0, '#22252d', '#ffffff', outline, 14);
+        stepLeg(-20, 3, br, isRun ? Math.max(0, -br) * 0.5 : 0, '#22252d', '#ffffff', outline, 14);
+        stepLeg(28, 3, fr, isRun ? Math.max(0, fr) * 0.45 : 0, '#22252d', '#ffffff', outline, 14);
 
         if (muddy > 0) {
           ctx.fillStyle = `rgba(113, 63, 18, ${muddy * 0.88})`;
@@ -5060,7 +5130,7 @@
           });
         }
 
-        drawOllieHead(S2 ? 34 : 39, (S2 ? -23 : -19) + Math.sin(stride - 0.5) * 2.5, lookUp ? -0.38 : 0);
+        drawOllieHead((S2 ? 34 : 39) + 16 * neck, (S2 ? -23 : -19) + Math.sin(stride - 0.5) * 2.5 * (1-neck) + 14 * neck, lookUp ? -0.38 : .12 * neck);
         ctx.restore();
         ctx.restore();
       }
@@ -5217,6 +5287,7 @@
         ctx.save();
         ctx.translate(17, -28); if (S2) { ctx.translate(2, -3); ctx.scale(1.3, 1.3); }
         if (S2) ctx.rotate(0.12 * air - 0.04 * squash);            // head bobs against the hop
+        ctx.rotate(opts.headTip || 0);
         const lk = clamp01(look);                                    // turning to look back at the pups: a quick head flip
         if (lk > 0) { const sx = lk < 0.5 ? 1 - lk * 1.25 : -(1 - (1 - lk) * 1.25); ctx.translate(-5 * lk, -1.5 * lk); ctx.rotate(-0.08 * lk); ctx.scale(sx, 1); }
         const earFold = (sprinting ? -0.62 : -0.18 + (idle ? pulse(t, 'cEar', 3.4, 0.35) * 0.22 : Math.sin(t * 8) * 0.12)) - (S2 ? 0.3 * air - 0.15 * squash : 0)
@@ -5228,7 +5299,7 @@
           if (front) { ctx.fillStyle = '#fda4af'; ctx.beginPath(); ctx.ellipse(0, -16, 2.8, 12, 0, 0, Math.PI * 2); ctx.fill(); }
           ctx.restore();
         };
-        drawREar(0, -8, earFold + 0.18, false);
+        drawREar(0, -8, earFold + 0.18 + (opts.flick || 0), false);
         drawREar(-5, -7, earFold, true);
 
         ctx.fillStyle = bodyGrad;
@@ -6808,7 +6879,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-18';
+      const BUILD = '2026-12-18-motion1';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -6954,7 +7025,7 @@
         const q = QZ.list[QZ.i];
         Object.assign(QZ, { left: QZ.qtime || QTIME, stun: 0, pause: 0, spent: 0, wrongThis: 0, locked: false, waiting: false,
           qT0: nowS(), held: 0, holdFrom: null, frozen: null, dl: QZ.qtime || QTIME, stunEnd: 0 });
-        qDone();
+        qDone(); AN.sprintAge = 0; offerRoute();
         if (QZ.mode === 'official') track('q_shown', { q: QZ.i });
         if (QZ.mode === 'official' && QZ.run) QZ.showP = rpc('chase_show', { p_run: QZ.run.run, p_token: QZ.run.token, p_q: QZ.i }).catch(() => null);
         $('qCat').textContent = q.cat;
@@ -7061,6 +7132,7 @@
       function applyRight(k, res) {
         const q = QZ.list[QZ.i], btn = $('qOpts').children[k];
         {
+          $('routePick').hidden = true;
           qFreeze(); QZ.locked = true; btn.classList.add('q-right');
           if (QZ.mode === 'official') { if (!QZ.wrongThis && !QZ.firstSent[QZ.i]) track('q_first', { q: QZ.i, info: { ok: 1, t: Math.round(QZ.spent * 10) / 10 } }); }
           const mark = res ? res.mark : (QZ.wrongThis ? 'Y' : (QZ.spent < 5 ? 'F' : 'G')), fast = mark === 'F';
@@ -7111,7 +7183,9 @@
           if (window.dcFools) { QFX.lv -= icy ? 620 : 300; QFX.tv += icy ? 3.4 : 2.4; }
           else {
             startSlip(stunT, icy);
-            if (Math.random() < 0.5) { AN.cb.act = 'laugh'; AN.cb.actT = 1.15; sayBub('cotton', sayLine('laugh'), 1.15); }   // Cotton looks back and giggles
+            if (!calm() && AN.slip.type === 'slip' && AN.slip.who === 'rear') {
+              AN.cb.act = 'laugh'; AN.cb.actT = 1.05; AN.bub = null;
+            } else if (Math.random() < 0.5) { AN.cb.act = 'laugh'; AN.cb.actT = 1.15; sayBub('cotton', sayLine('laugh'), 1.15); }   // Cotton looks back and giggles
             else sayBub('dogs', sayLine('oops'), 1.1);
           }
           if (icy) {
@@ -7135,6 +7209,7 @@
         }).catch((e) => { QZ.waiting = false; qHold(false); netTrouble(e); });
       }
       function applyTimeout(res) {
+        $('routePick').hidden=true;
         qFreeze(); QZ.locked = true; QZ.left = 0;
         const q = QZ.list[QZ.i], btn = $('qOpts').children[q.ans];
         if (btn) btn.classList.add('q-reveal');
@@ -7181,7 +7256,11 @@
         if (AN.photo) { photoStep(dt); return; }
         game.time += dt;
         const a = QZ.anim, surge = a && (a.type === 'surge' || a.type === 'lightning'), stumble = a && a.type === 'stumble';
-        const target = surge ? (a.type === 'lightning' ? 2.3 : 1.8) : stumble ? 0.35 : (a && a.type === 'escape') ? 0.7 : 1;
+        // Visual pace only. Keep question clocks, splits and gap calculations independent.
+        const finalLeg = !window.dcFools && !calm() && QZ.i >= 8 && QZ.i < 10;
+        AN.sprintAge += dt;
+        AN.sprint += ((finalLeg ? (QZ.i === 9 ? 1 : .64) : 0) - AN.sprint) * Math.min(1, dt * 4);
+        const target = surge ? (a.type === 'lightning' ? 2.3 : 1.8) : stumble ? 0.35 : (a && a.type === 'escape') ? 0.7 : 1 + .43 * AN.sprint;
         QFX.spd += (target - QFX.spd) * Math.min(1, dt * 4.5);                    // speed eases up and down
         const sp = QFX.spd, scrollPx = 400 * sp * dt;
         game.scrollFar += scrollPx * 0.14; game.scrollMid += scrollPx * 0.42; game.scrollLawn += scrollPx;
@@ -7209,7 +7288,7 @@
       const BLANK = { dx: 0, jy: 0, tilt: 0, sq: 0, rot: 0, pvx: 0, pvy: 0, earX: 0, headX: 0, k: 1, sr: null, eyes: null, pose: null, tail: 14, stars: false, lookUp: false, skid: false, sfix: null };
       const AN = {};
       function resetAN() {
-        Object.assign(AN, { lunge: null, slip: null, zoom: 0, ten: 0, banner: null, fxL: null, fxR: null, sL: 0, sR: 0.65, kickL: 0, kickR: 0, breathT: 0.3, photo: null, bub: null,
+        Object.assign(AN, { sprint: 0, sprintAge: 0, route: null, lunge: null, slip: null, zoom: 0, ten: 0, banner: null, fxL: null, fxR: null, sL: 0, sR: 0.65, kickL: 0, kickR: 0, breathT: 0.3, photo: null, bub: null,
           hedgeHit: 0, lastHop: 0, panelH: null, panelW: null, lastSlip: '', tauntTxt: '', rx: rearX(),
           cb: { look: 0, want: 0, next: 1.6, act: '', actT: 0, sweat: 0, hopBoost: 0, tier: 'comfy', lvl: 0, dwell: 0, doze: 1, blink: 2.5, blinkT: 0, wob: 0, lastRun: 0 } });
       }
@@ -7230,21 +7309,358 @@
         if (gap / left > CH.base + CH.speed) return 0;                   // out of reach: no fake drama
         return clamp01(1.2 - gap / 42);
       }
+      // Render-only route selection. Nothing here advances a question or changes the gap.
+      const crossings = [
+        {id:'drift', name:'Snowbank', choices:['Leap','Burst through']},
+        {id:'pond', name:'Frozen pond', choices:['Slide','Go around']},
+        {id:'log', name:'Fallen log', choices:['Jump','Duck under']},
+        {id:'spray', name:'Sprinkler', choices:['Dodge','Splash']}
+      ];
+      function routeChoice(i) {
+        if (!AN.route || QZ.waiting || QZ.locked) return;
+        AN.route.alt = !!i;
+        for (const k of [0,1]) $('route'+k).setAttribute('aria-pressed',String(i===k));
+      }
+      for (const i of [0,1]) $('route'+i).addEventListener('click',()=>routeChoice(i));
+      function offerRoute() {
+        const obstacle = QZ.i < crossings.length * 2 && QZ.i % 2 && !window.dcFools && !calm() && QZ.trick?.id !== 'shortcut'
+          ? crossings[(QZ.i-1)/2] : null;
+        AN.route = obstacle ? {id:obstacle.id, alt:false} : null;
+        $('routePick').hidden = !obstacle;
+        if (!obstacle) return;
+        $('routeName').textContent=obstacle.name;
+        obstacle.choices.forEach((text,i)=>{ $('route'+i).textContent=text; });
+        routeChoice(0);
+      }
+      // Use a shared world position for contact and drawing. Each pup gets a
+      // separate takeoff and landing as the obstacle passes under its paws.
+      const obstacleX = L => 570 - 725 * L.t;
+      function crossRoute(f,L,slot) {
+        const {id,alt} = L.route, gait = gaitFor(slot);
+        const lead = slot === 'lead', x = lead ? 305 : AN.rx, y = LANE_Y[1] + (lead ? 0 : REAR_DY);
+        const d = obstacleX(L) - x;
+        if (alt && id === 'log') {
+          const pose = duckPose(d,slot);
+          if (!pose.neck && !pose.tail && !pose.shoulders && !pose.hips) return;
+          const bend = (pose.shoulders + pose.hips) / 2;
+          f.duck = pose;
+          f.sq *= 1 - bend;
+          f.jy *= 1 - bend;
+          f.headX *= 1 - pose.neck;
+          f.earX += .67 * pose.neck;
+          f.k *= 1 - .21 * bend;
+          f.eyes = 'focus';
+          return;
+        }
+        const distance = Math.abs(d);
+        const weight = 1-eIO((distance-83)/105);
+        if (!weight) return;
+        const hop = !alt && ['log','drift'].includes(id);
+        const bypass = id==='pond' ? alt : id==='spray' && !alt;
+        const hit = (kind,n,at=42) => {
+          if (d>at || L.landed[slot]) return;
+          L.landed[slot]=true;
+          envKick(x+14,y-5,1,n,1.65,kind);
+          envKick(x+31,y-4,-1,Math.ceil(n/2),1.35,kind);
+        };
+        f.earX += weight * .5;
+        if (hop) {
+          const p = clamp01((172-d)/344), arc = 1 - (2*p-1)**4;
+          const clearance = id==='log' ? 146 : 83;
+          const lift = clearance + Math.min(30,(gait?.height || 55)*.26);
+          f.jy -= arc*lift;
+          f.flight = Math.min(1,arc*1.6);
+          f.k *= 1-.8*arc;
+          f.tilt += (2*p-1)*arc*.65;
+          f.sq += .8*Math.sin(Math.PI*clamp01((distance-172)/16));
+          f.eyes = gait?.move==='dash' ? 'focus' : 'happy';
+          hit(envKind(),7,-150);
+        } else if (bypass) {
+          f.lane = (id==='pond' ? -60 : -103)*weight;
+          f.k *= 1+.38*weight;
+          f.eyes='focus';
+        } else if (id==='pond') {
+          f.skid=true; f.k*=1-.97*weight; f.tilt-=.18*weight;
+          f.eyes='wow'; f.sq+=.28*weight;
+          hit('ice',9);
+        } else {
+          f.sq += .38*weight;
+          f.headX+=.16*weight; f.k*=1+.45*weight;
+          f.eyes = 'closed';
+          hit(id==='spray'?'splash':'snow',15);
+        }
+      }
+      function drawCrossing(L,y,front) {
+        if (!L?.route || L.t>=1.04 || calm()) return;
+        const {id,alt}=L.route, x=obstacleX(L);
+        const foreground = id==='spray' || (alt && id!=='pond' && id!=='log');
+        if (front!==foreground) return;
+        ctx.save();ctx.translate(x,y);
+        ctx.globalAlpha*=Math.min(1,L.t*10,(1.04-L.t)*10);
+        ctx.lineCap='round';ctx.lineJoin='round';
+        const oval=(x,y,w,h,color,stroke,rot=0)=>{
+          ctx.beginPath();ctx.ellipse(x,y,w,h,rot,0,2*Math.PI);
+          ctx.fillStyle=color;ctx.fill();
+          if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke();}
+        };
+        const line=(c,w,...pts)=>{
+          ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);
+          for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);
+          ctx.stroke();
+        };
+        const passed = eIO((350-x)/75);
+        oval(0,4,id==='pond'?119:72,10,'#23446d38');
+        if(id==='pond'){
+          oval(0,0,117,24,'#68badc','#468eba');
+          oval(-3,-4,111,19,'#a6e9ff');
+          for(const [u,v] of [[-69,0],[-34,-7],[19,6],[57,-4]])line('#edfdff',4,u,v+4,u+21,v-4);
+          for(const u of [-1,1])oval(u*98,9,18,6,'#fff','#b6d8f6');
+        } else if(id==='drift'){
+          ctx.scale(1,alt?1-passed*.68:1);
+          ctx.fillStyle='#d6edff';ctx.strokeStyle='#73a5d1';ctx.lineWidth=3;
+          ctx.beginPath();ctx.moveTo(-76,3);ctx.quadraticCurveTo(-64,-34,-43,-28);
+          ctx.bezierCurveTo(-20,-81,18,-69,36,-40);ctx.quadraticCurveTo(63,-43,76,3);
+          ctx.closePath();ctx.fill();ctx.stroke();
+          oval(-3,-38,32,21,'white');oval(-34,-20,24,9,'white');oval(30,-27,19,10,'white');
+          line('#9ac4eb',4,-22,-10,-6,-13,10,-12);
+        } else if(id==='log'){
+          // Keep the stump behind the dogs. Lift the trunk for tucked heads
+          // and hats without changing the silhouette of either runner.
+          if (alt) ctx.translate(0,-26);
+          // Fallen tree caught in the crook of a broken stump.
+          for (const [width,color] of [[41,'#55301f'],[34,'#96512f']]) {
+            line(color,width,-68,alt?16:-10,-62,-54,-47,-98,-66,-121);
+            line(color,width,-48,-88,-24,-115);
+          }
+          line('#582d1f',11,-74,-36,-88,-53,-91,-70);
+          line('#cf8144',6,-72,-18,-70,-51,-55,-88);
+          oval(-61,alt?21:-5,31,10,'#84442a','#56321d');
+          line('#59301f',10,12,-105,20,-134,38,-143);
+          line('#58301e',39,-72,-99,65,-108);
+          line('#ac6139',32,-72,-99,65,-108);
+          line('#df9651',5,-62,-105,36,-112);line('#743d26',4,-32,-91,26,-95);
+          oval(65,-108,14,19,'#f7bf79','#553422');oval(65,-108,7,11,'#ffd59b','#be793a');
+          oval(35,-140,12,6,'#52974f','#265639',-.5);
+          oval(15,-133,9,5,'#8ec457','#265639',.55);
+          oval(-27,-99,8,5,'#743c25','#dd9455');
+        } else if(id==='spray'){
+          line('#145b5c',9,-52,4,-14,3,0,-4);line('#37a887',5,-52,3,-14,2,0,-4);
+          line('#1d4869',10,0,-3,0,-22);
+          oval(0,-24,17,7,'#ffaf49','#944127');
+          for(let j=-2;j<=2;j++){
+            const vx=j*39+9*Math.sin(game.time*7), h=99-10*Math.abs(j);
+            for(let n=0;n<10;n++){
+              const p=((n/10+game.time*1.45)%1);
+              oval(vx*p,-28-4*h*p*(1-p)+24*p,2.6,4.3,n%2?'#4cbdf1':'#a6edff','#409bd666',-.3*j);
+            }
+          }
+        }
+        ctx.restore();
+      }
       // ---- a right answer: crouch, launch, fly, land, settle (one pup sometimes leads, the other follows) ----
       function startLunge(fast) {
         const cx = COT_X(QZ.gap), room = Math.max(6, cx - 34 - (305 + 74) - 6), mk = calm() ? 0.5 : 1;
         const D = Math.min((fast ? 72 : 46) * mk, room), r = Math.random();
         const first = r < 0.45 ? 'lead' : r < 0.75 ? 'rear' : 'lead', lag = r < 0.75 ? rnd(0.08, 0.14) : 0.03;
-        AN.lunge = { t: 0, fast, first, lag, H: (fast ? 58 : 34) * (calm() ? 0.45 : 1), D: { lead: D, rear: D * 0.85 }, landed: {}, icy: !!(QZ.trick && QZ.trick.id === 'ice') };
+        AN.slip = null;
+        AN.lunge = { route: calm() ? null : AN.route, t: 0, fast, first, lag, H: (fast ? 58 : 34) * (calm() ? 0.45 : 1), D: { lead: D, rear: D * 0.85 }, landed: {}, icy: !!(QZ.trick && QZ.trick.id === 'ice') };
+      }
+      // Motion follows the pup, never its slot. Profiles tune its stride and answer
+      // reaction without changing the course, question clock, gap or result.
+      const gait = (move, pace, wag, height, bounce, ears = 1) =>
+        ({ move, pace, wag, height, bounce, ears });
+      const GAITS = {
+        teddy: gait('bound', .85, 15, 115, 16),
+        annie: gait('dash', 1.15, 12, 8, 0),
+        ollie: gait('double', 1.04, 19, 86, 26),
+        biscuit: gait('pounce', .96, 14, 78, 9),
+        maple: gait('prance', 1.03, 17, 62, 15, 1.15),
+        snowball: gait('float', .9, 16, 99, 18),
+        pepper: gait('zip', 1.21, 20, 20, 6),
+        mocha: gait('vault', .94, 13, 72, 8),
+        lab: gait('bound', .92, 18, 92, 12),
+        beagle: gait('pounce', 1.08, 19, 75, 10, 1.25),
+        pug: gait('double', 1.09, 17, 54, 12),
+        dachshund: gait('zip', 1.32, 19, 12, 3, 1.24),
+        chihuahua: gait('double', 1.26, 23, 79, 17),
+        jack: gait('pounce', 1.16, 21, 112, 16),
+        boxer: gait('pounce', .98, 15, 94, 12),
+        basset: gait('vault', .88, 12, 42, 4, 1.28),
+        golden: gait('bound', .88, 20, 106, 15, 1.12),
+        corgi: gait('double', 1.18, 16, 60, 9),
+        frenchie: gait('pounce', 1.07, 18, 65, 8),
+        shiba: gait('prance', 1.12, 17, 71, 13),
+        collie: gait('dash', 1.18, 15, 15, 3),
+        poodle: gait('prance', .99, 17, 83, 18, 1.16),
+        cocker: gait('bound', 1.01, 20, 85, 12, 1.26),
+        boston: gait('zip', 1.24, 17, 26, 7),
+        husky: gait('dash', 1.06, 14, 21, 5),
+        shepherd: gait('vault', .94, 15, 85, 7),
+        dalmatian: gait('prance', 1.08, 16, 76, 11),
+        pom: gait('double', 1.19, 21, 95, 21),
+        aussie: gait('zip', 1.1, 18, 34, 8),
+        dane: gait('vault', .76, 11, 89, 9),
+        samoyed: gait('float', .91, 16, 91, 12),
+        afghan: gait('float', .83, 14, 80, 11, 1.23),
+        stbernard: gait('bound', .74, 12, 71, 7, 1.18),
+        akita: gait('pounce', .9, 13, 88, 8),
+        volt: gait('zip', 1.3, 22, 40, 10),
+        blaze: gait('vault', 1.12, 19, 100, 11),
+        frost: gait('dash', .98, 12, 6, 2),
+        cosmo: gait('float', .78, 11, 116, 20)
+      };
+      const personalGaits = new WeakMap();
+      function gaitFor(slot) {
+        const id = pack[slot], dog = DOGS[id];
+        if (!dog) return null;
+        if (dog.base !== 'kit') return GAITS[id] || GAITS[dog.base];
+        if (personalGaits.has(dog)) return personalGaits.get(dog);
+        const g = dog.g, seed = String(g.seed ?? id);
+        // Older mixed pups have no parent IDs. Their proportions and persistent
+        // seed still define a stable motion, independent of renames or outfits.
+        const leg = g.ll || 1, size = g.size || 1;
+        const pool = leg < .75 ? ['corgi','dachshund','basset'] :
+          leg > 1.15 ? ['dane','poodle','afghan'] :
+          size < .87 ? ['pom','jack','boston'] : ['golden','collie','boxer','shiba','aussie','samoyed'];
+        const base = GAITS[dog.breed] || GAITS[pool[Math.floor(u32('move'+seed)*pool.length)]];
+        const vary = (key, amount) => 1 + (2 * u32(key+seed) - 1) * amount;
+        const profile = { ...base, pace: base.pace * vary('pace', .055), wag: base.wag * vary('wag', .12),
+          height: base.height * vary('jump', .075), bounce: base.bounce * vary('step', .18) };
+        personalGaits.set(dog, profile);
+        return profile;
+      }
+      function gaitFX(f, slot) {
+        const gait = gaitFor(slot);
+        if (!gait || calm()) return;
+        const phase = slot === 'lead' ? AN.sL : AN.sR;
+        const lift = Math.max(0, -Math.cos(phase));
+        // Blend back into the stride after touchdown without a second launch.
+        const weight = AN.lunge ? eIO((AN.lunge.t - 0.83) / 0.27) : 1;
+        f.k *= gait.pace;
+        f.tail = gait.wag;
+        if (gait.move === 'bound') {
+          f.pant = true;
+          f.jy -= gait.bounce * lift * lift * weight;
+          f.headX -= 0.13 * lift * weight;
+          f.earX += 0.46 * gait.ears * Math.sin(phase - 0.7) * weight;
+        } else if (gait.move === 'dash') {
+          f.jy -= gait.bounce * lift * weight;
+          f.tilt += 0.11;
+          f.sq += 0.42;
+          f.headX -= 0.16;
+          f.earX += 0.63;
+          f.sr = 1;
+          f.eyes = 'focus';
+        } else if (gait.move === 'double') {
+          f.jy -= gait.bounce * lift * weight;
+          f.tilt += 0.18 * Math.sin(phase + Math.PI) * weight;
+          f.earX += 0.28 * lift;
+        } else {
+          const { move, bounce, ears } = gait;
+          const step = move === 'prance' ? Math.sin(phase) ** 2 : lift;
+          f.jy -= bounce * step * weight;
+          f.earX += ears * (0.22 + 0.26 * Math.sin(phase - 0.55));
+          f.headX -= (move === 'prance' ? .19 : .08) * step;
+          f.tilt += (move === 'pounce' ? .12 : .055) * Math.sin(phase);
+          if (move === 'zip') { f.sq += .28; f.eyes = 'focus'; }
+          if (move === 'float') f.k *= 1 - .22 * step * weight;
+        }
+      }
+      // These beats run inside the existing answer feedback. Both slots get their
+      // own takeoff, flight and recovery, with no writes to the quiz or score.
+      function signatureMove(f, L, slot, gait) {
+        const t = L.t - (slot === 'rear' ? 0.085 : 0);
+        if (t < 0 || t >= 1.1) return;
+        const ground = LANE_Y[1] + (slot === 'rear' ? REAR_DY : 0);
+        const x = slot === 'lead' ? 305 : AN.rx;
+        const D = L.D[slot];
+        const kick = (beat, at, count) => {
+          const key = slot + beat;
+          if (t < at || L.landed[key]) return;
+          L.landed[key] = true;
+          envKick(x + f.dx - 25, ground, 1, count, 1.65);
+        };
+        const power = L.fast ? 1 : 0.77;
+        if (gait.move === 'dash') {
+          // Dig in and fire forward at ground level, throwing snow behind her.
+          const drive = eIO(t / 0.15) * (1 - eIO((t - 0.59) / 0.36));
+          f.dx += D * eOut((t - 0.07) / 0.38) * (1 - eIO((t - 0.62) / 0.46));
+          f.k += 0.86 * drive;
+          f.sq += 0.58 * drive;
+          f.earX += 0.53 * drive;
+          f.jy -= gait.height * Math.abs(Math.sin(16 * t)) * drive;
+          kick('launch', 0.14, 11); kick('sprint', 0.38, 6);
+          return;
+        }
+        const { move, height, ears } = gait;
+        if (move === 'zip' || move === 'prance') {
+          // Two quick pushes or three evenly spaced high steps.
+          const zip = move === 'zip', count = zip ? 2 : 3;
+          const cycle = count * clamp01((t - .06) / .78);
+          const step = cycle - Math.floor(cycle);
+          const arc = 4 * step * (1 - step);
+          const travel = zip ? (eOut((t - .06)/.3) + eOut((t - .45)/.3)) / 2 : eIO(t / .78);
+          f.dx += D * travel * (1 - eIO((t - .8) / .3));
+          f.jy -= height * power * arc;
+          f.sq += (zip ? .45 : -.26) * arc;
+          f.tilt += (zip ? .26 : .56) * (2 * step - 1) * arc;
+          f.k *= zip ? 1 + .72 * arc : 1 - .48 * arc;
+          f.earX += ears * .6 * arc;
+          f.flight = arc * (zip ? .45 : .7);
+          f.eyes = zip ? 'focus' : 'happy';
+          for (let i = 1; i <= count; i++) kick('step'+i, .06 + i * .78 / count, 5);
+          return;
+        }
+        if (move === 'pounce' || move === 'vault' || move === 'float') {
+          const pounce = move === 'pounce', float = move === 'float';
+          const start = pounce ? .25 : .10, duration = pounce ? .43 : float ? .77 : .54;
+          const p = clamp01((t - start) / duration);
+          const arc = 4 * p * (1 - p), wind = Math.sin(Math.PI * clamp01(t / start));
+          const landing = Math.sin(Math.PI * clamp01((t - start - duration) / .18));
+          f.dx += D * (float ? eIO(p) : eOut(p)) * (1 - eIO((t - .87) / .23));
+          f.jy -= height * power * arc;
+          f.sq += (pounce ? 1.15 : .42) * wind + .76 * landing - .16 * arc;
+          f.tilt += (pounce ? .98 : float ? .26 : .46) * (2 * p - 1) * arc;
+          f.headX -= .16 * arc;
+          f.earX += ears * (.75 * arc - .38 * landing);
+          f.flight = Math.min(1, arc * (float ? .75 : 1.65));
+          f.k *= 1 - .88 * arc;
+          f.eyes = pounce && t < start ? 'focus' : float ? 'happy' : 'wow';
+          kick('land', start + duration, pounce ? 13 : 7);
+          return;
+        }
+        const singleBound = move === 'bound';
+        const second = !singleBound && t >= 0.47;
+        const start = second ? 0.52 : 0.11;
+        const air = singleBound ? 0.59 : second ? 0.33 : 0.36;
+        const p = clamp01((t - start) / air);
+        const arc = 4 * p * (1 - p);
+        const land = start + air;
+        const wind = Math.sin(Math.PI * clamp01((t - (second ? 0.47 : 0)) / (second ? 0.05 : 0.11)));
+        const squash = Math.sin(Math.PI * clamp01((t - land) / 0.16));
+        f.dx += D * eOut((t - 0.1) / 0.57) * (1 - eIO((t - 0.72) / 0.38));
+        f.jy -= (singleBound || second ? height : height * 50 / 86) * power * arc;
+        f.sq += 0.88 * wind + 0.9 * squash - 0.22 * arc;
+        f.tilt += (singleBound ? 0.52 : 0.76) * (2 * p - 1) * arc + 0.13 * wind;
+        f.headX -= arc * (singleBound ? 0.12 : 0.24);
+        f.flight = Math.min(1, arc * 1.5);
+        f.earX += ears * 1.18 * arc - 0.47 * squash;
+        f.k *= 1 - 0.86 * arc;
+        if (t < land + 0.08) f.eyes = singleBound || second ? 'happy' : 'wow';
+        kick(second ? 'two' : 'one', land, singleBound ? 14 : 7);
+        if (L.icy) { f.skid = squash > 0.05; f.dx += 9 * squash; }
       }
       function lungeFX(f, L, slot) {
+        const gait = gaitFor(slot);
+        if (gait && !calm()) return signatureMove(f, L, slot, gait);
         const tau = L.t - (slot === L.first ? 0 : L.lag); if (tau < 0) return;
         const a = L.fast ? 0.1 : 0.13, air = L.fast ? 0.46 : 0.4, land = 0.17, back = 0.6, D = L.D[slot];
         if (tau < a + air + land) f.eyes = L.fast ? 'wow' : 'happy';
         if (tau < a) { const u = eIO(tau / a); f.sq += 0.55 * u; f.tilt += 0.07 * u; f.earX -= 0.18 * u; f.k = 0.5; }
         else if (tau < a + air) {
           const p = (tau - a) / air;
-          f.jy -= L.H * Math.sin(Math.PI * p); f.dx += D * eOut(p);
+          const arc = Math.sin(Math.PI * p);
+          f.jy -= L.H * arc; f.dx += D * eOut(p);
           f.sq += p < 0.3 ? -0.42 * Math.sin(Math.PI * p / 0.3) : 0;
           f.tilt += -0.22 + 0.34 * p; f.earX += 0.62 * Math.cos(Math.PI * p); f.k = L.fast ? 1.9 : 1.5; f.sr = 1; f.tail = 26;
           if (L.fast && Math.random() < 0.5) addParticle((slot === 'lead' ? 305 : AN.rx) + f.dx - 20, LANE_Y[1] - 60 + f.jy + (slot === 'lead' ? 0 : REAR_DY), -rnd(60, 140), rnd(-30, 30), rnd(2, 3.5), Math.random() < 0.5 ? '#fde047' : '#ffffff', 0.45, 'star', 0);
@@ -7262,10 +7678,13 @@
       // ---- a wrong answer: a quick, silly setback (always over before the stun ends, so answering is never held up) ----
       function startSlip(stunT, icy) {
         let type = icy ? 'ice' : pickOne(['trip', 'slip', 'skid', 'roll'].filter((x) => x !== AN.lastSlip));
+        const checkBack = !icy && !calm() && QZ.wrongs === 1 && gaitFor('lead') && gaitFor('rear');
+        if (checkBack) type = 'slip';
         if (calm() && type === 'roll') type = 'trip';
         AN.lastSlip = type;
-        const both = type === 'trip' || type === 'skid' || type === 'ice', who = Math.random() < 0.5 ? 'lead' : 'rear';
+        const both = type === 'trip' || type === 'skid' || type === 'ice', who = checkBack ? 'rear' : Math.random() < 0.5 ? 'lead' : 'rear';
         const dur = { trip: 1.35, slip: 1.45, skid: 1.2, roll: 1.5, ice: Math.max(1.4, stunT - 0.3) }[type];
+        AN.lunge = null;
         AN.slip = { type, t: 0, dur: Math.min(dur, stunT + 0.25), both, who };
       }
       function slipFX(f, S, slot) {
@@ -7336,8 +7755,28 @@
       function choreo(slot) {
         const f = Object.assign({}, BLANK);
         if (AN.photo) { photoFX(f, slot); return f; }
-        if (AN.lunge) lungeFX(f, AN.lunge, slot);
-        if (AN.slip) slipFX(f, AN.slip, slot);
+        if (!AN.slip) gaitFX(f, slot);
+        if (AN.sprint && !AN.slip && !AN.lunge) {
+          f.earX += .42 * AN.sprint;
+          f.headX += .12 * AN.sprint;
+          f.eyes = 'focus';
+          f.tail += 6 * AN.sprint;
+        }
+        if (AN.lunge?.route && !calm()) crossRoute(f, AN.lunge, slot);
+        else if (AN.lunge) lungeFX(f, AN.lunge, slot);
+        if (AN.slip) {
+          slipFX(f, AN.slip, slot);
+          // The partner brakes, looks toward the fallen pup, then springs back.
+          const S = AN.slip;
+          if (!calm() && !S.both && slot !== S.who && S.t < 1.12) {
+            const beat = eIO(S.t / 0.16) * (1 - eIO((S.t - 0.62) / 0.25));
+            f.eyes = 'worried';
+            f.turn = slot === 'lead' ? beat : 0;
+            f.headX += 0.24 * beat;
+            f.k *= 1 - 0.8 * beat;
+            f.jy -= 23 * Math.sin(Math.PI * clamp01((S.t - 0.74) / 0.38));
+          }
+        }
         const L5 = clamp01((AN.zoom - 4.3) / 1.2);                        // 5 lightning answers in a row: full zoomies posture
         if (L5 > 0) { f.tilt -= 0.1 * L5; f.earX += 0.5 * L5; f.k *= 1 + 0.3 * L5; if (f.sr == null) f.sr = 0.65 + 0.35 * L5; f.tail = Math.max(f.tail, 14 + 12 * L5); }
         if (AN.ten > 0.05 && !AN.slip) { f.tilt -= 0.05 * AN.ten; f.earX += 0.22 * AN.ten; }
@@ -7411,10 +7850,10 @@
         AN.fxL = fL; AN.fxR = fR;
         const sp = Math.min(1.7, Math.max(0.5, QFX.spd)), y = LANE_Y[1];
         AN.sL += dt * 15 * sp * fL.k; AN.sR += dt * 15 * sp * fR.k;
-        const base = envKind() === 'grass' ? 0 : 1.5, rate = base + (AN.zoom >= 1.6 ? 8 : 0) + AN.ten * 4;
+        const base = envKind() === 'grass' ? 0 : 1.5, rate = base + AN.sprint * 8 + (AN.zoom >= 1.6 ? 8 : 0) + AN.ten * 4;
         [['kickL', fL, 305, 0], ['kickR', fR, AN.rx, REAR_DY]].forEach(([key, f, bx, dy]) => {
           if (f.skid && f.jy > -4) { AN[key] += dt * 16; while (AN[key] >= 1) { AN[key] -= 1; envKick(bx + f.dx + 26, y + dy, -1, 1, 0.7); } return; }
-          if (f.jy < -4 || f.k < 0.4) return;
+          if (f.lane || f.jy < -4 || f.k < 0.4) return;
           AN[key] += dt * rate * sp * (f.k > 1.5 ? 1.5 : 1);
           while (AN[key] >= 1) { AN[key] -= 1; envKick(bx + f.dx - 34, y + dy, 1, 1, 0.8 + AN.zoom * 0.05); }
         });
@@ -7433,7 +7872,7 @@
         const b = AN.banner; if (!b) return;
         const life = b.big ? 2.1 : b.small ? 0.95 : 1.4, p = b.t / life; if (p >= 1) { AN.banner = null; return; }
         const pop = calm() ? 1 : (b.t < 0.34 ? 0.35 + 0.65 * eBack(b.t / 0.34) : 1), a = Math.min(1, b.t * 8) * (1 - eIO((p - 0.72) / 0.28));
-        const size = b.big ? 54 : b.small ? 34 : 46, x = 510, y = 312 - eOut(p) * 14;
+        const size = b.big ? 54 : b.small ? 34 : 46, x = AN.lunge && !calm() ? 595 : 510, y = 312 - eOut(p) * 14;
         if (!calm() && !b.small) {                                       // a few soft speed streaks trailing the word
           ctx.save(); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; const hw = ctx.measureText(b.text).width * pop / 2;
           ctx.globalAlpha = a * 0.6; ctx.strokeStyle = b.color; ctx.lineWidth = 4; ctx.lineCap = 'round';
@@ -7559,12 +7998,41 @@
         return v;
       }
 
+      // Pennants follow the fence, behind the runners and their speech bubbles.
+      function drawHomeStretch(y) {
+        if (!AN.sprint || AN.photo || calm()) return;
+        ctx.save();
+        ctx.globalAlpha *= Math.min(1, AN.sprint * 1.5);
+        ctx.translate(-(game.scrollMid % 396), y - 226);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#284258';
+        const colors = ['#ff6656','#ffce52','#29c8ab'];
+        for (let x=0; x<W+396; x+=396) {
+          ctx.beginPath();ctx.moveTo(x,0);ctx.quadraticCurveTo(x+198,65,x+396,0);ctx.stroke();
+          for (let i=0;i<9;i++) {
+            const p=(i+.5)/9;
+            ctx.save();ctx.translate(x+p*396,130*p*(1-p));ctx.rotate(.32*(1-2*p));
+            ctx.beginPath();ctx.moveTo(-17,0);ctx.lineTo(17,0);ctx.lineTo(-6,32);ctx.closePath();
+            ctx.fillStyle=colors[i%3];ctx.fill();ctx.stroke();
+            if (i%3===1) {
+              ctx.clip();
+              for(let r=0;r<4;r++) for(let c=0;c<4;c++) {
+                ctx.fillStyle=(r+c)%2 ? '#172c46' : '#fff';
+                ctx.fillRect(c*9-18,r*9,9,9);
+              }
+            }
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      }
       function renderQuiz() {
         const t = game.time, y = LANE_Y[1], a = QZ.anim;
         const surge = a && (a.type === 'surge' || a.type === 'lightning'), stumble = a && a.type === 'stumble', escape = a && a.type === 'escape';
         ctx.save();
         if (game.camShake) ctx.translate(Math.sin(t * 52) * game.camShake * 0.7, Math.cos(t * 41) * game.camShake * 0.45);
         drawBackyard(t, game.scrollFar, game.scrollMid, game.scrollLawn);
+        drawHomeStretch(y);
         const dx = QFX.lx;
         const lineA = calm() ? 0 : Math.max(QFX.spd > 1.15 ? Math.min(0.7, (QFX.spd - 1.1) * 0.7) : 0, AN.zoom >= 2.6 ? Math.min(0.32, (AN.zoom - 2.6) * 0.3) : 0, AN.ten * 0.24, AN.photo ? 0.5 : 0);
         if (lineA > 0.02) {
@@ -7589,20 +8057,22 @@
           renderParticlesAndTexts(); ctx.restore(); return;
         }
         const fL = AN.fxL || BLANK, fR = AN.fxR || BLANK, P = AN.photo, C = AN.cb;
-        const yL = y, xL = 305 + dx + fL.dx, xR = (AN.rx || 195) + dx * 0.8 + fR.dx, yR = y + REAR_DY;
-        if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, xR, yR, game.scrollLawn, t); window.dcDrawTrail(pack.lead, xL, y, game.scrollLawn, t); }
+        drawCrossing(AN.lunge,y,false);
+        const yL = y + (fL.lane || 0), xL = 305 + dx + fL.dx, xR = (AN.rx || 195) + dx * 0.8 + fR.dx, yR = y + REAR_DY + (fR.lane || 0);
+        if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, xR, yR, game.scrollLawn, t); window.dcDrawTrail(pack.lead, xL, yL, game.scrollLawn, t); }
         const pupEyes = (f) => (!STYLE2 ? o.eyes : f.eyes || (!a && AN.ten > 0.35 ? 'focus' : !a && AN.zoom > 4.6 ? 'focus' : o.eyes));
         const drawPup = (slot, x, f) => {
           const fn = slot === 'lead' ? drawTeddy : drawAnnie, baseTilt = slot === 'lead' ? QFX.tilt : QFX.tilt * 0.8, y = slot === 'lead' ? yL : yR;
           ctx.save();
           if (f.rot) { const px = x + f.pvx, py = y + f.pvy + f.jy; ctx.translate(px, py); ctx.rotate(f.rot); ctx.translate(-px, -py); }
           if (f.sq) { const py = y + f.jy; ctx.translate(x, py); ctx.scale(1 + f.sq * 0.14, 1 - f.sq * 0.2); ctx.translate(-x, -py); }   // squash & stretch around the paws, so they never sink into the lawn
-          fn(x, y, Object.assign({}, o, { stride: f.sfix != null ? f.sfix : (slot === 'lead' ? AN.sL : AN.sR), jumpY: f.jy, tilt: baseTilt + f.tilt, eyes: pupEyes(f),
+          fn(x, y, Object.assign({}, o, { duck: f.duck, stride: f.sfix != null ? f.sfix : (slot === 'lead' ? AN.sL : AN.sR), jumpY: f.jy, flight: f.flight, pant: f.pant, turn: f.turn, tilt: baseTilt + f.tilt, eyes: pupEyes(f),
             speedRatio: f.sr != null ? f.sr : o.speedRatio, earX: f.earX, headX: f.headX, tailSpeed: f.tail, pose: f.pose || 'run', lookUp: !!f.lookUp }));
           ctx.restore();
         };
         drawPup('rear', xR, fR);
         drawPup('lead', xL, fL);
+        drawCrossing(AN.lunge,y,true);
         if (stumble && a.icy) {
           ctx.save(); ctx.globalAlpha = Math.min(1, a.t) * 0.7; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 4; ctx.lineCap = 'round';
           [[xR - 20, yR], [xL - 15, y]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(sx - 10, sy + 2); ctx.lineTo(sx + 70, sy + 2); ctx.stroke(); });
@@ -7637,6 +8107,50 @@
             : nerv && C.look > 0.5 ? 'panic' : (a && a.type === 'lightning') ? 'worried' : nerv ? 'normal' : tk === 'sleepy' && C.blinkT > 0 ? 'closed' : tk === 'sleepy' && C.doze > 0.55 ? 'tired' : 'normal';
           cOpt = { mood, look: C.look, laugh: laughing, tongueOut: escape, wiggle: C.act === 'wiggle' ? 1 : 0, earsUp: nerv ? 0.7 : C.tier === 'comfy' ? 0.3 : 0, earsBack: panic ? 0.85 : 0,
             sweat: C.sweat > 0 || (panic && Math.sin(t * 1.7) > 0.2), alert: escape && !STYLE2 };
+        }
+        if (!P && !calm() && !escape) {
+          if (AN.sprint && !AN.slip && !AN.lunge) {
+            const age = AN.sprintAge;
+            const peek = eIO(age/.21) * (1-eIO((age-.56)/.28));
+            cOpt.look = Math.max(cOpt.look, peek);
+            cOpt.earsUp += peek;
+            cOpt.earsBack = AN.sprint * (1-peek);
+            if (peek > .4 && QZ.gapVis < 35) cOpt.mood = 'worried';
+            chop *= 1 + .28 * AN.sprint;
+          }
+          // Startle on a surge. While safely ahead, turn back to tease a stumble.
+          const t0 = AN.lunge?.t;
+          if (t0 != null && t0 < 0.95) {
+            const glance = eIO(t0 / 0.15) * (1 - eIO((t0 - 0.53) / 0.25));
+            const u = clamp01((t0 - 0.08) / 0.59);
+            chop -= 54 * 4 * u * (1 - u);
+            cOpt.look = Math.max(cOpt.look, glance);
+            cOpt.earsUp = 1.6 * glance;
+            cOpt.earsBack *= 1 - glance;
+            cOpt.stretch = 0.75 * Math.sin(Math.PI * clamp01((t0 - 0.54) / 0.4));
+            cOpt.mood = panic ? 'panic' : 'wow';
+            cOpt.sweat = true;
+          } else if (QZ.i < 8 && AN.lunge?.fast && QZ.gapVis < 50 && t0 < 1.55) {
+            // A second, shorter look once the first startled hop lands.
+            const peek = eIO((t0-.95)/.14)*(1-eIO((t0-1.29)/.22));
+            cOpt.look = peek;
+            cOpt.headTip = -.19 * peek;
+            cOpt.flick = .65 * peek;
+            cOpt.earsUp += peek;
+            if (peek > .45) cOpt.mood = 'worried';
+          } else if (AN.slip && AN.slip.t < 1.1 && !panic) {
+            const u = AN.slip.t;
+            cOpt.look = Math.max(cOpt.look, eIO(u / 0.16) * (1 - eIO((u - 0.83) / 0.26)));
+            cOpt.laugh = false; cOpt.mood = 'happy'; cOpt.tongueOut = true;
+            cOpt.wiggle = 1;
+            if (QZ.i < 8) {
+              const tilt = eIO((u-.12)/.22)*(1-eIO((u-.68)/.23));
+              cOpt.headTip = .24*tilt;
+              cOpt.flick = tilt*(.55 + .34*Math.sin(17*u));
+              cOpt.earsUp += .6*tilt;
+            }
+            chop -= 24 * Math.abs(Math.sin(9 * u)) * cOpt.look;
+          }
         }
         { const wob = !P && C.wob > 0 && !(QZ.anim && QZ.anim.type === 'escape') ? Math.sin(t * 22) * 0.16 * (C.wob / 0.7) * (calm() ? 0.35 : 1) : 0;   // icy wobble
           if (wob) { ctx.save(); ctx.translate(ccx, y); ctx.rotate(wob); ctx.translate(-ccx - wob * 30, -y); }
@@ -7700,7 +8214,7 @@
         const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
         const panel = ((qp && qp.offsetHeight) || 0) * k, hud = 46 * k;
         const avail = Math.max(70 * k, ch - panel - hud);
-        const s = Math.max(cw / W, Math.min(cw / 820, avail / 300));
+        const s = Math.max(cw / W, Math.min(cw / 858, avail / 300));
         const left = Math.min(100, AN.rx - pupBounds(pack.rear).back - 14);
         return { s, ox: Math.max(cw - W * s, -left * s), oy: (ch - panel - 4 * k) - 560 * s };
       }
