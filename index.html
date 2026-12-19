@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-18-motion4" />
+  <meta name="dc-build" content="2026-12-18-theme1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -1046,7 +1046,7 @@
             const AC = window.AudioContext || window.webkitAudioContext;
             if (AC) audioCtx = new AC();
           }
-          if (audioCtx && audioCtx.state === 'suspended') {
+          if (audioCtx && ['suspended','interrupted'].includes(audioCtx.state)) {
             audioCtx.resume().catch(() => {});
           }
           startMusic();
@@ -1220,20 +1220,66 @@
           }
         }
       }
-      const songVol = () => !audioState.music ? 0 : game.mode === 'paused' ? 0.2 : mus.song === 'menu' ? 0.95 : 0.6;
+      // Decode once. Web Audio wraps the playhead without a timer or a new request.
+      const theme = { buffer:null, loading:false, failed:false, source:null };
+      function syncTheme() {
+        if (!audioCtx || theme.failed) return;
+        const wanted = game.mode === 'title' && audioState.music && !document.hidden;
+        if (!wanted) {
+          if (theme.source) {
+            theme.source.stop();
+            theme.source.disconnect();
+            theme.source = null;
+          }
+          return;
+        }
+        if (theme.source || theme.loading) return;
+        if (!theme.buffer) {
+          theme.loading = true;
+          fetch('./menu-theme.mp3').then(res => {
+            if (!res.ok) throw Error('Menu theme unavailable');
+            return res.arrayBuffer();
+          }).then(data => audioCtx.decodeAudioData(data)).then(buffer => {
+            theme.buffer = buffer;
+            theme.loading = false;
+            syncTheme();
+          }).catch(() => { theme.failed = true; theme.loading = false; });
+          return;
+        }
+        if (audioCtx.state !== 'running') return;
+        const src = audioCtx.createBufferSource();
+        src.buffer = theme.buffer;
+        // The supplied MP3 has 1105 leading and 911 trailing padding samples at 44.1 kHz.
+        src.loop = true;
+        src.loopStart = Math.min(1105 / 44100, Math.max(0, src.buffer.duration - 40));
+        src.loopEnd = Math.min(src.buffer.duration, src.loopStart + 40);
+        const level = audioCtx.createGain();
+        level.gain.value = .36;
+        src.connect(level);
+        level.connect(audioCtx.destination);
+        src.onended = () => level.disconnect();
+        src.start(0, src.loopStart);
+        theme.source = src;
+      }
+      document.addEventListener('visibilitychange', syncTheme);
+      window.addEventListener('load', () => { if (audioState.music) ensureAudio(); });
+      window.addEventListener('touchend', ensureAudio, {passive:true});
+      const songVol = () => !audioState.music || (game.mode === 'title' && !theme.failed) ? 0 : game.mode === 'paused' ? 0.2 : mus.song === 'menu' ? 0.95 : 0.6;
       function startMusic() {
         if (!audioCtx || mus.iv) return;
         mus.gain = audioCtx.createGain(); mus.gain.gain.value = songVol(); mus.gain.connect(audioCtx.destination);
         mus.next = audioCtx.currentTime + 0.1;
         mus.iv = setInterval(() => {
           if (!audioCtx || audioCtx.state !== 'running') return;
+          if (game.mode === 'title' && !theme.failed) return;
           const sd = mus.song === 'menu' ? 0.4 : 0.217;
           if (mus.next < audioCtx.currentTime - 0.3) mus.next = audioCtx.currentTime + 0.05;
           while (mus.next < audioCtx.currentTime + 0.3) { musicStep(mus.step, mus.next, sd); mus.next += sd; mus.step++; }
         }, 50);
       }
-      function setMusicOn(on) { if (mus.gain) mus.gain.gain.setTargetAtTime(on ? songVol() : 0, audioCtx.currentTime, 0.2); }
+      function setMusicOn(on) { syncTheme(); if (mus.gain) mus.gain.gain.setTargetAtTime(on ? songVol() : 0, audioCtx.currentTime, 0.2); }
       function musicMood() {
+        syncTheme();
         const m = game.mode, w = game.weatherActive ? game.weather : 'sunny';
         const song = (m === 'playing' || m === 'paused' || m === 'quiz') ? 'run' : 'menu';
         if (song !== mus.song) {
@@ -6872,7 +6918,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-18-motion4';
+      const BUILD = '2026-12-18-theme1';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
