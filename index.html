@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-18-motion2" />
+  <meta name="dc-build" content="2026-12-18-motion3" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -6872,7 +6872,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-18-motion2';
+      const BUILD = '2026-12-18-motion3';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -7307,8 +7307,8 @@
         AN.route = id && !window.dcFools && !calm() && QZ.trick?.id !== 'shortcut'
           ? {id, alt: Math.random()<.5, cottonAround: Math.random()<.5} : null;
       }
-      // Enter beyond the left edge, clear the full world before the next question.
-      const obstacleX = L => -168 + 1510 * L.t;
+      // Enter beyond the right edge, clear the full world before the next question.
+      const obstacleX = L => 1342 - 1510 * L.t;
       function cottonCrossing(L,x) {
         const d = Math.abs(x-obstacleX(L));
         const around = L.route.cottonAround;
@@ -7320,9 +7320,9 @@
       function crossRoute(f,L,slot) {
         const {id,alt} = L.route, gait = gaitFor(slot);
         const lead = slot === 'lead', x = lead ? 305 : AN.rx, y = LANE_Y[1] + (lead ? 0 : REAR_DY);
-        const d = x - obstacleX(L);
+        const d = obstacleX(L) - x;
         if (alt && id === 'log') {
-          const pose = duckPose(-d,slot);
+          const pose = duckPose(d,slot);
           if (!pose.neck && !pose.tail && !pose.shoulders && !pose.hips) return;
           const bend = (pose.shoulders + pose.hips) / 2;
           f.duck = pose;
@@ -7390,7 +7390,7 @@
           for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);
           ctx.stroke();
         };
-        const passed = eIO((x-AN.rx+35)/75);
+        const passed = eIO((350-x)/75);
         oval(0,4,id==='pond'?119:72,10,'#23446d38');
         if(id==='pond'){
           oval(0,0,117,24,'#68badc','#468eba');
