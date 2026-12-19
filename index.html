@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=00bb8804" />
+  <link rel="stylesheet" href="styles.css?v=f18efaa7" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -620,7 +620,7 @@
         <div id="lbModes" class="flex flex-wrap gap-1.5 mb-2">
           <button data-lbmode="today" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Today</button>
           <button data-lbmode="yday" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">⏪ Yesterday</button>
-          <button data-lbmode="packs" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">🐾 My packs</button>
+          <button id="lbFriendsTab" data-lbmode="packs" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">👥 Friends</button>
           <button id="lbArchiveBtn" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Archive</button>
         </div>
         <div id="lbTwist" class="hidden-ui mb-2 text-[11px] font-bold text-amber-200"></div>
@@ -8640,49 +8640,123 @@
       const packErr = (e) => { const m = String((e && (e.message || e.code)) || e || ''); return /no_pack/.test(m) ? 'That invite code doesn’t match a pack.' : /pack_full/.test(m) ? 'That pack is full (50 players).' : /too_many/.test(m) ? 'You’re in the most packs allowed (20).' : /sign_in/.test(m) ? 'Sign in first.' : /function|schema|not find/i.test(m) ? 'Packs aren’t switched on yet.' : 'Something went wrong. Try again.'; };
       const packLink = (code) => location.origin + location.pathname + '?pack=' + code;
       async function packRpc(name, args) { const { data, error } = await L.sb.rpc(name, args || {}); if (error) throw error; return data; }
+      const boardFor = (id, day) => (id === 'friends' ? packRpc('friend_board', { p_day: day }) : packRpc('pack_board', { p_id: id, p_day: day }));
       async function invitePack(p) {
         const text = `Join my Daily Chase pack “${p.name}”! 🐾 We race the same 10 questions every day.`, url = packLink(p.code);
         try { if (navigator.share && !window.claude) { await navigator.share({ text, url }); return; } await navigator.clipboard.writeText(text + ' ' + url); msg('Invite link copied! Paste it to your friends.'); }
         catch (e) { if (!(e && e.name === 'AbortError')) msg('Your invite code is ' + p.code); }
       }
+      // ---------- friends: requests both people agree to; you + your friends get a daily board ----------
+      L.fr = null; L.frSeq = 0;
+      const frErr = (e) => { const m = String((e && (e.message || e.code)) || e || '');
+        return /no_code/.test(m) ? 'That friend code doesn’t match anyone. Check the letters and try again.' : /too_many_requests/.test(m) ? 'You have a lot of requests waiting. Cancel some first.'
+          : /too_many_friends/.test(m) ? 'You’ve reached the most friends allowed (200).' : /sign_in/.test(m) ? 'Sign in first.' : /no_user/.test(m) ? 'That player can’t be found.'
+          : /function|does not exist|schema cache/i.test(m) ? 'Friends aren’t switched on yet. Try again soon!' : 'Something went wrong. Try again in a moment.'; };
+      const friendLink = (code) => location.origin + location.pathname + '?friend=' + code;
+      async function loadFriends(force) {
+        if (!L.sb || !verified()) { L.fr = null; return null; }
+        if (L.fr && !force) return L.fr;
+        const seq = ++L.frSeq;
+        try { const d = await packRpc('friend_list'); if (seq === L.frSeq) { L.fr = d || { code: '', friends: [], incoming: [], outgoing: [] }; frTab(); frHello(); } return L.fr; }
+        catch (e) { return null; }
+      }
+      window.dcFriends = (force) => loadFriends(force);
+      const frStatus = (uid) => { const F = L.fr; if (!F || !uid) return 'unknown'; if (uid === L.uid) return 'self';
+        if ((F.friends || []).some((x) => x.id === uid)) return 'friends'; if ((F.incoming || []).some((x) => x.id === uid)) return 'received';
+        if ((F.outgoing || []).some((x) => x.id === uid)) return 'sent'; return 'none'; };
+      window.dcFriendStatus = frStatus;
+      function frTab() { const t = $('lbFriendsTab'); if (!t) return; const n = L.fr && L.fr.incoming ? L.fr.incoming.length : 0; t.textContent = n ? `👥 Friends (${n})` : '👥 Friends'; }
+      // a new request: say so once per person
+      function frHello() {
+        const inc = (L.fr && L.fr.incoming) || []; if (!inc.length) return;
+        let seen = []; try { seen = JSON.parse(localStorage.getItem('dcFrSeen')) || []; } catch (e) {}
+        const fresh = inc.filter((x) => !seen.includes(x.id)); if (!fresh.length) return;
+        try { localStorage.setItem('dcFrSeen', JSON.stringify([...new Set([...seen, ...inc.map((x) => x.id)])].slice(-200))); } catch (e) {}
+        if (window.dcToast) window.dcToast(fresh.length === 1 ? `👋 ${String(fresh[0].name || 'Someone').slice(0, 16)} sent you a friend request! Open 🏆 Board → Friends to accept.` : `👋 ${fresh.length} new friend requests! Open 🏆 Board → Friends.`);
+      }
+      // one place for every friend action; refreshes the list and whatever is on screen
+      async function frAct(name, args, okMsg) {
+        try { const d = await packRpc(name, args); await loadFriends(true);
+          if (okMsg) msg(okMsg(d || {}));
+          if (L.mode === 'packs' && !$('lbModal').classList.contains('hidden-ui')) renderPacks();
+          if (window.dcProfileRefresh) window.dcProfileRefresh();
+          return d; }
+        catch (e) { msg(frErr(e)); if (window.dcProfileMsg) window.dcProfileMsg(frErr(e)); return null; }
+      }
+      const sentMsg = (d) => d.status === 'friends' ? `🎉 You and ${d.name || 'your friend'} are now friends!` : d.status === 'self' ? 'That’s your own code! Send it to a friend instead.' : `📨 Friend request sent to ${d.name || 'them'}.`;
+      window.dcFriendAct = {
+        add: (uid) => frAct('friend_request', { p_user: uid }, sentMsg),
+        code: (c) => frAct('friend_request_code', { p_code: c }, sentMsg),
+        accept: (uid, nm) => frAct('friend_respond', { p_from: uid, p_accept: true }, () => `🎉 You and ${nm || 'your friend'} are now friends!`),
+        decline: (uid) => frAct('friend_respond', { p_from: uid, p_accept: false }, () => 'Request declined.'),
+        cancel: (uid) => frAct('friend_cancel', { p_to: uid }, () => 'Request cancelled.'),
+        remove: (uid, nm) => frAct('friend_remove', { p_user: uid }, () => `Removed ${nm || 'them'} from your friends.`),
+      };
+      async function shareFriend() {
+        const c = L.fr && L.fr.code; if (!c) return;
+        const text = `Add me as a friend on Daily Chase! 🐾 My friend code is ${c}.`, url = friendLink(c);
+        try { if (navigator.share && !window.claude) { await navigator.share({ text, url }); return; } await navigator.clipboard.writeText(text + ' ' + url); msg('Friend link copied! Paste it to your friends.'); }
+        catch (e) { if (!(e && e.name === 'AbortError')) msg('Your friend code is ' + c); }
+      }
       async function renderPacks() {
         const list = $('lbList'); list.textContent = ''; $('lbTwist').classList.add('hidden-ui');
         const box = E('li', 'list-none space-y-2'); list.appendChild(box);
-        if (!L.sb) { box.append(E('div', 'text-slate-400 text-center py-8', 'Packs need the online leaderboard.')); return; }
+        if (!L.sb) { box.append(E('div', 'text-slate-400 text-center py-8', 'Friends need the online leaderboard.')); return; }
         const pending = store.get('dcPendingPack');
         if (!verified()) {
-          box.append(E('div', 'text-center pt-4 text-3xl', '🐾'),
-            E('div', 'text-center font-display text-lg font-bold', pending ? 'You’ve been invited to a pack!' : 'Race your friends in a private pack'),
-            E('p', 'text-center text-xs text-slate-300 px-2', 'A pack is a small group (family, coworkers, your group chat) with its own daily board, showing everyone’s pups next to their times. Sign in to make or join one.'),
-            B('w-full mt-1 px-3 py-2.5 rounded-2xl text-sm font-black bg-gradient-to-r from-pink-400 to-rose-400 text-slate-950', pending ? '✉️ Sign in to join' : '✉️ Sign in to start a pack', () => openAuth(pending ? 'Sign in to join your friend’s pack. No password: we email you a 6-digit code.' : 'Sign in to make a private pack for your friends. No password: we email you a 6-digit code.')));
+          box.append(E('div', 'text-center pt-4 text-3xl', '👥'),
+            E('div', 'text-center font-display text-lg font-bold', pending ? 'A friend wants to race you!' : 'Race your friends every day'),
+            E('p', 'text-center text-xs text-slate-300 px-2', 'Add friends to see everyone’s results side by side, compete for the Weekly Backyard Cup and check your head-to-head record. Sign in to add friends.'),
+            B('w-full mt-1 px-3 py-2.5 rounded-2xl text-sm font-black bg-gradient-to-r from-pink-400 to-rose-400 text-slate-950', pending ? '✉️ Sign in to add your friend' : '✉️ Sign in to add friends', () => openAuth('Sign in to add friends. No password: we email you a 6-digit code.')));
           return;
         }
-        if (L.packSel) return renderPackBoard(box);
-        if (!L.packs) { box.append(E('div', 'text-slate-400 text-center py-6', 'Loading your packs…')); try { L.packs = await packRpc('pack_mine'); } catch (e) { L.packs = null; box.textContent = ''; box.append(E('div', 'text-rose-200 text-center py-6 text-xs', packErr(e))); return; } if (L.mode === 'packs') renderPacks(); return; }
-        if (!L.packs.length) box.append(E('div', 'text-xs text-slate-300 text-center py-2', 'You’re not in any packs yet. Make one and send the invite link to your group chat!'));
-        L.packs.forEach((p) => {
-          const row = B('w-full flex items-center gap-2 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-left', '', () => { L.packSel = p.id; renderPacks(); });
-          row.append(E('span', 'text-xl', '🐾'), E('span', 'flex-1 font-bold truncate', p.name), E('span', 'text-[11px] text-slate-400', `${p.members} ${p.members === 1 ? 'player' : 'players'} ›`));
-          box.append(row);
-        });
-        const mk = E('div', 'flex gap-2 pt-2'), inp = E('input', 'flex-1 min-w-0 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500');
-        inp.maxLength = 24; inp.placeholder = 'New pack name'; inp.addEventListener('keydown', (e) => e.stopPropagation());
-        mk.append(inp, B('px-3 py-2 rounded-xl text-sm font-black bg-emerald-400 text-slate-950', '➕ Make', async () => {
-          try { const p = await packRpc('pack_create', { p_name: inp.value }); L.packs = null; L.packSel = p.id; renderPacks(); invitePack(p); } catch (e) { msg(packErr(e)); }
-        }));
-        const jn = E('div', 'flex gap-2'), code = E('input', 'flex-1 min-w-0 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 uppercase');
-        code.maxLength = 8; code.placeholder = 'Invite code'; code.addEventListener('keydown', (e) => e.stopPropagation());
-        jn.append(code, B('px-3 py-2 rounded-xl text-sm font-black bg-sky-400 text-slate-950', '🔗 Join', () => joinPack(code.value)));
-        box.append(mk, jn);
+        if (!L.fr) { box.append(E('div', 'text-slate-400 text-center py-6', 'Loading your friends…')); const F = await loadFriends(); if (!F) { box.textContent = ''; box.append(E('div', 'text-rose-200 text-center py-6 text-xs', frErr('function'))); return; } if (L.mode === 'packs') renderPacks(); return; }
+        const F = L.fr;
+        // requests waiting for you
+        if ((F.incoming || []).length) {
+          const rq = E('div', 'rounded-2xl bg-amber-400/10 border border-amber-300/40 p-2 space-y-1.5'); rq.id = 'frIncoming';
+          rq.append(E('div', 'text-[11px] font-black uppercase tracking-wider text-amber-200', `👋 Friend request${F.incoming.length > 1 ? 's' : ''}`));
+          F.incoming.forEach((x) => { const row = E('div', 'flex items-center gap-2');
+            const nm = B('flex-1 min-w-0 text-left truncate font-bold text-sm', x.name || 'Player', () => window.dcOpenProfile && window.dcOpenProfile(x.id, x.name));
+            row.append(nm, B('px-2.5 py-1 rounded-lg text-xs font-black bg-emerald-400 text-slate-950', '✓ Accept', () => window.dcFriendAct.accept(x.id, x.name)),
+                       B('px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300', '✕', () => window.dcFriendAct.decline(x.id)));
+            rq.append(row); });
+          box.append(rq);
+        }
+        // the friends board: you + friends today, the weekly Cup, the goal and head-to-head (shared with the old pack board)
+        if ((F.friends || []).length) { L.packSel = 'friends'; await renderPackBoard(box); }
+        else box.append(E('div', 'text-center pt-2'), E('div', 'text-center text-2xl', '👥'), E('div', 'text-center font-display text-lg font-bold', 'No friends yet'),
+          E('p', 'text-center text-xs text-slate-300 px-2', 'Tap a name on the leaderboard to open their profile and send a friend request, or send someone your friend link.'));
+        if (L.mode !== 'packs') return;
+        // add a friend
+        const add = E('div', 'rounded-2xl bg-slate-800/70 border border-white/10 p-2.5 space-y-2'); add.id = 'frAdd';
+        add.append(E('div', 'text-[11px] font-black uppercase tracking-wider text-sky-300', '➕ Add a friend'));
+        const rowA = E('div', 'flex gap-2'), code = E('input', 'flex-1 min-w-0 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500 uppercase');
+        code.maxLength = 10; code.placeholder = 'Friend code'; code.id = 'frCodeIn'; code.addEventListener('keydown', (e) => e.stopPropagation());
+        rowA.append(code, B('px-3 py-2 rounded-xl text-sm font-black bg-sky-400 text-slate-950', 'Send', () => { const c = code.value.trim(); if (c) window.dcFriendAct.code(c); }));
+        add.append(rowA, B('w-full px-3 py-2 rounded-xl text-sm font-black bg-gradient-to-r from-pink-400 to-rose-400 text-slate-950', '📨 Share my friend link', shareFriend),
+                   E('div', 'text-[11px] text-slate-400 text-center', `Your friend code: ${F.code || '…'}`));
+        box.append(add);
+        // requests you sent
+        if ((F.outgoing || []).length) {
+          const out = E('div', 'space-y-1'); out.id = 'frOutgoing';
+          out.append(E('div', 'text-[11px] font-black uppercase tracking-wider text-slate-400', '⏳ Waiting for them to accept'));
+          F.outgoing.forEach((x) => { const row = E('div', 'flex items-center gap-2 text-sm');
+            row.append(E('span', 'flex-1 truncate font-bold text-slate-300', x.name || 'Player'), B('px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-300', 'Cancel', () => window.dcFriendAct.cancel(x.id)));
+            out.append(row); });
+          box.append(out);
+        }
       }
       async function renderPackBoard(box) {
-        const p = (L.packs || []).find((x) => x.id === L.packSel) || { id: L.packSel, name: 'Pack', code: '' };
+        const FR = L.packSel === 'friends';
+        const p = FR ? { id: 'friends', name: 'You & your friends', code: '' } : (L.packs || []).find((x) => x.id === L.packSel) || { id: L.packSel, name: 'Pack', code: '' };
         const head = E('div', 'flex items-center gap-2');
         const title = E('div', 'flex-1 font-display text-lg font-bold truncate', '🐾 ' + p.name);
-        head.append(B('px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200', '‹ Packs', () => { L.packSel = null; renderPacks(); }), title);
+        if (FR) title.textContent = '👥 You & your friends'; else head.append(B('px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-200', '‹ Packs', () => { L.packSel = null; renderPacks(); }));
+        head.append(title);
         box.append(head, E('div', 'text-[11px] font-bold text-amber-200', `Today · Daily Chase #${chaseOf(today())} · catchers first, then fastest time`));
         const rowsBox = E('div', 'space-y-1.5'); rowsBox.append(E('div', 'text-slate-400 text-center py-6', 'Loading…')); box.append(rowsBox);
-        let d; try { d = await packRpc('pack_board', { p_id: p.id, p_day: today() }); } catch (e) { rowsBox.textContent = ''; rowsBox.append(E('div', 'text-rose-200 text-center py-6 text-xs', packErr(e))); return; }
+        let d; try { d = await boardFor(p.id, today()); } catch (e) { rowsBox.textContent = ''; rowsBox.append(E('div', 'text-rose-200 text-center py-6 text-xs', packErr(e))); return; }
         if (L.mode !== 'packs' || L.packSel !== p.id) return;
         if (d && d.pack) { Object.assign(p, d.pack); title.textContent = '🐾 ' + p.name; }
         rowsBox.textContent = '';
@@ -8692,7 +8766,9 @@
           li.append(E('span', 'w-6 text-center font-black text-amber-300 tabular-nums', r.played ? placeMark(placeOf(played, i)) : '·'));
           const pups = E('span', 'flex -space-x-3 shrink-0');
           ['lead', 'rear'].forEach((slot) => { const cv = E('canvas', 'w-10 h-10'); cv.width = 80; cv.height = 80; pups.append(cv); if (window.dcDrawLooks) window.dcDrawLooks(cv, r.looks || {}, slot); });
-          li.append(pups, E('span', 'flex-1 truncate font-bold', String(r.name || 'Player') + (r.me ? ' (you)' : '')),
+          const who = E('span', 'flex-1 truncate font-bold', String(r.name || 'Player') + (r.me ? ' (you)' : ''));
+          if (r.id && window.dcOpenProfile) { const pb = B('shrink-0 w-7 h-7 rounded-lg bg-slate-900/70 text-xs', '👤', (ev) => { ev.stopPropagation(); window.dcOpenProfile(r.id, r.name); }); pb.title = 'Profile'; pb.setAttribute('aria-label', 'Open profile'); li.append(pb); }
+          li.append(pups, who,
             E('span', 'font-black tabular-nums ' + (r.played ? 'text-sky-300' : 'text-slate-500 text-xs'), r.played ? resText(r) : 'not yet'));
           rowsBox.append(li);
         });
@@ -8701,6 +8777,7 @@
           wk.append(E('div', 'text-slate-400 text-center text-xs py-2', 'Loading this week…')); box.append(wk);
           packWeek(p, rows, wk, rowsBox, played);
         }
+        if (FR) return;
         const foot = E('div', 'flex gap-2 pt-1');
         foot.append(B('flex-1 px-3 py-2 rounded-xl text-sm font-black bg-gradient-to-r from-pink-400 to-rose-400 text-slate-950', '📨 Invite friends', () => invitePack(p)),
           B('px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300', 'Leave', async (ev) => {
@@ -8716,7 +8793,7 @@
       const qRank = { F: 3, G: 2, Y: 1, R: 0 };
       async function packWeek(p, todayRows, wk, rowsBox, playedToday) {
         const seq = (L.pwSeq = (L.pwSeq || 0) + 1), days = weekDays(today());
-        const got = await Promise.all(days.map((d) => (d === today() ? Promise.resolve({ rows: todayRows }) : packRpc('pack_board', { p_id: p.id, p_day: d }).catch(() => null))));
+        const got = await Promise.all(days.map((d) => (d === today() ? Promise.resolve({ rows: todayRows }) : boardFor(p.id, d).catch(() => null))));
         if (seq !== L.pwSeq || L.mode !== 'packs' || L.packSel !== p.id) return;
         const byDay = {}; days.forEach((d, i) => { byDay[d] = ((got[i] && got[i].rows) || []).filter((r) => r.played).map((r) => Object.assign({}, r, { time: Number(r.time) })).sort(byChase); });
         const members = todayRows.map((r) => r.name || 'Player'), meName = (todayRows.find((r) => r.me) || {}).name;
@@ -8734,7 +8811,7 @@
           row.append(E('span', 'w-6 text-center font-black text-amber-300', i === 0 && c.total > 0 ? '🏆' : String(i + 1)), E('span', 'flex-1 truncate', c.n), E('span', 'tabular-nums font-black', `${c.total}`), E('span', 'text-[10px] text-slate-400 w-12 text-right', `${c.days}d`)); tb.append(row); });
         wk.append(tb);
         const gl = E('div', 'pt-1'); gl.id = 'packGoal';
-        gl.append(E('div', 'text-xs font-extrabold uppercase tracking-wider text-sky-300', `🤝 Pack goal: ${goal} catches together`));
+        gl.append(E('div', 'text-xs font-extrabold uppercase tracking-wider text-sky-300', `🤝 ${p.id === 'friends' ? 'Friends' : 'Pack'} goal: ${goal} catches together`));
         const bar = E('div', 'h-2.5 rounded-full bg-slate-900 overflow-hidden mt-1'), fill = E('div', 'h-full bg-gradient-to-r from-sky-400 to-emerald-400'); fill.style.width = pct + '%'; bar.append(fill);
         gl.append(bar, E('div', 'text-[11px] text-slate-300 mt-0.5', catches >= goal ? `🎉 Goal reached: ${catches} catches this week!` : `${catches} of ${goal} this week · resets Monday`)); wk.append(gl);
         // head-to-head: tap a member row
@@ -8768,13 +8845,13 @@
       // invite links: ?pack=CODE
       (() => {
         try {
-          const u = new URL(location.href), c = u.searchParams.get('pack');
-          if (c) { store.set('dcPendingPack', c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8)); u.searchParams.delete('pack'); history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash); }
+          const u = new URL(location.href), c = u.searchParams.get('friend') || u.searchParams.get('pack');
+          if (c) { store.set('dcPendingPack', c.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)); u.searchParams.delete('pack'); u.searchParams.delete('friend'); history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash); }
         } catch (e) {}
       })();
       function tryPendingPack() {
         const c = store.get('dcPendingPack'); if (!c || !L.sb) return;
-        if (verified()) joinPack(c); else { L.mode = 'packs'; open('packs'); }
+        if (verified()) { store.set('dcPendingPack', ''); window.dcFriendAct.code(c).then((d) => { if (d) { L.mode = 'packs'; open('packs'); } }); } else { L.mode = 'packs'; open('packs'); }
       }
       function renderTitleInfo() {
         const el = $('dailyInfo'); if (!el) return;
@@ -9021,6 +9098,7 @@
         const favName = window.dcLooksName ? window.dcLooksName(d.looks || {}, favId) : 'Teddy';
         who.appendChild(profEl('div', 'text-[11px] font-bold text-amber-200 truncate', `🐾 Favorite pup: ${favName}` + (d.fav && d.fav.n ? ` (led ${d.fav.n} chase${d.fav.n === 1 ? '' : 's'})` : '')));
         head.append(cv, who); body.appendChild(head);
+        if (!me) { const fb = profEl('div', 'flex flex-wrap items-center gap-2 mb-3'); fb.id = 'profFriend'; body.appendChild(fb); friendButton(fb, uid, d.name); }
         // trophy case
         const T = d.trophies || {}, tc = profEl('div', 'rounded-2xl bg-gradient-to-b from-amber-400/15 to-slate-800/60 border border-amber-300/30 p-2.5 mb-3');
         tc.appendChild(profEl('div', 'text-[11px] font-black uppercase tracking-wider text-amber-200 mb-1', '🏆 Trophy case'));
@@ -9056,7 +9134,24 @@
           body.appendChild(ol);
         }
       }
+      // the friend button on someone's profile: add / request sent / accept / friends
+      async function friendButton(box, uid, name) {
+        const btn = (cls, txt, fn) => { const b = profEl('button', 'btn-pop px-3 py-1.5 rounded-xl text-xs font-black ' + cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+        box.textContent = '';
+        if (!verified()) { box.appendChild(btn('bg-slate-800 text-slate-200', '✉️ Sign in to add friends', () => openAuth('Sign in to add friends. No password: we email you a 6-digit code.'))); return; }
+        if (!L.fr) { box.appendChild(profEl('span', 'text-[11px] text-slate-400', '…')); await loadFriends(); if (!L.fr) { box.textContent = ''; return; } box.textContent = ''; }
+        const st = frStatus(uid), A = window.dcFriendAct;
+        if (st === 'friends') { box.append(profEl('span', 'px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/25 border border-emerald-400/50 text-emerald-200', '✓ Friends'));
+          const rm = btn('bg-transparent text-slate-400 underline font-bold', 'Remove friend', () => { if (!rm.dataset.armed) { rm.dataset.armed = '1'; rm.textContent = 'Tap again to remove'; return; } A.remove(uid, name); }); box.append(rm); }
+        else if (st === 'sent') box.append(profEl('span', 'px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 text-slate-300', '⏳ Request sent'), btn('bg-transparent text-slate-400 underline font-bold', 'Cancel', () => A.cancel(uid)));
+        else if (st === 'received') box.append(btn('bg-emerald-400 text-slate-950', '✓ Accept friend request', () => A.accept(uid, name)), btn('bg-slate-800 text-slate-300', 'Decline', () => A.decline(uid)));
+        else box.append(btn('bg-sky-400 text-slate-950', '➕ Add friend', () => A.add(uid)));
+      }
+      let profOpen = null;
+      window.dcProfileRefresh = () => { const fb = $('profFriend'); if (fb && profOpen && !$('profileModal').classList.contains('hidden-ui')) friendButton(fb, profOpen.uid, profOpen.name); };
+      window.dcProfileMsg = (t) => { const fb = $('profFriend'); if (fb && !$('profileModal').classList.contains('hidden-ui')) { const m = profEl('div', 'w-full text-[11px] font-bold text-rose-200', t); fb.appendChild(m); } };
       async function openProfile(uid, hint) {
+        profOpen = { uid, name: hint };
         if (!uid) return;
         const seq = ++profSeq; $('profTitle').textContent = '👤 Profile';
         $('profBody').textContent = ''; $('profBody').appendChild(profEl('p', 'text-center text-slate-400 text-sm font-bold py-10', `Loading ${hint ? String(hint).slice(0, 16) + '’s' : 'the'} profile…`));
@@ -9065,6 +9160,7 @@
         try { const { data, error } = await L.sb.rpc('chase_profile', { p_user: uid }); if (error) failed = true; else d = data; } catch (e) { failed = true; }
         if (seq !== profSeq) return;
         if (failed) { $('profBody').textContent = ''; $('profBody').appendChild(profEl('p', 'text-center text-slate-300 text-sm font-bold py-10', 'Couldn’t load this profile right now. Try again in a moment.')); return; }
+        if (d && d.name) profOpen.name = d.name;
         renderProfile(d, uid);
       }
       window.dcOpenProfile = openProfile;
@@ -9248,7 +9344,7 @@
           L.user = data.user || (data.session && data.session.user); L.uid = L.user ? L.user.id : null;
           try { await L.sb.auth.updateUser({ data: { name: L.name } }); } catch (e) {}
           $('authModal').classList.add('hidden-ui'); $('postBtn').classList.add('hidden-ui');
-          renderAcct(); trophyHello();
+          renderAcct(); trophyHello(); setTimeout(() => loadFriends(true), 400);
           const r = L.pending || (window.dcTodayResult && window.dcTodayResult());
           L.pending = null;
           if (r && r.day === today()) await post(r);
@@ -9307,7 +9403,7 @@
               };
               const { data: { session } } = await L.sb.auth.getSession();
               setUser(session);
-              L.sb.auth.onAuthStateChange((_ev, s) => { setUser(s); renderAcct(); renderTitleInfo(); trophyHello(); if (verified()) { setTimeout(syncPull, 0); if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 300); } L.packs = null; if (L.mode === 'packs' && !$('lbModal').classList.contains('hidden-ui')) render(); });
+              L.sb.auth.onAuthStateChange((_ev, s) => { setUser(s); renderAcct(); renderTitleInfo(); trophyHello(); if (verified()) setTimeout(() => loadFriends(true), 400); else { L.fr = null; frTab(); } if (verified()) { setTimeout(syncPull, 0); if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 300); } L.packs = null; if (L.mode === 'packs' && !$('lbModal').classList.contains('hidden-ui')) render(); });
               renderAcct(); renderTitleInfo();
               if (verified()) syncPull();
               if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 1200);
@@ -9339,7 +9435,7 @@
     <div style="max-width:640px;margin:24px auto;padding:16px;font-family:sans-serif;color:#0f172a;background:#fff;border-radius:16px">
       <h1>Daily Chase · A Daily Trivia Game with Dogs</h1>
       <p>Daily Chase is a free daily trivia game. Every day there are 10 new multiple-choice questions. Answer fast to help Teddy and Annie catch Cotton the bunny: a wrong answer halves your time left, and a missed question adds 30 seconds to your final time.</p>
-      <p>Share your result, compare times on the daily leaderboard, race friends in private packs, open treat crates for dog outfits, and breed 30 dog breeds in the Backyard.</p>
+      <p>Share your result, compare times on the daily leaderboard, add friends and race them every day, open treat crates for dog outfits, and breed 30 dog breeds in the Backyard.</p>
       <p>Please turn on JavaScript to play.</p>
     </div>
   </noscript>
