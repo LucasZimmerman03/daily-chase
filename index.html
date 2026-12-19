@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-19-noreplay" />
+  <meta name="dc-build" content="2026-12-19-party" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=acc6b3ff" />
+  <link rel="stylesheet" href="styles.css?v=71b01789" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -91,8 +91,9 @@
     html.narrow #titlePanel #startChaseBtn { grid-column: 1 / -1; order: -2; font-size: 1.15rem !important; padding: 0.8rem !important; }
     html.narrow #titlePanel #yardBtn { grid-column: 1 / -1; order: -1; padding: 0.55rem 0.8rem !important; font-size: inherit !important; }
     #titlePanel #startChaseBtn { order: -2; } #titlePanel #yardBtn { order: -1; }
+    html.narrow #titlePanel #partyBtn { grid-column: 1 / -1; order: -1; font-size: 0.85rem !important; padding: 0.5rem !important; }
     @media (max-width: 360px) { #titleTools { max-width: 116px; gap: 6px; } #titleTools > button { width: 2.3rem; height: 2.3rem; font-size: 1.05rem; } #titleTools #walletPill { padding: 0.4rem 0.55rem; font-size: 0.8rem; } }
-    html.newbie #yardBtn, html.newbie #cratesBtn, html.newbie #customizeBtn, html.newbie #badgesBtn, html.newbie #lbTitleBtn, html.newbie #walletPill, html.newbie #friendsBtn { display: none !important; }
+    html.newbie #yardBtn, html.newbie #cratesBtn, html.newbie #customizeBtn, html.newbie #badgesBtn, html.newbie #lbTitleBtn, html.newbie #walletPill, html.newbie #friendsBtn, html.newbie #partyBtn { display: none !important; }
     @media (min-width: 640px) { html:not(.short) #titlePanel #startChaseBtn, html:not(.short) #titlePanel #yardBtn { width: 100%; max-width: 560px; margin: 0 auto; } }
     html.short #titlePanel #yardBtn { padding: 0.35rem 0.75rem !important; } html.short #titlePanel #yardBtn .yard-sub { display: none; } html.short #titlePanel #yardBtn #yardBtnLabel { font-size: 0.9rem; } html.short #titlePanel #yardBtnIcon { font-size: 1rem; }
     html.narrow #endCardOverlay .slide-up-card { padding: 0.7rem 0.8rem; }
@@ -250,6 +251,7 @@
     @keyframes cmHop { 0% { transform: translate(-50%, -50%); } 40% { transform: translate(-50%, -95%) scale(1.25); } 100% { transform: translate(-50%, -50%); } }
     @keyframes cmTaunt { 0%, 100% { transform: translate(-50%, -50%); } 25% { transform: translate(-50%, -50%) rotate(-18deg); } 60% { transform: translate(-50%, -80%) rotate(14deg); } }
     .qopt.q-pending { opacity: 0.75; transform: scale(0.98); }
+    .qopt.q-locked { background: rgba(139, 92, 246, 0.35); border-color: #c4b5fd; } .qopt.q-dim { opacity: 0.5; } .qopt.q-wait { color: transparent; }
     @keyframes qIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     .slide-up-card { animation: slideUpCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
@@ -389,6 +391,8 @@
           <span id="yardBtnIcon" class="text-2xl leading-none">🏡</span>
           <span class="text-left leading-tight"><span id="yardBtnLabel" class="block text-lg">Backyard</span><span id="yardBtnSub" class="yard-sub block text-[11px] font-sans font-extrabold opacity-80">Pet, play with &amp; breed your pups</span></span>
         </button>
+
+        <button id="partyBtn" type="button" class="btn-pop relative px-4 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-fuchsia-400 via-violet-400 to-indigo-400 hover:brightness-110 text-slate-950 shadow-md shadow-violet-500/30 cursor-pointer" title="Party Chase: race friends live">🎉 Party Chase<span id="partyBadge" class="hidden-ui absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 border-2 border-white text-white text-[11px] font-black leading-none flex items-center justify-center"></span></button>
 
         <button id="cratesBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🎁 Crates</button>
 
@@ -613,6 +617,61 @@
     <div id="recordBanner" class="hidden-ui absolute top-24 left-1/2 z-40 px-8 py-3 rounded-full bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 border-2 border-white shadow-2xl font-display text-2xl sm:text-4xl font-bold text-slate-900 pointer-events-none whitespace-nowrap" style="animation: recordPop 0.7s cubic-bezier(0.22,1,0.36,1) both"></div>
 
     <!-- ==================== LEADERBOARD MODAL ==================== -->
+    <!-- ==================== PARTY CHASE (live rooms) ==================== -->
+    <div id="partyUI" class="hidden-ui absolute inset-0 z-[56] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 text-white">
+      <div id="pBox" class="relative w-full max-w-lg max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2 border-b border-white/5">
+          <h2 id="pHead" class="font-display text-2xl font-bold truncate">🎉 Party Chase</h2>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="pCodeChip" class="hidden-ui px-2.5 py-1 rounded-xl bg-violet-500/25 border border-violet-300/30 font-display font-bold tracking-[0.2em] text-violet-100 text-sm"></span>
+            <button id="pClose" type="button" class="btn-pop h-9 min-w-[2.25rem] px-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-black" title="Close">✕</button>
+          </div>
+        </div>
+        <div id="pBody" class="flex-1 min-h-0 overflow-y-auto px-4 pt-3 pb-4">
+
+          <section id="pHome">
+            <p class="text-sm text-slate-300 font-semibold leading-snug mb-3">Race your friends live. Everyone gets the same 10 questions with 15 seconds each, and fast right answers pull your pup closer to Cotton.</p>
+            <div id="pInvites" class="hidden-ui mb-3 space-y-1.5"></div>
+            <label for="pName" class="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Your name</label>
+            <input id="pName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Your name" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 font-bold text-white placeholder:text-slate-500 mb-3 outline-none focus:border-violet-300">
+            <button id="pCreate" type="button" class="btn-pop w-full px-5 py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-fuchsia-400 via-violet-400 to-indigo-400 hover:brightness-110 text-slate-950 shadow-lg shadow-violet-500/30">🎉 Start a room</button>
+            <div class="flex items-center gap-2 my-3 text-[11px] font-black uppercase tracking-wider text-slate-500"><span class="flex-1 h-px bg-white/10"></span>or join a friend<span class="flex-1 h-px bg-white/10"></span></div>
+            <div class="flex gap-2">
+              <input id="pJoinCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-800 border border-white/15 font-display text-2xl font-bold tracking-[0.35em] uppercase text-center text-white placeholder:text-slate-600 outline-none focus:border-violet-300">
+              <button id="pJoin" type="button" class="btn-pop px-5 rounded-xl font-bold bg-white/10 hover:bg-white/20 border border-white/15">Join</button>
+            </div>
+            <p id="pMsg" class="min-h-[1.25rem] mt-2 text-xs font-bold text-rose-300" role="status"></p>
+          </section>
+
+          <section id="pLobby" class="hidden-ui">
+            <div class="rounded-2xl bg-gradient-to-br from-violet-500/30 via-fuchsia-500/15 to-transparent border border-violet-300/30 p-3 text-center mb-3">
+              <div class="text-[11px] font-black uppercase tracking-wider text-violet-200">Room code</div>
+              <div id="pLobbyCode" class="font-display text-5xl font-bold tracking-[0.25em] pl-[0.25em] leading-tight"></div>
+              <button id="pShare" type="button" class="btn-pop mt-1 px-4 py-2 rounded-xl text-xs font-black bg-white/15 hover:bg-white/25 border border-white/20">🔗 Share invite link</button>
+            </div>
+            <div class="flex items-baseline justify-between mb-1.5"><div class="text-[11px] font-black uppercase tracking-wider text-slate-400">In the room</div><div id="pCount" class="text-[11px] font-bold text-slate-400"></div></div>
+            <div id="pPlayers" class="grid grid-cols-4 gap-2 mb-3"></div>
+            <div id="pFriendBox" class="hidden-ui mb-3">
+              <div class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5">Invite friends</div>
+              <div id="pFriends" class="space-y-1.5"></div>
+            </div>
+            <button id="pStart" type="button" class="btn-pop w-full px-5 py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-lg shadow-emerald-500/30">▶ Start the chase</button>
+            <p id="pWait" class="hidden-ui text-center text-sm font-bold text-slate-300 py-3"></p>
+            <p class="text-[11px] text-center font-semibold text-slate-400 mt-2">Up to 8 players. Every race has at least 4 pups.</p>
+          </section>
+
+          <section id="pResults" class="hidden-ui">
+            <div id="pResHead" class="text-center font-display text-xl font-bold mb-2"></div>
+            <div id="pPodium" class="flex items-end justify-center gap-2 mb-3"></div>
+            <ol id="pRank" class="space-y-1 mb-3"></ol>
+            <button id="pRematch" type="button" class="btn-pop w-full px-5 py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-fuchsia-400 via-violet-400 to-indigo-400 hover:brightness-110 text-slate-950 shadow-lg shadow-violet-500/30">🔁 Rematch</button>
+            <p id="pRematchWait" class="hidden-ui text-center text-sm font-bold text-slate-300 py-3"></p>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
     <div id="lbModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-3">
@@ -1255,7 +1314,7 @@
       function setMusicOn(on) { if (mus.gain) mus.gain.gain.setTargetAtTime(on ? songVol() : 0, audioCtx.currentTime, 0.2); }
       function musicMood() {
         const m = game.mode, w = game.weatherActive ? game.weather : 'sunny';
-        const song = (m === 'playing' || m === 'paused' || m === 'quiz') ? 'run' : 'menu';
+        const song = (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'party') ? 'run' : 'menu';
         if (song !== mus.song) {
           mus.song = song; mus.step = 0;
           if (audioCtx) mus.next = Math.min(mus.next, audioCtx.currentTime + 0.12);
@@ -6906,7 +6965,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-19-noreplay';
+      const BUILD = '2026-12-19-party';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8477,6 +8536,127 @@
         return { s: pcam.s, ox: pcam.ox, oy: pcam.oy };
       }
 
+      // ==================== PARTY CHASE scene: the daily chase, with one pup per player ====================
+      // Driven by the party room (lower script). Cosmetic only: positions come from each player's gap on the server.
+      const PTY = { list: [], cot: 100, myGap: 100, spd: 1, k: 0 };
+      function ptyDef(looks) {                                            // same rules as window.dcDrawLooks
+        const Pz = (v, d) => { if (v == null) return d; if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return d; } } return v; };
+        const pk = Pz(looks && looks.pack, null) || {}, id = String(pk.lead || 'teddy');
+        const ken = Pz(looks && looks.kennel, []), outf = Pz(looks && looks.outfit, {}) || {};
+        let def = null;
+        if (/^k_/.test(id) && Array.isArray(ken)) { const k = ken.find((x) => x && x.id === id); if (k) def = { name: kennelName(k), base: 'kit', g: kennelGene(k), t: null }; }
+        else if (DOGS[id] && DOGS[id].base !== 'kit') def = Object.assign({}, DOGS[id]);
+        if (!def) def = Object.assign({}, DOGS.teddy);
+        return { def, fit: (outf && typeof outf[id] === 'object' && outf[id]) || {} };
+      }
+      function ptyDraw(p, x, y, o) {                                     // another player's pup: borrow a slot just for this draw
+        if (p.me) { drawDog(pack.lead, x, y, o); return; }
+        const tid = '__pty', hadO = tid in outfit, prevO = outfit[tid];
+        DOGS[tid] = p.def.def; outfit[tid] = p.def.fit;
+        try { drawDog(tid, x, y, o); } finally { delete DOGS[tid]; if (hadO) outfit[tid] = prevO; else delete outfit[tid]; }
+      }
+      window.dcPartyScene = {
+        start() {
+          resetQFX(); resetAN(); PTY.lo = null; PTY.cot = 100; PTY.spd = 1; PTY.myGap = 100; PTY.k = 0; PTY.list = [];
+          game.mode = 'party'; game.quizRun = false; game.camShake = 0;
+          ['hazards', 'balls', 'poops', 'carrots', 'particles', 'floatTexts'].forEach((k) => { if (entities[k]) entities[k].length = 0; });
+          [ui.skipIntroBtn, ui.titleOverlay, ui.settingsModal, ui.endCardOverlay, ui.topHud, ui.bottomDock, ui.pounceBanner].forEach(hide);
+          show($('quizHud')); show($('quizPanel'));
+        },
+        stop() { PTY.list = []; if (game.mode === 'party') goToTitle(); },
+        active: () => game.mode === 'party',
+        set(list, info) {
+          PTY.list = list.map((p) => {
+            const old = PTY.list.find((q) => q.id === p.id);
+            const base = old || { gv: Number(p.gap) || 100, jy: 0, jv: 0, tilt: 0, tv: 0, ph: Math.random() * 3, def: p.me ? null : ptyDef(p.looks), flashT: 0 };
+            return Object.assign(base, p);
+          });
+          const me = PTY.list.find((p) => p.me); PTY.myGap = me ? Number(me.gap) : 100;
+          if (info && info.k != null) PTY.k = info.k;
+        },
+        fx(id, mark) {
+          const p = PTY.list.find((q) => q.id === id); if (!p) return;
+          p.flash = mark; p.flashT = 1.3; p.burst = true;
+          if (mark === 'F' || mark === 'G') { p.jv = mark === 'F' ? -520 : -360; if (p.me) { if (mark === 'F') sfx.focus(); else sfx.hurdle(); } }
+          else if (mark === 'W') { p.tv -= 2.4; if (p.me) sfx.whimper(); }
+        },
+      };
+      // the daily's camera, widened when needed so the last pup and Cotton both stay in shot
+      // the daily's camera, widened when needed so the last pup and Cotton both stay in shot
+      function partyCam() {
+        const b = quizCam0($('quizPanel')), cw = canvas.width;
+        const lo = Math.min(200, (PTY.lo == null ? 305 : PTY.lo) - 80), hi = COT_X(PTY.cot) + 75;
+        const s = Math.min(b.s, cw / Math.max(1, hi - lo)), oy = b.oy + 560 * b.s - 605 * s;   // a little more lawn than the daily: room for every lane
+        const ox = Math.min(Math.max(cw - W * s, -lo * s), cw - hi * s);
+        return { s, ox, oy };
+      }
+      function updateParty(dt) {
+        game.time += dt;
+        const sp = PTY.spd, px = 400 * sp * dt;
+        PTY.spd += (1 - PTY.spd) * Math.min(1, dt * 3);
+        game.scrollFar += px * 0.14; game.scrollMid += px * 0.42; game.scrollLawn += px;
+        game.stride += dt * 15 * sp;
+        AN.sprint += ((PTY.k >= 8 ? (PTY.k === 9 ? 1 : 0.64) : 0) - AN.sprint) * Math.min(1, dt * 4);   // bunting for the home stretch, like the daily
+        PTY.cot += (Math.max(0, Math.min(110, PTY.myGap)) - PTY.cot) * Math.min(1, dt * 3);
+        { const g = PTY.list.reduce((b, p) => Math.min(b, Number(p.gap)), 100); QFX.hop += dt * (g < 25 ? 3.0 : g < 50 ? 2.45 : 1.85); }
+        PTY.list.forEach((p) => {
+          p.gv += ((Number(p.gap) || 0) - p.gv) * Math.min(1, dt * 3);
+          if (p.jy < 0 || p.jv < 0) { p.jv += 1700 * dt; p.jy += p.jv * dt; if (p.jy >= 0) { p.jy = 0; p.jv = 0; } }
+          p.tv += (-110 * p.tilt - 11 * p.tv) * dt; p.tilt += p.tv * dt;
+          if (p.flashT > 0) p.flashT -= dt;
+        });
+      }
+      function renderParty() {
+        const t = game.time, y = LANE_Y[1];
+        ctx.save();
+        drawBackyard(t, game.scrollFar, game.scrollMid, game.scrollLawn);
+        drawHomeStretch(y);
+        // same spacing as the daily (distance to Cotton = that player's gap); every player gets a lane of their own,
+        // spread from the fence at the back of the yard to the front of the lawn (you run in the front lane)
+        const kpx = canvas.width / Math.max(1, canvas.parentElement.clientWidth), u = ctx.getTransform().a / kpx;   // screen px per yard unit
+        const cx = COT_X(PTY.cot), want = (p) => cx - 143 - Math.max(0, Math.min(140, p.gv)) * 4.12;
+        const lanes = PTY.list.filter((p) => !p.me).concat(PTY.list.filter((p) => p.me)), nl = lanes.length;
+        lanes.forEach((p, i) => { p.lane = nl > 1 ? -165 + (i / (nl - 1)) * 225 : 30; });
+        const order = PTY.list.slice().sort((a, b) => (want(b) - want(a)) || (b.lane - a.lane));
+        const placed = []; let lastX = 1e9;
+        order.forEach((p) => {
+          const x = Math.max(40, Math.min(want(p), lastX - 12)); lastX = x;   // pups level with each other step back a touch
+          p.sx = p.sx == null ? x : p.sx + (x - p.sx) * 0.14;                 // glide when pups swap places
+          placed.push({ p, x: p.sx, dy: p.lane, y: y + p.lane, s: 0.62 + ((p.lane + 165) / 225) * 0.38 });
+        });
+        placed.sort((a, b) => a.dy - b.dy);                                  // back of the lawn first
+        { const lo = placed.reduce((m, o) => Math.min(m, o.x), 305); PTY.lo = PTY.lo == null ? lo : PTY.lo + (lo - PTY.lo) * 0.06; }
+        placed.forEach((o) => {
+          const p = o.p, fl = p.flashT > 0 ? p.flash : '';
+          ctx.save();
+          ptyDraw(p, o.x, o.y, { scale: o.s, pose: 'run', stride: game.stride + p.ph, speedRatio: 0.75, tilt: p.tilt, jumpY: p.jy, t,
+            eyes: STYLE2 ? (fl === 'F' ? 'wow' : fl === 'W' ? 'confused' : fl === 'G' ? 'happy' : 'normal') : (fl === 'W' ? 'tired' : 'happy') });
+          ctx.restore();
+          if (p.burst) {
+            p.burst = false;
+            if (p.flash === 'F') sparkleBurst(o.x, o.y - 70 * o.s, 12, ['#fde047', '#facc15', '#ffffff'], 240);
+            else if (p.flash === 'G') burstGrass(o.x - 20, o.y, 6, puffColor());
+            else if (p.flash === 'W' && !calm()) for (let i = 0; i < 3; i++) addParticle(o.x + 30, o.y - 100 * o.s, (Math.random() - 0.5) * 60, -60 - Math.random() * 40, 3, '#cbd5e1', 0.6, 'circle', 120);
+          }
+        });
+        // Cotton: she watches the closest pup
+        const best = PTY.list.reduce((b, p) => Math.min(b, Number(p.gap)), 999), close = Math.max(0, best) < 25;
+        const chop = -Math.sin((QFX.hop % 1) * Math.PI) * (close ? 30 : 22);
+        drawCotton(cx, y, { scale: 1, t, hop: chop, sprinting: true, mood: close ? 'worried' : 'normal', earsBack: close ? 0.85 : 0, earsUp: close ? 0 : 0.3, sweat: close && Math.sin(t * 1.7) > 0.2 });
+        // name tags on top of everything
+        const fz = 11.5 / u; ctx.save(); ctx.font = `800 ${fz.toFixed(1)}px Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        placed.forEach((o) => {
+          const p = o.p, nm = String(p.name || ''), tag = (p.me ? 'You' : nm.length > 11 ? nm.slice(0, 10) + '…' : nm) + (p.tag ? ' ' + p.tag : '');
+          const tw = ctx.measureText(tag).width + fz, tx = o.x - 8 * o.s, ty = o.y - 124 * o.s - fz * 0.4 + p.jy;
+          ctx.globalAlpha = 0.95;
+          ctx.fillStyle = p.me ? '#a78bfa' : 'rgba(15, 23, 42, 0.78)';
+          ctx.beginPath(); ctx.roundRect(tx - tw / 2, ty - fz * 0.75, tw, fz * 1.5, fz * 0.75); ctx.fill();
+          ctx.fillStyle = p.me ? '#0f172a' : '#ffffff'; ctx.fillText(tag, tx, ty + 1);
+        });
+        ctx.restore();
+        renderParticlesAndTexts();
+        ctx.restore();
+      }
       function frame(now) {
         try { frameBody(now); }
         catch (e) {
@@ -8494,6 +8674,7 @@
         if (game.mode === 'title') updateTitle(dt);
         else if (game.mode === 'intro_cutscene') updateIntro(dt);
         else if (game.mode === 'quiz') updateQuiz(dt);
+        else if (game.mode === 'party') updateParty(dt);
         else if (game.mode === 'yard') updateYard(dt);
         else if (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') updateCutscene(dt);
 
@@ -8506,7 +8687,7 @@
         ctx.save();
         const scene = game.mode === 'intro_cutscene' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene';
         const vy = (game.mode === 'title' && view.oyTitle != null) ? view.oyTitle : (scene && view.oyScene !== null ? view.oyScene : view.oy);
-        let cam = game.mode === 'quiz' ? quizCam() : game.mode === 'yard' ? yardCam() : { s: view.s, ox: view.ox, oy: vy };
+        let cam = game.mode === 'party' ? partyCam() : game.mode === 'quiz' ? quizCam() : game.mode === 'yard' ? yardCam() : { s: view.s, ox: view.ox, oy: vy };
         if (view.fit && (game.mode === 'title' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) cam = portraitCam(cam);
         else if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && window.dcSideways && window.dcSideways()) cam = sideCam($('endCardOverlay'), 190, 560, game.mode === 'win_cutscene' ? 600 : 680, 760, true);
         else if (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') {
@@ -8526,6 +8707,7 @@
         if (game.mode === 'title') renderTitle();
         else if (game.mode === 'intro_cutscene') renderIntro();
         else if (game.mode === 'quiz') renderQuiz();
+        else if (game.mode === 'party') renderParty();
         else if (game.mode === 'yard') renderYard();
         else if (game.mode === 'win_cutscene') renderWinCutscene();
         else if (game.mode === 'lose_cutscene') renderLoseCutscene();
@@ -8663,6 +8845,7 @@
         if ((F.friends || []).some((x) => x.id === uid)) return 'friends'; if ((F.incoming || []).some((x) => x.id === uid)) return 'received';
         if ((F.outgoing || []).some((x) => x.id === uid)) return 'sent'; return 'none'; };
       window.dcFriendStatus = frStatus;
+      window.dcVerified = () => verified();
       function frTab() { const t = $('friendsBadge'); if (!t) return; const n = L.fr && L.fr.incoming ? L.fr.incoming.length : 0; t.textContent = n > 9 ? '9+' : String(n); t.classList.toggle('hidden-ui', !n); $('friendsBtn').title = n ? `Friends · ${n} request${n > 1 ? 's' : ''} waiting` : 'Friends'; }
       // a new request: say so once per person
       function frHello() {
@@ -9119,6 +9302,7 @@
                   stat('🐶', 'Catches', `${d.catches} of ${d.chases}`, d.chases ? `${Math.round(100 * d.catches / d.chases)}% caught` : ''),
                   stat('💯', 'Perfect chases', String(d.perfect || 0), '10/10, no wrong taps'));
         body.appendChild(st);
+        if (d.party && d.party.played) { const pt = profEl('div', 'rounded-xl bg-gradient-to-r from-fuchsia-500/20 to-violet-500/10 border border-violet-300/30 px-2.5 py-2 mb-3 flex items-center justify-between gap-2'); pt.append(profEl('div', 'text-[10px] font-black uppercase tracking-wider text-violet-200', '🎉 Party Chase'), profEl('div', 'font-display text-lg font-bold text-white leading-tight', `${d.party.wins} win${d.party.wins === 1 ? '' : 's'} · ${d.party.played} played`)); body.appendChild(pt); }
         // recent chases
         if (d.recent && d.recent.length) {
           body.appendChild(profEl('div', 'text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1', 'Recent chases'));
@@ -9428,6 +9612,455 @@
       })();
       render(); renderTitleInfo();
       setInterval(renderTitleInfo, 60000);
+    })();
+  </script>
+  <script>
+    // ==================== PARTY CHASE: live rooms, polled from Supabase ====================
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const UI = $('partyUI'); if (!UI) return;
+      const E = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+      const show = (el, on) => el && el.classList.toggle('hidden-ui', !on);
+      const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+      const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+      const J = (k, d) => { try { const v = JSON.parse(ls(k)); return v == null ? d : v; } catch (e) { return d; } };
+      const sess = { get() { try { return JSON.parse(sessionStorage.getItem('dcParty') || 'null'); } catch (e) { return null; } },
+                     set(v) { try { if (v) sessionStorage.setItem('dcParty', JSON.stringify(v)); else sessionStorage.removeItem('dcParty'); } catch (e) {} } };
+      const toast = (m) => { try { window.dcToast && window.dcToast(m); } catch (e) {} };
+      const P = { code: null, token: null, st: null, off: 0, rtt: 1e9, timer: null, inflight: false, q: {}, qAt: {}, qBusy: {}, mine: {}, fxDone: {}, screen: 'home', round: 0, curK: -1, ph: null, lanes: {}, tiles: {}, friendsFor: null, leaveArm: 0, raf: 0, gone: false };
+      const MSG = { no_room: 'No room with that code. Check the letters?', room_full: 'That room is full (8 players).', in_progress: 'That room is mid-chase. Try again in a minute!',
+                    not_in_room: 'You’re no longer in that room.', try_again: 'Couldn’t make a room. Try again.', offline: 'Party Chase needs the internet. Check your connection.',
+                    not_host: 'Only the host can start.', no_questions: 'No questions are ready yet.', sign_in: 'Sign in to invite friends.', not_friends: 'You can only invite friends.' };
+      const errCode = (e) => { const m = String((e && e.message) || e || ''); const k = Object.keys(MSG).concat(['not_yet', 'too_late', 'already_answered', 'no_question']).find((c) => m.indexOf(c) >= 0); return k || 'offline'; };
+      async function rpc(n, a) {
+        const c = window.dcSb; if (!c || !c.rpc) throw new Error('offline');
+        let r; try { r = await c.rpc(n, a || {}); } catch (e) { throw new Error('offline'); }
+        if (r.error) throw new Error(errCode(r.error));
+        return r.data;
+      }
+      const sNow = () => Date.now() + P.off;
+      const args = (x) => Object.assign({ p_code: P.code, p_token: P.token }, x || {});
+      function myLooks() {
+        const pk = J('catchPack', null) || {}, lead = String(pk.lead || 'teddy'), rear = String(pk.rear || 'annie'), ids = [lead, rear];
+        const pick = (o) => { const r = {}; ids.forEach((id) => { if (o && o[id] != null) r[id] = o[id]; }); return r; };
+        const ken = (J('dcKennel', []) || []).filter((k) => k && ids.indexOf(k.id) >= 0);
+        return { pack: { lead, rear }, outfit: pick(J('dcOutfit', {})), kennel: ken, names: pick(J('dcDogNames', {})) };
+      }
+      const myName = () => ($('pName').value || '').trim().slice(0, 16);
+      function pupCanvas(looks, px, cls) {
+        const cv = E('canvas', cls || ''); cv.width = px; cv.height = px;
+        try { window.dcDrawLooks && window.dcDrawLooks(cv, looks || {}, 'lead'); } catch (e) {}
+        return cv;
+      }
+      // ---------- screens ----------
+      function screen(name) {
+        const was = P.screen; P.screen = name;
+        if (name === 'match') { enterMatch(); return; }
+        if (was === 'match') exitMatch();
+        UI.classList.remove('hidden-ui');
+        ['pHome', 'pLobby', 'pResults'].forEach((id) => show($(id), id === 'p' + name[0].toUpperCase() + name.slice(1)));
+        const inRoom = name !== 'home';
+        show($('pCodeChip'), name === 'results'); $('pCodeChip').textContent = P.code || '';
+        P.leaveArm = 0; $('pClose').textContent = inRoom ? 'Leave' : '✕'; $('pClose').title = inRoom ? 'Leave the room' : 'Close';
+        $('pHead').textContent = name === 'match' ? '🎉 Party Chase' : name === 'results' ? '🏁 Results' : name === 'lobby' ? '🎉 Party room' : '🎉 Party Chase';
+      }
+      function msg(t) { $('pMsg').textContent = t || ''; }
+      function open(opt) {
+        opt = opt || {};
+        UI.classList.remove('hidden-ui'); document.documentElement.classList.add('party-open');
+        if (!$('pName').value) $('pName').value = (ls('dcPartyName') || ls('catchName') || '').slice(0, 16);
+        if (P.code && P.token) { applyScreen(); poll(true); return; }
+        const s = sess.get();
+        if (s && s.code && s.token) { P.code = s.code; P.token = s.token; P.screen = 'home'; poll(true); return; }   // the room's state picks the screen
+        screen('home'); msg('');
+        if (opt.code) { $('pJoinCode').value = String(opt.code).toUpperCase().slice(0, 4); if (myName()) join(); else { msg('Pick a name, then tap Join.'); setTimeout(() => $('pName').focus(), 50); } }
+        loadInvites();
+      }
+      function hide() { UI.classList.add('hidden-ui'); document.documentElement.classList.remove('party-open'); cancelAnimationFrame(P.raf); P.raf = 0; }
+      function reset() {
+        clearTimeout(P.timer); P.timer = null; P.code = P.token = null; P.st = null; P.q = {}; P.qAt = {}; P.qBusy = {}; P.mine = {}; P.round = 0; P.curK = -1; P.ph = null;
+        P.tiles = {}; P.fxDone = {}; P.friendsFor = null; $('pPlayers').textContent = ''; sess.set(null);
+      }
+      async function leave() {
+        const c = P.code, t = P.token, wasMatch = P.screen === 'match'; reset(); screen('home'); if (wasMatch) hide(); loadInvites();
+        if (c && t) { try { await rpc('party_leave', { p_code: c, p_token: t }); } catch (e) {} }
+      }
+      function lost(why) { reset(); screen('home'); msg(MSG[why] || MSG.not_in_room); }
+      async function enter(d) {
+        P.code = d.code; P.token = d.token; sess.set({ code: P.code, token: P.token }); lsSet('dcPartyName', myName());
+        screen('lobby'); $('pLobbyCode').textContent = P.code; await poll(true);
+      }
+      async function create() {
+        if (!myName()) { msg('Type a name first.'); $('pName').focus(); return; }
+        const b = $('pCreate'); b.disabled = true; msg('');
+        try { await enter(await rpc('party_create', { p_name: myName(), p_looks: myLooks() })); } catch (e) { msg(MSG[e.message] || MSG.offline); }
+        b.disabled = false;
+      }
+      async function join(codeIn) {
+        const code = String(codeIn || $('pJoinCode').value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+        if (code.length !== 4) { msg('Room codes are 4 letters.'); $('pJoinCode').focus(); return; }
+        if (!myName()) { msg('Type a name first.'); $('pName').focus(); return; }
+        const b = $('pJoin'); b.disabled = true; msg('');
+        try { await enter(await rpc('party_join', { p_code: code, p_name: myName(), p_looks: myLooks() })); try { await rpc('party_dismiss_invite', { p_code: code }); } catch (e) {} }
+        catch (e) { msg(MSG[e.message] || MSG.offline); }
+        b.disabled = false;
+      }
+      // ---------- polling + clock ----------
+      async function poll(now) {
+        clearTimeout(P.timer); P.timer = null;
+        if (!P.code || P.inflight) { if (P.code) P.timer = setTimeout(poll, 400); return; }
+        P.inflight = true;
+        const t1 = Date.now();
+        try {
+          const st = await rpc('party_state', args());
+          const t2 = Date.now(), rtt = t2 - t1, est = Date.parse(st.now) - (t1 + t2) / 2;
+          if (rtt <= P.rtt * 1.25 || P.rtt === 1e9) { P.off = P.rtt === 1e9 ? est : P.off * 0.5 + est * 0.5; P.rtt = Math.min(P.rtt, rtt); } else P.off = P.off * 0.95 + est * 0.05;
+          P.rtt *= 1.01;
+          P.st = st; applyState();
+        } catch (e) {
+          if (e.message === 'not_in_room') { P.inflight = false; lost('not_in_room'); return; }
+        }
+        P.inflight = false;
+        if (!P.code) return;
+        const playing = P.st && P.st.status === 'playing';
+        const wait = document.hidden ? 3000 : playing ? 800 : 1500;
+        P.timer = setTimeout(poll, wait);
+      }
+      function phaseAt(st, t) {
+        if (!st || st.status === 'lobby' || !st.t0) return { ph: 'lobby' };
+        const C = st.count, O = st.open, Z = st.pause, el = (t - Date.parse(st.t0)) / 1000;
+        if (el < C) return { ph: 'count', k: 0, left: C - el };
+        const j = el - C, k = Math.floor(j / (O + Z)), w = j - k * (O + Z);
+        if (k >= st.n) return { ph: 'end' };
+        return w < O ? { ph: 'open', k, left: O - w, el: w } : { ph: 'reveal', k, left: O + Z - w };
+      }
+      function applyScreen() {
+        const st = P.st; if (!st) return;
+        if (st.status === 'lobby') { if (P.screen !== 'lobby') screen('lobby'); renderLobby(); return; }
+        const ph = phaseAt(st, sNow()).ph;
+        if (st.status === 'done' || ph === 'end') { if (P.screen !== 'results') screen('results'); renderResults(); return; }
+        if (P.screen !== 'match') screen('match');
+        renderScene(); loop();
+      }
+      function applyState() {
+        const st = P.st;
+        if (st.round !== P.round) { P.round = st.round; P.q = {}; P.qAt = {}; P.qBusy = {}; P.mine = {}; P.fxDone = {}; P.curK = -1; }
+        $('pLobbyCode').textContent = st.code;
+        applyScreen();
+      }
+      // ---------- lobby ----------
+      function renderLobby() {
+        const st = P.st, box = $('pPlayers'), humans = st.players;
+        $('pCount').textContent = `${humans.length} / 8`;
+        const keep = {};
+        humans.forEach((p, i) => {
+          let t = P.tiles[p.id];
+          if (!t) {
+            t = E('div', 'relative flex flex-col items-center rounded-2xl bg-slate-800/80 border border-white/10 px-1 pt-1 pb-1.5 min-w-0');
+            t.append(pupCanvas(p.looks, 80, 'w-14 h-14'), E('div', 'pn w-full text-center text-[11px] font-black truncate'), E('div', 'ph absolute -top-2 -right-1 text-base'));
+            P.tiles[p.id] = t;
+          }
+          t.querySelector('.pn').textContent = p.name + (p.me ? ' (you)' : '');
+          t.querySelector('.ph').textContent = p.host ? '👑' : '';
+          t.classList.toggle('ring-2', !!p.me); t.classList.toggle('ring-violet-300', !!p.me);
+          keep[p.id] = 1; if (box.children[i] !== t) box.insertBefore(t, box.children[i] || null);
+        });
+        Object.keys(P.tiles).forEach((id) => { if (!keep[id]) { P.tiles[id].remove(); delete P.tiles[id]; } });
+        box.querySelectorAll('.popen').forEach((g) => g.remove());
+        for (let i = humans.length; i < 4; i++) {
+          const g = E('div', 'popen flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 text-slate-500 min-h-[5.25rem]');
+          g.append(E('div', 'text-2xl opacity-50', '🐾'), E('div', 'text-[10px] font-black', 'open spot')); box.appendChild(g);
+        }
+        const host = humans.find((p) => p.host);
+        show($('pStart'), !!st.host); show($('pWait'), !st.host);
+        $('pWait').textContent = `Waiting for ${host ? host.name : 'the host'} to start…`;
+        loadFriends();
+      }
+      async function loadFriends() {
+        if (P.friendsFor === P.code) return; P.friendsFor = P.code;
+        let F = null; try { F = window.dcFriends ? await window.dcFriends(false) : null; } catch (e) {}
+        const list = (F && F.friends) || [], box = $('pFriends'); box.textContent = '';
+        show($('pFriendBox'), list.length > 0);
+        list.slice(0, 20).forEach((f) => {
+          const row = E('div', 'flex items-center gap-2 rounded-xl bg-slate-800/70 px-2.5 py-1.5');
+          const b = E('button', 'btn-pop px-3 py-1 rounded-lg text-xs font-black bg-violet-400 hover:bg-violet-300 text-slate-950', 'Invite'); b.type = 'button';
+          b.addEventListener('click', async () => {
+            b.disabled = true;
+            try { await rpc('party_invite', args({ p_friend: f.id })); b.textContent = 'Invited ✓'; b.className = 'px-3 py-1 rounded-lg text-xs font-black bg-white/10 text-emerald-300'; }
+            catch (e) { b.disabled = false; toast(MSG[e.message] || MSG.offline); }
+          });
+          row.append(E('span', 'flex-1 min-w-0 truncate text-sm font-bold', f.name || 'Friend'), b); box.appendChild(row);
+        });
+      }
+      async function start(btn) {
+        btn.disabled = true;
+        try { await rpc('party_start', args()); await poll(true); } catch (e) { toast(MSG[e.message] || MSG.offline); }
+        btn.disabled = false;
+      }
+      async function share() {
+        const url = location.origin + location.pathname + '?party=' + P.code;
+        const text = `Join my Daily Chase party! Room ${P.code}`;
+        try { if (navigator.share) { await navigator.share({ title: 'Party Chase', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        try { await navigator.clipboard.writeText(url); toast('🔗 Invite link copied!'); } catch (e) { toast(`Room code: ${P.code}`); }
+      }
+      // ---------- match: the daily's own chase scene + question card, one pup per player ----------
+      const SC = () => window.dcPartyScene;
+      const playedIn = (p) => !P.st.t0 || Date.parse(p.joined) <= Date.parse(P.st.t0) + 2000;
+      const ORD = (a, b) => (Number(a.gap) - Number(b.gap)) || (Number(a.time) - Number(b.time));
+      const nth = (n) => ['', '1st', '2nd', '3rd'][n] || n + 'th';
+      function quitBtn() {
+        let b = $('pQuit'); if (b) return b;
+        b = E('button', 'btn-pop pointer-events-auto bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-1.5 text-white text-xs font-extrabold shadow-lg', 'Leave');
+        b.id = 'pQuit'; b.type = 'button';
+        b.addEventListener('click', () => {
+          if (Date.now() - P.leaveArm > 2500) { P.leaveArm = Date.now(); b.textContent = 'Leave? Tap again'; setTimeout(() => { if (Date.now() - P.leaveArm >= 2500) b.textContent = 'Leave'; }, 2600); return; }
+          leave();
+        });
+        const hud = $('quizHud'), right = hud.lastElementChild; hud.insertBefore(b, right); right.classList.add('ml-auto');
+        return b;
+      }
+      function enterMatch() {
+        if (SC() && !SC().active()) SC().start();
+        UI.classList.add('hidden-ui'); document.documentElement.classList.add('party-match');
+        show(quitBtn(), true); P.leaveArm = 0; $('pQuit').textContent = 'Leave';
+        $('qhChase').textContent = `🎉 Party ${P.code}`; $('qhWx').textContent = '';
+        const ticks = $('cmTicks'); ticks.textContent = '';
+        P.curK = -1; P.ph = null;
+      }
+      function exitMatch() {
+        document.documentElement.classList.remove('party-match');
+        const b = $('pQuit'); if (b) show(b, false);
+        cancelAnimationFrame(P.raf); P.raf = 0;
+        if (SC() && SC().active()) SC().stop();
+      }
+      function standings() {
+        const ps = P.st.players.filter(playedIn).slice().sort(ORD);
+        let place = 0, prev = null; ps.forEach((p, i) => { if (!prev || ORD(prev, p) !== 0) place = i + 1; p._place = place; prev = p; });
+        return ps;
+      }
+      function renderScene() {
+        const st = P.st, ph = phaseAt(st, sNow()), ps = st.players.filter(playedIn);
+        const list = ps.map((p) => {
+          const marks = String(p.marks || ''); let tag = '';
+          if (ph.ph === 'open') { const mine = p.me && P.mine[P.round + ':' + ph.k]; if (marks[ph.k] === 'L' || (mine && !mine.late)) tag = '🔒'; }
+          else if (ph.ph === 'reveal') tag = { F: '⚡', G: '✅', W: '❌', M: '💤' }[marks[ph.k]] || '';
+          return { id: p.id, name: p.name, looks: p.looks, me: p.me, gap: Number(p.gap), tag };
+        });
+        if (SC()) SC().set(list, { k: ph.k || 0 });
+        // a hop, a sparkle or a stumble for everyone once a question's answers are in
+        if (ph.ph === 'reveal') {
+          const key = P.round + ':' + ph.k;
+          if (!P.fxDone[key] && ps.some((p) => /[FGWM]/.test(String(p.marks || '')[ph.k] || ''))) { P.fxDone[key] = 1; ps.forEach((p) => { const m = String(p.marks || '')[ph.k]; if (m && SC()) SC().fx(p.id, m); }); }
+        }
+        renderHud();
+      }
+      function renderHud() {
+        const st = P.st, ph = phaseAt(st, sNow()), ps = standings(), me = ps.find((p) => p.me);
+        // dots: your answers so far (your current pick stays secret until the reveal)
+        const dots = $('qhDots'); dots.textContent = '';
+        const marks = String((me && me.marks) || '');
+        for (let k = 0; k < st.n; k++) {
+          let m = marks[k] || ''; if (ph.ph === 'open' && ph.k === k) m = '';
+          const d = E('span', 'qdot' + ({ F: ' qd-F', G: ' qd-G', W: ' qd-R', M: ' qd-R' }[m] || (k === ph.k ? ' qd-now' : '')));
+          dots.appendChild(d);
+        }
+        $('qhTime').textContent = `${Number((me && me.time) || 0).toFixed(1)}s`;
+        // the meter: your pup vs Cotton, plus where you stand
+        const gap = me ? Number(me.gap) : 100, f = Math.min(1, Math.max(0, 1 - gap / 100)), pos = (x) => `calc(18px + (100% - 36px) * ${x})`;
+        $('cmDog').style.left = pos(f * 0.93); $('cmBun').style.left = pos(1); $('cmFill').style.width = pos(f * 0.93);
+        $('cmDog').textContent = '🐶'; $('cmBun').textContent = '🐰';
+        const lead = ps[0], lab = $('cmLabel');
+        if (!me) lab.textContent = '';
+        else if (gap <= 0) lab.textContent = `🐶 You caught Cotton! · ${nth(me._place)} of ${ps.length}`;
+        else if (me._place === 1 && ps.length > 1) lab.textContent = `🥇 You're in the lead! · ${nth(me._place)} of ${ps.length}`;
+        else lab.textContent = `${nth(me._place)} of ${ps.length}` + (lead && lead !== me ? ` · ${lead.name} leads` : '');
+        lab.className = me && me._place === 1 ? 'text-emerald-300' : 'text-sky-200';
+      }
+      function loop() {
+        if (P.raf) return;
+        const step = () => {
+          P.raf = 0;
+          if (!P.st || P.screen !== 'match') return;
+          tickMatch(); P.raf = requestAnimationFrame(step);
+        };
+        P.raf = requestAnimationFrame(step);
+      }
+      function wantQ(k) {
+        const key = P.round + ':' + k;
+        if (P.q[key] || P.qBusy[key] || Date.now() - (P.qAt[key] || 0) < 250) return;
+        P.qBusy[key] = 1; P.qAt[key] = Date.now();
+        rpc('party_question', args({ p_k: k })).then((d) => { if (d && d.round === P.round) P.q[key] = d; if (P.curK === k) drawQ(); })
+          .catch((e) => { if (e.message === 'not_in_room') lost('not_in_room'); })
+          .finally(() => { delete P.qBusy[key]; });
+      }
+      function setBar(frac, label) {
+        const bar = $('qBar'); bar.style.width = (Math.max(0, frac) * 100).toFixed(1) + '%';
+        bar.style.background = frac > 0.5 ? '#34d399' : frac > 0.25 ? '#fbbf24' : '#f87171';
+        $('qLeft').textContent = label;
+      }
+      function tickMatch() {
+        const st = P.st, t = sNow(), ph = phaseAt(st, t);
+        if (ph.ph === 'end') { poll(true); screen('results'); renderResults(); return; }
+        const nextK = ph.ph === 'count' ? 0 : ph.ph === 'reveal' ? ph.k + 1 : ph.k;
+        const toOpen = ph.ph === 'open' ? 0 : ph.left;
+        if (nextK < st.n && toOpen < 0.12) wantQ(nextK);
+        const prevPh = P.ph; P.ph = ph;
+        if (ph.ph === 'count') {
+          if (P.curK !== -2) {
+            P.curK = -2; $('qhNum').textContent = `Round ${st.round}`; $('qCat').textContent = '🎉 Party Chase'; $('qOpts').textContent = '';
+            $('qNote').textContent = 'Same questions for everyone. Fast right answers pull your pup ahead!'; renderScene();
+          }
+          const n = Math.ceil(ph.left - 1), txt = n >= 1 ? `Get ready… ${n}` : 'Go!';
+          if ($('qText').textContent !== txt) $('qText').textContent = txt;
+          setBar(1, '');
+          return;
+        }
+        if (P.curK !== ph.k) { P.curK = ph.k; drawQ(); renderScene(); }
+        if (ph.ph === 'open') {
+          setBar(ph.left / st.open, `${Math.max(0, Math.ceil(ph.left))}s`);
+          if (prevPh && prevPh.ph === 'open' && Math.ceil(prevPh.left) !== Math.ceil(ph.left) && ph.left < 5) { /* the daily's heartbeat is enough tension */ }
+        } else {
+          setBar(0, 'answers in');
+          if (!prevPh || prevPh.ph !== 'reveal' || prevPh.k !== ph.k) { paintOpts(); renderScene(); poll(true); }
+          if (!revealFor(ph.k).known) paintOpts();
+        }
+      }
+      function revealFor(k) {
+        const a = (P.st.answers || []).find((x) => x.k === k), mine = P.mine[P.round + ':' + k];
+        const ans = a ? a.a : mine && mine.answer != null ? mine.answer : null;
+        return { known: ans != null && !!a, ans, x: a ? a.x : '', mine };
+      }
+      function drawQ() {
+        const k = P.curK, st = P.st; if (k < 0) return;
+        const q = P.q[P.round + ':' + k];
+        $('qhNum').textContent = `Q ${k + 1}/${st.n}`;
+        $('qCat').textContent = q ? q.c : '';
+        $('qText').textContent = q ? q.q : 'Fetching the question…';
+        $('qNote').textContent = '';
+        const box = $('qOpts'); box.textContent = '';
+        (q ? q.o : ['', '', '', '']).forEach((o, i) => {
+          const b = E('button', 'qopt btn-pop'); b.type = 'button';
+          b.append(E('span', 'qkey', String(i + 1)), E('span', '', o || ' '));
+          b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); answer(k, i); });
+          b.addEventListener('click', () => answer(k, i));
+          box.appendChild(b);
+        });
+        if (q) ['qText', 'qOpts', 'qCat'].forEach((id) => { const el = $(id); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'qIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both'; });
+        paintOpts();
+      }
+      function paintOpts() {
+        const k = P.curK, st = P.st, ph = P.ph || phaseAt(st, sNow()); if (k < 0) return;
+        const q = P.q[P.round + ':' + k], R = revealFor(k), mine = R.mine, rev = ph.ph === 'reveal' && ph.k === k;
+        [...$('qOpts').children].forEach((b, i) => {
+          let c = '';
+          if (!q) c = ' q-wait';
+          else if (rev && R.ans != null) c = i === R.ans ? (mine && mine.choice === i ? ' q-right' : ' q-reveal') : mine && mine.choice === i ? ' q-wrong' : ' q-dim';
+          else if (mine && mine.choice === i) c = mine.pending ? ' q-pending q-locked' : ' q-locked';
+          else if (mine || rev) c = ' q-dim';
+          b.className = 'qopt btn-pop' + c;
+          b.disabled = !q || !!mine || ph.ph !== 'open';
+        });
+        const note = $('qNote');
+        if (rev) {
+          const line = !mine ? '💤 Too slow this time!' : mine.late ? '⏰ Just missed it!' : mine.correct ? (mine.split <= 5 ? `⚡ Lightning fast! Right in ${Number(mine.split).toFixed(1)}s` : `✅ Right in ${Number(mine.split).toFixed(1)}s! Your pup closes in`) : '❌ Not quite. Your pup slips back';
+          note.textContent = line + (R.x ? ' · ' + R.x : '');
+        } else if (mine && ph.ph === 'open') {
+          const n = P.st.players.filter(playedIn), locked = n.filter((p) => (p.me && !mine.late) || String(p.marks || '')[k] === 'L').length;
+          note.textContent = mine.late ? '⏰ Just missed it!' : mine.pending ? 'Sending…' : `🔒 Locked in! ${locked} of ${n.length} answered`;
+        }
+      }
+      async function answer(k, i) {
+        const key = P.round + ':' + k, ph = P.ph;
+        if (P.mine[key] || !ph || ph.ph !== 'open' || ph.k !== k || !P.q[key]) return;
+        P.mine[key] = { choice: i, pending: true }; paintOpts(); renderScene();
+        try { const d = await rpc('party_answer', args({ p_k: k, p_choice: i })); Object.assign(P.mine[key], { pending: false, correct: !!d.correct, answer: d.answer, split: d.split }); }
+        catch (e) {
+          if (e.message === 'already_answered') P.mine[key].pending = false;
+          else if (e.message === 'too_late') P.mine[key] = { late: true };
+          else { delete P.mine[key]; toast('Couldn’t send that answer. Tap again!'); }
+        }
+        paintOpts();
+      }
+      // ---------- results ----------
+      function renderResults() {
+        const st = P.st, ps = standings();
+        const me = ps.find((p) => p.me);
+        const final = st.status === 'done';
+        $('pResHead').textContent = !me ? 'Round over' : me._place === 1 ? '🥇 You won the party!' : `You finished ${['', '1st', '2nd', '3rd'][me._place] || me._place + 'th'} of ${ps.length}`;
+        const pod = $('pPodium'); pod.textContent = '';
+        [1, 0, 2].forEach((i) => {
+          const p = ps[i]; if (!p) return;
+          const col = E('div', 'flex flex-col items-center w-[30%] min-w-0');
+          col.append(pupCanvas(p.looks, 80, 'w-14 h-14'), E('div', 'w-full text-center text-xs font-black truncate', p.name));
+          const h = ['h-20', 'h-14', 'h-10'][p._place - 1] || 'h-8';
+          const ped = E('div', `w-full ${h} mt-1 rounded-t-xl flex items-start justify-center pt-1 text-2xl ` + (['bg-gradient-to-b from-amber-300 to-amber-500', 'bg-gradient-to-b from-slate-200 to-slate-400', 'bg-gradient-to-b from-orange-300 to-orange-600'][p._place - 1] || 'bg-slate-700'), ['🥇', '🥈', '🥉'][p._place - 1] || '');
+          col.appendChild(ped); pod.appendChild(col);
+        });
+        const ol = $('pRank'); ol.textContent = '';
+        ps.forEach((p) => {
+          const right = String(p.marks || '').replace(/[^FG]/g, '').length;
+          const li = E('li', 'flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs ' + (p.me ? 'bg-violet-400/20 ring-1 ring-violet-300/50' : 'bg-slate-800/70'));
+          li.append(E('span', 'w-6 font-black text-center', ['🥇', '🥈', '🥉'][p._place - 1] || `#${p._place}`),
+                    E('span', 'flex-1 min-w-0 truncate font-bold', p.name + (p.me ? ' (you)' : '')),
+                    E('span', 'font-black ' + (Number(p.gap) <= 0 ? 'text-sky-300' : 'text-slate-300'), Number(p.gap) <= 0 ? '🐶 caught!' : `${right}/10`),
+                    E('span', 'w-14 text-right font-black tabular-nums text-slate-300', `${Number(p.time || 0).toFixed(1)}s`));
+          ol.appendChild(li);
+        });
+        const host = st.players.find((p) => p.host);
+        show($('pRematch'), !!st.host); $('pRematch').disabled = !final;
+        $('pRematch').textContent = final ? '🔁 Rematch' : 'Tallying…';
+        show($('pRematchWait'), !st.host); $('pRematchWait').textContent = `Waiting for ${host ? host.name : 'the host'} to start a rematch…`;
+      }
+      // ---------- invites to me ----------
+      let invAt = 0;
+      async function loadInvites(force) {
+        if (!window.dcSb || P.code) return;
+        if (!force && Date.now() - invAt < 15000) return; invAt = Date.now();
+        let list = [];
+        if (window.dcVerified && window.dcVerified()) { try { list = (await rpc('party_my_invites')) || []; } catch (e) {} }   // invites are for signed-in players
+        const badge = $('partyBadge'); if (badge) { badge.textContent = String(list.length); show(badge, list.length > 0); }
+        const box = $('pInvites'); box.textContent = ''; show(box, list.length > 0);
+        let seen = {}; try { seen = JSON.parse(sessionStorage.getItem('dcPartyInv') || '{}'); } catch (e) {}
+        list.forEach((iv) => {
+          const row = E('div', 'flex items-center gap-2 rounded-xl bg-violet-400/15 border border-violet-300/30 px-2.5 py-2');
+          const b = E('button', 'btn-pop px-3 py-1.5 rounded-lg text-xs font-black bg-violet-300 hover:bg-violet-200 text-slate-950', 'Join'); b.type = 'button';
+          b.addEventListener('click', () => { $('pJoinCode').value = iv.code; join(iv.code); });
+          const x = E('button', 'btn-pop w-7 h-7 rounded-lg text-xs font-black bg-white/10 text-slate-300', '✕'); x.type = 'button'; x.title = 'Dismiss';
+          x.addEventListener('click', async () => { row.remove(); try { await rpc('party_dismiss_invite', { p_code: iv.code }); } catch (e) {} loadInvites(true); });
+          row.append(E('span', 'flex-1 min-w-0 text-sm font-bold', `🎉 ${iv.from || 'A friend'} invited you · room ${iv.code}`), b, x); box.appendChild(row);
+          const key = iv.code + ':' + iv.at;
+          if (!seen[key]) { seen[key] = 1; if (UI.classList.contains('hidden-ui')) toast(`🎉 ${iv.from || 'A friend'} invited you to Party Chase! Tap 🎉 Party to join.`); }
+        });
+        try { sessionStorage.setItem('dcPartyInv', JSON.stringify(seen)); } catch (e) {}
+      }
+      setInterval(() => { if (!document.hidden) loadInvites(); }, 20000);
+      // ---------- wiring ----------
+      $('pCreate').addEventListener('click', create);
+      $('pJoin').addEventListener('click', () => join());
+      $('pStart').addEventListener('click', (e) => start(e.currentTarget));
+      $('pRematch').addEventListener('click', (e) => start(e.currentTarget));
+      $('pShare').addEventListener('click', share);
+      $('pJoinCode').addEventListener('input', (e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== e.target.value) e.target.value = v; });
+      ['pName', 'pJoinCode'].forEach((id) => $(id).addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { if (id === 'pJoinCode' || $('pJoinCode').value) join(); else create(); } }));
+      $('pClose').addEventListener('click', () => {
+        if (!P.code) { hide(); return; }
+        leave(); hide();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (P.screen === 'match' && P.code) { if (/^[1-4]$/.test(e.key)) { e.preventDefault(); answer(P.curK, Number(e.key) - 1); } e.stopPropagation(); return; }
+        if (UI.classList.contains('hidden-ui')) return;
+        if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+        if (e.key === 'Escape' && !P.code) hide();
+        e.stopPropagation();
+      }, true);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && P.code) poll(true); });
+      const btn = $('partyBtn'); if (btn) btn.addEventListener('click', () => open());
+      window.dcParty = { open, state: () => P };
+      // invite links: playdailychase.com/?party=ABCD
+      const want = (() => { try { const v = new URLSearchParams(location.search).get('party'); return v && /^[A-Za-z]{4}$/.test(v) ? v.toUpperCase() : null; } catch (e) { return null; } })();
+      if (want) { try { const u = new URL(location.href); u.searchParams.delete('party'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} }
+      const ready = () => { if (want) open({ code: want }); else if (sess.get()) open(); loadInvites(true); setTimeout(() => loadInvites(true), 4000); };
+      if (window.dcSb) setTimeout(ready, 300); else window.addEventListener('dc-sb', () => setTimeout(ready, 300), { once: true });
     })();
   </script>
   <!-- Cloudflare Web Analytics (cookie-free visit counts) -->
