@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=f18efaa7" />
+  <link rel="stylesheet" href="styles.css?v=acc6b3ff" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -91,7 +91,8 @@
     html.narrow #titlePanel #startChaseBtn { grid-column: 1 / -1; order: -2; font-size: 1.15rem !important; padding: 0.8rem !important; }
     html.narrow #titlePanel #yardBtn { grid-column: 1 / -1; order: -1; padding: 0.55rem 0.8rem !important; font-size: inherit !important; }
     #titlePanel #startChaseBtn { order: -2; } #titlePanel #yardBtn { order: -1; }
-    html.newbie #yardBtn, html.newbie #cratesBtn, html.newbie #customizeBtn, html.newbie #badgesBtn, html.newbie #lbTitleBtn, html.newbie #walletPill { display: none !important; }
+    @media (max-width: 360px) { #titleTools { max-width: 116px; gap: 6px; } #titleTools > button { width: 2.3rem; height: 2.3rem; font-size: 1.05rem; } #titleTools #walletPill { padding: 0.4rem 0.55rem; font-size: 0.8rem; } }
+    html.newbie #yardBtn, html.newbie #cratesBtn, html.newbie #customizeBtn, html.newbie #badgesBtn, html.newbie #lbTitleBtn, html.newbie #walletPill, html.newbie #friendsBtn { display: none !important; }
     @media (min-width: 640px) { html:not(.short) #titlePanel #startChaseBtn, html:not(.short) #titlePanel #yardBtn { width: 100%; max-width: 560px; margin: 0 auto; } }
     html.short #titlePanel #yardBtn { padding: 0.35rem 0.75rem !important; } html.short #titlePanel #yardBtn .yard-sub { display: none; } html.short #titlePanel #yardBtn #yardBtnLabel { font-size: 0.9rem; } html.short #titlePanel #yardBtnIcon { font-size: 1rem; }
     html.narrow #endCardOverlay .slide-up-card { padding: 0.7rem 0.8rem; }
@@ -372,7 +373,8 @@
           <p id="tagline" class="mt-1 text-xs sm:text-sm font-extrabold text-slate-800 drop-shadow-[0_1px_0_rgba(255,255,255,0.95)]">Answer 10 questions fast to help the pups catch Cotton!</p>
           <div id="dailyInfo" class="mt-1.5 flex flex-wrap gap-1.5"></div>
         </div>
-        <div class="flex items-center gap-2 pointer-events-auto"><span id="walletPill" class="px-3 py-2 rounded-2xl bg-white/90 text-slate-900 text-sm font-extrabold shadow-md tabular-nums" title="Bones: earn them by playing, spend them on treat crates">🦴 0</span><claude-share></claude-share>
+        <div id="titleTools" class="flex flex-wrap justify-end items-center gap-2 pointer-events-auto shrink-0 max-w-[148px] sm:max-w-none"><span id="walletPill" class="whitespace-nowrap px-3 py-2 rounded-2xl bg-white/90 text-slate-900 text-sm font-extrabold shadow-md tabular-nums" title="Bones: earn them by playing, spend them on treat crates">🦴 0</span><claude-share></claude-share>
+        <button id="friendsBtn" type="button" class="btn-pop pointer-events-auto relative w-11 h-11 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-slate-200 text-slate-800 flex items-center justify-center text-xl shadow-md" title="Friends" aria-label="Friends">👥<span id="friendsBadge" class="hidden-ui absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 border-2 border-white text-white text-[11px] font-black leading-none flex items-center justify-center"></span></button>
 
         <button id="helpBtn" type="button" class="btn-pop pointer-events-auto w-11 h-11 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-slate-200 text-slate-800 flex items-center justify-center text-xl font-black shadow-md" title="How to play">❓</button>
         <button id="titleGearBtn" type="button" class="btn-pop pointer-events-auto w-11 h-11 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-slate-200 text-slate-800 flex items-center justify-center text-xl shadow-md" title="Settings">
@@ -614,13 +616,12 @@
     <div id="lbModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="font-display text-2xl font-bold">🏆 Leaderboard</h2>
+          <h2 id="lbHead" class="font-display text-2xl font-bold">🏆 Leaderboard</h2>
           <button id="lbClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
         </div>
         <div id="lbModes" class="flex flex-wrap gap-1.5 mb-2">
           <button data-lbmode="today" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Today</button>
           <button data-lbmode="yday" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">⏪ Yesterday</button>
-          <button id="lbFriendsTab" data-lbmode="packs" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">👥 Friends</button>
           <button id="lbArchiveBtn" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Archive</button>
         </div>
         <div id="lbTwist" class="hidden-ui mb-2 text-[11px] font-bold text-amber-200"></div>
@@ -632,7 +633,7 @@
         <div id="lbMsg" class="hidden-ui mb-2 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/40 text-amber-100 text-xs font-bold"></div>
         <ol id="lbList" class="flex-1 overflow-y-auto space-y-1.5 text-sm min-h-[120px]"></ol>
         <div id="lbAcct" class="hidden-ui mt-3 pt-3 border-t border-white/10 flex items-center gap-2 text-xs font-bold text-slate-300"></div>
-        <div class="mt-3 pt-3 border-t border-white/10 flex gap-2">
+        <div id="lbNameRow" class="mt-3 pt-3 border-t border-white/10 flex gap-2">
           <input id="lbName" type="text" maxlength="16" autocomplete="off" placeholder="Your name" class="flex-1 min-w-0 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500" />
           <button id="lbSave" type="button" class="btn-pop px-4 py-2 rounded-xl text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950">Save</button>
         </div>
@@ -8665,14 +8666,14 @@
         if ((F.friends || []).some((x) => x.id === uid)) return 'friends'; if ((F.incoming || []).some((x) => x.id === uid)) return 'received';
         if ((F.outgoing || []).some((x) => x.id === uid)) return 'sent'; return 'none'; };
       window.dcFriendStatus = frStatus;
-      function frTab() { const t = $('lbFriendsTab'); if (!t) return; const n = L.fr && L.fr.incoming ? L.fr.incoming.length : 0; t.textContent = n ? `👥 Friends (${n})` : '👥 Friends'; }
+      function frTab() { const t = $('friendsBadge'); if (!t) return; const n = L.fr && L.fr.incoming ? L.fr.incoming.length : 0; t.textContent = n > 9 ? '9+' : String(n); t.classList.toggle('hidden-ui', !n); $('friendsBtn').title = n ? `Friends · ${n} request${n > 1 ? 's' : ''} waiting` : 'Friends'; }
       // a new request: say so once per person
       function frHello() {
         const inc = (L.fr && L.fr.incoming) || []; if (!inc.length) return;
         let seen = []; try { seen = JSON.parse(localStorage.getItem('dcFrSeen')) || []; } catch (e) {}
         const fresh = inc.filter((x) => !seen.includes(x.id)); if (!fresh.length) return;
         try { localStorage.setItem('dcFrSeen', JSON.stringify([...new Set([...seen, ...inc.map((x) => x.id)])].slice(-200))); } catch (e) {}
-        if (window.dcToast) window.dcToast(fresh.length === 1 ? `👋 ${String(fresh[0].name || 'Someone').slice(0, 16)} sent you a friend request! Open 🏆 Board → Friends to accept.` : `👋 ${fresh.length} new friend requests! Open 🏆 Board → Friends.`);
+        if (window.dcToast) window.dcToast(fresh.length === 1 ? `👋 ${String(fresh[0].name || 'Someone').slice(0, 16)} sent you a friend request! Tap 👥 at the top to accept.` : `👋 ${fresh.length} new friend requests! Tap 👥 at the top.`);
       }
       // one place for every friend action; refreshes the list and whatever is on screen
       async function frAct(name, args, okMsg) {
@@ -8994,7 +8995,9 @@
       setInterval(() => syncPush(false), 30000);
       document.addEventListener('visibilitychange', () => { if (document.hidden) syncPush(false); });
 
-      function open(mode) { L.mode = mode || 'today'; $('lbModal').classList.remove('hidden-ui'); render(); renderAcct(); if (L.sb) { sbLoad(); window.dcTeamLoad(); Promise.all([everyone(today()), everyone(yday(today()))]).then(() => { if (!$('lbModal').classList.contains('hidden-ui')) render(); }); } }
+      function open(mode) { L.mode = mode || 'today';
+        { const fv = L.mode === 'packs'; $('lbHead').textContent = fv ? '👥 Friends' : '🏆 Leaderboard'; $('lbModes').classList.toggle('hidden-ui', fv); $('lbNameRow').classList.toggle('hidden-ui', fv); }
+        $('lbModal').classList.remove('hidden-ui'); render(); renderAcct(); if (L.sb) { sbLoad(); window.dcTeamLoad(); Promise.all([everyone(today()), everyone(yday(today()))]).then(() => { if (!$('lbModal').classList.contains('hidden-ui')) render(); }); } }
       function close() { $('lbModal').classList.add('hidden-ui'); msg(''); }
       function banner(txt) {
         const b = $('recordBanner'); b.textContent = txt; b.classList.remove('hidden-ui');
@@ -9381,6 +9384,7 @@
       }
 
       $('lbTitleBtn').addEventListener('click', () => open('today'));
+      $('friendsBtn').addEventListener('click', () => open('packs'));
       $('lbEndBtn').addEventListener('click', () => open('today'));
       $('lbClose').addEventListener('click', close);
       $('lbSave').addEventListener('click', saveName);
