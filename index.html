@@ -9758,13 +9758,16 @@
         const wait = document.hidden ? 3000 : playing ? 800 : P.st && P.st.public && P.st.status === 'lobby' ? 900 : 1500;
         P.timer = setTimeout(poll, wait);
       }
+      // the room's schedule: when each question opened (qs) and closed (qe); a question closes early once everyone has answered
       function phaseAt(st, t) {
-        if (!st || st.status === 'lobby' || !st.t0) return { ph: 'lobby' };
-        const C = st.count, O = st.open, Z = st.pause, el = (t - Date.parse(st.t0)) / 1000;
-        if (el < C) return { ph: 'count', k: 0, left: C - el };
-        const j = el - C, k = Math.floor(j / (O + Z)), w = j - k * (O + Z);
-        if (k >= st.n) return { ph: 'end' };
-        return w < O ? { ph: 'open', k, left: O - w, el: w } : { ph: 'reveal', k, left: O + Z - w };
+        if (!st || st.status === 'lobby' || !st.t0 || !Array.isArray(st.qs) || !st.qs.length) return { ph: 'lobby' };
+        const T = (x) => (x ? Date.parse(x) : null), qs = st.qs.map(T), qe = (st.qe || []).map(T), O = st.open * 1000, Z = st.pause * 1000;
+        if (qs[0] == null || t < qs[0]) return { ph: 'count', k: 0, left: qs[0] == null ? st.count : (qs[0] - t) / 1000 };
+        let k = 0; for (let i = 0; i < st.n; i++) if (qs[i] != null && qs[i] <= t) k = i;
+        if (qe[k] == null || t < qe[k]) return { ph: 'open', k, left: Math.max(0, (qs[k] + O - t) / 1000) };
+        if (t < qe[k] + Z) return { ph: 'reveal', k, left: (qe[k] + Z - t) / 1000, next: qs[k + 1] != null ? (qs[k + 1] - t) / 1000 : null };
+        if (k >= st.n - 1) return { ph: 'end' };
+        return { ph: 'reveal', k, left: 0, next: qs[k + 1] != null ? (qs[k + 1] - t) / 1000 : 0 };   // the server is about to open the next one
       }
       function applyScreen() {
         const st = P.st; if (!st) return;
@@ -9944,7 +9947,8 @@
         const st = P.st, t = sNow(), ph = phaseAt(st, t);
         if (ph.ph === 'end') { poll(true); screen('results'); renderResults(); return; }
         const nextK = ph.ph === 'count' ? 0 : ph.ph === 'reveal' ? ph.k + 1 : ph.k;
-        const toOpen = ph.ph === 'open' ? 0 : ph.left;
+        const toOpen = ph.ph === 'open' ? 0 : ph.ph === 'count' ? ph.left : ph.next == null ? 9 : ph.next;
+        if ((ph.ph === 'open' && ph.left <= 0) || (ph.ph === 'reveal' && ph.left <= 0)) { if (Date.now() - (P.kick || 0) > 500) { P.kick = Date.now(); poll(true); } }   // the clock ran out here: ask the server to move on
         if (nextK < st.n && toOpen < 0.12) wantQ(nextK);
         const prevPh = P.ph; P.ph = ph;
         if (ph.ph === 'count') {
@@ -10015,7 +10019,7 @@
         const key = P.round + ':' + k, ph = P.ph;
         if (P.mine[key] || !ph || ph.ph !== 'open' || ph.k !== k || !P.q[key]) return;
         P.mine[key] = { choice: i, pending: true }; paintOpts(); renderScene();
-        try { const d = await rpc('party_answer', args({ p_k: k, p_choice: i })); Object.assign(P.mine[key], { pending: false, correct: !!d.correct, answer: d.answer, split: d.split }); }
+        try { const d = await rpc('party_answer', args({ p_k: k, p_choice: i })); Object.assign(P.mine[key], { pending: false, correct: !!d.correct, answer: d.answer, split: d.split }); poll(true); }
         catch (e) {
           if (e.message === 'already_answered') P.mine[key].pending = false;
           else if (e.message === 'too_late') P.mine[key] = { late: true };
