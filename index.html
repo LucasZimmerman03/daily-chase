@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=fea1409d" />
+  <link rel="stylesheet" href="styles.css?v=6d0f542a" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -617,10 +617,11 @@
           <h2 class="font-display text-2xl font-bold">🏆 Leaderboard</h2>
           <button id="lbClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
         </div>
-        <div id="lbModes" class="flex gap-1.5 mb-2">
+        <div id="lbModes" class="flex flex-wrap gap-1.5 mb-2">
           <button data-lbmode="today" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Today</button>
           <button data-lbmode="yday" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">⏪ Yesterday</button>
           <button data-lbmode="packs" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">🐾 My packs</button>
+          <button id="lbArchiveBtn" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Archive</button>
         </div>
         <div id="lbTwist" class="hidden-ui mb-2 text-[11px] font-bold text-amber-200"></div>
         <div id="lbTabs" class="hidden-ui flex gap-1.5 mb-3">
@@ -661,7 +662,7 @@
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Scoring</div>
             <div><b>Final time = your time + 30s for every question Cotton got away on.</b> Everyone who caught Cotton ranks first, fastest final time on top.</div>
             <div>🎲 Each day has a <b>trick</b> (like an icy yard or a hedge shortcut) that bends the rules a little. Check the blue pill on the home screen.</div>
-            <div>📅 <b>One official run a day</b>, the same 10 questions for everyone. A new chase drops at <b>midnight Eastern</b>. After your run you can Practice as much as you like (practice doesn't count).</div>
+            <div>📅 <b>One official run a day</b>, the same 10 questions for everyone. A new chase drops at <b>midnight Eastern</b>. Missed a day? Play any earlier chase from the 📅 Archive (archive runs don't count on the leaderboard).</div>
           </div>
           <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Friends &amp; the leaderboard</div>
@@ -682,6 +683,16 @@
     </div>
 
     <!-- ==================== REVIEW TODAY'S QUESTIONS ==================== -->
+    <div id="archiveModal" class="hidden-ui absolute inset-0 z-[56] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-md max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
+        <div class="flex items-center justify-between mb-1">
+          <h2 class="font-display text-2xl font-bold">📅 Chase Archive</h2>
+          <button id="archClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close" aria-label="Close">✕</button>
+        </div>
+        <p class="mb-3 text-[11px] font-bold text-slate-300">Play any earlier chase as often as you like. Archive runs never go on the leaderboard and don’t earn bones, crates or streaks.</p>
+        <ol id="archList" class="flex-1 overflow-y-auto space-y-1.5 text-sm min-h-[120px]"></ol>
+      </div>
+    </div>
     <div id="reviewModal" class="hidden-ui absolute inset-0 z-[55] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-lg max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-2">
@@ -761,7 +772,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span id="endRankBadge" class="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/25 border border-emerald-400/50 text-emerald-300">RANK S</span>
-              <span id="endBones" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-400/25 border border-amber-300/50 text-amber-200"></span>
+              <span id="endBones" class="empty:hidden px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-400/25 border border-amber-300/50 text-amber-200"></span>
               <h2 id="endCardTitle" class="font-display text-xl sm:text-2xl font-bold leading-tight">TAG! You're It!</h2>
             </div>
             <p id="endBreak" class="text-xs font-bold text-amber-200 mt-0.5"></p>
@@ -777,7 +788,7 @@
             <button id="endYardBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🐾 Visit your pups</button>
             <button id="postBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-transparent hover:bg-rose-500/15 border border-rose-400/60 text-rose-200 cursor-pointer">✉️ Post to leaderboard</button>
             <button id="playAgainBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">
-              🔁 Practice
+              📅 Archive
             </button>
             <button id="reviewBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🔍 Review</button>
             <button id="replayEndBtn" type="button" title="Replay the ending" aria-label="Replay the ending" class="hidden-ui btn-pop px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">↻</button>
@@ -1764,7 +1775,7 @@
         if (game.mode === 'intro_cutscene' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
           e.preventDefault(); beginQuiz(false); return;
         }
-        if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && game.endCardShown && e.code === 'KeyR') { beginQuiz(true); return; }
+        if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && game.endCardShown && e.code === 'KeyR') { beginQuiz(true, QZ.mode === 'practice' ? QZ.day : null); return; }
         if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && game.endCardShown && e.code === 'Enter') {
           e.preventDefault(); goToTitle(); return;
         }
@@ -6942,7 +6953,7 @@
       const END_SETTLED = 6;                                             // every ending has settled into its final poses by ~3.5s
       function endVariant(kind, R, pick) {                                // the same ending comes back on later views of the day
         const key = 'dcEndV_' + (R && R.day);
-        if (!R || window.dcFools) return pick();
+        if (!R || window.dcFools || QZ.mode === 'practice') return pick();   // archive runs never replace today's remembered ending
         if (!QZ.fresh) { try { const v = localStorage.getItem(key); if (v && v.startsWith(kind + ':')) return v.slice(kind.length + 1); } catch (e) {} }
         const v = pick();
         try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k && k.startsWith('dcEndV_') && k !== key) localStorage.removeItem(k); } localStorage.setItem(key, kind + ':' + v); } catch (e) {}
@@ -6952,8 +6963,9 @@
       const QFX = { spd: 1, lx: 0, lv: 0, tilt: 0, tv: 0, jy: 0, jv: 0, cv: 0, hop: 0 };
       function resetQFX() { Object.assign(QFX, { spd: 1, lx: 0, lv: 0, tilt: 0, tv: 0, jy: 0, jv: 0, cv: 0, hop: 0 }); }
       const puffColor = () => (game.weatherActive && (game.weather === 'snow' || game.weather === 'hail') ? '#f8fafc' : '#bbf7d0');
-      async function beginQuiz(practice) {
+      async function beginQuiz(practice, archDay) {
         if (QZ.loading || game.mode === 'quiz') return;
+        if (practice && !(archDay && archDay < dayKey())) { if (window.dcOpenArchive) window.dcOpenArchive(); return; }   // only earlier days: today stays official-only
         ensureAudio();
         const done = window.dcTodayResult(), official = !done && !practice;
         let data;
@@ -6961,7 +6973,7 @@
         try {
           if (official) data = await (QZ.startP || startRun());
           else {
-            const day = (done && done.day) || (QZ.final && QZ.final.day) || dayKey(), cr = proofFor(day);
+            const day = archDay, cr = proofFor(day);
             data = await rpc('chase_reveal', { p_day: day, p_run: cr.run || null, p_token: cr.token || null });
           }
         } catch (e) {
@@ -6979,6 +6991,7 @@
           run: official ? { run: data.run, token: data.token } : null, waiting: false, serverResult: null, retryAt: 0 });
         QZ.trick = trickObj(data.trick); QZ.qtime = data.qtime || (QZ.trick && QZ.trick.qtime) || QTIME;
         if (!NET.info && official) NET.info = { day, title: data.title, sub: data.sub, trick: data.trick };
+        if (window.dcArchTitle) window.dcArchTitle(day, data.title);
         if (official) { track('start'); if (window.dcVs && window.dcVs()) track('ref_start'); }
         QZ.fr = 0; QZ.slowFr = 0; QZ.firstSent = {};
         game.mode = 'quiz'; game.quizRun = true; game.elapsed = 0; game.startGap = 100; game.gap = 100; game.closestGap = 100;
@@ -6987,7 +7000,7 @@
         ['hazards', 'balls', 'poops', 'carrots', 'particles', 'floatTexts'].forEach((k) => { if (entities[k]) entities[k].length = 0; });
         [ui.skipIntroBtn, ui.titleOverlay, ui.settingsModal, ui.endCardOverlay, ui.topHud, ui.bottomDock, ui.pounceBanner].forEach(hide);
         show($('quizHud')); show($('quizPanel'));
-        $('qhChase').textContent = `Chase #${window.chaseNo()}` + (QZ.mode === 'official' ? '' : ' · practice');
+        $('qhChase').textContent = QZ.mode === 'official' ? `Chase #${window.chaseNo()}` : `Chase #${window.dcChaseOf(day)} · archive`;
         $('qhWx').textContent = WEATHER[game.weather].icon + (QZ.trick ? ' ' + QZ.trick.icon : '');
         loadQuestion();
       }
@@ -7226,7 +7239,8 @@
         if (QZ.mode === 'official' && QZ.run) r.run = { run: QZ.run.run, token: QZ.run.token };
         r.gap = chaseGap(r.grid, r.splits); r.caught = r.gap <= 0;
         QZ.final = r; game.elapsed = r.time; game.closestGap = QZ.gap;
-        if (r.correct > load('dcBestCorrect', -1)) store('dcBestCorrect', r.correct);
+        if (QZ.mode === 'official' && r.correct > load('dcBestCorrect', -1)) store('dcBestCorrect', r.correct);
+        if (QZ.mode === 'practice' && window.dcArchSave) QZ.archNote = window.dcArchSave(r);
         if (QZ.mode === 'official') {
           store(resultKey(QZ.day), r); QZ.fresh = true; try { localStorage.setItem('dcRewardDue', QZ.day); } catch (e) {}
           track('finish', { info: { c: r.caught ? 1 : 0, close: (r.caught ? r.gap > -7 : r.gap <= 8) ? 1 : 0, n: r.correct, t: r.time, slow: QZ.fr ? Math.round(1000 * QZ.slowFr / QZ.fr) / 10 : null, skip: game.introSkipped ? 1 : 0 } });
@@ -8261,12 +8275,13 @@
           if (r.caught && misses.length) notes.push(`${misses.length === 1 ? 'A miss' : misses.length + ' misses'}, but your quick answers caught ${window.dcF2('Cotton', 'the pups')} anyway! 💪`);
           else if (!r.caught && misses.length && gap - (CH.miss + CH.base) <= 0) notes.push(`So close! Answer Q${misses[0]} in time and ${window.dcF2("you'd have caught Cotton", "Cotton would have caught the pups")}.`);
           else if (!r.caught && misses.length <= 2) notes.push(`${window.dcF2('Cotton', 'The pups')} got away by ${Math.max(1, Math.round(gap))} ft. Faster answers close the gap quicker ⚡`);
-          const vs = window.dcVsResult && window.dcVsResult(r); if (vs) notes.push(vs);
+          const vs = QZ.mode !== 'practice' && window.dcVsResult && window.dcVsResult(r); if (vs) notes.push(vs);
+          if (QZ.mode === 'practice') { if (QZ.archNote) notes.push(QZ.archNote); if (!window.dcTodayResult()) notes.push(`Today’s Chase #${window.chaseNo()} is still waiting for you!`); }
           const en = $('endNote'); en.textContent = notes.join(' '); en.classList.toggle('hidden-ui', !notes.length); }
         $('reviewBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' && !QZ.list.length);
         $('replayEndBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' || !game.quizRun);
         if (game.quietEnd && window.dcBoardRefresh) window.dcBoardRefresh();   // returning: refresh a stale board without blocking the card
-        ui.endCardSub.textContent = (QZ.mode === 'practice' ? 'Practice run · not ranked' : `Daily Chase #${n}`) + ` · Next chase in ${window.dcNextIn()}`;
+        ui.endCardSub.textContent = (QZ.mode === 'practice' ? `Archive · Daily Chase #${n} (${window.dcDayLabel(r.day)}) · not ranked` : `Daily Chase #${n}`) + ` · Next chase in ${window.dcNextIn()}`;
         ui.stat1Label.textContent = 'Correct'; ui.stat1Val.textContent = `${r.correct}/10`;
         $('stat2Label').textContent = r.caught && r.correct === 10 ? 'Time' : 'Final time'; ui.stat2Val.textContent = fmtT(dcScore(r));
         $('stat3Label').textContent = 'Best streak'; ui.stat3Val.textContent = `${r.maxStreak || 0} 🔥`;
@@ -8281,11 +8296,68 @@
         $('postBtn').classList.toggle('hidden-ui', !(QZ.mode !== 'practice' && window.dcNeedsPost && window.dcNeedsPost()));
         $('shareImgBtn').classList.toggle('hidden-ui', !(window.dcPreviewOn && window.dcPreviewOn('share')) || QZ.mode === 'practice');
         window.dcCardDay = QZ.mode === 'practice' ? null : r.day;
+        $('shareBtn').classList.toggle('hidden-ui', QZ.mode === 'practice');
         if (window.dcRenderCard) window.dcRenderCard();                   // placement line + button from one board snapshot
         showFact(r);
+        if (QZ.mode === 'practice') archPlace(r);
         show(ui.endCardOverlay);
         refreshStartBtn(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); if (window.dcRefreshCrates) window.dcRefreshCrates();
       }
+      // ==================== CHASE ARCHIVE: every earlier chase, playable any time, never ranked ====================
+      // Runs use mode 'practice' under the hood: no server run, no posting, no bones, crates, streaks, badges or analytics.
+      const archJ = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+      const archPut = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} };
+      window.dcDayLabel = (d) => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (e) { return d; } };
+      window.dcArchTitle = (d, t) => { if (!d || !t) return; const T = archJ('dcArchT'); if (T[d] !== t) { T[d] = String(t).slice(0, 60); archPut('dcArchT', T); } };
+      function archDays() { const out = []; let d = prevDay(dayKey()); while (d >= LAUNCH_DAY && out.length < 1000) { out.push(d); d = prevDay(d); } return out; }   // newest first; today never
+      // keep the best archive try per day: catching beats escaping, then the lower final time
+      window.dcArchSave = (r) => {
+        const A = archJ('dcArch'), p = A[r.day], s = dcScore(r), k = !!r.caught;
+        const better = !p || (k && !p.k) || (k === !!p.k && s < p.s);
+        A[r.day] = better ? { s, c: r.correct, k, g: r.grid, n: (p ? p.n || 1 : 0) + 1 } : Object.assign(p, { n: (p.n || 1) + 1 });
+        archPut('dcArch', A);
+        return p && better ? `⭐ New best for Chase #${window.dcChaseOf(r.day)}!` : p ? `Your best on this chase: ${p.k ? '🐶' : '🐰'} ${fmtT(p.s)}` : null;
+      };
+      // where this run would have placed on that day's real leaderboard (nothing is posted)
+      let archPlaceSeq = 0;
+      async function archPlace(r) {
+        const seq = ++archPlaceSeq, en = $('endNote');
+        const pl = window.dcPlaceOn ? await window.dcPlaceOn(r.day, r) : null;
+        if (seq !== archPlaceSeq || QZ.final !== r || !pl) return;
+        const line = pl.of ? `🏆 On that day’s leaderboard you’d have placed #${pl.k} of ${pl.of + 1}.` : '🏆 Nobody posted to that day’s leaderboard.';
+        const mine = load(resultKey(r.day), null);
+        const off = mine ? ` Your official run that day: ${chaseCaught(mine) ? '🐶' : '🐰'} ${fmtT(dcScore(mine))}.` : '';
+        en.textContent = [line + off, en.textContent].filter(Boolean).join(' '); en.classList.remove('hidden-ui');
+      }
+      function archOpen() {
+        const list = $('archList'); list.textContent = '';
+        const days = archDays(), A = archJ('dcArch'), T = archJ('dcArchT');
+        if (!days.length) { const li = document.createElement('li'); li.className = 'list-none text-center text-slate-300 text-xs font-bold py-6'; li.textContent = 'The archive opens tomorrow, with today’s chase in it.'; list.appendChild(li); }
+        days.forEach((d) => {
+          const li = document.createElement('li'); li.className = 'list-none';
+          const b = document.createElement('button'); b.type = 'button'; b.dataset.archDay = d;
+          b.className = 'btn-pop w-full text-left rounded-xl px-3 py-2 bg-slate-800/80 hover:bg-slate-700 border border-white/10 flex items-center gap-2.5 cursor-pointer';
+          const num = document.createElement('span'); num.className = 'shrink-0 w-12 text-center font-display font-bold text-amber-200'; num.textContent = `#${window.dcChaseOf(d)}`;
+          const mid = document.createElement('span'); mid.className = 'flex-1 min-w-0';
+          const t1 = document.createElement('span'); t1.className = 'block truncate font-bold'; t1.textContent = T[d] || window.dcDayLabel(d);
+          const t2 = document.createElement('span'); t2.className = 'block truncate text-[10px] text-slate-400'; t2.textContent = T[d] ? window.dcDayLabel(d) : 'Daily Chase';
+          mid.append(t1, t2);
+          const right = document.createElement('span'); right.className = 'shrink-0 text-right text-[10px] font-bold leading-tight';
+          const off = load(resultKey(d), null), best = A[d];
+          const r1 = document.createElement('span'); r1.className = 'block ' + (off ? 'text-emerald-300' : 'text-slate-500');
+          r1.textContent = off ? `Played: ${chaseCaught(off) ? '🐶' : '🐰'} ${fmtT(dcScore(off))}` : 'Not played';
+          right.appendChild(r1);
+          if (best) { const r2 = document.createElement('span'); r2.className = 'block text-amber-200'; r2.textContent = `Archive best: ${best.k ? '🐶' : '🐰'} ${fmtT(best.s)}`; right.appendChild(r2); }
+          b.append(num, mid, right);
+          b.addEventListener('click', () => { hide($('archiveModal')); hide($('lbModal')); beginQuiz(true, d); });
+          li.appendChild(b); list.appendChild(li);
+        });
+        show($('archiveModal'));
+      }
+      window.dcOpenArchive = archOpen;
+      $('archClose').addEventListener('click', () => hide($('archiveModal')));
+      $('lbArchiveBtn').addEventListener('click', archOpen);
+
       refreshStartBtn();
       if (window.dcFools) { const tg = $('tagline'); if (tg) tg.textContent = '🤡 April Fools! Cotton is chasing the pups today. Answer fast to help her catch them!'; }
       if (HOLIDAY) { game.weather = 'snow'; game.weatherActive = true; window.curWeather = 'snow'; const tg = $('tagline'); if (tg) tg.textContent = '🎄 Happy Howlidays! Answer 10 questions fast to help the pups catch Cotton!'; }
@@ -8742,7 +8814,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcBestCorrect'];
+      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcBestCorrect', 'dcArch', 'dcArchT'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -8765,6 +8837,12 @@
         if (R.dcSitter != null) { const a = J(store.get('dcSitter'), {}), b = J(R.dcSitter, {});
           store.set('dcSitter', JSON.stringify({ bought: Math.max(Number(a.bought) || 0, Number(b.bought) || 0), used: [...new Set([...(a.used || []), ...(b.used || [])])].sort() })); }
         if (R.dcLove != null) { const a = J(store.get('dcLove'), {}), b = J(R.dcLove, {}); if (!R.dcLoveV2) Object.keys(b).forEach((k) => { b[k] = Math.floor((Number(b[k]) || 0) / 3); }); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcLove', JSON.stringify(a)); }
+        if (R.dcArch != null) { const a = J(store.get('dcArch'), {}), b = J(R.dcArch, {});
+          Object.keys(b).forEach((d) => { const x = a[d], y = b[d]; if (!y || typeof y.s !== 'number') return;
+            const yBetter = !x || (y.k && !x.k) || (!!y.k === !!x.k && y.s < x.s);
+            a[d] = Object.assign({}, yBetter ? y : x, { n: Math.max((x && x.n) || 0, y.n || 0) }); });
+          store.set('dcArch', JSON.stringify(a)); }
+        if (R.dcArchT != null) { const a = J(store.get('dcArchT'), {}); store.set('dcArchT', JSON.stringify(Object.assign({}, J(R.dcArchT, {}), a))); }
         if (R.dcBestCorrect != null) store.set('dcBestCorrect', JSON.stringify(Math.max(Number(J(store.get('dcBestCorrect'), -1)), Number(J(R.dcBestCorrect, -1)))));
         if (R.dcFrisbeeBest != null) { const a = J(store.get('dcFrisbeeBest'), {}), b = J(R.dcFrisbeeBest, {}); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcFrisbeeBest', JSON.stringify(a)); }
         const isPt = (id) => /^k_pt_/.test(id || '') && !store.get('dcPlaytest');
@@ -8851,6 +8929,19 @@
 
       // ---------- storage backends ----------
       L.loadSeq = 0; L.loadedAt = 0;
+      const archBoard = {};
+      window.dcPlaceOn = async (day, r) => {                            // archive runs: where would this have placed that day? (read-only)
+        if (!L.sb || !day || day >= today()) return null;
+        try {
+          if (!archBoard[day]) {
+            const { data, error } = await L.sb.from('daily_results').select('day,correct,time_s,grid,caught,splits').eq('day', day).limit(5000);
+            if (error) return null;
+            archBoard[day] = (data || []).map((x) => ({ day, correct: x.correct, time: Number(x.time_s), grid: x.grid, splits: x.splits || null, caught: x.caught }));
+          }
+          const all = archBoard[day];
+          return { k: all.filter((x) => byChase(x, r) < 0).length + 1, of: all.length };
+        } catch (e) { return null; }
+      };
       async function sbLoad() {
         if (!L.sb) return false;
         const seq = ++L.loadSeq;
