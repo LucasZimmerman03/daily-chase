@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-19-friendsbtn" />
+  <meta name="dc-build" content="2026-12-19-noreplay" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -801,7 +801,6 @@
               📅 Archive
             </button>
             <button id="reviewBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🔍 Review</button>
-            <button id="replayEndBtn" type="button" title="Replay the ending" aria-label="Replay the ending" class="hidden-ui btn-pop px-3 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">↻</button>
             <button id="lbEndBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🏆 Board</button>
             <button id="endTitleBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-transparent hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer">
               Title Screen
@@ -6907,7 +6906,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-19-friendsbtn';
+      const BUILD = '2026-12-19-noreplay';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8233,7 +8232,6 @@
         show($('reviewModal'));
       }
       $('reviewBtn').addEventListener('click', openReview);
-      $('replayEndBtn').addEventListener('click', () => { const r = QZ.final; if (!r || QZ.mode === 'practice') return; showSavedResult(r, true); });   // cosmetic: no rewards, posts or events
       $('reviewClose').addEventListener('click', () => hide($('reviewModal')));
       function quizRewards(r) {
         game.dayAtStart = r.day;
@@ -8304,7 +8302,6 @@
           if (QZ.mode === 'practice') { if (QZ.archNote) notes.push(QZ.archNote); if (!window.dcTodayResult()) notes.push(`Today’s Chase #${window.chaseNo()} is still waiting for you!`); }
           const en = $('endNote'); en.textContent = notes.join(' '); en.classList.toggle('hidden-ui', !notes.length); }
         $('reviewBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' && !QZ.list.length);
-        $('replayEndBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' || !game.quizRun);
         if (game.quietEnd && window.dcBoardRefresh) window.dcBoardRefresh();   // returning: refresh a stale board without blocking the card
         ui.endCardSub.textContent = (QZ.mode === 'practice' ? `Archive · Daily Chase #${n} (${window.dcDayLabel(r.day)}) · not ranked` : `Daily Chase #${n}`) + ` · Next chase in ${window.dcNextIn()}`;
         ui.stat1Label.textContent = 'Correct'; ui.stat1Val.textContent = `${r.correct}/10`;
