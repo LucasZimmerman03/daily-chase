@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-19-quickplay" />
+  <meta name="dc-build" content="2026-12-19-bigqp" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -6973,7 +6973,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-19-quickplay';
+      const BUILD = '2026-12-19-bigqp';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8625,10 +8625,20 @@
         const cx = COT_X(PTY.cot), want = (p) => cx - 143 - Math.max(0, Math.min(140, p.gv)) * 4.12;
         const lanes = PTY.list.filter((p) => !p.me).concat(PTY.list.filter((p) => p.me)), nl = lanes.length;
         lanes.forEach((p, i) => { p.lane = nl > 1 ? -165 + (i / (nl - 1)) * 225 : 30; });
-        const order = PTY.list.slice().sort((a, b) => (want(b) - want(a)) || (b.lane - a.lane));
-        const placed = []; let lastX = 1e9;
-        order.forEach((p) => {
-          const x = Math.max(40, Math.min(want(p), lastX - 12)); lastX = x;   // pups level with each other step back a touch
+        const mix = (p) => (lanes.indexOf(p) * 0.618034) % 1;                // level pups alternate between back and front lanes
+        const order = PTY.list.slice().sort((a, b) => (want(b) - want(a)) || (mix(b) - mix(a)));
+        // pups level with each other (everyone at the start, say) spread out side to side around their true spot
+        const sp = nl > 8 ? 48 : 68, xs = []; let lastX = 1e9, c0 = 0;
+        const centre = (a, b) => { if (b - a < 2 || want(order[a]) - want(order[b - 1]) > 2) return; const sh = (xs[a] - xs[b - 1]) / 2; for (let k = a; k < b; k++) xs[k] = Math.min(cx - 100, xs[k] + sh); };   // only a dead heat (like the start) spreads both ways
+        order.forEach((p, i) => {
+          const w = want(p), x = Math.min(w, lastX - sp);
+          if (i && x < w - 0.5) { /* still in the same bunch */ } else { if (i) centre(c0, i); c0 = i; }
+          xs.push(x); lastX = x;
+        });
+        centre(c0, order.length);
+        const placed = [];
+        order.forEach((p, i) => {
+          const x = Math.max(40, xs[i]);
           p.sx = p.sx == null ? x : p.sx + (x - p.sx) * 0.14;                 // glide when pups swap places
           placed.push({ p, x: p.sx, dy: p.lane, y: y + p.lane, s: 0.62 + ((p.lane + 165) / 225) * 0.38 });
         });
@@ -9773,7 +9783,7 @@
       // ---------- lobby ----------
       function renderLobby() {
         const st = P.st, box = $('pPlayers'), humans = st.players;
-        $('pCount').textContent = `${humans.length} / 8`;
+        $('pCount').textContent = `${humans.length} / ${st.public ? 12 : 8}`;
         const keep = {};
         humans.forEach((p, i) => {
           let t = P.tiles[p.id];
@@ -9789,14 +9799,14 @@
         });
         Object.keys(P.tiles).forEach((id) => { if (!keep[id]) { P.tiles[id].remove(); delete P.tiles[id]; } });
         box.querySelectorAll('.popen').forEach((g) => g.remove());
-        for (let i = humans.length; i < 4; i++) {
+        for (let i = humans.length; i < (st.public ? 8 : 4); i++) {
           const g = E('div', 'popen flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/15 text-slate-500 min-h-[5.25rem]');
           g.append(E('div', 'text-2xl opacity-50', '🐾'), E('div', 'text-[10px] font-black', 'open spot')); box.appendChild(g);
         }
         const host = humans.find((p) => p.host), pub = !!st.public;
         show($('pQuickCard'), pub); show($('pCodeCard'), !pub);
         $('pHead').textContent = pub ? '⚡ Quick Play' : '🎉 Party room';
-        $('pLobbyNote').textContent = pub ? 'Up to 8 players. Every race has at least 4 pups.' : 'Up to 8 players. Every race has at least 4 pups.';
+        $('pLobbyNote').textContent = pub ? 'Up to 12 players. Every race has at least 8 pups.' : 'Up to 8 players. Every race has at least 4 pups.';
         show($('pStart'), !pub && !!st.host); show($('pWait'), !pub && !st.host);
         $('pWait').textContent = `Waiting for ${host ? host.name : 'the host'} to start…`;
         if (pub) { show($('pFriendBox'), false); quickCount(); if (!P.lobbyTick) P.lobbyTick = setInterval(quickCount, 250); }
