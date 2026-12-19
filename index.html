@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-18-motion3" />
+  <meta name="dc-build" content="2026-12-18-motion4" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -6872,7 +6872,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-18-motion3';
+      const BUILD = '2026-12-18-motion4';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -7018,7 +7018,7 @@
         const q = QZ.list[QZ.i];
         Object.assign(QZ, { left: QZ.qtime || QTIME, stun: 0, pause: 0, spent: 0, wrongThis: 0, locked: false, waiting: false,
           qT0: nowS(), held: 0, holdFrom: null, frozen: null, dl: QZ.qtime || QTIME, stunEnd: 0 });
-        qDone(); AN.sprintAge = 0; offerRoute();
+        qDone(); AN.sprintAge = 0;
         if (QZ.mode === 'official') track('q_shown', { q: QZ.i });
         if (QZ.mode === 'official' && QZ.run) QZ.showP = rpc('chase_show', { p_run: QZ.run.run, p_token: QZ.run.token, p_q: QZ.i }).catch(() => null);
         $('qCat').textContent = q.cat;
@@ -7279,7 +7279,7 @@
       const BLANK = { dx: 0, jy: 0, tilt: 0, sq: 0, rot: 0, pvx: 0, pvy: 0, earX: 0, headX: 0, k: 1, sr: null, eyes: null, pose: null, tail: 14, stars: false, lookUp: false, skid: false, sfix: null };
       const AN = {};
       function resetAN() {
-        Object.assign(AN, { sprint: 0, sprintAge: 0, route: null, lunge: null, slip: null, zoom: 0, ten: 0, banner: null, fxL: null, fxR: null, sL: 0, sR: 0.65, kickL: 0, kickR: 0, breathT: 0.3, photo: null, bub: null,
+        Object.assign(AN, { sprint: 0, sprintAge: 0, lunge: null, slip: null, zoom: 0, ten: 0, banner: null, fxL: null, fxR: null, sL: 0, sR: 0.65, kickL: 0, kickR: 0, breathT: 0.3, photo: null, bub: null,
           hedgeHit: 0, lastHop: 0, panelH: null, panelW: null, lastSlip: '', tauntTxt: '', rx: rearX(),
           cb: { look: 0, want: 0, next: 1.6, act: '', actT: 0, sweat: 0, hopBoost: 0, tier: 'comfy', lvl: 0, dwell: 0, doze: 1, blink: 2.5, blinkT: 0, wob: 0, lastRun: 0 } });
       }
@@ -7300,152 +7300,13 @@
         if (gap / left > CH.base + CH.speed) return 0;                   // out of reach: no fake drama
         return clamp01(1.2 - gap / 42);
       }
-      // Render-only route selection. Nothing here advances a question or changes the gap.
-      const crossings = ['drift','pond','log','spray'];
-      function offerRoute() {
-        const id = QZ.i % 2 && crossings[(QZ.i-1)/2];
-        AN.route = id && !window.dcFools && !calm() && QZ.trick?.id !== 'shortcut'
-          ? {id, alt: Math.random()<.5, cottonAround: Math.random()<.5} : null;
-      }
-      // Enter beyond the right edge, clear the full world before the next question.
-      const obstacleX = L => 1342 - 1510 * L.t;
-      function cottonCrossing(L,x) {
-        const d = Math.abs(x-obstacleX(L));
-        const around = L.route.cottonAround;
-        const arc = 1 - eIO((d-77)/(around?126:107));
-        const height = around ? (L.route.id==='log'?165:102)
-          : ({log:162,drift:88,pond:61,spray:115})[L.route.id];
-        return {arc, around, lift: height*arc};
-      }
-      function crossRoute(f,L,slot) {
-        const {id,alt} = L.route, gait = gaitFor(slot);
-        const lead = slot === 'lead', x = lead ? 305 : AN.rx, y = LANE_Y[1] + (lead ? 0 : REAR_DY);
-        const d = obstacleX(L) - x;
-        if (alt && id === 'log') {
-          const pose = duckPose(d,slot);
-          if (!pose.neck && !pose.tail && !pose.shoulders && !pose.hips) return;
-          const bend = (pose.shoulders + pose.hips) / 2;
-          f.duck = pose;
-          f.sq *= 1 - bend;
-          f.jy *= 1 - bend;
-          f.headX *= 1 - pose.neck;
-          f.earX += .67 * pose.neck;
-          f.k *= 1 - .21 * bend;
-          f.eyes = 'focus';
-          return;
-        }
-        const distance = Math.abs(d);
-        const weight = 1-eIO((distance-83)/105);
-        if (!weight) return;
-        const hop = !alt && ['log','drift'].includes(id);
-        const bypass = id==='pond' ? alt : id==='spray' && !alt;
-        const hit = (kind,n,at=42) => {
-          if (d>at || L.landed[slot]) return;
-          L.landed[slot]=true;
-          envKick(x+14,y-5,1,n,1.65,kind);
-          envKick(x+31,y-4,-1,Math.ceil(n/2),1.35,kind);
-        };
-        f.earX += weight * .5;
-        if (hop) {
-          const p = clamp01((172-d)/344), arc = 1 - (2*p-1)**4;
-          const clearance = id==='log' ? 146 : 83;
-          const lift = clearance + Math.min(30,(gait?.height || 55)*.26);
-          f.jy -= arc*lift;
-          f.flight = Math.min(1,arc*1.6);
-          f.k *= 1-.8*arc;
-          f.tilt += (2*p-1)*arc*.65;
-          f.sq += .8*Math.sin(Math.PI*clamp01((distance-172)/16));
-          f.eyes = gait?.move==='dash' ? 'focus' : 'happy';
-          hit(envKind(),7,-150);
-        } else if (bypass) {
-          f.lane = (id==='pond' ? -60 : -103)*weight;
-          f.k *= 1+.38*weight;
-          f.eyes='focus';
-        } else if (id==='pond') {
-          f.skid=true; f.k*=1-.97*weight; f.tilt-=.18*weight;
-          f.eyes='wow'; f.sq+=.28*weight;
-          hit('ice',9);
-        } else {
-          f.sq += .38*weight;
-          f.headX+=.16*weight; f.k*=1+.45*weight;
-          f.eyes = 'closed';
-          hit(id==='spray'?'splash':'snow',15);
-        }
-      }
-      function drawCrossing(L,y,front) {
-        if (!L?.route || L.t>=1.04 || calm()) return;
-        const {id,alt}=L.route, x=obstacleX(L);
-        const foreground = id==='spray' || (alt && id==='drift') || (L.route.cottonAround && x > (305+COT_X(QZ.gapVis))/2);
-        if (front!==foreground) return;
-        ctx.save();ctx.translate(x,y);
-        ctx.globalAlpha*=Math.min(1,L.t*10,(1.04-L.t)*10);
-        ctx.lineCap='round';ctx.lineJoin='round';
-        const oval=(x,y,w,h,color,stroke,rot=0)=>{
-          ctx.beginPath();ctx.ellipse(x,y,w,h,rot,0,2*Math.PI);
-          ctx.fillStyle=color;ctx.fill();
-          if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke();}
-        };
-        const line=(c,w,...pts)=>{
-          ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0],pts[1]);
-          for(let i=2;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);
-          ctx.stroke();
-        };
-        const passed = eIO((350-x)/75);
-        oval(0,4,id==='pond'?119:72,10,'#23446d38');
-        if(id==='pond'){
-          oval(0,0,117,24,'#68badc','#468eba');
-          oval(-3,-4,111,19,'#a6e9ff');
-          for(const [u,v] of [[-69,0],[-34,-7],[19,6],[57,-4]])line('#edfdff',4,u,v+4,u+21,v-4);
-          for(const u of [-1,1])oval(u*98,9,18,6,'#fff','#b6d8f6');
-        } else if(id==='drift'){
-          ctx.scale(1,alt?1-passed*.68:1);
-          ctx.fillStyle='#d6edff';ctx.strokeStyle='#73a5d1';ctx.lineWidth=3;
-          ctx.beginPath();ctx.moveTo(-76,3);ctx.quadraticCurveTo(-64,-34,-43,-28);
-          ctx.bezierCurveTo(-20,-81,18,-69,36,-40);ctx.quadraticCurveTo(63,-43,76,3);
-          ctx.closePath();ctx.fill();ctx.stroke();
-          oval(-3,-38,32,21,'white');oval(-34,-20,24,9,'white');oval(30,-27,19,10,'white');
-          line('#9ac4eb',4,-22,-10,-6,-13,10,-12);
-        } else if(id==='log'){
-          // Keep the stump behind the dogs. Lift the trunk for tucked heads
-          // and hats without changing the silhouette of either runner.
-          if (alt) ctx.translate(0,-26);
-          // Fallen tree caught in the crook of a broken stump.
-          for (const [width,color] of [[41,'#55301f'],[34,'#96512f']]) {
-            line(color,width,-68,alt?16:-10,-62,-54,-47,-98,-66,-121);
-            line(color,width,-48,-88,-24,-115);
-          }
-          line('#582d1f',11,-74,-36,-88,-53,-91,-70);
-          line('#cf8144',6,-72,-18,-70,-51,-55,-88);
-          oval(-61,alt?21:-5,31,10,'#84442a','#56321d');
-          line('#59301f',10,12,-105,20,-134,38,-143);
-          line('#58301e',39,-72,-99,65,-108);
-          line('#ac6139',32,-72,-99,65,-108);
-          line('#df9651',5,-62,-105,36,-112);line('#743d26',4,-32,-91,26,-95);
-          oval(65,-108,14,19,'#f7bf79','#553422');oval(65,-108,7,11,'#ffd59b','#be793a');
-          oval(35,-140,12,6,'#52974f','#265639',-.5);
-          oval(15,-133,9,5,'#8ec457','#265639',.55);
-          oval(-27,-99,8,5,'#743c25','#dd9455');
-        } else if(id==='spray'){
-          line('#145b5c',9,-52,4,-14,3,0,-4);line('#37a887',5,-52,3,-14,2,0,-4);
-          line('#1d4869',10,0,-3,0,-22);
-          oval(0,-24,17,7,'#ffaf49','#944127');
-          for(let j=-2;j<=2;j++){
-            const vx=j*39+9*Math.sin(game.time*7), h=99-10*Math.abs(j);
-            for(let n=0;n<10;n++){
-              const p=((n/10+game.time*1.45)%1);
-              oval(vx*p,-28-4*h*p*(1-p)+24*p,2.6,4.3,n%2?'#4cbdf1':'#a6edff','#409bd666',-.3*j);
-            }
-          }
-        }
-        ctx.restore();
-      }
       // ---- a right answer: crouch, launch, fly, land, settle (one pup sometimes leads, the other follows) ----
       function startLunge(fast) {
         const cx = COT_X(QZ.gap), room = Math.max(6, cx - 34 - (305 + 74) - 6), mk = calm() ? 0.5 : 1;
         const D = Math.min((fast ? 72 : 46) * mk, room), r = Math.random();
         const first = r < 0.45 ? 'lead' : r < 0.75 ? 'rear' : 'lead', lag = r < 0.75 ? rnd(0.08, 0.14) : 0.03;
         AN.slip = null;
-        AN.lunge = { route: calm() ? null : AN.route, t: 0, fast, first, lag, H: (fast ? 58 : 34) * (calm() ? 0.45 : 1), D: { lead: D, rear: D * 0.85 }, landed: {}, icy: !!(QZ.trick && QZ.trick.id === 'ice') };
+        AN.lunge = { t: 0, fast, first, lag, H: (fast ? 58 : 34) * (calm() ? 0.45 : 1), D: { lead: D, rear: D * 0.85 }, landed: {}, icy: !!(QZ.trick && QZ.trick.id === 'ice') };
       }
       // Motion follows the pup, never its slot. Profiles tune its stride and answer
       // reaction without changing the course, question clock, gap or result.
@@ -7744,8 +7605,7 @@
           f.eyes = 'focus';
           f.tail += 6 * AN.sprint;
         }
-        if (AN.lunge?.route && !calm()) crossRoute(f, AN.lunge, slot);
-        else if (AN.lunge) lungeFX(f, AN.lunge, slot);
+        if (AN.lunge) lungeFX(f, AN.lunge, slot);
         if (AN.slip) {
           slipFX(f, AN.slip, slot);
           // The partner brakes, looks toward the fallen pup, then springs back.
@@ -8039,7 +7899,6 @@
           renderParticlesAndTexts(); ctx.restore(); return;
         }
         const fL = AN.fxL || BLANK, fR = AN.fxR || BLANK, P = AN.photo, C = AN.cb;
-        drawCrossing(AN.lunge,y,false);
         const yL = y + (fL.lane || 0), xL = 305 + dx + fL.dx, xR = (AN.rx || 195) + dx * 0.8 + fR.dx, yR = y + REAR_DY + (fR.lane || 0);
         if (window.dcDrawTrail) { window.dcDrawTrail(pack.rear, xR, yR, game.scrollLawn, t); window.dcDrawTrail(pack.lead, xL, yL, game.scrollLawn, t); }
         const pupEyes = (f) => (!STYLE2 ? o.eyes : f.eyes || (!a && AN.ten > 0.35 ? 'focus' : !a && AN.zoom > 4.6 ? 'focus' : o.eyes));
@@ -8055,7 +7914,6 @@
         };
         drawPup('rear', xR, fR);
         drawPup('lead', xL, fL);
-        drawCrossing(AN.lunge,y,true);
         if (stumble && a.icy) {
           ctx.save(); ctx.globalAlpha = Math.min(1, a.t) * 0.7; ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 4; ctx.lineCap = 'round';
           [[xR - 20, yR], [xL - 15, y]].forEach(([sx, sy]) => { ctx.beginPath(); ctx.moveTo(sx - 10, sy + 2); ctx.lineTo(sx + 70, sy + 2); ctx.stroke(); });
@@ -8103,21 +7961,7 @@
           }
           // Startle on a surge. While safely ahead, turn back to tease a stumble.
           const t0 = AN.lunge?.t;
-          if (AN.lunge?.route) {
-            const {arc,around,lift} = cottonCrossing(AN.lunge,ccx);
-            if (arc>0) {
-              cOpt.earsBack = arc;
-              cOpt.mood = around ? 'worried' : 'wow';
-              if (around) {
-                // Stay grounded in the farther lane, with a shallower running hop.
-                chop *= 1 - .55*arc;
-                cOpt.laneOffset = -lift;
-              } else {
-                chop = chop*(1-arc)-lift;
-                cOpt.stretch = .52*arc;
-              }
-            }
-          } else if (t0 != null && t0 < 0.95) {
+          if (t0 != null && t0 < 0.95) {
             const glance = eIO(t0 / 0.15) * (1 - eIO((t0 - 0.53) / 0.25));
             const u = clamp01((t0 - 0.08) / 0.59);
             chop -= 54 * 4 * u * (1 - u);
@@ -8151,7 +7995,7 @@
         }
         { const wob = !P && C.wob > 0 && !(QZ.anim && QZ.anim.type === 'escape') ? Math.sin(t * 22) * 0.16 * (C.wob / 0.7) * (calm() ? 0.35 : 1) : 0;   // icy wobble
           if (wob) { ctx.save(); ctx.translate(ccx, y); ctx.rotate(wob); ctx.translate(-ccx - wob * 30, -y); }
-          drawCotton(ccx, y + (cOpt.laneOffset || 0), Object.assign({ scale: 1, t, hop: chop, sprinting: true }, cOpt));
+          drawCotton(ccx, y, Object.assign({ scale: 1, t, hop: chop, sprinting: true }, cOpt));
           if (wob) ctx.restore();
           if (!P && QZ.trick && QZ.trick.id === 'ice' && C.tier === 'comfy' && !calm() && Math.random() < 0.12) addParticle(ccx - 30, y - 2, -40 - Math.random() * 30, -10 - Math.random() * 10, 2.2, '#e0f2fe', 0.5, 'circle', 40); }
         if (!P) {
