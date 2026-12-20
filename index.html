@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-20-gags" />
+  <meta name="dc-build" content="2026-12-20-sideend" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -224,8 +224,23 @@
       width: calc(min(440px, 52vw) + 8px) !important; max-width: none !important; transform: none !important; --tw-translate-x: 0; display: flex; flex-direction: column; justify-content: center;
       padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 8px;
       background: linear-gradient(90deg, rgba(2, 6, 23, 0.6), rgba(2, 6, 23, 0.97) 36px); box-shadow: -10px 0 24px rgba(2, 6, 23, 0.25); }
-    html.short #endCardOverlay .slide-up-card { max-height: 100%; overflow-y: auto; }
-    html.short #endCardOverlay .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    html.short #endCardOverlay .slide-up-card { max-height: 100%; overflow-y: auto; padding: 0.65rem 0.8rem !important; border-radius: 1.1rem; }
+    html.short #endCardOverlay { margin-bottom: 0 !important; }
+    html.short #endCardOverlay .flex-col { gap: 0.45rem; }
+    html.short #endCardTitle { font-size: 1.05rem !important; line-height: 1.2; }
+    html.short #endRankBadge, html.short #endBones { font-size: 10px; padding: 1px 8px; }
+    html.short #endBreak, html.short #endCardSub { font-size: 10.5px; line-height: 1.3; margin-top: 2px; }
+    html.short #endCardSub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    html.short #endNote { font-size: 11.5px; line-height: 1.3; margin-top: 2px; }
+    html.short #endFact { font-size: 10.5px; -webkit-line-clamp: 1 !important; margin-top: 2px; }
+    html.short #endCardOverlay .flex-wrap.gap-2 { gap: 0.35rem; }
+    html.short #endCardOverlay button { padding: 0.38rem 0.7rem !important; font-size: 0.72rem !important; border-radius: 0.8rem !important; }
+    html.short #endCardOverlay #shareBtn { font-size: 0.9rem !important; padding: 0.4rem 1rem !important; }
+    html.short #endCardOverlay .grid { margin-top: 0.45rem; padding-top: 0.45rem; gap: 0.3rem; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+    html.short #endCardOverlay .grid > div { padding: 0.2rem 0.3rem; }
+    html.short #endCardOverlay .grid [id$=Label] { font-size: 8.5px; } html.short #endCardOverlay .grid [id$=Val] { font-size: 12px; }
+    html.short #stat4Val { font-size: 9px; line-height: 1.25; word-break: break-all; overflow: hidden; }
+    :root { --sal: env(safe-area-inset-left, 0px); }
     .btn-pop { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, background-color 0.15s ease; }
     .btn-pop:active { transform: scale(0.93); }
 
@@ -7079,7 +7094,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-20-gags';
+      const BUILD = '2026-12-20-sideend';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8561,7 +8576,18 @@
       let lastTime = performance.now();
 
       const cinEase = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+      let cinSal = { t: 0, v: 0 };
       function cinText(txt, x, y, size, alpha, scale, fill) {
+        if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && sideways()) {
+          const m = ctx.getTransform(), k = canvas.width / Math.max(1, canvas.parentElement.clientWidth), ov = ui.endCardOverlay;
+          if (performance.now() - cinSal.t > 1000) { cinSal = { t: performance.now(), v: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sal')) || 0 }; }
+          const card = ov && !ov.classList.contains('hidden-ui') ? ov.getBoundingClientRect().width * k : canvas.width * 0.52;
+          const L = ((cinSal.v + 12) * k - m.e) / m.a, R = (canvas.width - card - 12 * k - m.e) / m.a;
+          if (R - L > 40) {
+            ctx.save(); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; const w = ctx.measureText(txt).width * (scale || 1) + size * 0.2; ctx.restore();
+            const fit = Math.min(1, (R - L) * 0.94 / w); x = (L + R) / 2; size *= fit;
+          }
+        }
         if (alpha > 0.05 && (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) { ctx.save(); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; const w = ctx.measureText(txt).width * (scale || 1) / 2 + 10, h = size * 0.46 * (scale || 1);
           HL.now.push(devBox([[x - w, y - h], [x + w, y + h]])); ctx.restore(); }
         ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, alpha)); ctx.translate(x, y); ctx.scale(scale || 1, scale || 1);
