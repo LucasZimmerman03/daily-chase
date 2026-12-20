@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-20-endbtns" />
+  <meta name="dc-build" content="2026-12-20-resume" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -7080,10 +7080,34 @@
       const deviceId = () => { try { let d = localStorage.getItem('dcDevice'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem('dcDevice', d); } return d; } catch (e) { return null; } };
       // start today's official run (falls back to the old call if the server hasn't been updated yet)
       async function startRun() {
+        const mine = getRun(dayKey());
+        if (mine && mine.run && mine.token) {                               // this device already opened today's run: pick it up
+          const r = await resumeRun({ p_run: mine.run, p_token: mine.token }); if (r) return r;
+        }
         let d;
         try { d = await rpc('chase_start', { p_device: deviceId() }, 1); }
-        catch (e) { if (HARD_ERR.test(String(e && e.message))) throw e; d = await rpc('chase_start', {}); }
+        catch (e) {
+          if (/already_played/.test(String(e && e.message))) { const r = await resumeRun({}); if (r) return r; }   // signed in: the run started elsewhere
+          if (HARD_ERR.test(String(e && e.message))) throw e; d = await rpc('chase_start', {});
+        }
         saveRun(d.day, d.run, d.token); return d;
+      }
+      // an interrupted run (app closed mid-chase): the server sends back where it stood, or the result if it had finished
+      async function resumeRun(args) {
+        try { const r = await rpc('chase_resume', args, 2); if (r && r.run && (r.resume || r.result)) { saveRun(r.day, r.run, r.token); return r; } } catch (e) {}
+        return null;
+      }
+      const streakOf = (g) => { let s = 0, mx = 0; for (const c of String(g || '')) { s = c === 'F' || c === 'G' ? s + 1 : 0; mx = Math.max(mx, s); } return mx; };
+      function saveFinished(data) {                                       // it finished but this phone never saved it
+        const sr = data.result, g = String(sr.grid || '');
+        const r = { day: sr.day, correct: sr.correct, time: Number(sr.time), grid: g, splits: sr.splits || [], bonus: Number(sr.bonus) || 0, verified: true,
+          wrongs: (g.match(/Y/g) || []).length, maxStreak: streakOf(g), weather: game.weather, picks: [], trick: data.trick || null,
+          run: { run: data.run, token: data.token }, lead: String(pack.lead || '').slice(0, 40) };
+        r.gap = chaseGap(r.grid, r.splits); r.caught = r.gap <= 0;
+        if (r.correct > load('dcBestCorrect', -1)) store('dcBestCorrect', r.correct);
+        store(resultKey(r.day), r); try { localStorage.setItem('dcRewardDue', r.day); } catch (e) {}
+        hide($('quizPanel')); hide($('quizHud'));
+        showSavedResult(r);
       }
       async function rpc(name, args, tries = 3) {
         let last;
@@ -7118,7 +7142,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-20-endbtns';
+      const BUILD = '2026-12-20-resume';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -7164,11 +7188,12 @@
       }
       function refreshStartBtn() {
         const b = $('startChaseBtn'); if (!b) return;
-        b.textContent = window.dcTodayResult() ? '✅ SEE TODAY’S RESULT' : `▶ PLAY CHASE #${window.chaseNo()}`;
+        b.textContent = window.dcTodayResult() ? '✅ SEE TODAY’S RESULT' : getRun(dayKey()) ? `▶ CONTINUE CHASE #${window.chaseNo()}` : `▶ PLAY CHASE #${window.chaseNo()}`;
       }
       function onStart() {
         const done = window.dcTodayResult();
         if (done) { showSavedResult(done); return; }
+        if (getRun(dayKey())) { beginQuiz(false); return; }
         QZ.startP = startRun();
         QZ.startP.catch(() => {});
         startIntroCutscene();
@@ -7217,6 +7242,7 @@
           chaseError(e); return;
         }
         QZ.loading = false; QZ.startP = null;
+        if (official && data.result) { saveFinished(data); return; }
         resetQFX(); resetAN();
         const day = data.day;
         if (!game.weatherActive) prepRunSeed(true);
@@ -7237,7 +7263,18 @@
         show($('quizHud')); show($('quizPanel'));
         $('qhChase').textContent = QZ.mode === 'official' ? `Chase #${window.chaseNo()}` : `Chase #${window.dcChaseOf(day)} · archive`;
         $('qhWx').textContent = WEATHER[game.weather].icon + (QZ.trick ? ' ' + QZ.trick.icon : '');
+        const R = official && data.resume, back = R && (R.q > 0 || R.shown);
+        if (back) {                                                        // picking up an interrupted run where the server left it
+          const g = String(R.results || '');
+          Object.assign(QZ, { i: Math.min(R.q, QZ.list.length - 1), results: g.split(''), splits: (R.splits || []).map(Number), bonus: Number(R.bonus) || 0,
+            streak: Number(R.streak) || 0, maxStreak: streakOf(g), wrongs: (g.match(/Y/g) || []).length + (Number(R.wrong_this) || 0) });
+          QZ.gapRaw = g ? chaseGap(g, QZ.splits) : 100; QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw)); QZ.gapVis = QZ.gap;
+        }
         loadQuestion();
+        if (back) {
+          if (R.shown && R.left != null) { const l = Math.max(0, Math.min(QZ.dl, Number(R.left))); QZ.qT0 = nowS() - (QZ.dl - l); qTick(); updateQuizHud(); }
+          $('qNote').textContent = `👋 Welcome back! Picking up at question ${QZ.i + 1}.`;
+        }
       }
       // ---- the quiz clock ----
       // Real (wall-clock) time since the question appeared, like the server's clock: frame rate, slow devices and
