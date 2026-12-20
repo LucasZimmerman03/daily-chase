@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-21-bones" />
+  <meta name="dc-build" content="2026-12-21-lazyq" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -7152,7 +7152,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-21-bones';
+      const BUILD = '2026-12-21-lazyq';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -7283,7 +7283,7 @@
         loadQuestion();
         if (back) {
           if (R.shown && R.left != null) { const l = Math.max(0, Math.min(QZ.dl, Number(R.left))); QZ.qT0 = nowS() - (QZ.dl - l); qTick(); updateQuizHud(); }
-          $('qNote').textContent = `👋 Welcome back! Picking up at question ${QZ.i + 1}.`;
+          QZ.noteNext = `👋 Welcome back! Picking up at question ${QZ.i + 1}.`; $('qNote').textContent = QZ.noteNext;
         }
       }
       // ---- the quiz clock ----
@@ -7316,11 +7316,32 @@
         qDone(); AN.sprintAge = 0;
         if (QZ.mode === 'official') track('q_shown', { q: QZ.i });
         if (QZ.mode === 'official' && QZ.run) QZ.showP = rpc('chase_show', { p_run: QZ.run.run, p_token: QZ.run.token, p_q: QZ.i }).catch(() => null);
+        if (QZ.mode === 'official' && QZ.run && !q.opts) {                 // the server sends each question only when it's shown
+          const qi = QZ.i; QZ.waiting = true; qHold(true);                  // the clock waits too
+          $('qCat').textContent = q.cat || ''; $('qText').textContent = '…'; $('qOpts').textContent = '';
+          $('qhNum').textContent = `Q ${qi + 1}/${QZ.list.length}`; renderDots(); renderMeter(); updateQuizHud();
+          fetchQuestion(qi).then(() => { if (QZ.i !== qi || game.mode !== 'quiz') return; QZ.waiting = false; qHold(false); showQuestion(); }).catch(() => {});
+          return;
+        }
+        showQuestion();
+      }
+      async function fetchQuestion(qi) {
+        let r = await QZ.showP;
+        for (let n = 0; !(r && Array.isArray(r.o)); n++) {
+          if (n) { $('qNote').textContent = '📶 Connection hiccup. Getting the question…'; await new Promise((res) => setTimeout(res, Math.min(4000, 1000 + n * 500))); }
+          if (QZ.i !== qi || game.mode !== 'quiz') throw new Error('moved on');
+          try { r = await rpc('chase_show', { p_run: QZ.run.run, p_token: QZ.run.token, p_q: qi }); QZ.showP = Promise.resolve(r); }
+          catch (e) { if (HARD_ERR.test(String(e && e.message))) { chaseError(e); throw e; } r = null; }
+        }
+        Object.assign(QZ.list[qi], { q: String(r.q || ''), cat: r.c || QZ.list[qi].cat, opts: r.o.map(String) });
+      }
+      function showQuestion() {
+        const q = QZ.list[QZ.i];
         $('qCat').textContent = q.cat;
         $('qText').textContent = q.q;
         ['qText', 'qOpts', 'qCat'].forEach((id) => { const el = $(id); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'qIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both'; });
         $('qhNum').textContent = `Q ${QZ.i + 1}/${QZ.list.length}`;
-        $('qNote').textContent = QZ.i === 0 && QZ.trick ? `${QZ.trick.icon} Today's trick · ${QZ.trick.desc}` : '';
+        $('qNote').textContent = QZ.noteNext || (QZ.i === 0 && QZ.trick ? `${QZ.trick.icon} Today's trick · ${QZ.trick.desc}` : ''); QZ.noteNext = '';
         const box = $('qOpts'); box.textContent = '';
         q.opts.forEach((o, k) => {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'qopt btn-pop';
