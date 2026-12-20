@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-20-shop" />
+  <meta name="dc-build" content="2026-12-20-endbtns" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=5fc7bbaf" />
+  <link rel="stylesheet" href="styles.css?v=09abc27d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -108,7 +108,8 @@
     html.narrow #endCardTitle { font-size: 1.15rem; }
     html.narrow #endCardOverlay button { padding: 0.45rem 0.7rem !important; font-size: 0.78rem !important; border-radius: 0.8rem !important; }
     #dogModal.dress-only .pack-only { display: none !important; }
-    html.narrow #endCardOverlay #shareBtn { font-size: 0.95rem !important; padding: 0.5rem 1.1rem !important; }
+    html.narrow #endCardOverlay #endBtns > .flex:first-child button { font-size: 0.95rem !important; padding: 0.6rem 0.5rem !important; }
+    html.narrow #endCardOverlay .end-tile { padding: 0.4rem 0.2rem !important; font-size: 0.7rem !important; }
     html.narrow #endCardOverlay .grid { margin-top: 0.5rem; padding-top: 0.5rem; gap: 0.35rem; }
     html.narrow #endCardOverlay .grid > div { padding: 0.25rem 0.4rem; }
     /* Phones held upright: turn the whole game sideways so it plays full-size in landscape */
@@ -235,7 +236,9 @@
     html.short #endFact { font-size: 10.5px; -webkit-line-clamp: 1 !important; margin-top: 2px; }
     html.short #endCardOverlay .flex-wrap.gap-2 { gap: 0.35rem; }
     html.short #endCardOverlay button { padding: 0.38rem 0.7rem !important; font-size: 0.72rem !important; border-radius: 0.8rem !important; }
-    html.short #endCardOverlay #shareBtn { font-size: 0.9rem !important; padding: 0.4rem 1rem !important; }
+    html.short #endCardOverlay #endBtns > .flex:first-child button { font-size: 0.85rem !important; padding: 0.45rem 0.5rem !important; }
+    html.short #endCardOverlay .end-tile { padding: 0.3rem 0.2rem !important; font-size: 0.66rem !important; } html.short .end-ico { font-size: 0.95rem; margin-bottom: 1px; }
+    html.short #endBtns > * + * { margin-top: 0.35rem; }
     html.short #endCardOverlay .grid { margin-top: 0.45rem; padding-top: 0.45rem; gap: 0.3rem; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
     html.short #endCardOverlay .grid > div { padding: 0.2rem 0.3rem; }
     html.short #endCardOverlay .grid [id$=Label] { font-size: 8.5px; } html.short #endCardOverlay .grid [id$=Val] { font-size: 12px; }
@@ -868,20 +871,19 @@
             <p id="endCardSub" class="text-xs text-slate-300 mt-0.5">The pack and Cotton share a giant carrot together!</p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="shareBtn" type="button" class="btn-pop px-6 py-2.5 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer">📤 Share</button>
-            <button id="shareImgBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-sky-400/20 hover:bg-sky-400/30 text-sky-100 border border-sky-300/50 cursor-pointer">🖼️ Image</button>
-            <button id="endCrateBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🎁 Open your free crate</button>
-            <button id="endYardBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-md cursor-pointer">🐾 Visit your pups</button>
-            <button id="postBtn" type="button" class="hidden-ui btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-transparent hover:bg-rose-500/15 border border-rose-400/60 text-rose-200 cursor-pointer">✉️ Post to leaderboard</button>
-            <button id="playAgainBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">
-              📅 Archive
-            </button>
-            <button id="reviewBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🔍 Review</button>
-            <button id="lbEndBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🏆 Board</button>
-            <button id="endTitleBtn" type="button" class="btn-pop px-3.5 py-2.5 rounded-2xl text-xs font-bold bg-transparent hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer">
-              Title Screen
-            </button>
+          <div id="endBtns" class="space-y-2">
+            <div class="flex gap-2">
+              <button id="shareBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer">📤 Share</button>
+              <button id="endCrateBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🛍️ Today’s shop</button>
+              <button id="endYardBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🐾 Visit your pups</button>
+            </div>
+            <button id="postBtn" type="button" class="hidden-ui btn-pop w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/60 text-rose-100 cursor-pointer">✉️ Post to leaderboard</button>
+            <div class="flex gap-2">
+              <button id="playAgainBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">📅</span>Archive</button>
+              <button id="reviewBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🔍</span>Review</button>
+              <button id="lbEndBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🏆</span>Board</button>
+              <button id="endTitleBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🏠</span>Home</button>
+            </div>
           </div>
         </div>
 
@@ -3719,7 +3721,7 @@
           b.textContent = fresh ? '🛍️ New shop!' : '🛍️ Shop';
           b.className = 'btn-pop px-4 py-2 rounded-2xl text-xs cursor-pointer ' + (fresh ? 'font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-md crate-ready' : 'font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15');
         }
-        if (e) { e.classList.toggle('hidden-ui', !fresh); e.textContent = '🛍️ See today’s shop'; }
+        if (e) { e.classList.toggle('hidden-ui', !fresh); e.textContent = '🛍️ Today’s shop'; }
         const y = $('endYardBtn'); if (y) { y.classList.toggle('hidden-ui', fresh); const nw = window.dcPupReady && window.dcPupReady(); y.textContent = nw ? '🍼 Meet your new pup' : '🐾 Visit your pups'; }
       }
       window.dcRefreshCrates = refreshCrateBtns;
@@ -7116,7 +7118,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-20-shop';
+      const BUILD = '2026-12-20-endbtns';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8337,41 +8339,6 @@
       }
       $('shareBtn').addEventListener('click', shareResult);
       // ---- share image (preview) ----
-      function shareCard(r) {
-        const S2 = 1080, cv = document.createElement('canvas'); cv.width = cv.height = S2; const c = cv.getContext('2d');
-        const g = c.createLinearGradient(0, 0, 0, S2); g.addColorStop(0, '#0f172a'); g.addColorStop(0.6, '#1e3a5f'); g.addColorStop(1, '#14532d'); c.fillStyle = g; c.fillRect(0, 0, S2, S2);
-        c.fillStyle = '#166534'; c.beginPath(); c.ellipse(S2 / 2, S2 + 120, 760, 330, 0, 0, 7); c.fill();
-        c.textAlign = 'center'; c.textBaseline = 'middle';
-        const F = (w, s) => `${w} ${s}px Fredoka, Inter, sans-serif`;
-        c.fillStyle = '#fde68a'; c.font = F(700, 54); c.fillText(`Daily Chase #${window.dcChaseOf(r.day)}`, S2 / 2, 110);
-        c.fillStyle = r.caught ? '#4ade80' : '#fda4af'; c.font = F(700, 104);
-        c.fillText(r.caught ? (r.correct === 10 && !r.wrongs ? 'PERFECT!' : window.dcF2('CAUGHT!', 'CAUGHT!')) : 'ESCAPED!', S2 / 2, 230);
-        c.fillStyle = '#ffffff'; c.font = F(700, 74); c.fillText(fmtT(dcScore(r)), S2 / 2, 340);
-        c.fillStyle = '#cbd5e1'; c.font = F(600, 38); c.fillText(`${r.correct}/10 right${TRICKS[r.trick] ? ' · ' + TRICKS[r.trick].icon + ' ' + TRICKS[r.trick].name : ''}`, S2 / 2, 410);
-        const col = { F: '#facc15', G: '#22c55e', Y: '#eab308', R: '#ef4444' }, sz = 74, gap = 14, x0 = S2 / 2 - (10 * sz + 9 * gap) / 2;
-        r.grid.split('').forEach((q, i) => { c.fillStyle = col[q] || '#475569'; c.beginPath(); c.roundRect(x0 + i * (sz + gap), 470, sz, sz, 16); c.fill();
-          if (q === 'F') { c.fillStyle = '#0f172a'; c.font = F(700, 44); c.fillText('⚡', x0 + i * (sz + gap) + sz / 2, 470 + sz / 2 + 2); } });
-        try { const pc = document.createElement('canvas'); pc.width = 560; pc.height = 360;
-          drawDogOn(pc, pack.rear, 190, 300, { scale: 1.25, pose: 'run', stride: 1.2, speedRatio: 0.8 }); c.drawImage(pc, S2 / 2 - 470, 560);
-          drawDogOn(pc, pack.lead, 330, 300, { scale: 1.35, pose: 'run', stride: 2.4, speedRatio: 0.8 }); c.drawImage(pc, S2 / 2 - 300, 560); } catch (e) {}
-        c.font = F(700, 120); c.fillText('🐰', S2 / 2 + 330, 800);
-        c.fillStyle = 'rgba(255,255,255,0.85)'; c.font = F(600, 34); c.fillText('playdailychase.com · can you catch Cotton?', S2 / 2, S2 - 60);
-        return cv;
-      }
-      window.dcShareCard = shareCard;
-      async function shareImage() {
-        const r = window.dcTodayResult() || QZ.final; if (!r) return;
-        track('share', { info: { img: 1 } });
-        const cv = shareCard(r), blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
-        if (!blob) return;
-        const name = `daily-chase-${window.dcChaseOf(r.day)}.png`, file = new File([blob], name, { type: 'image/png' }), btn = $('shareImgBtn');
-        try {
-          if (navigator.canShare && navigator.canShare({ files: [file] }) && !window.claude) { await navigator.share({ files: [file], text: shareText(r) }); return; }
-        } catch (e) { if (e && e.name === 'AbortError') return; }
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 4000); btn.textContent = '✅ Saved'; setTimeout(() => { btn.textContent = '🖼️ Image'; }, 2000);
-      }
-      $('shareImgBtn').addEventListener('click', shareImage);
       // 1-tap question feedback: a thumbs up, or a flag with a quick reason
       function feedbackRow(day, i) {
         const key = day + ':' + i, row = document.createElement('div'); row.className = 'mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]';
@@ -8527,7 +8494,6 @@
           if (window.triviaPost) window.triviaPost(r);
         }
         $('postBtn').classList.toggle('hidden-ui', !(QZ.mode !== 'practice' && window.dcNeedsPost && window.dcNeedsPost()));
-        $('shareImgBtn').classList.toggle('hidden-ui', !(window.dcPreviewOn && window.dcPreviewOn('share')) || QZ.mode === 'practice');
         window.dcCardDay = QZ.mode === 'practice' ? null : r.day;
         $('shareBtn').classList.toggle('hidden-ui', QZ.mode === 'practice');
         if (window.dcRenderCard) window.dcRenderCard();                   // placement line + button from one board snapshot
