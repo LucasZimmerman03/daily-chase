@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-20-sideend" />
+  <meta name="dc-build" content="2026-12-20-shop" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=b46a9a1d" />
+  <link rel="stylesheet" href="styles.css?v=5fc7bbaf" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -416,7 +416,7 @@
 
         <button id="partyBtn" type="button" class="btn-pop relative px-4 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-fuchsia-400 via-violet-400 to-indigo-400 hover:brightness-110 text-slate-950 shadow-md shadow-violet-500/30 cursor-pointer flex items-center justify-center gap-1" title="Party Chase: race other players live"><span class="party-ic leading-none">🎉</span><span class="party-tx leading-tight"><span class="party-lb block">Party Chase</span><span class="party-sub hidden">Race other players live</span></span><span id="partyBadge" class="hidden-ui absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 border-2 border-white text-white text-[11px] font-black leading-none flex items-center justify-center"></span></button>
 
-        <button id="cratesBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🎁 Crates</button>
+        <button id="cratesBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🛍️ Shop</button>
 
         <button id="customizeBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🐕 Customize</button>
 
@@ -579,28 +579,16 @@
     </div>
 
     <div id="crateModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
-      <div class="w-full max-w-md max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl text-center">
+      <div class="w-full max-w-md sm:max-w-xl max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl text-center">
         <div class="flex items-center justify-between mb-1">
-          <h2 class="font-display text-2xl font-bold">🐾 Treat Crates</h2>
+          <h2 class="font-display text-2xl font-bold">🛍️ Shop</h2>
           <button id="crateClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
         </div>
-        <p class="text-xs text-slate-300 mb-2">You have <strong class="text-amber-300">🦴 <span id="crateWallet">0</span></strong> · Collection <strong id="crateCount" class="text-emerald-300">0/0</strong></p>
-        <div id="crateStage" class="relative h-64 flex items-center justify-center">
-          <canvas id="crateFxBack" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-          <div id="crateBox" class="crate-box relative text-[96px] leading-none select-none">🎁</div>
-          <div id="crateReveal" class="hidden-ui absolute inset-x-8 top-3 bottom-3 rounded-2xl bg-slate-950/90 flex flex-col items-center justify-center overflow-hidden">
-            <div id="revealRarity" class="text-[11px] font-black uppercase tracking-widest"></div>
-            <canvas id="revealCv" width="440" height="300" class="w-[220px] h-[150px]"></canvas>
-            <div id="revealName" class="font-display text-lg font-bold"></div>
-            <div id="revealDup" class="text-[11px] text-slate-300"></div>
-          </div>
-          <canvas id="crateFxFront" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-        </div>
-        <div class="flex flex-wrap gap-2 justify-center mt-3">
-          <button id="crateOpen" type="button" class="btn-pop px-5 py-2.5 rounded-2xl font-display text-base font-bold">Open crate</button>
-          <button id="crateEquip" type="button" class="hidden-ui btn-pop px-4 py-2.5 rounded-2xl text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950"></button>
-        </div>
-        <p id="crateOdds" class="mt-3 text-[10px] text-slate-400"></p>
+        <p class="text-xs text-slate-300">You have <strong class="text-amber-300">🦴 <span id="crateWallet">0</span></strong> · Collection <strong id="crateCount" class="text-emerald-300">0/0</strong><span id="shopGold" class="text-yellow-300 font-bold"></span></p>
+        <p class="text-[11px] font-bold text-sky-300 mb-2">New items in <span id="shopTimer">–</span></p>
+        <div id="shopGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <p id="shopAll" class="hidden-ui mt-2 text-xs font-bold text-emerald-300">You own everything in today’s shop. New items tomorrow!</p>
+        <p class="mt-3 text-[10px] text-slate-400">Everyone sees the same six items, and they change at midnight (New York time). Own an item and its ✨ gilded version shows up instead. Bones are earned only by playing: +100 for finishing each daily chase.</p>
         <div id="sitterRow" class="hidden-ui mt-3 pt-3 border-t border-white/10 flex items-center gap-2 text-left">
           <div class="text-3xl leading-none">🐕‍🦺</div>
           <div class="flex-1 min-w-0"><div class="font-bold text-sm">Dog Sitter <span id="sitterHave" class="text-[11px] font-black text-emerald-300"></span></div>
@@ -624,7 +612,7 @@
         <div class="flex items-baseline justify-between gap-2 mb-1"><div class="text-xs font-extrabold uppercase tracking-wider text-violet-300">📖 Breed collection</div><div id="dexCount" class="text-[11px] font-black text-violet-200"></div></div>
         <p class="text-[11px] text-slate-400 mb-2">Breed pups in the 💞 Nursery (in the 🏡 Backyard) to discover every breed. Legendary pups are a secret until you find them!</p>
         <div id="dexGrid" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mb-3"></div>
-        <div class="text-xs font-extrabold uppercase tracking-wider text-pink-300 mb-1.5">🎀 Outfits <span class="normal-case font-bold text-slate-400">· find more in 🎁 treat crates</span></div>
+        <div class="text-xs font-extrabold uppercase tracking-wider text-pink-300 mb-1.5">🎀 Outfits <span class="normal-case font-bold text-slate-400">· find more in the 🛍️ Shop</span></div>
         <div id="outfitTabs" class="flex flex-wrap gap-1.5 mb-2">
           <button data-ot="lead" type="button"></button><button data-ot="rear" type="button"></button><button data-ot="cotton" type="button"></button><button data-ot="pup" type="button" class="hidden-ui"></button>
         </div>
@@ -762,7 +750,7 @@
           </div>
           <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
             <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Extras</div>
-            <div>🎁 Finish the daily chase and you get a <b>free treat crate</b> full of hats and outfits. Earn <b>bones</b> for extra crates, and unlock new pups with <b>badges</b>.</div>
+            <div>🛍️ Finishing the daily chase earns <b>bones</b> (plus a 100 🦴 bonus). Spend them in the <b>Shop</b>, which has new hats and outfits every day, and unlock new pups with <b>badges</b>.</div>
             <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names. Play 🥏 frisbee catch (time your power and height to land it in the ring) and bond with them to raise their 💕 love level (a little each day). In the <b>Nursery</b>, pair two pups for 150 🦴 and a new puppy (30 breeds, including four legendary elemental pups!) arrives the next day. Well-loved parents are more likely to have a legendary puppy.</div>
             <div>🔥 Play every day to build your <b>streak</b>.</div>
           </div>
@@ -779,7 +767,7 @@
           <h2 class="font-display text-2xl font-bold">📅 Chase Archive</h2>
           <button id="archClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close" aria-label="Close">✕</button>
         </div>
-        <p class="mb-3 text-[11px] font-bold text-slate-300">Play any earlier chase as often as you like. Archive runs never go on the leaderboard and don’t earn bones, crates or streaks.</p>
+        <p class="mb-3 text-[11px] font-bold text-slate-300">Play any earlier chase as often as you like. Archive runs never go on the leaderboard and don’t earn bones or streaks.</p>
         <ol id="archList" class="flex-1 overflow-y-auto space-y-1.5 text-sm min-h-[120px]"></ol>
       </div>
     </div>
@@ -3244,8 +3232,8 @@
         } catch (e) {}
       }
 
-      // ==================== OUTFITS · BONES 🦴 · TREAT CRATES 🎁 ====================
-      // Everything here is cosmetic and earned only by playing: no real money, odds shown in the crate screen.
+      // ==================== OUTFITS · BONES 🦴 · SHOP 🛍️ ====================
+      // Everything here is cosmetic and earned only by playing: no real money, no random rolls.
       const RARITY = {
         C: { name: 'Common', color: '#94a3b8', odds: 55, refund: 25 },
         R: { name: 'Rare', color: '#38bdf8', odds: 30, refund: 50 },
@@ -3301,7 +3289,6 @@
         { id: 'cShades', slot: 'cacc', icon: '🕶️', name: 'Cool Shades', rar: 'R' },
         { id: 'cCrown', slot: 'cacc', icon: '👑', name: 'Bunny Crown', rar: 'L' }
       ];
-      const CRATE_COST = 250;
       const SLOT_NAME = { hat: 'hat', neck: 'collar', toy: 'toy', trail: 'trail', fur: 'fur', cacc: 'accessory' };
       const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
       const COTTON_SET = new Set(['#e0ceba', '#ab947c', '#cbb7a2', '#a8937e', '#b9a38c']);
@@ -3313,7 +3300,7 @@
       const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
       let wallet = load('dcWallet', null);
       const firstVisit = wallet === null;
-      if (firstVisit) wallet = 250;                                    // welcome gift: enough for one crate
+      if (firstVisit) wallet = 250;                                    // welcome gift: a couple of shop items
       const owned = new Set(load('dcOwned', []).filter((id) => ITEM[id]));
       const outfit = load('dcOutfit', {});
       function setWallet(n) {
@@ -3476,7 +3463,9 @@
         }
         ctx.restore();
       }
-      window.dcDrawTrail = (dogId, x, y, scroll, t) => { const o = outfit[dogId]; if (o && o.trail) drawTrail(o.trail, x, y, scroll, t); };
+      window.dcDrawTrail = (dogId, x, y, scroll, t) => { const o = outfit[dogId]; if (!o || !o.trail) return;
+        if (!isGold(dogId, 'trail')) { drawTrail(o.trail, x, y, scroll, t); return; }
+        const was = GILD; GILD = true; try { drawTrail(o.trail, x, y, scroll, t); } finally { GILD = was; } };   // gilded trail: gold, no glow (lots of pieces)
       function drawNeck(id, ny) {
         ctx.save(); ctx.translate(0, ny); ctx.rotate(0.35); ctx.lineWidth = 1.5; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
         if (id === 'bandRed' || id === 'bandBlue') {
@@ -3538,10 +3527,10 @@
         const o = outfit[curDog], f = FIT[base] || FIT.annie;
         if (HQ) hqHead(base);
         const toy = curDog in yardHold ? yardHold[curDog] : (o && o.toy);
-        if (toy && ITEM[toy]) { ctx.save(); ctx.translate(f.mx, f.my); drawToy(toy); ctx.restore(); }
+        if (toy && ITEM[toy]) { ctx.save(); ctx.translate(f.mx, f.my); gildWrap(toy === (o && o.toy) && isGold(curDog, 'toy'), () => drawToy(toy), 4, -6); ctx.restore(); }
         const elem = DOGS[curDog] && DOGS[curDog].g && DOGS[curDog].g.elem;   // elemental pups show off their crest instead of a Santa hat
         const hat = o && o.hat && ITEM[o.hat] ? o.hat : (HOLIDAY && !elem ? 'santa' : null); if (!hat) return;
-        ctx.save(); ctx.translate(f.hx, f.hy); ctx.rotate(f.hr); ctx.scale(f.hs, f.hs); drawHat(hat, 0); ctx.restore();
+        ctx.save(); ctx.translate(f.hx, f.hy); ctx.rotate(f.hr); ctx.scale(f.hs, f.hs); gildWrap(hat === (o && o.hat) && isGold(curDog, 'hat'), () => drawHat(hat, 0), 0, -14); ctx.restore();
       }
       // neckwear: drawn first, so the head and chin overlap it like a real collar
       // backyard detail, drawn in head space (S2 head scale): chest fluff behind the head, fur/gloss/whisker dots on top
@@ -3586,10 +3575,15 @@
         if (HQ) hqChest(base);
         const o = outfit[curDog]; if (!o || !o.neck || !ITEM[o.neck]) return;
         const f = FIT[base] || FIT.annie;
-        ctx.save(); ctx.translate(f.nx, f.ny); ctx.scale(f.ns, f.ns); drawNeck(o.neck, 0); ctx.restore();
+        ctx.save(); ctx.translate(f.nx, f.ny); ctx.scale(f.ns, f.ns); gildWrap(isGold(curDog, 'neck'), () => drawNeck(o.neck, 0), 2, 2); ctx.restore();
       }
       function cottonAcc() {
         let a = outfit.cotton && outfit.cotton.cacc; if (!a || !ITEM[a]) { if (!HOLIDAY) return; a = 'cSanta'; }
+        const g = a === (outfit.cotton && outfit.cotton.cacc) && isGold('cotton', 'cacc');
+        if (g) { gildWrap(true, () => cottonAccDraw(a), -2, -16); return; }
+        cottonAccDraw(a);
+      }
+      function cottonAccDraw(a) {
         const prev = curMap; curMap = null;
         ctx.save(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
         if (a === 'cBow') {
@@ -3625,29 +3619,78 @@
         const el = $('endBones'); if (el) el.textContent = `+${earned} 🦴` + (firstDaily ? ' (daily bonus!)' : '');
       }
 
-      // ---- treat crate ----
-      function rollItem() {
-        let r = Math.random() * 100, rar = 'C';
-        for (const k of ['L', 'E', 'R', 'C']) { if (r < RARITY[k].odds) { rar = k; break; } r -= RARITY[k].odds; }
-        const pool = ITEMS.filter((i) => i.rar === rar);
-        return pool[Math.floor(Math.random() * pool.length)];
+      // ==================== THE SHOP: six items a day (the same for everyone), bought with bones ====================
+      // No random rolls: you see the item and its price. Once you own an item, its gilded (gold) version shows up instead.
+      const PRICE = { C: 100, R: 200, E: 400, L: 800 }, GILD_X = 2, DAILY_BONUS = 100;
+      const canGild = (it) => it && it.slot !== 'fur';
+      const gilded = new Set(load('dcGilded', []).filter((id) => canGild(ITEM[id])));
+      const saveGilded = () => store('dcGilded', [...gilded]);
+      const GILDABLE = ITEMS.filter(canGild).length;
+      function shopFor(day) {                                                // seeded by the date: everyone sees the same shop
+        const R = mulberry32(hashStr('dc-shop:' + day)), used = new Set();
+        const pick = (pool) => { const p = pool.filter((i) => !used.has(i.id)); if (!p.length) return null; const it = p[Math.floor(R() * p.length)]; used.add(it.id); return it; };
+        const by = (r) => ITEMS.filter((i) => i.rar === r);
+        const feat = pick(R() < 0.4 ? by('L') : by('E'));
+        const daily = ['C', 'C', 'R', 'R', R() < 0.25 ? 'L' : 'E'].map((r) => pick(by(r)) || pick(ITEMS));
+        return { feat, daily };
       }
-      let lastRoll = null;
+      // what this player is offered: the item, or its gilded version once they own the item
+      function offerFor(it) {
+        if (!owned.has(it.id)) return { it, gold: false, price: PRICE[it.rar], have: false };
+        if (canGild(it) && !gilded.has(it.id)) return { it, gold: true, price: PRICE[it.rar] * GILD_X, have: false };
+        return { it, gold: canGild(it), price: 0, have: true };
+      }
+      const shopDay = () => dayKey();
+      const shopSeen = () => load('dcShopSeen', '') >= shopDay();
+      // ---- gilded look: items drawn in gold with a soft glow and a couple of twinkles ----
+      let GILD = false;
+      const goldCache = new Map(), goldCtx = document.createElement('canvas').getContext('2d');
+      const GOLD_RAMP = [[0, [84, 52, 6]], [0.3, [168, 110, 10]], [0.62, [240, 184, 34]], [0.85, [253, 224, 110]], [1, [255, 248, 214]]];
+      function goldify(c) {
+        if (typeof c !== 'string') return c;
+        let v = goldCache.get(c); if (v) return v;
+        goldCtx.fillStyle = '#000'; goldCtx.fillStyle = c; const n = goldCtx.fillStyle;
+        let r, g, b, a = 1;
+        if (n[0] === '#') { r = parseInt(n.slice(1, 3), 16); g = parseInt(n.slice(3, 5), 16); b = parseInt(n.slice(5, 7), 16); }
+        else { const m = n.match(/[\d.]+/g) || [0, 0, 0]; r = +m[0]; g = +m[1]; b = +m[2]; a = m[3] != null ? +m[3] : 1; }
+        const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255; let i = 1; while (i < GOLD_RAMP.length - 1 && l > GOLD_RAMP[i][0]) i++;
+        const [l0, c0] = GOLD_RAMP[i - 1], [l1, c1] = GOLD_RAMP[i], k = Math.max(0, Math.min(1, (l - l0) / (l1 - l0)));
+        v = `rgba(${Math.round(c0[0] + (c1[0] - c0[0]) * k)}, ${Math.round(c0[1] + (c1[1] - c0[1]) * k)}, ${Math.round(c0[2] + (c1[2] - c0[2]) * k)}, ${a})`;
+        goldCache.set(c, v); return v;
+      }
+      function gildSpark(x, y, s, a) {
+        ctx.save(); ctx.globalAlpha *= Math.max(0, a); ctx.fillStyle = '#fffbe0'; ctx.translate(x, y); ctx.scale(s, s);
+        ctx.beginPath(); ctx.moveTo(0, -5); ctx.quadraticCurveTo(0.8, -0.8, 5, 0); ctx.quadraticCurveTo(0.8, 0.8, 0, 5); ctx.quadraticCurveTo(-0.8, 0.8, -5, 0); ctx.quadraticCurveTo(-0.8, -0.8, 0, -5); ctx.fill();
+        ctx.restore();
+      }
+      // draw something gilded (or normally when on is false); sx/sy: where its twinkles sit, in local coordinates
+      function gildWrap(on, fn, sx, sy) {
+        if (!on) { fn(); return; }
+        const was = GILD; GILD = true; ctx.save(); ctx.shadowColor = 'rgba(250, 204, 21, 0.85)'; ctx.shadowBlur = 7;
+        try { fn(); } finally { ctx.restore(); GILD = was; }
+        const t = performance.now() / 1000;
+        for (let i = 0; i < 2; i++) { const ph = (t * 0.9 + i * 0.5) % 1; gildSpark((sx || 0) + (i ? 9 : -8), (sy || 0) + (i ? -6 : 3), 0.9, Math.sin(ph * Math.PI)); }
+      }
+      const isGold = (key, slot) => { const o = outfit[key]; return !!(o && o.g && o.g[slot] && gilded.has(o[slot])); };
+
+      // ---- preview: draw the pup (or Cotton) wearing the item large off-screen, then shrink it to fit the card ----
       const ipBuf = document.createElement('canvas'); ipBuf.width = 520; ipBuf.height = 380;
-      function previewItem(cv, item) {
-        // draw the pup (or Cotton) wearing the item large off-screen, then shrink it to fit the card so nothing gets cut off
+      function previewItem(cv, item, gold) {
         const bc = ipBuf.getContext('2d'); patchCtx(bc); const prevCtx = ctx; ctx = bc; NOFX = true;
         const isCot = item.slot === 'fur' || item.slot === 'cacc', W2 = ipBuf.width, H2 = ipBuf.height;
         const saved = JSON.stringify(outfit);
         try {
           bc.clearRect(0, 0, W2, H2);
-          if (isCot) { outfit.cotton = Object.assign({}, outfit.cotton, { [item.slot]: item.id }); drawCotton(W2 / 2, H2 - 40, { scale: 2.4, t: 0 }); }
+          if (isCot) { outfit.cotton = { [item.slot]: item.id, g: { [item.slot]: gold ? 1 : 0 } }; if (gold) gilded.add(item.id); drawCotton(W2 / 2, H2 - 40, { scale: 2.4, t: 0 }); }
           else {
-            const d = pack.lead; outfit[d] = Object.assign({}, outfit[d], { [item.slot]: item.id });
-            if (item.slot === 'trail') drawTrail(item.id, W2 / 2 + 10, H2 - 24, 10, 0.4);
+            const d = pack.lead; outfit[d] = { [item.slot]: item.id, g: { [item.slot]: gold ? 1 : 0 } }; if (gold) gilded.add(item.id);   // just this item, so it stands out
+            if (item.slot === 'trail') window.dcDrawTrail(d, W2 / 2 + 10, H2 - 24, 10, 0.4);
             drawDog(d, W2 / 2 - 20 + (item.slot === 'trail' ? 60 : 0), H2 - 20, { scale: 1.5, pose: 'sit', eyes: 'happy', t: 0 });
           }
-        } catch (e) {} finally { ctx = prevCtx; NOFX = false; const o = JSON.parse(saved); Object.keys(outfit).forEach((k) => delete outfit[k]); Object.assign(outfit, o); }
+        } catch (e) {} finally {
+          ctx = prevCtx; NOFX = false; const o = JSON.parse(saved); Object.keys(outfit).forEach((k) => delete outfit[k]); Object.assign(outfit, o);
+          gilded.clear(); load('dcGilded', []).forEach((id) => { if (canGild(ITEM[id])) gilded.add(id); });
+        }
         const px = bc.getImageData(0, 0, W2, H2).data; let x0 = W2, y0 = H2, x1 = -1, y1 = -1;
         for (let y = 0; y < H2; y += 2) for (let x = 0; x < W2; x += 2) if (px[(y * W2 + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         const pc = cv.getContext('2d'); pc.clearRect(0, 0, cv.width, cv.height); if (x1 < 0) return;
@@ -3655,27 +3698,93 @@
         const k = Math.min(1.6, (cv.width - pad * 2) / w, (cv.height - pad * 2) / h);
         pc.drawImage(ipBuf, x0, y0, w, h, (cv.width - w * k) / 2, cv.height - pad - h * k, w * k, h * k);
       }
-      // one free crate a day, earned by finishing that day's official chase
+
+      // ---- finishing the daily chase pays a bones bonus (this replaced the free daily crate) ----
       const playedToday = () => (window.dcTodayResult ? window.dcTodayResult() : null);
       const freeCrateReady = window.dcFreeCrateReady = () => { const r = playedToday(); return !!(r && r.day && load('dcCrateDay', '') < r.day); };
+      window.dcDailyBonus = (day) => {                                       // once per day, on whichever device finishes first (synced)
+        if (!day || load('dcCrateDay', '') >= day) return 0;
+        store('dcCrateDay', day); if (window.dcSyncPush) window.dcSyncPush();
+        setWallet(wallet + DAILY_BONUS); return DAILY_BONUS;
+      };
+      let crateSwap = false;
+      function swapOldCrate() {                                              // finished today before the update but never opened that crate
+        if (crateSwap || !freeCrateReady()) return; crateSwap = true;
+        if (window.dcDailyBonus(playedToday().day)) setTimeout(() => toast(`🛍️ Treat crates are now the Shop! Today’s free crate became ${DAILY_BONUS} 🦴 to spend.`), 600);
+      }
       function refreshCrateBtns() {
-        const free = freeCrateReady(), b = $('cratesBtn'), e = $('endCrateBtn');
+        swapOldCrate();
+        const fresh = !shopSeen(), b = $('cratesBtn'), e = $('endCrateBtn');
         if (b) {
-          b.textContent = free ? '🎁 Free crate!' : '🎁 Crates';
-          b.className = 'btn-pop px-4 py-2 rounded-2xl text-xs cursor-pointer ' + (free ? 'font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-md crate-ready' : 'font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15');
+          b.textContent = fresh ? '🛍️ New shop!' : '🛍️ Shop';
+          b.className = 'btn-pop px-4 py-2 rounded-2xl text-xs cursor-pointer ' + (fresh ? 'font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-md crate-ready' : 'font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15');
         }
-        if (e) e.classList.toggle('hidden-ui', !free);
-        const y = $('endYardBtn'); if (y) { y.classList.toggle('hidden-ui', free); const nw = window.dcPupReady && window.dcPupReady(); y.textContent = nw ? '🍼 Meet your new pup' : '🐾 Visit your pups'; }
+        if (e) { e.classList.toggle('hidden-ui', !fresh); e.textContent = '🛍️ See today’s shop'; }
+        const y = $('endYardBtn'); if (y) { y.classList.toggle('hidden-ui', fresh); const nw = window.dcPupReady && window.dcPupReady(); y.textContent = nw ? '🍼 Meet your new pup' : '🐾 Visit your pups'; }
       }
       window.dcRefreshCrates = refreshCrateBtns;
-      function renderCrate() {
+
+      // ---- the shop screen ----
+      let shopArm = null, shopTick = 0;
+      function shopCard(o, big) {
+        const { it, gold } = o, R = RARITY[it.rar], col = gold ? '#facc15' : R.color;
+        const card = document.createElement('div');
+        card.className = 'shop-card relative flex flex-col items-center rounded-2xl bg-slate-950/70 border-2 px-2 pt-2 pb-2 text-center ' + (big ? 'col-span-2 sm:row-span-2 justify-center' : '');
+        card.style.borderColor = col; if (gold || it.rar === 'L') card.style.boxShadow = `0 0 18px ${col}55`;
+        const tag = document.createElement('div'); tag.className = 'text-[10px] font-black uppercase tracking-widest'; tag.style.color = col;
+        tag.textContent = (big ? '⭐ Featured · ' : '') + (gold ? '✨ Gilded ' : '') + R.name; card.appendChild(tag);
+        const cv = document.createElement('canvas'); cv.width = big ? 440 : 240; cv.height = big ? 260 : 170; cv.className = big ? 'w-full max-w-[300px] h-auto' : 'w-full h-auto';
+        card.appendChild(cv);
+        const nm = document.createElement('div'); nm.className = (big ? 'font-display text-lg' : 'text-xs') + ' font-bold leading-tight min-h-[2em] flex items-center';
+        nm.textContent = `${it.icon} ${gold ? 'Gilded ' : ''}${it.name}`; card.appendChild(nm);
+        const who = document.createElement('div'); who.className = 'text-[10px] text-slate-400 mb-1.5';
+        who.textContent = it.slot === 'fur' || it.slot === 'cacc' ? 'For Cotton' : `${SLOT_NAME[it.slot][0].toUpperCase()}${SLOT_NAME[it.slot].slice(1)} for your pups`; card.appendChild(who);
+        const btn = document.createElement('button'); btn.type = 'button'; card.appendChild(btn);
+        const paint = () => {
+          const cur = offerFor(it), armed = shopArm === it.id, short = cur.price - wallet;
+          btn.disabled = cur.have || short > 0;
+          btn.textContent = cur.have ? 'Owned ✓' : armed ? `Buy for 🦴 ${cur.price}?` : short > 0 ? `🦴 ${cur.price} · need ${short}` : `🦴 ${cur.price}`;
+          btn.className = 'btn-pop w-full px-2 py-2 rounded-xl text-xs font-black ' + (cur.have ? 'bg-emerald-500/20 text-emerald-300 cursor-default' : short > 0 ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : armed ? 'bg-emerald-400 text-slate-950 ring-2 ring-white/70' : 'bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 hover:brightness-110');
+          if (owned.has(it.id) && !card.querySelector('.shop-eq')) {
+            const eq = document.createElement('button'); eq.type = 'button'; eq.className = 'shop-eq btn-pop mt-1 w-full px-2 py-1.5 rounded-xl text-[11px] font-bold bg-white/10 hover:bg-white/20 text-slate-100';
+            eq.textContent = it.slot === 'fur' || it.slot === 'cacc' ? 'Put it on Cotton' : it.slot === 'toy' ? `Give it to ${DOGS[pack.lead].name}` : `Put it on ${DOGS[pack.lead].name}`;
+            eq.addEventListener('click', () => { equip(it.slot === 'fur' || it.slot === 'cacc' ? 'cotton' : 'lead', it.slot, it.id, gilded.has(it.id)); eq.textContent = 'Equipped! ✓'; eq.dataset.done = '1'; });
+            card.appendChild(eq);
+          }
+        };
+        btn.addEventListener('click', () => {
+          const cur = offerFor(it); if (cur.have || cur.price > wallet) return;
+          if (shopArm !== it.id) { shopArm = it.id; clearTimeout(shopTick); shopTick = setTimeout(() => { shopArm = null; renderShop(); }, 2600); renderShop(); return; }
+          shopArm = null; clearTimeout(shopTick);
+          setWallet(wallet - cur.price);
+          if (cur.gold) { gilded.add(it.id); saveGilded(); } else { owned.add(it.id); saveOwned(); }
+          if (window.dcSyncPush) window.dcSyncPush();
+          track('shop', it.id + (cur.gold ? ':gold' : ''));
+          ensureAudio(); if (cur.gold || it.rar === 'L' || it.rar === 'E') { sfx.winFanfare(); if (window.gameCelebrate && (cur.gold || it.rar === 'L')) window.gameCelebrate(); } else sfx.hurdle();
+          toast(`${it.icon} ${cur.gold ? 'Gilded ' : ''}${it.name} is yours!`);
+          renderShop();
+          const fresh = [...$('shopGrid').children].find((c) => c.dataset.id === it.id); if (fresh) { fresh.classList.remove('card-in'); void fresh.offsetWidth; fresh.classList.add('card-in', 'card-shine'); }
+        });
+        card.dataset.id = it.id;
+        card.__paint = paint; card.__draw = () => previewItem(cv, it, gold);
+        return card;
+      }
+      function renderShop() {
+        const day = shopDay(), S = shopFor(day), grid = $('shopGrid');
         $('crateWallet').textContent = wallet;
         $('crateCount').textContent = `${owned.size}/${ITEMS.length}`;
-        const free = freeCrateReady(), can = free || wallet >= CRATE_COST, btn = $('crateOpen');
-        btn.disabled = !can;
-        btn.textContent = free ? '🎁 Open today’s free crate' : wallet >= CRATE_COST ? `Open crate · ${CRATE_COST} 🦴`
-          : `Need ${CRATE_COST} 🦴 (${CRATE_COST - wallet} to go) · ` + (playedToday() ? 'next free crate tomorrow' : 'finish today’s chase for a free one');
-        btn.className = 'btn-pop px-5 py-2.5 rounded-2xl font-display text-base font-bold ' + (!can ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 hover:brightness-110');
+        $('shopGold').textContent = gilded.size ? ` · ✨ ${gilded.size}/${GILDABLE} gilded` : '';
+        $('shopTimer').textContent = window.dcNextIn ? window.dcNextIn() : 'tomorrow';
+        const offers = [S.feat, ...S.daily].map(offerFor);
+        const sig = day + '|' + offers.map((o) => o.it.id + (o.gold ? 'g' : '') + (o.have ? 'h' : '')).join(',');
+        if (grid.dataset.sig !== sig) {                                       // rebuild (and redraw previews) only when something changed
+          grid.dataset.sig = sig; grid.textContent = '';
+          offers.forEach((o, i) => { const c = shopCard(o, i === 0); grid.appendChild(c); });
+          [...grid.children].forEach((c, i) => setTimeout(() => c.__draw && c.__draw(), 30 + i * 20));
+        }
+        [...grid.children].forEach((c) => c.__paint && c.__paint());
+        const all = offers.every((o) => o.have);
+        $('shopAll').classList.toggle('hidden-ui', !all);
         refreshCrateBtns();
         renderSitter();
       }
@@ -3690,115 +3799,26 @@
       $('sitterBuy').addEventListener('click', () => {
         const d = sitterData(); if (!sitterOn() || sitterHave(d) >= SITTER.max || wallet < SITTER.price) return;
         d.bought += 1; setWallet(wallet - SITTER.price); saveSitter(d);
-        toast(`🐕‍🦺 Dog Sitter hired! You have ${sitterHave(d)}/${SITTER.max}.`); renderCrate();
+        toast(`🐕‍🦺 Dog Sitter hired! You have ${sitterHave(d)}/${SITTER.max}.`); renderShop();
       });
-      // ---- crate effects: a glow that slowly takes the prize's rarity color, then a flash, light rays and confetti
-      const CFX = { on: false, t0: 0, build: 1.3, color: '#ffffff', rar: 'C', parts: [], popped: false, raf: 0 };
-      const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`; };
-      function cfxSize() {
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        ['crateFxBack', 'crateFxFront'].forEach((id) => { const c = $(id), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } });
-        return dpr;
-      }
-      function cfxBurst() {
-        const n = { C: 26, R: 38, E: 56, L: 90 }[CFX.rar], cols = [CFX.color, '#ffffff', CFX.rar === 'L' ? '#fde047' : CFX.color, '#fbcfe8', '#bae6fd'];
-        for (let i = 0; i < n; i++) {
-          const a = Math.random() * Math.PI * 2, sp = 140 + Math.random() * (CFX.rar === 'L' ? 420 : 300);
-          CFX.parts.push({ x: 0, y: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 120, g: 420, life: 1.1 + Math.random() * 0.8, age: 0, r: 2.5 + Math.random() * 3.5, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12, c: cols[i % cols.length], star: (CFX.rar === 'E' || CFX.rar === 'L') && i % 3 === 0 });
-        }
-      }
-      function cfxFrame(now) {
-        if (!CFX.on) return;
-        const dpr = cfxSize(), back = $('crateFxBack'), front = $('crateFxFront'), bx = back.getContext('2d'), fx = front.getContext('2d');
-        const W2 = back.width / dpr, H2 = back.height / dpr, cx = W2 / 2, cy = H2 / 2, t = (now - CFX.t0) / 1000, dt = Math.min(0.05, (now - (CFX.last || now)) / 1000); CFX.last = now;
-        bx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.setTransform(dpr, 0, 0, dpr, 0, 0); bx.clearRect(0, 0, W2, H2); fx.clearRect(0, 0, W2, H2);
-        if (!CFX.popped) {
-          // build-up: a glow under the crate that grows and drifts from white toward the rarity color
-          const k = Math.min(1, t / CFX.build), tint = Math.max(0, (k - 0.45) / 0.55);
-          const col = tint > 0.5 ? CFX.color : '#fef3c7', rad = 40 + k * 90 + Math.sin(t * 18) * 4 * k;
-          const g = bx.createRadialGradient(cx, cy + 10, 4, cx, cy + 10, rad); g.addColorStop(0, hexA(col, 0.25 + 0.55 * k)); g.addColorStop(1, hexA(col, 0));
-          bx.fillStyle = g; bx.beginPath(); bx.arc(cx, cy + 10, rad, 0, Math.PI * 2); bx.fill();
-          for (let i = 0; i < 6; i++) { const a = t * (2 + k * 5) + i * 1.05, rr = 70 - k * 20; bx.fillStyle = hexA(tint > 0.5 ? CFX.color : '#ffffff', 0.4 + 0.5 * k); bx.beginPath(); bx.arc(cx + Math.cos(a) * rr, cy + 6 + Math.sin(a) * rr * 0.55, 2 + k * 2.5, 0, Math.PI * 2); bx.fill(); }
-        } else {
-          const pt = t - CFX.popAt;
-          // spinning light rays behind the card
-          const rays = CFX.rar === 'L' ? 16 : 12, fade = Math.min(1, pt * 4) * (0.55 + 0.45 * Math.max(0, 1 - pt / 2.5));
-          bx.save(); bx.translate(cx, cy); bx.rotate(pt * (CFX.rar === 'L' ? 0.9 : 0.5));
-          for (let i = 0; i < rays; i++) { bx.rotate((Math.PI * 2) / rays); const g = bx.createLinearGradient(0, 0, 0, -W2); g.addColorStop(0, hexA(CFX.color, 0.5 * fade)); g.addColorStop(1, hexA(CFX.color, 0)); bx.fillStyle = g; bx.beginPath(); bx.moveTo(0, 0); bx.lineTo(-18, -W2); bx.lineTo(18, -W2); bx.closePath(); bx.fill(); }
-          bx.restore();
-          const g = bx.createRadialGradient(cx, cy, 10, cx, cy, W2 * 0.55); g.addColorStop(0, hexA(CFX.color, 0.45 * fade)); g.addColorStop(1, hexA(CFX.color, 0)); bx.fillStyle = g; bx.fillRect(0, 0, W2, H2);
-          // white flash and a shock ring
-          if (pt < 0.35) { fx.fillStyle = `rgba(255, 255, 255, ${0.85 * (1 - pt / 0.35)})`; fx.fillRect(0, 0, W2, H2); }
-          if (pt < 0.6) { fx.strokeStyle = hexA(CFX.color, 1 - pt / 0.6); fx.lineWidth = 6 * (1 - pt / 0.6) + 1; fx.beginPath(); fx.arc(cx, cy, 20 + pt * 320, 0, Math.PI * 2); fx.stroke(); }
-          // confetti
-          CFX.parts = CFX.parts.filter((p) => (p.age += dt) < p.life);
-          CFX.parts.forEach((p) => {
-            p.vy += p.g * dt; p.vx *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
-            fx.save(); fx.globalAlpha = Math.min(1, (p.life - p.age) * 2.5); fx.translate(cx + p.x, cy + p.y); fx.rotate(p.rot); fx.fillStyle = p.c;
-            if (p.star) { fx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, r = k % 2 ? p.r * 0.45 : p.r * 1.5; fx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } fx.closePath(); fx.fill(); }
-            else fx.fillRect(-p.r, -p.r * 0.55, p.r * 2, p.r * 1.1);
-            fx.restore();
-          });
-          // little twinkles that stay around a rare find
-          if (CFX.rar !== 'C') for (let i = 0; i < (CFX.rar === 'L' ? 8 : 5); i++) { const a = i * 2.4 + pt * 0.8, rr = W2 * 0.34 + Math.sin(pt * 2 + i) * 10, tw = 0.5 + 0.5 * Math.sin(pt * 5 + i * 1.3); fx.fillStyle = hexA(i % 2 ? '#ffffff' : CFX.color, 0.3 + 0.6 * tw); fx.beginPath(); for (let k = 0; k < 8; k++) { const b = k * Math.PI / 4, r = k % 2 ? 1.4 : 4 + tw * 2; fx.lineTo(cx + Math.cos(a) * rr + Math.cos(b) * r, cy + Math.sin(a) * rr * 0.75 + Math.sin(b) * r); } fx.closePath(); fx.fill(); }
-        }
-        CFX.raf = requestAnimationFrame(cfxFrame);
-      }
-      function cfxStop() { CFX.on = false; cancelAnimationFrame(CFX.raf); ['crateFxBack', 'crateFxFront'].forEach((id) => { const c = $(id); c.getContext('2d').clearRect(0, 0, c.width, c.height); }); }
-      function openCrate() {
-        const free = freeCrateReady();
-        if ((!free && wallet < CRATE_COST) || CFX.busy) return;
-        track('crate');
-        ensureAudio();
-        if (free) { store('dcCrateDay', playedToday().day); if (window.dcSyncPush) window.dcSyncPush(); } else setWallet(wallet - CRATE_COST);
-        const rolled = rollItem();
-        CFX.busy = true;
-        $('crateReveal').classList.add('hidden-ui'); $('crateReveal').classList.remove('card-in', 'card-shine'); $('crateEquip').classList.add('hidden-ui');
-        const box = $('crateBox'); box.classList.remove('hidden-ui', 'crate-build'); void box.offsetWidth;
-        const build = { C: 1.25, R: 1.4, E: 1.7, L: 2.1 }[rolled.rar];
-        box.style.setProperty('--build', build + 's'); box.classList.add('crate-build');
-        Object.assign(CFX, { on: true, t0: performance.now(), last: 0, build, color: RARITY[rolled.rar].color, rar: rolled.rar, parts: [], popped: false });
-        cancelAnimationFrame(CFX.raf); CFX.raf = requestAnimationFrame(cfxFrame);
-        const ticks = Math.round(build * 7); for (let i = 0; i < ticks; i++) { const p = i / ticks; tone('triangle', 260 + p * 520, 280 + p * 560, 0.06, 0.05 + p * 0.03, build * (1 - Math.pow(1 - p, 1.6)) * 0.95); }
-        renderCrate();
-        setTimeout(() => {
-          box.classList.remove('crate-build'); box.classList.add('hidden-ui');
-          const item = rolled, dup = owned.has(item.id), R = RARITY[item.rar];
-          CFX.popped = true; CFX.popAt = (performance.now() - CFX.t0) / 1000; cfxBurst(); CFX.busy = false;
-          noiseHit(0, 0.25, 0.22, 'bandpass', 1800, 400, 0.7);
-          if (item.rar === 'L') { const m = $('crateModal').firstElementChild; m.classList.remove('modal-shake'); void m.offsetWidth; m.classList.add('modal-shake'); }
-          lastRoll = item;
-          if (dup) setWallet(wallet + R.refund); else { owned.add(item.id); saveOwned(); }
-          const rv = $('crateReveal'); rv.classList.remove('hidden-ui'); void rv.offsetWidth; rv.classList.add('card-in'); if (item.rar !== 'C') rv.classList.add('card-shine');
-          rv.style.boxShadow = `0 0 0 3px ${R.color}, 0 0 40px ${R.color}`;
-          $('revealRarity').textContent = R.name; $('revealRarity').style.color = R.color;
-          $('revealName').textContent = `${item.icon} ${item.name}`;
-          $('revealDup').textContent = dup ? `Duplicate! +${R.refund} 🦴 refunded` : (item.slot === 'fur' || item.slot === 'cacc' ? 'New for Cotton!' : `New ${SLOT_NAME[item.slot]} for your pack!`);
-          previewItem($('revealCv'), item);
-          if (!dup) { $('crateEquip').classList.remove('hidden-ui'); $('crateEquip').textContent = item.slot === 'fur' || item.slot === 'cacc' ? 'Put it on Cotton' : item.slot === 'toy' ? `Give it to ${DOGS[pack.lead].name}` : item.slot === 'trail' ? `${DOGS[pack.lead].name} gets this trail` : `Put it on ${DOGS[pack.lead].name}`; }
-          if (item.rar === 'L' || item.rar === 'E') { sfx.winFanfare(); if (window.gameCelebrate && item.rar === 'L') window.gameCelebrate(); } else sfx.hurdle();
-          renderCrate();
-        }, build * 1000);
-      }
       let otPup = null;
       const otKey = (t) => (t === 'cotton' ? 'cotton' : t === 'pup' ? otPup : pack[t]);
-      function equip(target, slot, id) {
-        const key = otKey(target);
-        outfit[key] = Object.assign({}, outfit[key], { [slot]: id || null });
+      function equip(target, slot, id, gold) {
+        const key = otKey(target), prev = outfit[key] || {};
+        outfit[key] = Object.assign({}, prev, { [slot]: id || null, g: Object.assign({}, prev.g, { [slot]: id && gold ? 1 : 0 }) });
         saveOutfit();
       }
-      $('crateOpen').addEventListener('click', openCrate);
-      $('crateEquip').addEventListener('click', () => {
-        if (!lastRoll) return;
-        equip(lastRoll.slot === 'fur' || lastRoll.slot === 'cacc' ? 'cotton' : 'lead', lastRoll.slot, lastRoll.id);
-        $('crateEquip').textContent = 'Equipped! ✓';
-      });
-      const openCrateModal = () => { cfxStop(); CFX.busy = false; $('crateBox').classList.remove('crate-build'); $('crateReveal').classList.add('hidden-ui'); $('crateEquip').classList.add('hidden-ui'); $('crateBox').classList.remove('hidden-ui'); renderCrate(); $('crateModal').classList.remove('hidden-ui'); };
+      let shopTimerT = 0;
+      const openCrateModal = () => {
+        store('dcShopSeen', shopDay()); shopArm = null;
+        $('shopGrid').dataset.sig = ''; renderShop(); $('crateModal').classList.remove('hidden-ui');
+        clearInterval(shopTimerT); shopTimerT = setInterval(() => { if ($('crateModal').classList.contains('hidden-ui')) { clearInterval(shopTimerT); return; } if ($('shopGrid').dataset.day !== shopDay()) { $('shopGrid').dataset.day = shopDay(); renderShop(); } else $('shopTimer').textContent = window.dcNextIn ? window.dcNextIn() : ''; }, 20000);
+        $('shopGrid').dataset.day = shopDay();
+      };
       $('cratesBtn').addEventListener('click', openCrateModal);
       $('endCrateBtn').addEventListener('click', openCrateModal);
-      $('crateClose').addEventListener('click', () => { cfxStop(); $('crateModal').classList.add('hidden-ui'); refreshCrateBtns(); });
+      $('crateClose').addEventListener('click', () => { $('crateModal').classList.add('hidden-ui'); clearInterval(shopTimerT); refreshCrateBtns(); });
       setTimeout(refreshCrateBtns, 0);
-      $('crateOdds').textContent = 'Odds: ' + Object.values(RARITY).map((r) => `${r.name} ${r.odds}%`).join(' · ') + '. One free crate each day you finish the chase. Duplicates refund bones. Bones are earned only by playing.';
 
       // ---- outfit picker inside Customize ----
       let otTarget = 'lead';
@@ -3827,15 +3847,16 @@
             wrap.appendChild(b);
           };
           chip(slot === 'fur' ? 'Classic' : 'None', !cur, 'transparent', () => { equip(otTarget, slot, null); renderOutfits(); });
-          all.forEach((i) => owned.has(i.id)
-            ? chip(`${i.icon} ${i.name}`, cur === i.id, RARITY[i.rar].color, () => { equip(otTarget, slot, i.id); renderOutfits(); })
-            : chip('❓', false, RARITY[i.rar].color + '66', null, true, `${RARITY[i.rar].name} item: find it in a treat crate`));
+          const curG = !!((outfit[key] || {}).g || {})[slot];
+          all.forEach((i) => { if (!owned.has(i.id)) { chip('❓', false, RARITY[i.rar].color + '66', null, true, `${RARITY[i.rar].name} item: watch for it in the 🛍️ Shop`); return; }
+            chip(`${i.icon} ${i.name}`, cur === i.id && !(curG && gilded.has(i.id)), RARITY[i.rar].color, () => { equip(otTarget, slot, i.id, false); renderOutfits(); });
+            if (gilded.has(i.id)) chip(`✨ ${i.icon} Gilded`, cur === i.id && curG, '#facc15', () => { equip(otTarget, slot, i.id, true); renderOutfits(); }, false, `Gilded ${i.name}`); });
           row.appendChild(wrap); box.appendChild(row);
         });
       }
       $('outfitTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-ot]'); if (b) { otTarget = b.dataset.ot; renderOutfits(); } });
       setWallet(wallet);
-      if (firstVisit && !document.documentElement.classList.contains('newbie')) setTimeout(() => toast('🎁 Welcome gift: 250 🦴 for your first treat crate!'), 1200);
+      if (firstVisit && !document.documentElement.classList.contains('newbie')) setTimeout(() => toast('🎁 Welcome gift: 250 🦴 to spend in the 🛍️ Shop!'), 1200);
       // ---- How to play (opens by itself on a first visit) ----
       function openHelp() {
         const cast = $('helpCast');
@@ -3868,6 +3889,7 @@
         return [h, s, l];
       }
       function mapColor(c) {
+        if (GILD) return goldify(c);
         if (!curMap || typeof c !== 'string') return c;
         const k = c.toLowerCase(); if (!curMap.set.has(k)) return c;
         const hsl = hexHsl(k), t = curMap.t;
@@ -7094,7 +7116,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-20-sideend';
+      const BUILD = '2026-12-20-shop';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8425,12 +8447,13 @@
         game.dayAtStart = r.day;
         if (document.documentElement.classList.contains('newbie')) {      // first chase done: open up the rest of the game
           document.documentElement.classList.remove('newbie');
-          setTimeout(() => toast('🎉 Unlocked: 🏡 Backyard, 🎁 Treat Crates & 🐕 Customize! Plus 250 🦴 and a free crate to start.'), 900);
+          setTimeout(() => toast('🎉 Unlocked: 🏡 Backyard, 🛍️ Shop & 🐕 Customize! Plus 250 🦴 to spend.'), 900);
         }
         const streakN = bumpStreak();
         const earned = r.correct * 4 + (r.caught ? 20 : 0) + (r.wrongs === 0 ? 10 : 0);
         setWallet(wallet + earned);
-        $('endBones').textContent = `+${earned} 🦴`;
+        const bonus = window.dcDailyBonus ? window.dcDailyBonus(r.day) : 0;
+        $('endBones').textContent = `+${earned + bonus} 🦴` + (bonus ? ` (${bonus} bonus)` : '');
         let best = 0, cur = 0; for (const c of r.grid) { cur = c === 'F' ? cur + 1 : 0; best = Math.max(best, cur); }
         const ok = { first: r.caught, perfect: r.caught && r.correct === 10 && r.wrongs === 0, speedy: r.caught && dcScore(r) < 60, zoomies: best >= 6, streak3: streakN >= 3, streak7: streakN >= 7, streak30: streakN >= 30 };
         if (r.caught) { try { const ws = new Set(JSON.parse(localStorage.getItem('catchWx')) || []); ws.add(r.weather); localStorage.setItem('catchWx', JSON.stringify([...ws])); ok.allwx = ws.size >= 4; } catch (e) {} }
@@ -8514,7 +8537,7 @@
         refreshStartBtn(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); if (window.dcRefreshCrates) window.dcRefreshCrates();
       }
       // ==================== CHASE ARCHIVE: every earlier chase, playable any time, never ranked ====================
-      // Runs use mode 'practice' under the hood: no server run, no posting, no bones, crates, streaks, badges or analytics.
+      // Runs use mode 'practice' under the hood: no server run, no posting, no bones, streaks, badges or analytics.
       const archJ = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
       const archPut = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) {} };
       window.dcDayLabel = (d) => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); } catch (e) { return d; } };
@@ -9249,7 +9272,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcBestCorrect', 'dcArch', 'dcArchT'];
+      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcOwned', 'dcGilded', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcBestCorrect', 'dcArch', 'dcArchT'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -9263,7 +9286,7 @@
         const before = JSON.stringify(gather()), lAt = Number(store.get('dcSyncAt') || 0);
         const J = (v, d) => { try { const x = JSON.parse(v); return x == null ? d : x; } catch (e) { return d; } };
         if (R.dcWallet != null) store.set('dcWallet', JSON.stringify(Math.max(Number(J(store.get('dcWallet'), 0)) || 0, Number(J(R.dcWallet, 0)) || 0)));
-        ['dcOwned', 'catchBadges', 'catchWx'].forEach((k) => { if (R[k] == null) return; store.set(k, JSON.stringify([...new Set([...J(store.get(k), []), ...J(R[k], [])])])); });
+        ['dcOwned', 'dcGilded', 'catchBadges', 'catchWx'].forEach((k) => { if (R[k] == null) return; store.set(k, JSON.stringify([...new Set([...J(store.get(k), []), ...J(R[k], [])])])); });
         if (R.catchDailyStreak) {
           const a = J(store.get('catchDailyStreak'), null), b = J(R.catchDailyStreak, null);
           if (b && (!a || (b.last || '') > (a.last || '') || (b.last === a.last && (b.count || 0) > (a.count || 0)))) { if (a) b.best = Math.max(a.best || 0, b.best || 0); store.set('catchDailyStreak', JSON.stringify(b)); }
@@ -10252,7 +10275,7 @@
     <div style="max-width:640px;margin:24px auto;padding:16px;font-family:sans-serif;color:#0f172a;background:#fff;border-radius:16px">
       <h1>Daily Chase · A Daily Trivia Game with Dogs</h1>
       <p>Daily Chase is a free daily trivia game. Every day there are 10 new multiple-choice questions. Answer fast to help Teddy and Annie catch Cotton the bunny: a wrong answer halves your time left, and a missed question adds 30 seconds to your final time.</p>
-      <p>Share your result, compare times on the daily leaderboard, add friends and race them every day, open treat crates for dog outfits, and breed 30 dog breeds in the Backyard.</p>
+      <p>Share your result, compare times on the daily leaderboard, add friends and race them every day, shop for dog outfits that change every day, and breed 30 dog breeds in the Backyard.</p>
       <p>Please turn on JavaScript to play.</p>
     </div>
   </noscript>
