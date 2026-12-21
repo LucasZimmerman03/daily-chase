@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-21-lazyq" />
+  <meta name="dc-build" content="2026-12-21-help" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=7a2ab6c1" />
+  <link rel="stylesheet" href="styles.css?v=6687d8d2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -237,6 +237,8 @@
     html.short #endCardOverlay .flex-wrap.gap-2 { gap: 0.35rem; }
     html.short #endCardOverlay button { padding: 0.38rem 0.7rem !important; font-size: 0.72rem !important; border-radius: 0.8rem !important; }
     html.short #endCardOverlay #endBtns > .flex:first-child button { font-size: 0.85rem !important; padding: 0.45rem 0.5rem !important; }
+    html.short #helpModal h2 { font-size: 1.15rem; } html.short #helpModal > div { padding: 0.6rem 0.9rem; } html.short #helpTabs { margin-bottom: 0.4rem; } html.short #helpTabs button { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+    html.short #helpModal > div > p:last-of-type { display: none; } html.short #helpGo { padding-top: 0.45rem; padding-bottom: 0.45rem; font-size: 1rem; margin-top: 0.4rem; }
     html.short #endCardOverlay .end-tile { padding: 0.3rem 0.2rem !important; font-size: 0.66rem !important; } html.short .end-ico { font-size: 0.95rem; margin-bottom: 1px; }
     html.short #endBtns > * + * { margin-top: 0.35rem; }
     html.short #endCardOverlay .grid { margin-top: 0.45rem; padding-top: 0.45rem; gap: 0.3rem; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
@@ -723,43 +725,79 @@
     <!-- ==================== HOW TO PLAY ==================== -->
     <div id="helpModal" class="hidden-ui absolute inset-0 z-[58] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div class="w-full max-w-lg max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
-        <div class="flex items-center justify-between mb-1">
-          <h2 class="font-display text-2xl font-bold">🐾 How to play</h2>
-          <button id="helpClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black">✕</button>
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="helpTitle" class="font-display text-2xl font-bold">🐾 How to play</h2>
+          <button id="helpClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close" aria-label="Close">✕</button>
         </div>
-        <div class="flex-1 overflow-y-auto pr-1 text-sm leading-relaxed space-y-3">
-          <p class="text-slate-200">Every day, Cotton the bunny makes a run for it. Answer <b>10 trivia questions</b> to help the pups catch her. Quick, cozy, a little competitive. Five minutes with your coffee. ☕</p>
-          <div id="helpCast" class="grid grid-cols-4 gap-2 text-center text-[11px] font-extrabold"></div>
-          <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
-            <div class="font-black text-amber-300 uppercase tracking-wider text-xs">The chase</div>
-            <div>⏱️ <b>20 seconds</b> per question.</div>
-            <div>✅ <b>Right answer:</b> the pups close in, and faster answers close in more. Watch the 🐶 ─── 🐰 meter.</div>
-            <div>⚡ <b>Under 5 seconds:</b> lightning fast!</div>
-            <div>❌ <b>Wrong answer:</b> the pups trip, your time left is cut in half, and you wait a moment before trying again.</div>
-            <div>🐰💨 <b>Time runs out:</b> Cotton pulls further ahead.</div>
-            <div>🏆 <b>Close the gap by the last question to catch her.</b> All 10 right always catches. Miss one or two and you can still catch her with quick answers.</div>
-          </div>
-          <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
-            <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Scoring</div>
-            <div><b>Final time = your time + 30s for every question Cotton got away on.</b> Everyone who caught Cotton ranks first, fastest final time on top.</div>
-            <div>🎲 Each day has a <b>trick</b> (like an icy yard or a hedge shortcut) that bends the rules a little. Check the blue pill on the home screen.</div>
-            <div>📅 <b>One official run a day</b>, the same 10 questions for everyone. A new chase drops at <b>midnight Eastern</b>. Missed a day? Play any earlier chase from the 📅 Archive (archive runs don't count on the leaderboard).</div>
-          </div>
-          <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
-            <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Friends &amp; the leaderboard</div>
-            <div>✉️ <b>Sign in with your email</b> (we send a 6-digit code, no password) to post your score and keep it on any device.</div>
-            <div>📤 <b>Share</b> sends a spoiler-free result with a <b>"Beat my chase"</b> link. Friends see how they stacked up against you.</div>
-            <div>🔍 <b>Review</b> shows the answers and how fast everyone else was on each question.</div>
-          </div>
-          <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5">
-            <div class="font-black text-amber-300 uppercase tracking-wider text-xs">Extras</div>
-            <div>🛍️ Finishing the daily chase earns <b>bones</b> (plus a 100 🦴 bonus). Spend them in the <b>Shop</b>, which has new hats and outfits every day, and unlock new pups with <b>badges</b>.</div>
-            <div>🏡 Visit the <b>Backyard</b> any time to pet your pups, play fetch, hand out treats and give them names. Play 🥏 frisbee catch (time your power and height to land it in the ring) and bond with them to raise their 💕 love level (a little each day). In the <b>Nursery</b>, pair two pups for 150 🦴 and a new puppy (30 breeds, including four legendary elemental pups!) arrives the next day. Well-loved parents are more likely to have a legendary puppy.</div>
-            <div>🔥 Play every day to build your <b>streak</b>.</div>
-          </div>
+        <div id="helpTabs" role="tablist" class="grid grid-cols-4 gap-1 p-1 mb-3 rounded-2xl bg-slate-950/70 border border-white/10 text-[11px] sm:text-xs font-black">
+          <button id="htPlay" type="button" role="tab" data-tab="play" class="help-tab btn-pop py-2 rounded-xl">🐾 Play</button>
+          <button id="htScore" type="button" role="tab" data-tab="score" class="help-tab btn-pop py-2 rounded-xl">🏆 Scoring</button>
+          <button id="htExtras" type="button" role="tab" data-tab="extras" class="help-tab btn-pop py-2 rounded-xl">🎁 Extras</button>
+          <button id="htNews" type="button" role="tab" data-tab="news" class="help-tab btn-pop relative py-2 rounded-xl">📰 New<span id="helpNewsDot" class="hidden-ui absolute top-1 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span></button>
+        </div>
+        <div class="flex-1 overflow-y-auto pr-1 text-sm leading-snug min-h-0" id="helpBody">
+
+          <section data-pane="play" class="help-pane space-y-3">
+            <p class="text-slate-200">Every day, <b>Cotton the bunny</b> makes a run for it. Answer <b>10 trivia questions</b> to help the pups catch her. Five cozy minutes with your coffee. ☕</p>
+            <div id="helpCast" class="grid grid-cols-4 gap-2 text-center text-[11px] font-extrabold"></div>
+            <div class="rounded-2xl bg-gradient-to-r from-emerald-500/15 via-slate-800/80 to-rose-500/15 border border-white/10 p-3 text-center">
+              <div class="flex items-center gap-2 text-2xl"><span>🐶</span><span class="help-gap flex-1 h-2.5 rounded-full bg-slate-700 overflow-hidden"><span class="block h-full w-2/3 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300"></span></span><span>🐰</span></div>
+              <div class="mt-1.5 text-xs text-slate-300">Every right answer closes the gap. <b class="text-white">Close it by question 10 to catch her.</b></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="rounded-2xl p-2.5 bg-emerald-500/15 border border-emerald-400/40"><div class="text-xl leading-none mb-1">✅</div><div class="font-black text-emerald-300">Right answer</div><div class="text-xs text-slate-200">The pups leap closer. Faster = bigger leap.</div></div>
+              <div class="rounded-2xl p-2.5 bg-amber-400/15 border border-amber-300/40"><div class="text-xl leading-none mb-1">⚡</div><div class="font-black text-amber-300">Under 5 seconds</div><div class="text-xs text-slate-200">Lightning fast! The biggest leaps of all.</div></div>
+              <div class="rounded-2xl p-2.5 bg-rose-500/15 border border-rose-400/40"><div class="text-xl leading-none mb-1">❌</div><div class="font-black text-rose-300">Wrong answer</div><div class="text-xs text-slate-200">The pups trip: a short wait and your time left is cut in half. Try again!</div></div>
+              <div class="rounded-2xl p-2.5 bg-sky-500/15 border border-sky-400/40"><div class="text-xl leading-none mb-1">🐰💨</div><div class="font-black text-sky-300">Time runs out</div><div class="text-xs text-slate-200">Cotton hops further ahead.</div></div>
+            </div>
+            <div class="flex items-start gap-2 rounded-2xl bg-slate-800/80 border border-white/10 p-3 text-xs text-slate-200"><span class="text-xl leading-none">⏱️</span><div><b class="text-white">20 seconds per question.</b> All 10 right always catches Cotton. Miss one or two and quick answers can still get her.</div></div>
+          </section>
+
+          <section data-pane="score" class="help-pane hidden-ui space-y-3">
+            <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3">
+              <div class="font-black text-amber-300 uppercase tracking-wider text-[11px] mb-2">Your final time</div>
+              <div class="flex items-stretch gap-1.5 text-center text-xs font-bold">
+                <div class="flex-1 rounded-xl bg-slate-950/70 p-2"><div class="text-lg">⏱️</div>your answer time</div>
+                <div class="self-center text-lg font-black text-slate-400">+</div>
+                <div class="flex-1 rounded-xl bg-slate-950/70 p-2"><div class="text-lg">🐰💨</div>30s per question Cotton got away on</div>
+                <div class="self-center text-lg font-black text-slate-400">=</div>
+                <div class="flex-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 p-2"><div class="text-lg">🏁</div>final time</div>
+              </div>
+              <div class="mt-2 text-xs text-slate-300">Everyone who catches Cotton ranks first, fastest final time on top.</div>
+            </div>
+            <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3">
+              <div class="font-black text-amber-300 uppercase tracking-wider text-[11px] mb-1">🎲 Today's trick</div>
+              <div class="text-xs text-slate-300 mb-2">Each day has one trick that bends the rules a little. It's on the blue pill on the home screen.</div>
+              <div id="helpTricks" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+            </div>
+            <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5 text-xs text-slate-200">
+              <div>📅 <b class="text-white">One official run a day.</b> Same 10 questions for everyone, new chase at <b class="text-white">midnight Eastern</b>.</div>
+              <div>📱 App closed mid-chase? Open it again and tap <b class="text-white">Continue</b>: you pick up where you left off.</div>
+              <div>🗂️ Missed a day? Play any earlier chase in the <b class="text-white">Archive</b> (just for fun, not ranked).</div>
+            </div>
+          </section>
+
+          <section data-pane="extras" class="help-pane hidden-ui">
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🦴</div><b class="text-white">Bones</b><div class="text-slate-300">Earned by playing, plus a 100 🦴 bonus for finishing each daily chase.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🛍️</div><b class="text-white">Shop</b><div class="text-slate-300">Six hats, toys and outfits a day. Own one? Its ✨ gilded version shows up.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🏡</div><b class="text-white">Backyard</b><div class="text-slate-300">Pet your pups, play fetch and frisbee, hand out treats and raise their 💕 love.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🍼</div><b class="text-white">Nursery</b><div class="text-slate-300">Pair two pups for 150 🦴 and a puppy arrives the next day. 30 breeds, 4 legendary.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🎉</div><b class="text-white">Party Chase</b><div class="text-slate-300">Race live against other players with Quick Play, or make a private room for friends.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">👥</div><b class="text-white">Friends</b><div class="text-slate-300">Add friends for your own board, a Weekly Cup and head-to-heads.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">📤</div><b class="text-white">Share &amp; Review</b><div class="text-slate-300">Send a spoiler-free result, then see the answers and how fast everyone was.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">✉️</div><b class="text-white">Sign in</b><div class="text-slate-300">Just your email and a 6-digit code. Post scores and keep progress on any device.</div></div>
+              <div class="col-span-2 rounded-2xl bg-gradient-to-r from-orange-500/20 to-rose-500/20 border border-orange-400/40 p-2.5 flex items-center gap-2"><div class="text-2xl">🔥</div><div><b class="text-white">Streaks.</b> <span class="text-slate-200">Play every day to keep yours going. A 🐕‍🦺 Dog Sitter from the Shop covers a missed day.</span></div></div>
+            </div>
+          </section>
+
+          <section data-pane="news" class="help-pane hidden-ui">
+            <p class="text-xs text-slate-300 mb-2">What we've changed lately, newest first.</p>
+            <ol id="helpNews" class="space-y-3"></ol>
+          </section>
         </div>
         <p class="mt-2 text-center text-[11px] text-slate-400"><a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy</a> · No ads, no selling your data.</p>
-        <button id="helpGo" type="button" class="btn-pop mt-3 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 text-slate-950 shadow-xl">Got it, let's chase! 🐾</button>
+        <button id="helpGo" type="button" class="btn-pop mt-2 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 text-slate-950 shadow-xl">Got it, let's chase! 🐾</button>
       </div>
     </div>
 
@@ -3869,8 +3907,79 @@
       $('outfitTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-ot]'); if (b) { otTarget = b.dataset.ot; renderOutfits(); } });
       setWallet(wallet);
       if (firstVisit && !document.documentElement.classList.contains('newbie')) setTimeout(() => toast('🎁 Welcome gift: 250 🦴 to spend in the 🛍️ Shop!'), 1200);
-      // ---- How to play (opens by itself on a first visit) ----
-      function openHelp() {
+      // ---- How to play (opens by itself on a first visit) + What's new ----
+      // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
+      const NEWS = [
+        { id: 6, date: 'Dec 21', title: 'Fairer and friendlier', items: [
+          'Gentler daily questions: each chase now has 5 easy, 4 medium and 1 tricky question, easiest first.',
+          'Questions now arrive one at a time, so nobody can peek ahead.',
+          'Bones now stay in sync between your devices.',
+          'On Android, the home-screen app now turns with your phone.',
+          'A fresh How to play, and this What\u2019s new page.'] },
+        { id: 5, date: 'Dec 20', title: 'Never lose a chase', items: [
+          'Closed the app in the middle of a chase? Open it again and tap Continue to pick up where you left off.',
+          'Cleaner end-of-chase buttons: Share and your next stop up top, then Archive, Review, Board and Home.'] },
+        { id: 4, date: 'Dec 19', title: 'The Shop opens 🛍️', items: [
+          'Treat crates are gone. The Shop has six items a day, the same for everyone, and refreshes at midnight Eastern.',
+          'Already own an item? Its ✨ gilded gold version shows up in its place.',
+          'Finishing the daily chase pays a 100 🦴 bonus.'] },
+        { id: 3, date: 'Dec 19', title: 'Party Chase 🎉 and Friends 👥', items: [
+          'Party Chase: race other players live. Quick Play drops you into the next race (up to 12 players), or make a private room with a code.',
+          'A party question ends as soon as everyone has answered.',
+          'Friends: add each other for your own board, a Weekly Cup and head-to-heads.',
+          'Player profiles and top-3 trophies: tap a name on the board.',
+          'The Archive: play any earlier chase, just for fun.',
+          'Redrawn backyard surprises, and a tidier home screen on phones.'] },
+        { id: 2, date: 'Dec 17', title: 'Daily tricks', items: [
+          'Each day now has a trick: 😴 Sleepy Cotton, 🧊 Icy yard, ⚡ Zoomies or 🌳 Hedge shortcut.',
+          'The chase meter tells you exactly what it takes to catch Cotton.',
+          '"Did you know?" facts in Review.'] },
+        { id: 1, date: 'Dec 16', title: 'A livelier chase', items: [
+          'Pups and Cotton got new moves: zoomies, lunges, moods, weather and photo finishes.',
+          'Signed-in progress now syncs safely between devices.'] },
+      ];
+      const NEWS_TOP = NEWS[0].id;
+      const newsUnseen = () => { try { return Number(localStorage.getItem('dcNewsSeen') || 0) < NEWS_TOP; } catch (e) { return false; } };
+      function markNewsSeen() { try { localStorage.setItem('dcNewsSeen', String(NEWS_TOP)); } catch (e) {} refreshNewsDot(); }
+      function refreshNewsDot() {
+        const on = newsUnseen(), d = $('helpBtnDot'); if (d) d.classList.toggle('hidden-ui', !on);
+        $('helpNewsDot').classList.toggle('hidden-ui', !on);
+      }
+      (() => {                                                              // first-timers have nothing to catch up on
+        try { if (!localStorage.getItem('dcSeenHelp') && !localStorage.getItem('dcNewsSeen')) localStorage.setItem('dcNewsSeen', String(NEWS_TOP)); } catch (e) {}
+        const b = $('helpBtn'); b.classList.add('relative');
+        const dot = document.createElement('span'); dot.id = 'helpBtnDot'; dot.className = 'hidden-ui absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white';
+        b.appendChild(dot); refreshNewsDot();
+        if (newsUnseen()) setTimeout(() => { if (game.mode === 'title' && !document.documentElement.classList.contains('newbie')) toast('📰 New update! Tap ❓ to see what\u2019s new.'); }, 2600);
+      })();
+      function renderNews() {
+        const ol = $('helpNews'); if (ol.childElementCount) return;
+        NEWS.forEach((n, k) => {
+          const li = document.createElement('li'); li.className = 'rounded-2xl border p-3 ' + (k === 0 ? 'bg-emerald-500/10 border-emerald-400/40' : 'bg-slate-800/80 border-white/10');
+          const h = document.createElement('div'); h.className = 'flex items-center gap-2 mb-1.5';
+          const dt = document.createElement('span'); dt.className = 'shrink-0 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ' + (k === 0 ? 'bg-emerald-400 text-slate-950' : 'bg-slate-700 text-slate-200'); dt.textContent = k === 0 ? `New · ${n.date}` : n.date;
+          const tt = document.createElement('b'); tt.className = 'font-display text-base'; tt.textContent = n.title;
+          h.append(dt, tt); li.appendChild(h);
+          const ul = document.createElement('ul'); ul.className = 'space-y-1 text-xs text-slate-200';
+          n.items.forEach((t) => { const it = document.createElement('li'); it.className = 'flex gap-1.5'; const b = document.createElement('span'); b.className = 'text-emerald-300'; b.textContent = '•'; const s = document.createElement('span'); s.textContent = t; it.append(b, s); ul.appendChild(it); });
+          li.appendChild(ul); ol.appendChild(li);
+        });
+      }
+      function renderTricks() {
+        const box = $('helpTricks'); if (box.childElementCount) return;
+        Object.values(TRICKS).forEach((t) => { const d = document.createElement('div'); d.className = 'rounded-xl bg-slate-950/70 p-2'; const b = document.createElement('b'); b.className = 'block text-white'; b.textContent = `${t.icon} ${t.name}`; const s = document.createElement('span'); s.className = 'text-slate-300'; s.textContent = t.short[0].toUpperCase() + t.short.slice(1) + '.'; d.append(b, s); box.appendChild(d); });
+      }
+      const HELP_TITLES = { play: '🐾 How to play', score: '🏆 Scoring', extras: '🎁 Extras', news: '📰 What\u2019s new' };
+      function helpTab(tab) {
+        document.querySelectorAll('#helpTabs .help-tab').forEach((b) => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on ? 'true' : 'false');
+          b.className = 'help-tab btn-pop relative py-2 rounded-xl ' + (on ? 'bg-amber-300 text-slate-950 shadow' : 'text-slate-300 hover:bg-white/10'); });
+        document.querySelectorAll('#helpBody .help-pane').forEach((p) => p.classList.toggle('hidden-ui', p.dataset.pane !== tab));
+        $('helpTitle').textContent = HELP_TITLES[tab]; $('helpBody').scrollTop = 0;
+        if (tab === 'score') renderTricks();
+        if (tab === 'news') { renderNews(); markNewsSeen(); }
+      }
+      document.querySelectorAll('#helpTabs .help-tab').forEach((b) => b.addEventListener('click', () => helpTab(b.dataset.tab)));
+      function openHelp(tab) {
         const cast = $('helpCast');
         if (!cast.childElementCount) {
           [['teddy', 'Teddy'], ['annie', 'Annie'], ['ollie', 'Ollie'], ['cotton', 'Cotton 🐰']].forEach(([id, nm]) => {
@@ -3881,10 +3990,12 @@
             const n = document.createElement('div'); n.textContent = nm; d.append(cv, n); cast.appendChild(d);
           });
         }
+        helpTab(typeof tab === 'string' ? tab : 'play');
         show($('helpModal'));
         try { localStorage.setItem('dcSeenHelp', '1'); } catch (e) {}
       }
-      $('helpBtn').addEventListener('click', openHelp);
+      window.dcOpenNews = () => openHelp('news');
+      $('helpBtn').addEventListener('click', () => openHelp(newsUnseen() ? 'news' : 'play'));   // an unread update opens on What's new
       $('helpClose').addEventListener('click', () => hide($('helpModal')));
       $('helpGo').addEventListener('click', () => hide($('helpModal')));
       setTimeout(() => { try { if (!localStorage.getItem('dcSeenHelp') && !(window.dcTodayResult && window.dcTodayResult()) && game.mode === 'title') openHelp(); } catch (e) {} }, 900);
@@ -7152,7 +7263,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-21-lazyq';
+      const BUILD = '2026-12-21-help';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
