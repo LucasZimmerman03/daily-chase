@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-crawl" />
+  <meta name="dc-build" content="2026-12-22-moves" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -6039,7 +6039,7 @@
       }
       function selectDog(i) { if (i === Y.sel || !Y.dogs[i]) return; Y.sel = i; yardUI(); }
       function walkTo(d, x, y, spd, st) {
-        d.tx = Math.max(Y.xmin, Math.min(Y.xmax, x)); d.ty = Math.max(YG0, Math.min(Y.ymax, y)); d.spd = spd; d.st = st; d.act = null; d.actQ = null;
+        d.tx = Math.max(Y.xmin, Math.min(Y.xmax, x)); d.ty = Math.max(YG0, Math.min(Y.ymax, y)); if (!MOVING.includes(d.st) && !d.shown) d.wake = 0.15; d.spd = spd; d.st = st; d.act = null; d.actQ = null; d.follow = 0; d.near = 1e9; d.lostT = 0; d.squish = 0;
       }
       const handPos = () => ({ x: (Y.xmin + Y.xmax) / 2, y: Y.ymax + 30 });
 
@@ -6112,19 +6112,13 @@
           }
           // the fetcher keeps aiming at the toy
           if (d.st === 'fetch' && Y.toy && Y.toy.dog === i && Y.toy.st !== 'held') {
-            const side = Math.sign(Y.toy.x - d.x) || d.face;
+            if (!d.side || Math.abs(Y.toy.x - d.x) > 90) d.side = Math.sign(Y.toy.x - d.x) || d.face; const side = d.side;
             d.tx = Y.toy.x - side * 40 * ySc(Y.toy.y); d.ty = Y.toy.y;
           }
-          if (d.st === 'treat' && Y.treat) { const side = Math.sign(Y.treat.x - d.x) || d.face; d.tx = Y.treat.x - side * 38 * ySc(Y.treat.y); d.ty = Y.treat.y; }
-          const moving = MOVING.includes(d.st);
+          if (d.st === 'treat' && Y.treat) { if (!d.side || Math.abs(Y.treat.x - d.x) > 90) d.side = Math.sign(Y.treat.x - d.x) || d.face; const side = d.side; d.tx = Y.treat.x - side * 38 * ySc(Y.treat.y); d.ty = Y.treat.y; }
+          const moving = MOVING.includes(d.st); if (!moving) yardSettle(d, dt);
           if (moving) {
-            const dx = d.tx - d.x, dy = d.ty - d.y, dist = Math.hypot(dx, dy);
-            if (dist > 3) {
-              const k = Math.min(1, (d.spd * dt) / dist); d.x += dx * k; d.y += dy * k;
-              if (Math.abs(dx) > 3) d.face = dx > 0 ? 1 : -1;
-              d.stride += dt * (d.spd > 200 ? 16 : 10);
-            }
-            if (dist <= 6) arrive(d, i);
+            moveDog(d, i, dt);
           } else if (d.st === 'eat') {
             d.timer -= dt; d.munchT -= dt;
             if (d.munchT <= 0) {
@@ -6141,15 +6135,43 @@
             d.timer -= dt; if (d.timer <= 0) idleThink(d, i);
           } else if (d.st === 'act') actStep(d, dt);
         });
-        // keep pups from piling on top of each other
+        makeRoom(dt);
+      }
+      // ---- how pups move: they build up speed, slow down before they stop, turn once they've slowed, and walk around each other ----
+      const isTag = (a, b) => !!Y.tag && ((Y.tag.a === a && Y.tag.b === b) || (Y.tag.b === a && Y.tag.a === b));
+      function yardGait(d, dt) {                                                   // running legs or standing still, never flickering between the two
+        const v = Math.hypot(d.vx || 0, d.vy || 0); d.gaitT = (d.gaitT || 0) + dt;
+        const next = v > (d.shown === 'run' ? 9 : 17) ? 'run' : 'stand'; if (next !== d.shown && (d.gaitT > 0.16 || !d.shown || v > 34)) { d.shown = next; d.gaitT = 0; }
+        if (d.shown === 'run') d.stride += dt * (5.5 + v * 0.025); d.now = v;
+        if (Math.abs(d.vx || 0) > 14 && Math.sign(d.vx) !== d.face) { d.turnT = (d.turnT || 0) + dt; if (d.turnT > 0.016) { d.face = Math.sign(d.vx); d.turnT = 0; } } else d.turnT = 0;
+      }
+      function yardStep(d, dt) { d.x = Math.max(Y.xmin - 20, Math.min(Y.xmax + 20, d.x + d.vx * dt)); d.y = Math.max(YG0, Math.min(Y.ymax, d.y + d.vy * dt)); }
+      function moveDog(d, i, dt) {
+        d.vx = d.vx || 0; d.vy = d.vy || 0;
+        if (d.wake > 0) { d.wake -= dt; d.shown = 'stand'; d.gaitT = 1; return; }                       // up on their feet first
+        const dx = d.tx - d.x, dy = d.ty - d.y, dist = Math.hypot(dx, dy) || 0.01, racing = d.zoom > 0 || (Y.tag && Y.tag.a === d), stop = d.follow || 9;
+        let want = racing ? d.spd : dist > stop ? Math.min(d.spd, (dist - stop) * 4.2 + 30) : 0; if (d.follow && dist < stop + 16 && d.shown !== 'run') want = 0;
+        let wx = dx / dist * want, wy = dy / dist * want;
+        if (want > 0) Y.dogs.forEach((o) => {                                                         // step around anyone in the way, nearer or farther across the lawn
+          if (o === d || isTag(d, o)) return; const ox = o.x - d.x, oy = (o.y - d.y) * 2.2, dd = Math.hypot(ox, oy); if (dd > 120 || ox * wx + oy * wy < 0 || Math.hypot(d.tx - o.x, (d.ty - o.y) * 2.2) < 60) return;
+          const away = o.y > d.y + 1 ? -1 : o.y < d.y - 1 ? 1 : (i % 2 ? 1 : -1), side = d.y < YG0 + 12 ? 1 : d.y > Y.ymax - 12 ? -1 : away; wy += side * (1 - dd / 120) * Math.min(150, want * 0.9); });
+        const ax = wx - d.vx, ay = wy - d.vy, a = Math.hypot(ax, ay), most = (520 + d.spd * 3.2) * dt, k = a > most ? most / a : 1; d.vx += ax * k; d.vy += ay * k;
+        yardStep(d, dt); yardGait(d, dt);
+        if (dist < (d.near || 1e9) - 2) { d.near = dist; d.lostT = 0; } else d.lostT = (d.lostT || 0) + dt;
+        if (racing ? dist < 85 : !d.follow && (dist <= stop + 5 || (d.lostT > 1.1 && dist < 140) || d.lostT > 4)) { d.near = 1e9; d.lostT = 0; arrive(d, i); }
+      }
+      function yardSettle(d, dt) {                                                 // no longer going anywhere: trot to a stop, then sit
+        const v = Math.hypot(d.vx || 0, d.vy || 0); if (v > 10) { const k = Math.exp(-7 * dt); d.vx *= k; d.vy *= k; yardStep(d, dt); yardGait(d, dt); d.rest = 0.17; return; }
+        d.vx = d.vy = 0; d.now = 0; if (d.shown) { d.rest = (d.rest || 0) - dt; if (d.rest <= 0) d.shown = null; else d.shown = 'stand'; }
+      }
+      function makeRoom(dt) {                                                  // two pups resting on top of each other: one gets up and moves over
         for (let a = 0; a < Y.dogs.length; a++) for (let b = a + 1; b < Y.dogs.length; b++) {
-          const p = Y.dogs[a], q = Y.dogs[b], dx = q.x - p.x, dy = (q.y - p.y) * 2.2, dd = Math.hypot(dx, dy) || 1;
-          if (dd < 92) { const push = ((92 - dd) / dd) * 0.5 * Math.min(1, dt * 8); if (!busy(p)) { p.x -= dx * push; p.y -= (dy / 2.2) * push; } if (!busy(q)) { q.x += dx * push; q.y += (dy / 2.2) * push; } }
-          [p, q].forEach((o) => { o.y = Math.max(YG0, Math.min(Y.ymax, o.y)); o.x = Math.max(Y.xmin - 20, Math.min(Y.xmax + 20, o.x)); });
-        }
+          const p = Y.dogs[a], q = Y.dogs[b]; if (MOVING.includes(p.st) || MOVING.includes(q.st) || Math.hypot(q.x - p.x, (q.y - p.y) * 2.2) > 66) continue;
+          const m = q.st === 'idle' && b !== Y.pet ? q : p.st === 'idle' && a !== Y.pet ? p : null; if (!m) continue; m.squish = (m.squish || 0) + dt; if (m.squish < 0.5) continue; m.squish = 0;
+          const o = m === q ? p : q, right = m.x >= o.x ? m.x < Y.xmax - 110 : m.x < Y.xmin + 110; walkTo(m, o.x + (right ? 1 : -1) * yRand(120, 170), Math.max(YG0, Math.min(Y.ymax, m.y + yRand(-40, 40))), 100, 'walk'); }
       }
       function arrive(d, i) {
-        if (d.st === 'walk') { if (d.act) { startAct(d); return; } if (d.zoom > 0) { zoomNext(d); return; } d.st = 'idle'; d.pose = Math.random() < 0.3 ? 'lounge' : 'sit'; d.timer = yRand(1.5, 4); return; }
+        if (d.st === 'walk') { if (Y.tag && Y.tag.a === d) { tagRun(); return; } if (d.act) { startAct(d); return; } if (d.zoom > 0) { zoomNext(d); return; } d.st = 'idle'; d.pose = Math.random() < 0.3 ? 'lounge' : 'sit'; d.timer = yRand(1.5, 4); return; }
         if (d.st === 'fetch') {
           if (!Y.toy || Y.toy.st !== 'ground') return;                  // wait for it to land
           Y.toy.st = 'held'; yardHold[d.id] = Y.toy.id; yBark(d.id);
@@ -6205,15 +6227,15 @@
         Y.deco.forEach((q) => items.push({ y: DECO_BY[q.i].fixed ? -1 : DECO_BY[q.i].flat ? decoXY(q).y - 26 : decoXY(q).y, f: () => { decoDraw(q, t); if (Y.edit && Y.edit.sel === q.i && !DECO_BY[q.i].fixed) { const p = decoXY(q); ctx.save(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, DECO_BY[q.i].w * ySc(p.y) + 12, 22, 0, 0, 7); ctx.stroke(); ctx.restore(); } } }));
         if (Y.bf && Y.bf.on) items.push({ y: Y.bf.y, f: () => bfDraw(t) });
         Y.dogs.forEach((d, i) => items.push({ y: d.y, f: () => {
-          const sc = ySc(d.y), moving = MOVING.includes(d.st);
+          const sc = ySc(d.y), moving = !!d.shown, run = d.shown === 'run';
           if (i === Y.sel) {
             ctx.save(); ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -t * 20;
             ctx.beginPath(); ctx.ellipse(d.x, d.y + 2, 60 * sc, 15 * sc, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
           }
-          const eyes = d.st === 'eat' || d.happyT > 0 ? 'happy' : d.st === 'waitTreat' ? 'wow' : moving && d.spd > 200 ? 'happy' : 'normal';
+          const eyes = d.st === 'eat' || d.happyT > 0 ? 'happy' : d.st === 'waitTreat' ? 'wow' : run && d.now > 200 ? 'happy' : 'normal';
           HQ = true; ctx.save();
           if (!moving) { const br = 1 + Math.sin(t * 2.6 + i) * 0.012; ctx.translate(d.x, d.y); ctx.scale(1, br); ctx.translate(-d.x, -d.y); }
-          try { drawDog(d.id, d.x, d.y, { scale: (view.fit ? 0.95 : 1.05) * sc, pose: moving ? 'run' : d.pose, stride: d.stride, speedRatio: moving ? (d.spd > 200 ? 0.85 : 0.3) : 0, eyes, tailSpeed: d.happyT > 0 || d.st === 'waitTreat' ? 26 : 10, flipX: d.face, t: t + i * 1.7, jumpY: d.jump, idle: !moving }); } finally { HQ = false; ctx.restore(); }
+          try { drawDog(d.id, d.x, d.y, { scale: (view.fit ? 0.95 : 1.05) * sc, pose: d.shown || d.pose, stride: d.stride, speedRatio: run ? Math.min(0.95, 0.12 + (d.now || 0) / 420) : 0, eyes, tailSpeed: d.happyT > 0 || d.st === 'waitTreat' ? 26 : 10, flipX: d.face, t: t + i * 1.7, jumpY: d.jump, idle: !moving }); } finally { HQ = false; ctx.restore(); }
         } }));
         if (Y.rest) items.push({ y: Y.rest.y, f: () => drawFlyer(Y.rest.id, Object.assign({ z: 0, st: 'ground' }, Y.rest)) });
         if (Y.toy && Y.toy.st !== 'held') items.push({ y: Y.toy.y + 0.5, f: () => drawFlyer(Y.toy.id, Y.toy) });
@@ -6223,7 +6245,7 @@
         items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
         renderParticlesAndTexts();
         Y.dogs.forEach((d, i) => {
-          const sc = ySc(d.y), top = d.y - (d.pose === 'lounge' && !MOVING.includes(d.st) ? 92 : 128) * sc + d.jump;
+          const sc = ySc(d.y), top = d.y - (d.pose === 'lounge' && !d.shown ? 92 : 128) * sc + d.jump;
           if (i === Y.sel) {
             ctx.save(); ctx.font = '900 15px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             const nx = loveNext(d.id), label = Y.visit ? DOGS[d.id].name : `${DOGS[d.id].name}  💕 Lv ${loveLv(d.id)}` + (nx ? ` · ${loveOf(d.id)}/${nx}` : ' · max'), w = ctx.measureText(label).width + 22, ly = top - (d.bubbleT > 0 ? 44 : 6);
@@ -6687,7 +6709,7 @@
       $('ygQuit').addEventListener('click', () => { gQuit(); });
       $('ygRanks').addEventListener('click', () => { const id = G.id; gQuit(); ygTab = id; ygBack = 0; ygFr = false; show($('ygamesModal')); ygBoard(); });
       $('ygamesClose').addEventListener('click', () => { if (!$('ygBoard').classList.contains('hidden-ui') || $('ygamesTitle').textContent.includes('Who')) ygPaint(); else hide($('ygamesModal')); });
-      window.__yg = () => G; window.__gs = { yard: updateYard, up: gUpdate, pt: gPt, open: gOpen, start: gStart, w: () => Y }; window.__ygPlan = BP_PLAN; window.__bpHole = bpHole; window.__fbHand = fbHand; window.__fbRingX = fbRingX; window.__fbWin = fbWin;
+      window.__yg = () => G; window.__gs = { go: (d, x, y, s) => walkTo(d, x, y, s, 'walk'), throwAt: throwToy, yard: updateYard, up: gUpdate, pt: gPt, open: gOpen, start: gStart, w: () => Y }; window.__ygPlan = BP_PLAN; window.__bpHole = bpHole; window.__fbHand = fbHand; window.__fbRingX = fbRingX; window.__fbWin = fbWin;
 
       // ==================== DECORATE: buy things for the yard, drag them where you like, and the pups use them ====================
       const DECO = [
@@ -6776,11 +6798,11 @@
       }
       function startAct(d) {
         d.st = 'act'; d.actT = 0; d.pose = d.act === 'nap' ? 'lounge' : 'sit'; const p = d.actQ && Y.deco.includes(d.actQ) ? decoXY(d.actQ) : null; if (d.actQ && !p) { d.act = null; d.st = 'idle'; d.timer = 1; return; }
-        d.timer = { nap: yRand(7, 12), splash: yRand(4, 6), bounce: yRand(4, 6), dig: yRand(2.6, 4), sniff: 2.4, warm: yRand(6, 10) }[d.act] || 2; if (p) { d.face = p.x >= d.x ? 1 : -1; if (['nap', 'bounce', 'splash'].includes(d.act)) { d.x = p.x; } }
+        d.timer = { nap: yRand(7, 12), splash: yRand(4, 6), bounce: yRand(4, 6), dig: yRand(2.6, 4), sniff: 2.4, warm: yRand(6, 10) }[d.act] || 2; if (p) { if (['sniff', 'warm'].includes(d.act) && Math.abs(p.x - d.x) > 24) d.face = p.x >= d.x ? 1 : -1; d.snapX = ['nap', 'bounce', 'splash'].includes(d.act) ? p.x : null; } else d.snapX = null;
         const L = { nap: ['*yawn*', 'So comfy…'], splash: ['SPLASH! 💦', 'Cannonball!'], bounce: ['Boing! Boing!', 'I can fly!'], dig: ['Digging!', 'Something’s here…'], sniff: ['*sniff sniff*', 'Hmm. Interesting.'], warm: ['Toasty! 🔥', 'S’mores?'] }[d.act]; if (L && Math.random() < 0.7) say(d, yPick(L), 1.5);
       }
       function actStep(d, dt) {
-        d.actT += dt; d.timer -= dt; const sc = ySc(d.y), every = (n) => Math.floor(d.actT / n) !== Math.floor((d.actT - dt) / n);
+        d.actT += dt; d.timer -= dt; if (d.snapX != null && d.jump < 0) d.x += (d.snapX - d.x) * Math.min(1, dt * 7); const sc = ySc(d.y), every = (n) => Math.floor(d.actT / n) !== Math.floor((d.actT - dt) / n);
         if (d.act === 'nap' && every(1.1)) addFloatText(d.x + d.face * 34 * sc, d.y - 74 * sc, 'z', '#e0f2fe', 'rgba(0,0,0,0)');
         if (d.act === 'splash') { if (every(0.55)) { d.jump = -1; d.vj = -300; if (!calm()) for (let k = 0; k < 7; k++) addParticle(d.x + yRand(-30, 30), d.y - 8, yRand(-130, 130), yRand(-240, -90), yRand(2.5, 4.5), k % 2 ? '#7dd3fc' : '#e0f2fe', 0.6, 'circle', 620); } d.happyT = 0.5; }
         if (d.act === 'bounce') { if (d.jump >= 0 && !d.vj) { d.jump = -1; d.vj = -620; Y.dip = 1; if (Math.random() < 0.3) d.face *= -1; } d.happyT = 0.5; }
@@ -6804,13 +6826,13 @@
       const tagRun = () => { const T = Y.tag, a = T.a; const l = a.x < (Y.xmin + Y.xmax) / 2; walkTo(a, l ? yRand((Y.xmin + Y.xmax) / 2, Y.xmax) : yRand(Y.xmin, (Y.xmin + Y.xmax) / 2), yRand(YG0, Y.ymax), 290, 'walk'); };
       function livelyStep(dt) {
         Y.dip = Math.max(0, (Y.dip || 0) - dt * 5);
-        const T = Y.tag; if (T) { T.t -= dt; const okd = (o) => Y.dogs.includes(o) && ['walk', 'idle'].includes(o.st) && !o.act; if (T.t <= 0 || !okd(T.a) || !okd(T.b)) { if (okd(T.a) && okd(T.b)) { say(T.b, 'Got you! 🐾', 1.3); [T.a, T.b].forEach((o) => { o.st = 'idle'; o.pose = 'sit'; o.timer = yRand(1, 2); o.happyT = 1.2; }); } Y.tag = null; } else { if (T.a.st !== 'walk') tagRun(); walkTo(T.b, T.a.x - T.a.face * 78, T.a.y + 8, 275, 'walk'); if (Math.hypot(T.a.x - T.b.x, T.a.y - T.b.y) < 82) T.t -= dt * 2; } }
+        const T = Y.tag; if (T) { T.t -= dt; const okd = (o) => Y.dogs.includes(o) && ['walk', 'idle'].includes(o.st) && !o.act; if (T.t <= 0 || !okd(T.a) || !okd(T.b)) { if (okd(T.a) && okd(T.b)) { say(T.b, 'Got you! 🐾', 1.3); [T.a, T.b].forEach((o) => { o.follow = 0; o.st = 'idle'; o.pose = 'sit'; o.timer = yRand(1, 2); o.happyT = 1.2; }); } [T.a, T.b].forEach((o) => { o.follow = 0; }); Y.tag = null; } else { if (T.a.st !== 'walk') tagRun(); if (T.b.st !== 'walk' || !T.b.follow) walkTo(T.b, T.a.x, T.a.y, 280, 'walk'); T.b.follow = 74; T.b.tx = T.a.x; T.b.ty = Math.min(Y.ymax, T.a.y + 6); if (Math.hypot(T.a.x - T.b.x, T.a.y - T.b.y) < 82) T.t -= dt * 2; } }
         // a butterfly wanders through, and somebody always wants it
         const B = Y.bf || (Y.bf = { x: Y.xmin - 40, y: YG0 + 60, z: 90, t: yRand(3, 8), on: false, c: '#f472b6' });
         if (!B.on) { B.t -= dt; if (B.t <= 0) { Object.assign(B, { on: true, dir: Math.random() < 0.5 ? 1 : -1, t: 0, c: yPick(['#f472b6', '#facc15', '#a78bfa', '#38bdf8']), y: yRand(YG0 + 20, Y.ymax - 40) }); B.x = B.dir > 0 ? Y.xmin - 50 : Y.xmax + 50; } }
-        else { B.t += dt; B.x += B.dir * (46 + Math.sin(B.t * 2) * 26) * dt; B.z = 92 + Math.sin(B.t * 3.1) * 26; if (B.x > Y.xmax + 80 || B.x < Y.xmin - 80) { B.on = false; B.t = yRand(12, 26); B.who = null; }
+        else { B.t += dt; B.x += B.dir * (46 + Math.sin(B.t * 2) * 26) * dt; B.z = 92 + Math.sin(B.t * 3.1) * 26; if (B.x > Y.xmax + 80 || B.x < Y.xmin - 80) { B.on = false; B.t = yRand(12, 26); if (B.who) { B.who.follow = 0; B.who = null; } }
           if (!B.who && B.t > 1.5) B.who = Y.dogs.find((o) => o.st === 'idle' && !o.act && !(Y.tag && (Y.tag.a === o || Y.tag.b === o))) || null;
-          const w = B.who; if (w) { if (busy(w) || w.act || !Y.dogs.includes(w)) B.who = null; else if (Math.hypot(B.x - w.x, B.y - w.y) > 60) walkTo(w, B.x - B.dir * 30, B.y, 105, 'walk'); else if (!w.vj && w.jump >= 0) { w.jump = -1; w.vj = -400; if (Math.random() < 0.3) say(w, yPick(['Flappy friend!', 'Come back!', 'Almost!']), 1.2); } } }
+          const w = B.who; if (w) { if (busy(w) || w.act || w.zoom > 0 || (Y.tag && (Y.tag.a === w || Y.tag.b === w)) || !Y.dogs.includes(w)) { w.follow = 0; B.who = null; } else if (Math.hypot(B.x - w.x, B.y - w.y) > 74) { if (w.st !== 'walk' || !w.follow) walkTo(w, B.x, B.y, 120, 'walk'); w.follow = 50; w.tx = Math.max(Y.xmin, Math.min(Y.xmax, B.x)); w.ty = B.y; } else if (!w.vj && w.jump >= 0) { w.jump = -1; w.vj = -400; if (Math.random() < 0.3) say(w, yPick(['Flappy friend!', 'Come back!', 'Almost!']), 1.2); } } }
         // Cotton checks on them over the fence now and then
         const P = Y.peek || (Y.peek = { t: yRand(9, 18), up: 0, on: false });
         if (!P.on) { P.t -= dt; if (P.t <= 0 && !Y.edit) { Object.assign(P, { on: true, t: 0, x: yRand(Y.xmin + 40, Y.xmax - 40), boo: false }); const near = Y.dogs.filter((o) => o.st === 'idle' && !o.act).slice(0, 2); near.forEach((o, k) => setTimeout(() => { if (P.on && Y.dogs.includes(o) && o.st === 'idle') { walkTo(o, P.x + (k ? 60 : -40), YG0 + 4, 260, 'walk'); say(o, yPick(['COTTON?!', 'IT’S HER!', 'Get back here!']), 1.5); yBark(o.id); } }, 600 + k * 250)); } }
@@ -7709,7 +7731,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-crawl';
+      const BUILD = '2026-12-22-moves';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
