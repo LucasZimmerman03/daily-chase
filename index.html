@@ -2281,7 +2281,6 @@
         if (k === 'pup') { sfx.whoosh(); setTimeout(() => bark(1.75), 1100); }
         else if (k === 'plane') { tone('sawtooth', 70, 74, 3.5, 0.012); tone('sawtooth', 140, 147, 3.5, 0.006); }
         else if (k === 'ufo') { for (let i = 0; i < 3; i++) tone('sine', 500, 1300, 0.35, 0.03, 2 + i * 0.45); }
-        else if (k === 'frisbee') setTimeout(() => bark(1.5), 1700);
         else if (k === 'cat') setTimeout(() => { tone('triangle', 720, 1050, 0.16, 0.05); tone('triangle', 1050, 620, 0.42, 0.05, 0.16); setTimeout(() => sfx.barkTeddy(), 800); }, 5200);
       }
       const across = (g, pad) => { const p = g.t / g.dur, span = W + pad * 2; return g.dir > 0 ? -pad + p * span : W + pad - p * span; };
@@ -2312,8 +2311,8 @@
       function gagPup2(def, x, y, o, fit, air) {
         const tid = '__gag', hadO = tid in outfit, prevO = outfit[tid];
         DOGS[tid] = def; outfit[tid] = fit || {};
-        if (air) { o = Object.assign({}, o, { jumpY: (o.jumpY || 0) - 14 }); ctx.save(); ctx.beginPath(); ctx.rect(x - 400, y - 900, 800, 896); ctx.clip(); }
-        try { drawDog(tid, x, y + (air ? 14 : 0), o); } finally { if (air) ctx.restore(); delete DOGS[tid]; if (hadO) outfit[tid] = prevO; else delete outfit[tid]; }
+        if (air) o = Object.assign({}, o, { jumpY: (o.jumpY || 0) - 14, noShadow: true });
+        try { drawDog(tid, x, y + (air ? 14 : 0), o); } finally { delete DOGS[tid]; if (hadO) outfit[tid] = prevO; else delete outfit[tid]; }
       }
       function gagShade(x0, y0, x1, y1, a, b) { const gr = ctx.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; }
       function gagSparkle(x, y, s, a) {
@@ -2333,42 +2332,48 @@
 
       function gagFrisbee(g) {
         // the neighbour throws, a pup springs up from behind the fence and snags it mid-air, then drops back down
-        const t = g.t, d = g.dir, art = game.art >= 1, cx = (g.tx === undefined ? (g.tx = offHouse(360 + g.r * 480)) : g.tx), catchT = 1.7, s = 0.58, def = gagPupDef(g), base = art ? 344 : 392;
+        if (g.tx === undefined) {
+          g.tx = offHouse(360 + g.r * 480); g.v = 235; const inD = g.dir > 0 ? g.tx : W - g.tx;               // it runs in from one side and all the way off the other
+          g.c = Math.max(1.7, (inD + 130) / g.v); g.dur = g.c + (W - inD + 130) / g.v;
+        }
+        const t = g.t, d = g.dir, art = game.art >= 1, catchT = g.c, s = 0.58, def = gagPupDef(g), k = def.g, base = art ? 344 : 392, disc = ['#fb923c', '#ea580c', '#9a3412'];
         const hop = (tt) => Math.min(1, Math.max(0, (tt - catchT + 0.62) / 1.35));      // 0 → 1 over the whole hop
-        const jyAt = (tt) => -Math.sin(hop(tt) * Math.PI) * (art ? 122 : 168), tiltAt = (tt) => (hop(tt) - 0.5) * 0.7;
-        const mouth = (tt) => ({ x: cx + d * 54 * s, y: base + jyAt(tt) - (def.g && def.g.breed === 'corgi' ? 60 : 74) * s });      // where the pup's mouth is
-        const disc = ['#fb923c', '#ea580c', '#9a3412'], up = hop(t);
+        const X = (tt) => g.tx + d * (tt - catchT) * g.v, jyAt = (tt) => -Math.sin(hop(tt) * Math.PI) * (art ? 122 : 168), tiltAt = (tt) => { const h = hop(tt); return h > 0 && h < 1 ? (h - 0.5) * 0.7 : 0; };
+        const strideAt = (tt) => { const h = hop(tt); return h > 0 && h < 1 ? 4.4 : (h <= 0 ? tt - (catchT - 0.62) : tt - (catchT + 0.73)) * 14 + 4.4; };
+        // exactly where this breed's mouth is at a given moment (same sums the drawing uses)
+        const DX = 10, DY = -1.5, mouth = (tt) => {
+          const L = k.L || 1, D = k.D || 1, ll = k.ll || 1, hs = 1.3 * (k.hs || 1), sn = KIT_SNOUT[k.snout] || KIT_SNOUT.mid, st = strideAt(tt), sc = s * (k.size || 1), a = tiltAt(tt);
+          const lx = 34 * L - 2 + (sn.n[0] - 8 + DX) * hs, ly = -23 * D + Math.sin(st - 0.5) * 2.5 - 4 + (sn.n[1] + 10 + DY) * hs, by = -(41 * ll + 1) - Math.max(0, -Math.cos(st * 2)) * 7 * Math.min(1, ll);
+          return { x: X(tt) + d * sc * (lx * Math.cos(a) - ly * Math.sin(a)), y: base + jyAt(tt) + sc * (by + lx * Math.sin(a) + ly * Math.cos(a)), hs: hs * sc };
+        };
+        const up = hop(t), air = up > 0 && up < 1, got = t >= catchT;
+        if (got && !g.woof) { g.woof = 1; if (t < catchT + 0.4) bark(1.5); }
+        const held = got ? (mx, my) => gagDisc(mx + DX, my + DY, 0.1, 0.95 / mouth(t).hs, disc) : null;
+        const pup = () => gagPup2(def, X(t), base + jyAt(t), { scale: s, pose: 'run', stride: strideAt(t), speedRatio: air ? 1 : 0.7, tilt: tiltAt(t), t, flipX: d, eyes: got ? 'happy' : 'wow', held }, null, air);
         if (art) {                                                                      // seen through the pickets as well as over them
-          const run = up <= 0 ? catchT - 0.62 - t : up >= 1 ? t - (catchT + 0.73) : 0, px = cx + d * (up <= 0 ? -1 : 1) * run * 230;
-          ctx.save(); ctx.globalAlpha *= Math.min(1, t * 4, (g.dur - t) * 4); if (up > 0 && up < 1) { ctx.fillStyle = 'rgba(10, 40, 30, 0.2)'; ctx.beginPath(); ctx.ellipse(cx, 345, 34, 5, 0, 0, 7); ctx.fill(); }
-          gagPup2(def, px, base + jyAt(t), { scale: s, pose: 'run', stride: up > 0 && up < 1 ? 4.4 : t * 15, speedRatio: 1, tilt: up > 0 && up < 1 ? tiltAt(t) : 0, t, flipX: d, eyes: up < 0.42 ? 'wow' : 'happy' }, null, up > 0 && up < 1); ctx.restore();
-          if (up >= 1) gagDisc(px + d * 57 * s, mouth(9).y, 0.2 * d, 0.95, disc);
-        } else if (up > 0 && up < 1) {                                                         // only the part above the fence shows: it's the next yard
-          ctx.save(); ctx.beginPath(); ctx.rect(cx - 160, 0, 320, 300); ctx.clip();
-          gagPup2(def, cx, base + jyAt(t), { scale: s, pose: 'run', stride: 4.4, speedRatio: 1, tilt: tiltAt(t), t, flipX: d, eyes: up < 0.42 ? 'wow' : 'happy' }, null, true);
+          if (air) { ctx.fillStyle = 'rgba(10, 40, 30, 0.2)'; ctx.beginPath(); ctx.ellipse(X(t), 345, 34, 5, 0, 0, 7); ctx.fill(); }
+          pup();
+        } else if (air) { ctx.save(); ctx.beginPath(); ctx.rect(X(t) - 200, 0, 400, 300); ctx.clip(); pup(); ctx.restore(); }        // only the part above the fence shows: it's the next yard
+        if (!got && t > catchT - 1.7) {                                                 // a curving throw from up ahead that ends right in the pup's mouth
+          const m = mouth(catchT), p = (t - catchT + 1.7) / 1.7, dd = -d, sx = g.tx + d * 560, sy = 150, fx = sx + (m.x - sx) * p, fy = sy + (m.y - sy) * p - Math.sin(p * Math.PI) * 46;
+          ctx.save(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.7 - i * 0.2; ctx.beginPath(); ctx.moveTo(fx - dd * (22 + i * 6), fy - 4 + i * 4); ctx.lineTo(fx - dd * (48 + i * 14), fy - 6 + i * 4); ctx.stroke(); }
           ctx.restore();
+          gagDisc(fx, fy, (-0.16 + (0.26 + tiltAt(catchT)) * p * p) * d + Math.sin(t * 9) * 0.04 * (1 - p), 1 - 0.05 * p, disc);
         }
-        const m = mouth(Math.min(t, catchT));
-        if (t < catchT) {                                                               // a curving throw that ends right at the pup's mouth
-          const p = t / catchT, sx = cx - d * 540, sy = 150, fx = sx + (m.x - sx) * p, fy = sy + (m.y - sy) * p - Math.sin(p * Math.PI) * 46;
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-          for (let i = 0; i < 3; i++) { ctx.globalAlpha = 0.7 - i * 0.2; ctx.beginPath(); ctx.moveTo(fx - d * (22 + i * 6), fy - 4 + i * 4); ctx.lineTo(fx - d * (48 + i * 14), fy - 6 + i * 4); ctx.stroke(); }
-          ctx.globalAlpha = 1;
-          gagDisc(fx, fy, -0.16 * d + Math.sin(t * 9) * 0.04, 1, disc);
-        } else if (up < 1) {
-          const mm = mouth(t); gagDisc(mm.x + d * 4, mm.y + 2, (0.3 + tiltAt(t)) * d, 0.95, disc);
-          if (t < catchT + 0.5) for (let i = 0; i < 4; i++) { const a = (t - catchT) / 0.5, an = i * 1.57 + 0.4; gagSparkle(mm.x + Math.cos(an) * (12 + a * 22), mm.y + Math.sin(an) * (9 + a * 18), 0.9, 1 - a); }
-        }
+        if (got && t < catchT + 0.5) { const mm = mouth(t); for (let i = 0; i < 4; i++) { const a = (t - catchT) / 0.5, an = i * 1.57 + 0.4; gagSparkle(mm.x + Math.cos(an) * (12 + a * 22), mm.y + Math.sin(an) * (9 + a * 18), 0.9, 1 - a); } }
       }
 
-      function gagCat(g, scrollMid) {
+      function gagCat(g, scrollMid, behind) {
         // a neighbourhood cat tightrope-walks the fence, sits for a judgy look at the pups, then strolls off
         if (g.sm === null) g.sm = scrollMid;
         const t = g.t, d = g.dir, sitting = t > 5 && t < 10;
-        const walked = Math.min(t, 5) * 30 + Math.max(0, t - 10) * 30, Q = 1.18;
+        const art = game.art >= 1, OFF = 13, away = art ? Math.max(0, t - OFF - 0.5) : 0, walked = Math.min(t, 5) * 30 + Math.max(0, Math.min(t, art ? OFF : 99) - 10) * 30 + (art ? Math.max(0, Math.min(0.5, t - OFF)) * 90 + away * 165 : 0), Q = 1.18;
         if (g.fx === undefined) g.fx = Math.round(((d > 0 ? 120 + g.r * 400 : 1080 - g.r * 400) + g.sm + d * 150 - 10) / 44) * 44 + 10 - d * 153;
         const FX = g.fx + d * walked;
-        const x = FX - scrollMid, y = game.art >= 1 ? 253.5 : 256;
+        if (art && !g.long) { g.long = 1; g.dur = 40; }
+        let y = art ? 253.5 : 256; const x = FX - scrollMid, hopY = (q) => 92 * (1 - q) - Math.sin(q * Math.PI) * 46;       // q: 0 on the ground behind the fence, 1 on top
+        if (art) { const off = t < 0.55 ? hopY(t / 0.55) : t > OFF ? hopY(Math.max(0, 1 - (t - OFF) / 0.5)) : 0; if (behind !== undefined ? off <= 0 : off > 0) return; y += off; if (t > OFF + 0.6 && (x < -110 || x > W + 110)) { g.t = g.dur; return; } }
         if (x < -80 || x > W + 80) return;
         const coats = [['#f6a54a', '#e07f24', '#8a3f0e', '#fde7c8'], ['#9aa6b2', '#6b7785', '#334155', '#eef2f6'], ['#2b2f36', '#17191d', '#0b0c0e', '#f4f4f5']];
         const [c1, c2, line, belly] = coats[Math.floor(g.r * 3) % 3], striped = Math.floor(g.r * 3) % 3 < 2;
@@ -2432,15 +2437,17 @@
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 2.6;
         for (let i = 0; i < 4; i++) { ctx.globalAlpha = 0.8 - i * 0.15; ctx.beginPath(); ctx.moveTo(-58 - i * 5, -2 + i * 8); ctx.lineTo(-104 - i * 14, -2 + i * 8); ctx.stroke(); }
         ctx.globalAlpha = 1;
-        // the cape: tied at the shoulders, rippling out behind the back
-        const wv = (i) => Math.sin(w - i * 0.9) * (1 + i * 0.9);
-        ctx.beginPath(); ctx.moveTo(10, -30);
-        for (let i = 1; i <= 6; i++) ctx.lineTo(10 - i * 11, -31 - i * 0.8 + wv(i));
-        for (let i = 6; i >= 1; i--) ctx.lineTo(10 - i * 11, -16 + i * 1.6 + wv(i));
-        ctx.lineTo(6, -20); ctx.closePath();
-        ctx.fillStyle = gagShade(0, -36, 0, -6, '#ef4444', '#b91c1c'); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5; ctx.fill(); ctx.stroke();
         ctx.restore();
-        gagPup2(gagPupDef(g), x, y + 20, { scale: s, pose: 'run', stride: 4.4, speedRatio: 1, tilt: rot, t: g.t, flipX: d, eyes: 'happy' }, null, true);
+        // the cape sits on the shoulders, lies along the back and only starts to flap past the rump
+        const cape = (L, D) => {
+          const n = 9, len = 60 * L + 78, X = (i) => 25 * L - (i / n) * len, wv = (i) => { const k = Math.max(0, i / n - 0.3) / 0.7; return Math.sin(w - i * 0.8) * 11 * k; };
+          const top = (i) => -6 - 27 * D - Math.sin(Math.min(1, i / 4) * Math.PI) * 2 - Math.max(0, i - 4) * 1.6 + wv(i), bot = (i) => -6 - 12 * D + i * 1.2 + (i > n - 1 ? 4 : 0) + wv(i - 0.7);
+          ctx.beginPath(); ctx.moveTo(X(0), top(0) + 5); for (let i = 1; i <= n; i++) { const m = i - 0.5; ctx.quadraticCurveTo(X(m), top(m), X(i), top(i)); }
+          ctx.quadraticCurveTo(X(n) + 7, (top(n) + bot(n)) / 2, X(n) - 3, bot(n)); for (let i = n - 1; i >= 1; i--) { const m = i + 0.5; ctx.quadraticCurveTo(X(m), bot(m), X(i), bot(i)); } ctx.quadraticCurveTo(26 * L, -6 - 8 * D, 34 * L, -6 - 8 * D); ctx.closePath();
+          ctx.fillStyle = gagShade(0, -48, 0, 6, '#f05252', '#b91c1c'); ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2.6; ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = 'rgba(127, 29, 29, 0.45)'; ctx.lineWidth = 2; [0.36, 0.68].forEach((f) => { ctx.beginPath(); for (let i = 3; i <= n - 0.5; i += 0.5) ctx.lineTo(X(i), top(i) + (bot(i) - top(i)) * f); ctx.stroke(); });
+        };
+        gagPup2(gagPupDef(g), x, y + 20, { scale: s, pose: 'run', stride: 4.4, speedRatio: 1, tilt: rot, t: g.t, flipX: d, eyes: 'happy', cape }, { neck: 'bandRed' }, true);
       }
 
       function gagBalloon(g) {
@@ -2535,11 +2542,12 @@
 
       function gagKite(g) {
         if (g.tx === undefined) g.tx = offHouse(300 + g.r * 600);
-        const t = g.t, art = game.art >= 1, x = g.tx + Math.sin(t * 0.7) * 30;
-        const y = t < 2 ? 330 - (t / 2) * 160 : t > g.dur - 2.5 ? 170 - Math.pow((t - (g.dur - 2.5)) / 2.5, 2) * 300 : 170 + Math.sin(t * 1.6) * 10;
+        const t = g.t, art = game.art >= 1, KD = 16, run = Math.max(0, t - KD + 2.5), rd = g.tx > W / 2 ? 1 : -1, x = g.tx + Math.sin(t * 0.7) * 30 + (art ? rd * run * run * 22 : 0);
+        if (art && !g.long) { g.long = 1; g.dur = KD - 2.5 + (rd > 0 ? W - g.tx + 240 : g.tx + 40) / 235; }
+        const y = t < 2 ? 330 - (t / 2) * 160 : t > KD - 2.5 ? 170 - Math.pow((t - (KD - 2.5)) / 2.5, 2) * 300 : 170 + Math.sin(t * 1.6) * 10;
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(x, y + 8); if (art) ctx.quadraticCurveTo(x - 30, y + 90, g.tx - 72, 302); else ctx.quadraticCurveTo(x - 40, y + 120, x - 110, 345); ctx.stroke();
-        if (art) { ctx.save(); ctx.globalAlpha *= Math.min(1, t * 3, (g.dur - t) * 3); gagPup2(gagPupDef(g), g.tx - 106, 342, { scale: 0.62, pose: 'sit', t, flipX: 1, eyes: 'wow', lookUp: true }); ctx.restore(); }   // the neighbour pup holding the string
+        ctx.beginPath(); ctx.moveTo(x, y + 8); if (art && run > 0) ctx.quadraticCurveTo(x - 14, y + 70, x - 30 - Math.sin(t * 5) * 12, y + 130); else if (art) ctx.quadraticCurveTo(x - 30, y + 90, g.tx - 72, 302); else ctx.quadraticCurveTo(x - 40, y + 120, x - 110, 345); ctx.stroke();
+        if (art) { ctx.save(); ctx.globalAlpha *= Math.min(1, t * 3); if (run > 0) gagPup2(gagPupDef(g), g.tx - 106 + rd * run * 235, 342, { scale: 0.62, pose: 'run', stride: run * 14, speedRatio: 0.8, t, flipX: rd, eyes: 'wow' }); else gagPup2(gagPupDef(g), g.tx - 106, 342, { scale: 0.62, pose: 'sit', t, flipX: 1, eyes: 'wow', lookUp: true }); ctx.restore(); }   // the neighbour pup holding the string
         // ribbon tail with little bows
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y + 8);
         for (let i = 1; i <= 5; i++) ctx.lineTo(x - Math.sin(t * 3 + i) * 5 * i, y + 8 + i * 13); ctx.stroke();
@@ -2617,7 +2625,7 @@
         ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x + d * 26, y - 6); ctx.lineTo(x + d * 70, y - 14); ctx.lineTo(x + d * 122, y - 18); ctx.stroke();
         [[118, -4, 1], [70, 0, 0]].forEach(([rx, ry, front]) => {
           gagPup2(gagPupDef(g, front + 1), x + d * rx, y + ry + 13, { scale: 0.34, pose: 'run', stride: g.t * 11 + front * 1.6, speedRatio: 1, t: g.t, flipX: d, eyes: 'happy' }, { hat: 'antlers' }, true);
-          if (front) { const nx = x + d * (rx + 21), ny = y + ry - 17; ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(nx, ny, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.35 + 0.2 * Math.sin(g.t * 8); ctx.beginPath(); ctx.arc(nx, ny, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+          if (front) { const nx = x + d * (rx + 26.5), ny = y + ry - 12; ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(nx, ny, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 0.35 + 0.2 * Math.sin(g.t * 8); ctx.beginPath(); ctx.arc(nx, ny, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
         });
         // the sleigh: passenger pup, gift sack, curled runner
         ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.lineJoin = 'round';
@@ -2642,7 +2650,7 @@
           const F = GAG_AIR[g.k], art = game.art >= 1;
           if (layer === 'sky') { if (g.k === 'dogcloud') gagDogCloud(g); }
           else if (layer === 'air') { if (art && F) F(g); }
-          else if (layer === 'near') { if (F) { if (!art) F(g); } else if (g.k === 'ufo') gagUfo(g); else if (g.k === 'squirrel') gagSquirrel(g); else if (g.k === 'frisbee') gagFrisbee(g); else if (g.k === 'kite') gagKite(g); }
+          else if (layer === 'near') { if (F) { if (!art) F(g); } else if (g.k === 'ufo') gagUfo(g); else if (g.k === 'squirrel') gagSquirrel(g); else if (g.k === 'frisbee') gagFrisbee(g); else if (g.k === 'kite') gagKite(g); else if (g.k === 'cat' && art) gagCat(g, game.artMid || 0, true); }
           else if (layer === 'fence' && g.k === 'cat') gagCat(g, scrollMid);
         });
       }
@@ -2856,7 +2864,7 @@
           const x = k * 1700 + 1300 - oh; if (x < -100) continue; ctx.save(); ctx.translate(x, 255.3 + 1); ctx.rotate(calm() ? 0.4 : t * (game.weatherActive && game.weather === 'wind' ? 3 : 0.7)); for (let q = 0; q < 4; q++) { ctx.rotate(Math.PI / 2); ctx.fillStyle = '#8a6a52'; ctx.fillRect(-0.9, 0, 1.8, 27); ctx.fillStyle = 'rgba(255, 252, 244, 0.95)'; ctx.fillRect(0.9, 5, 6, 21); ctx.fillStyle = 'rgba(138, 106, 82, 0.55)'; for (let z = 0; z < 4; z++) ctx.fillRect(0.9, 9 + z * 5, 6, 0.7); } ctx.fillStyle = '#7a4a3a'; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, 7); ctx.fill(); ctx.restore(); }
         artStrip([S.near], 'near', scrollFar * 0.6);
         if (confetti) entities.bgConfetti.forEach((c) => { ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.fillStyle = c.color; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.roundRect(-c.size, -c.size * 0.45, c.size * 2, c.size * 0.9, 2); ctx.fill(); ctx.restore(); });
-        drawGags('air');
+        game.artMid = scrollMid; drawGags('air');
         artStrip([S['trees-a'], S['trees-b']], 'trees', scrollFar);
         for (let k = Math.floor((scrollFar - 1000) / 2600); k * 2600 + 760 - scrollFar < W + 300; k++) {
           const x = k * 2600 + 760 - scrollFar; if (x < -300) continue;
@@ -4473,6 +4481,7 @@
         // nose
         ctx.fillStyle = g.nose || '#16100c'; ctx.beginPath(); ctx.ellipse(sn.n[0], sn.n[1], sn.n[2], sn.n[3], 0, 0, Math.PI * 2); ctx.fill();
         if (!HQ) { ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.beginPath(); ctx.ellipse(sn.n[0] - 1.5, sn.n[1] - 1.4, 1.6, 0.9, -0.3, 0, Math.PI * 2); ctx.fill(); }
+        if (o.held) o.held(mx, my);                                          // something carried in the mouth
         // eyes
         const dark = g.eyeDark != null ? g.eyeDark : parseInt((g.c1 || '#888888').slice(1, 3), 16) < 70;
         const ex = g.snout === 'flat' ? 12 : 15, ey = g.snout === 'flat' ? -5 : -4;
@@ -4582,11 +4591,11 @@
         const sc = scale * (g.size || 1);
         ctx.save();
         const shScale = Math.max(0.45, 1 + jumpY / 240) * sc;
-        ctx.fillStyle = 'rgba(5, 46, 22, 0.28)'; ctx.beginPath(); ctx.ellipse(x, groundY, (pose === 'lounge' ? 64 : pose === 'sit' ? 44 : 50) * L * shScale, 11 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+        if (!opts.noShadow) ctx.fillStyle = 'rgba(5, 46, 22, 0.28)'; else ctx.fillStyle = 'rgba(0, 0, 0, 0)'; ctx.beginPath(); ctx.ellipse(x, groundY, (pose === 'lounge' ? 64 : pose === 'sit' ? 44 : 50) * L * shScale, 11 * shScale, 0, 0, Math.PI * 2); ctx.fill();
         ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         ctx.translate(x, groundY + jumpY); ctx.scale(sc * flipX, sc);
         const legC = g.leg || g.c1, paw = g.paw || legC;
-        const head = (hx, hy, rot) => { ctx.save(); ctx.translate(hx, hy); turnPupHead(rot, opts.turn); ctx.translate(-2, -4); ctx.scale(1.3 * (g.hs || 1), 1.3 * (g.hs || 1)); kitHead(g, { eyes, t, pose, stride, pant: opts.pant }); ctx.restore(); };
+        const head = (hx, hy, rot) => { ctx.save(); ctx.translate(hx, hy); turnPupHead(rot, opts.turn); ctx.translate(-2, -4); ctx.scale(1.3 * (g.hs || 1), 1.3 * (g.hs || 1)); kitHead(g, { eyes, t, pose, stride, pant: opts.pant, held: opts.held }); ctx.restore(); };
         const torso = (kind, path) => {
           ctx.fillStyle = g.c1; ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 2.6; path(); ctx.fill();
           ctx.save(); path(); ctx.clip(); kitPattern(g, kind); ctx.restore();
@@ -4639,6 +4648,7 @@
         torso('run', () => kitBlob(-2, -6, 41 * L, 26 * D, fl * 0.7));
         stepLeg(-20 * L, 3, bR, isRun ? Math.max(0, -bR) * 0.5 : 0, legLen, legC, paw, th + 1);
         stepLeg(28 * L, 3, fR, isRun ? Math.max(0, fR) * 0.45 : 0, legLen, legC, paw, th + 1);
+        if (opts.cape) opts.cape(L, D);
         head(34 * L + 16 * neck, -23 * D + Math.sin(stride - 0.5) * 2.5 * (1-neck) + 14 * neck, lookUp ? -0.38 : .12 * neck);
         ctx.restore(); ctx.restore();
       }
