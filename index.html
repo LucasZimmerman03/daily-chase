@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-still" />
+  <meta name="dc-build" content="2026-12-22-clear" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -78,6 +78,11 @@
     /* when the game draws under the clock (older home-screen installs), leave that strip plus a little extra empty; otherwise no strip */
     html.hsapp body { box-sizing: border-box; padding-top: calc(env(safe-area-inset-top) * 1.24); align-items: stretch; }
     html.hsapp #gameWrapper { height: 100%; max-height: none; }
+    #clockBar { display: none; }
+    @media (orientation: portrait), (min-height: 501px) {
+      html.iosapp #clockBar { display: block; position: fixed; top: 0; left: 0; right: 0; width: 100%; height: max(12px, calc(env(safe-area-inset-top) * 1.24)); background-color: #0f172a; z-index: 2147483000; }
+      html.iosapp body { padding-top: max(12px, calc(env(safe-area-inset-top) * 1.24)); }
+    }
     html.hsapp #titleOverlay { padding-top: 1rem; }
     html.hsapp #topHud { padding-top: 0; }
     html.narrow #titleOverlay h1.dc-logo svg { width: 175px; }
@@ -287,9 +292,10 @@
   </style>
 </head>
 <body class="flex items-center justify-center bg-slate-950">
-  <script>(function () { try { if (window.navigator.standalone === true || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches))) document.documentElement.classList.add('hsapp'); } catch (e) {} })();</script>
+  <script>(function () { try { if (window.navigator.standalone === true || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches))) document.documentElement.classList.add('hsapp'); if (window.navigator.standalone === true) document.documentElement.classList.add('iosapp'); } catch (e) {} })();</script>
 
   <!-- Full-Viewport Responsive Game Container -->
+  <div id="clockBar" aria-hidden="true"></div>
   <div id="gameWrapper" class="relative w-full h-full max-w-[1440px] max-h-[900px] overflow-hidden bg-sky-200 sm:rounded-2xl sm:shadow-2xl sm:border sm:border-slate-800/80">
 
     <!-- High-DPI 60fps HTML5 Canvas -->
@@ -7974,7 +7980,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-still';
+      const BUILD = '2026-12-22-clear';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
