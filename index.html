@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-moves" />
+  <meta name="dc-build" content="2026-12-22-scene" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -83,6 +83,7 @@
     html.narrow #titleOverlay h1.dc-logo svg { width: 175px; }
     /* Phones held upright: keep the menus compact so the pups stay visible */
     html.narrow #titleOverlay .inline-flex { display: none; }
+    #tagline { text-shadow: 0 0 3px #fff, 0 0 8px rgba(255, 255, 255, 0.85), 0 0 14px rgba(255, 255, 255, 0.6); }
     html.narrow #tagline { font-size: 11px; margin-top: 2px; }
     html.narrow #dailyInfo { gap: 4px; margin-top: 4px; }
     html.narrow #dailyInfo span { font-size: 10px !important; padding: 2px 8px !important; }
@@ -1532,7 +1533,7 @@
       function resizeCanvas() {
         layoutMode();
         const par = canvas.parentElement;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, game.lowRes ? 1.25 : 2);
         canvas.width = Math.max(1, Math.floor(par.clientWidth * dpr));
         canvas.height = Math.max(1, Math.floor(par.clientHeight * dpr));
         const cw = canvas.width, ch = canvas.height;
@@ -2020,6 +2021,7 @@
 
       // a drifting bank of clouds that hides the sun on rainy / snowy days
       function overcast(c1, c2) {
+        if (artOvercast(c1, c2)) return;
         const off = (game.time * 12) % 260;
         for (let row = 0; row < 2; row++) {
           ctx.fillStyle = row ? c2 : c1;
@@ -2060,6 +2062,7 @@
       }
       function snowGround() {
         const L = game.scrollLawn || 0, t = game.time || 0, top = 362;
+        if (!(game.art >= 1)) {
         const g = ctx.createLinearGradient(0, top, 0, H + 40);
         g.addColorStop(0, 'rgba(250, 252, 255, 0.96)'); g.addColorStop(0.45, 'rgba(242, 246, 252, 0.95)'); g.addColorStop(1, 'rgba(222, 232, 246, 0.97)');
         ctx.fillStyle = g; ctx.fillRect(-60, top, W + 120, H + 3000);
@@ -2072,6 +2075,7 @@
             ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'; ctx.beginPath(); ctx.ellipse(x, y, rw * 0.96, 6 + row * 0.8, 0, Math.PI, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.ellipse(x, y, rw * 0.96, 2.6, 0, 0, Math.PI); ctx.fill();
           }
+        }
         }
         // footprints the pups and Cotton have left behind (they slide away with the lawn and slowly fill back in)
         PR.list = PR.list.filter((q) => t - q.t < 7 && t >= q.t);
@@ -2093,7 +2097,8 @@
       function weatherGround() {
         if (!game.weatherActive) return;
         const w = game.weather;
-        if (w === 'snow') {
+        if (w === 'snow' && game.art >= 1) snowGround();
+        else if (w === 'snow') {
           ctx.fillStyle = HOLIDAY ? 'rgba(203, 213, 225, 0.2)' : 'rgba(203, 213, 225, 0.5)'; ctx.fillRect(-60, -3000, W + 120, 3362);
           overcast('rgba(226, 232, 240, 0.95)', 'rgba(203, 213, 225, 0.95)');
           ctx.fillStyle = 'rgba(241, 245, 249, 0.86)'; ctx.fillRect(-60, 362, W + 120, H + 3000);
@@ -2358,7 +2363,7 @@
         if (g.sm === null) g.sm = scrollMid;
         const t = g.t, d = g.dir, sitting = t > 5 && t < 10;
         const walked = Math.min(t, 5) * 30 + Math.max(0, t - 10) * 30;
-        const x = (d > 0 ? 120 + g.r * 400 : 1080 - g.r * 400) + d * walked - (scrollMid - g.sm), y = 257;
+        const x = (d > 0 ? 120 + g.r * 400 : 1080 - g.r * 400) + d * walked - (scrollMid - g.sm), y = game.art >= 1 ? 261 : 257;
         if (x < -80 || x > W + 80) return;
         const coats = [['#f6a54a', '#e07f24', '#8a3f0e', '#fde7c8'], ['#9aa6b2', '#6b7785', '#334155', '#eef2f6'], ['#2b2f36', '#17191d', '#0b0c0e', '#f4f4f5']];
         const [c1, c2, line, belly] = coats[Math.floor(g.r * 3) % 3], striped = Math.floor(g.r * 3) % 3 < 2;
@@ -2707,8 +2712,118 @@
         }
         ctx.restore();
       }
+      // ==================== RENDERED SCENERY: long picture strips that scroll at different speeds ====================
+      // Made in 3D (see the art folder). If the pictures haven't arrived yet, the hand-drawn yard below is used instead, then this fades in.
+      const ART_V = 'art/v1/', ART_P = { far: 1600, hills: 1700, near: 1500, trees: 2600, fence: 1320, lawn: 1000 };
+      const ART_Y = { far: [60, 270], hills: [170, 202], near: [210, 174], trees: [60, 312], fence: [236, 148], lawn: [366, 800] };
+      const ART_PINES = [[15.1, 326.0, 167.2], [262.2, 332.8, 149.3], [408.1, 328.4, 198.6], [578.7, 333.3, 113.4], [1043.3, 324.7, 146.9], [1170.9, 327.2, 183.6], [1457.2, 325.3, 138.9], [1563.8, 320.4, 188.0], [1766.9, 325.3, 218.5], [1863.7, 332.1, 163.5], [2135.6, 329.3, 179.7], [2313.6, 332.5, 120.6], [2463.4, 324.9, 179.2]];
+      const ART_CLOUDS = [[0, 0.0, 390.91, 138.18, 1.1], [0, 141.82, 320.0, 158.18, 1.1], [0, 303.64, 465.45, 147.27, 1.1], [0, 454.55, 256.36, 146.36, 1.1]];
+      const ART = { sets: {}, fade: {}, tint: {} };
+      function artLoad(season) {
+        if (ART.sets[season]) return; const set = ART.sets[season] = { ok: false, t0: performance.now(), tries: (ART.fade[season + '#'] = (ART.fade[season + '#'] || 0) + 1) };
+        const names = ['far', 'hills', 'near', 'trees-a', 'trees-b', 'fence', 'lawn'].map((n) => [n, `${ART_V}${n}-${season}.webp`]).concat([['clouds', `${ART_V}clouds.webp`]]);
+        Promise.all(names.map(([n, src]) => new Promise((yes, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { set[n] = im; (im.decode ? im.decode() : Promise.resolve()).then(yes, yes); }; im.onerror = no; im.src = src; })))
+          .then(() => { set.ok = true; }, () => { if (set.tries < 4) setTimeout(() => { delete ART.sets[season]; }, 6000 * set.tries); });
+      }
+      const artOff = (() => { try { return new URLSearchParams(location.search).get('art') === '0'; } catch (e) { return false; } })();
+      function artFor(wint) {                                                // 0 = not ready, 1 = fully there
+        if (artOff) return 0; const s = wint ? 'winter' : 'summer'; artLoad(s); if (!ART.sets[s] || !ART.sets[s].ok) return 0;
+        const now = performance.now(); if (!ART.fade[s]) ART.fade[s] = now; return Math.min(1, (now - ART.fade[s]) / 400);
+      }
+      function artWait(wint) {                                               // the first second or so while the pictures arrive: plain sky and lawn, not a flash of the old yard
+        const S = ART.sets[wint ? 'winter' : 'summer']; return !artOff && S && S.tries === 1 && performance.now() - S.t0 < 1800;
+      }
+      function artBlank(wint) {
+        const g = ctx.createLinearGradient(0, -260, 0, 366); (wint ? ['#6a93d8', '#b3c8f0', '#f3dfe6'] : ['#2b84ea', '#7cc0fb', '#e6f4ff']).forEach((c, i) => g.addColorStop(i / 2, c)); ctx.fillStyle = g; ctx.fillRect(-60, -3000, W + 120, 3366);
+        ctx.fillStyle = wint ? '#ebeef7' : '#53b438'; ctx.fillRect(-60, 366, W + 120, H + 3000);
+      }
+      window.__art = ART;
+      function artStrip(ims, key, off) {                                     // draw one strip, repeating, only the part that can be seen
+        const P = ART_P[key], [y, h] = ART_Y[key], n = ims.length, w = P / n, x0 = -60, x1 = W + 60; off = ((off % P) + P) % P;
+        for (let k = Math.floor((x0 + off) / w); k * w - off < x1; k++) {
+          const im = ims[((k % n) + n) % n], x = k * w - off, a = Math.max(0, x0 - x), b = Math.min(w, x1 - x + 1), s = im.naturalWidth / w; if (b <= a) continue;
+          ctx.drawImage(im, a * s, 0, Math.min((b - a) * s, im.naturalWidth - a * s), im.naturalHeight, x + a, y, b - a + 0.6, h);
+        }
+      }
+      const ART_GLOW = {};
+      function artGlow(x, y, r, c, a) {                                      // soft round glow (made once per colour)
+        let k = ART_GLOW[c]; if (!k) { k = ART_GLOW[c] = document.createElement('canvas'); k.width = k.height = 128; const q = k.getContext('2d'), g = q.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, c); g.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); q.fillStyle = g; q.fillRect(0, 0, 128, 128); }
+        const b = ctx.globalAlpha; ctx.globalAlpha = b * a; ctx.drawImage(k, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = b;
+      }
+      const ART_XM = ['255, 84, 84', '255, 209, 71', '92, 214, 122', '96, 170, 255', '255, 132, 214'];
+      function artLight(x, y, i, t) {                                        // a glowing fairy light
+        const tw = calm() ? 0.85 : 0.7 + 0.3 * Math.sin(t * 2.6 + i * 1.7), c = ART_XM[((i % 5) + 5) % 5]; ctx.fillStyle = `rgba(${c}, ${0.26 * tw})`; ctx.beginPath(); ctx.arc(x, y, 7.5, 0, 7); ctx.fill();
+        ctx.fillStyle = `rgba(${c}, ${0.6 + 0.4 * tw})`; ctx.beginPath(); ctx.arc(x, y, 2.9, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * tw})`; ctx.beginPath(); ctx.arc(x - 0.7, y - 0.8, 1.1, 0, 7); ctx.fill();
+      }
+      function artGarland(x0, y0, x1, y1, sag, gap, t, ph) {
+        ctx.strokeStyle = 'rgba(32, 62, 48, 0.75)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + sag * 2, x1, y1); ctx.stroke(); const n = Math.max(2, Math.round(Math.abs(x1 - x0) / gap));
+        for (let i = 0; i < n; i++) { const p = (i + 0.5) / n; artLight(x0 + (x1 - x0) * p, y0 + (y1 - y0) * p + sag * 4 * p * (1 - p) + 3.4, i + ph, t); }
+      }
+      function artClouds(im, t, scrollFar, tint) {
+        const back = [[0, 60, 0.55, 5, 0.1, 0.75], [1, 96, 0.5, 5, 0.1, 0.7], [3, 40, 0.6, 5, 0.1, 0.7], [2, 128, 0.42, 4, 0.08, 0.6]], front = [[2, 74, 0.95, 9, 0.22, 1], [0, 24, 1.05, 9, 0.22, 1], [1, -70, 1.15, 10, 0.24, 1], [3, -150, 1, 10, 0.24, 0.95], [2, -250, 1.2, 11, 0.25, 0.9]];
+        [back, front].forEach((set, L) => set.forEach(([c, y, s, v, par, a], i) => {
+          const q = ART_CLOUDS[c % ART_CLOUDS.length], w = q[2] * s, h = q[3] * s, span = W + 520, x = (((i * (L ? 397 : 331) + 90 + L * 170 - scrollFar * par - (calm() ? 0 : t * v)) % span) + span) % span - 300; ctx.globalAlpha = a * (tint || 1); ctx.drawImage(im, q[0] * q[4], q[1] * q[4], q[2] * q[4], q[3] * q[4], x, y - h, w, h); })); ctx.globalAlpha = 1;
+      }
+      function artOvercast(c1, c2) {                                         // rain, storm and hail: real clouds, darkened to suit
+        const S = ART.sets.summer && ART.sets.summer.ok ? ART.sets.summer : ART.sets.winter && ART.sets.winter.ok ? ART.sets.winter : null; if (!S || artOff) return false;
+        // the cloud bank is drawn once into a picture, then just slides along (cheap on older phones)
+        const key = c1 + c2, tall = !!game.artTop, Y0 = tall ? -720 : -150, HH = 300 - Y0, SP = 1620, R = 0.6; let bank = ART.tint[key];
+        if (!bank || bank.tall !== tall) {
+          const solid = (c, a) => c.replace(/[\d.]+\)$/, a + ')'), mk = (w, h) => { const k = document.createElement('canvas'); k.width = w; k.height = h; return k; }, im = S.clouds;
+          const tinted = [c1, c2].map((c) => { const k = mk(im.naturalWidth, im.naturalHeight), g = k.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.72; g.fillStyle = solid(c, 1); g.fillRect(0, 0, k.width, k.height); return k; });
+          const k = mk(Math.round(SP * R), Math.round(HH * R)), q2 = k.getContext('2d'); q2.scale(R, R); q2.translate(0, -Y0);
+          const g = q2.createLinearGradient(0, -700, 0, 250); g.addColorStop(0, solid(c2, 1)); g.addColorStop(0.7, solid(c1, 0.96)); g.addColorStop(1, solid(c1, 0)); q2.fillStyle = g; q2.fillRect(0, Y0, SP, HH);
+          for (let row = tall ? -4 : 0; row < 3; row++) for (let i = 0; i < 9; i++) {
+            const q = ART_CLOUDS[(i * 2 + row + 8) % ART_CLOUDS.length], s = row < 0 ? 1.7 + ((i * 7) % 5) * 0.14 : 1.5 - row * 0.16, x = (i * 180 + (row + 5) * 137) % SP, y = -92 + row * (row < 0 ? 128 : 46) + (row < 0 ? ((i * 53) % 90) - 45 : 0);
+            [0, -SP].forEach((d) => q2.drawImage(tinted[row & 1 ? 0 : 1], q[0] * q[4], q[1] * q[4], q[2] * q[4], q[3] * q[4], x + d, y, q[2] * s, q[3] * s)); }
+          bank = ART.tint[key] = { k, tall, top: solid(c2, 1) };
+        }
+        const off = calm() ? 0 : (game.time * 12) % SP; if (tall) { ctx.fillStyle = bank.top; ctx.fillRect(-60, -3000, W + 120, 3001 + Y0); }
+        for (let x = off - SP; x < W + 60; x += SP) ctx.drawImage(bank.k, x, Y0, SP + 1, HH);
+        return true;
+      }
+      function drawArtYard(t, scrollFar, scrollMid, scrollLawn, confetti, wint) {
+        game.artTop = ctx.getTransform().f > 40;                              // tall phones see a lot of sky
+        const S = ART.sets[wint ? 'winter' : 'summer'], sky = ctx.createLinearGradient(0, -260, 0, 270);
+        (wint ? [[0, '#6a93d8'], [0.42, '#a3c0f0'], [0.74, '#cfd3f0'], [0.9, '#f6dbe0'], [1, '#ffe9d2']] : [[0, '#2b84ea'], [0.42, '#69b6fa'], [0.78, '#c3e6ff'], [1, '#fff3da']]).forEach(([p, c]) => sky.addColorStop(p, c));
+        ctx.fillStyle = sky; ctx.fillRect(-60, -3000, W + 120, 3400); drawScene('tint', t, scrollFar);
+        artGlow(1010, 96, 330, wint ? 'rgba(255, 226, 190, 0.75)' : 'rgba(255, 244, 200, 0.85)', 1); artGlow(1010, 96, 70, 'rgba(255, 255, 240, 1)', 1); ctx.fillStyle = '#fffdf0'; ctx.beginPath(); ctx.arc(1010, 96, wint ? 27 : 32, 0, 7); ctx.fill();
+        artClouds(S.clouds, t, scrollFar, wint ? 0.9 : 1); drawGags('sky'); drawScene('sky', t, scrollFar);
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.6)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) { const bx = W + 100 - (((t * 38 + i * 70 + scrollFar * 0.2) % (W + 300))), by = 140 + i * 16 + Math.sin(t * 1.5 + i) * 6, fl = Math.sin(t * 7 + i * 2) * 4; ctx.beginPath(); ctx.moveTo(bx - 8, by - fl); ctx.quadraticCurveTo(bx - 3, by - 4, bx, by); ctx.quadraticCurveTo(bx + 3, by - 4, bx + 8, by - fl); ctx.stroke(); }
+        artStrip([S.far], 'far', scrollFar * 0.1); const hz = ctx.createLinearGradient(0, 130, 0, 290); hz.addColorStop(0, 'rgba(226, 240, 255, 0)'); hz.addColorStop(1, wint ? 'rgba(248, 230, 236, 0.75)' : 'rgba(232, 246, 255, 0.72)'); ctx.fillStyle = hz; ctx.fillRect(-60, 130, W + 120, 170);
+        const oh = scrollFar * 0.32; artStrip([S.hills], 'hills', oh);
+        for (let k = Math.floor((oh - 1400) / 1700); k * 1700 + 1300 - oh < W + 100; k++) {   // the windmill's sails
+          const x = k * 1700 + 1300 - oh; if (x < -100) continue; ctx.save(); ctx.translate(x, 255.3 + 1); ctx.rotate(calm() ? 0.4 : t * (game.weatherActive && game.weather === 'wind' ? 3 : 0.7)); for (let q = 0; q < 4; q++) { ctx.rotate(Math.PI / 2); ctx.fillStyle = '#8a6a52'; ctx.fillRect(-0.9, 0, 1.8, 27); ctx.fillStyle = 'rgba(255, 252, 244, 0.95)'; ctx.fillRect(0.9, 5, 6, 21); ctx.fillStyle = 'rgba(138, 106, 82, 0.55)'; for (let z = 0; z < 4; z++) ctx.fillRect(0.9, 9 + z * 5, 6, 0.7); } ctx.fillStyle = '#7a4a3a'; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, 7); ctx.fill(); ctx.restore(); }
+        artStrip([S.near], 'near', scrollFar * 0.6);
+        if (confetti) entities.bgConfetti.forEach((c) => { ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.fillStyle = c.color; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.roundRect(-c.size, -c.size * 0.45, c.size * 2, c.size * 0.9, 2); ctx.fill(); ctx.restore(); });
+        artStrip([S['trees-a'], S['trees-b']], 'trees', scrollFar);
+        for (let k = Math.floor((scrollFar - 1000) / 2600); k * 2600 + 760 - scrollFar < W + 300; k++) {
+          const x = k * 2600 + 760 - scrollFar; if (x < -300) continue;
+          for (let p = 0; p < 5; p++) { const ph = calm() ? (p + 0.5) / 5 : (t * 0.22 + p * 0.2) % 1; artGlow(x + 63 - ph * 46 + Math.sin(ph * 6 + p) * 5, 122 - ph * 92, 13 + ph * 24, 'rgba(255, 255, 255, 0.85)', 0.75 * (1 - ph) * Math.min(1, ph * 6)); }
+          if (wint) [[-66, 238], [66, 238], [-66, 296], [66, 296], [0, 180]].forEach(([dx, y]) => artGlow(x + dx, y, 46, 'rgba(255, 205, 120, 0.5)', 0.8));
+          if (HOLIDAY) { artGarland(x - 122, 213, x + 122, 213, 7, 15, t, 0); xmasWreath(x, 286, 9); }
+        }
+        if (HOLIDAY && wint) for (let k = Math.floor((scrollFar - 200) / 2600); k * 2600 - scrollFar < W + 200; k++) ART_PINES.forEach(([px, by, h], j) => {
+          const x = k * 2600 + px - scrollFar; if (x < -140 || x > W + 140) return;
+          for (let r = 0; r < 4; r++) { const f = 0.2 + r * 0.19, hw = h * 0.27 * (1 - f) + 5, y = by - h * f; for (let i = 0; i < 5 - r; i++) { const u = (i + 0.5) / (5 - r) * 2 - 1; artLight(x + u * hw, y + 5 * (1 - u * u) + ((i + j) % 2) * 3, i + r * 2 + j, t); } }
+          if (j % 3 !== 1) xmasStar(x, by - h * 0.985, 8, t); });
+        drawGags('near');
+        // lawn first, then the fence and flower bed spill over its edge
+        ctx.fillStyle = wint ? '#ebeef7' : '#53b438'; ctx.fillRect(-60, 366, W + 120, H + 3000); artStrip([S.lawn], 'lawn', scrollLawn);
+        const sh = ctx.createLinearGradient(0, 372, 0, 420); sh.addColorStop(0, wint ? 'rgba(120, 140, 195, 0.22)' : 'rgba(12, 70, 30, 0.28)'); sh.addColorStop(1, 'rgba(20, 83, 45, 0)'); ctx.fillStyle = sh; ctx.fillRect(-60, 366, W + 120, 56);
+        artStrip([S.fence], 'fence', scrollMid);
+        const fo = -(((scrollMid % 44) + 44) % 44), n0 = Math.floor(scrollMid / 44);
+        if (HOLIDAY) { for (let i = -2; i * 44 + fo < W + 60; i++) { const n = n0 + i; if (((n % 7) + 7) % 7 === 3) xmasWreath(fo + i * 44 + 10, 298, 11); artGarland(fo + i * 44 + 10, 272, fo + i * 44 + 54, 272, 9, 15, t, n * 3); } }
+        drawGags('fence', scrollMid);
+      }
       function drawBackyardBase(t, scrollFar, scrollMid, scrollLawn, drawBgConfetti = false) {
         const wint = game.weatherActive && game.weather === 'snow';    // winter scenery on snow days
+        const art = artFor(wint); game.art = art;
+        if (art < 1 && (art > 0 ? ART.blank : artWait(wint))) { ART.blank = true; artBlank(wint); } else if (art < 1) { ART.blank = false; drawPaintedYard(t, scrollFar, scrollMid, scrollLawn, drawBgConfetti, wint); }
+        if (art > 0) { const a0 = ctx.globalAlpha; if (art < 1) { ctx.save(); ctx.globalAlpha = art; } drawArtYard(t, scrollFar, scrollMid, scrollLawn, drawBgConfetti, wint); if (art < 1) ctx.restore(); ctx.globalAlpha = a0; }
+      }
+      function drawPaintedYard(t, scrollFar, scrollMid, scrollLawn, drawBgConfetti, wint) {    // the original drawn yard: shown until the pictures load
         // ---- Sky: deep blue fading to a warm horizon haze ----
         const sky = ctx.createLinearGradient(0, -60, 0, 300);
         sky.addColorStop(0, '#4a8fe7');
@@ -3975,6 +4090,9 @@
       // ---- How to play (opens by itself on a first visit) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 9, date: 'Dec 22', title: 'A brand new view', items: [
+          'The whole yard has been rebuilt: real trees, flowers, clouds, mountains and a proper little house.',
+          'December has its own snowy version, with lights on the trees, a snowman and glowing windows.'] },
         { id: 8, date: 'Dec 22', title: 'A whole new Backyard', items: [
           'Three new games: Frisbee (rebuilt), Burrow Bop and Agility, with a weekly board for each and trophies for the top 3.',
           'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and mixes get one from each parent.',
@@ -7731,7 +7849,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-moves';
+      const BUILD = '2026-12-22-scene';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -9670,6 +9788,7 @@
         renderParticlesAndTexts();
         ctx.restore();
       }
+      let slowAvg = 0.02;
       function frame(now) {
         try { frameBody(now); }
         catch (e) {
@@ -9682,6 +9801,7 @@
       function frameBody(now) {
         const rawDt = (now - lastTime) / 1000, dt = Math.min(rawDt, 0.05);
         lastTime = now;
+        if (game.art >= 1 && !game.lowRes && !document.hidden && rawDt > 0 && rawDt < 0.3) { slowAvg += (rawDt - slowAvg) * 0.012; if (slowAvg > 0.05 && (window.devicePixelRatio || 1) > 1.25) { game.lowRes = true; resizeCanvas(); } }
         if (game.mode === 'quiz' && QZ.mode === 'official' && !document.hidden && rawDt < 2) { QZ.fr = (QZ.fr || 0) + 1; if (rawDt > 0.05) QZ.slowFr = (QZ.slowFr || 0) + 1; }
 
         if (game.mode === 'title') updateTitle(dt);

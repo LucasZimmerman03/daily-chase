@@ -1,7 +1,7 @@
 // Daily Chase service worker: network first (so every update shows up right away),
 // falling back to the last cached copy when the player is offline.
 // Keeps one copy per file: a new version of a file (e.g. styles.css?v=...) replaces the old one instead of piling up.
-const CACHE = 'daily-chase-v8';
+const CACHE = 'daily-chase-v9';
 const CORE = ['./', './index.html', './styles.css', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -22,6 +22,10 @@ async function remember(req, res) {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.includes('/art/')) {                      // scenery pictures never change (new ones get a new folder): download once, keep
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { e.waitUntil(remember(req, res.clone())); return res; })));
+    return;
+  }
   e.respondWith(
     (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req)).then((res) => {   // pages always check for the newest version
       e.waitUntil(remember(req, res.clone()));
