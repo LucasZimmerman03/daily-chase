@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-flag" />
+  <meta name="dc-build" content="2026-12-22-sound" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -1218,21 +1218,35 @@
       const audioState = { enabled: true, music: true };
       try { const a = JSON.parse(localStorage.getItem('catchAudio')); if (a) { audioState.enabled = a.sfx !== false; audioState.music = a.music !== false; } } catch (e) {}
 
-      function ensureAudio() {
+      // Phones only allow sound after a real touch, and they count the END of a touch (finger up), not the start.
+      // So every kind of touch wakes the sound, anywhere on the screen, and it also wakes again after the app was in the background or a call came in.
+      let wakeAt = -1e9, stuckAt = 0;
+      const audioLive = () => audioCtx && (audioCtx.state === 'running' || performance.now() - wakeAt < 600);   // no piling up sounds while the phone holds them back
+      function ensureAudio(e) {
         try {
+          if (e && audioCtx && audioCtx.state === 'running') { stuckAt = 0; if (mus.iv) return; }
+          const now = performance.now(), touch = !!(e && e.isTrusted && (e.type !== 'pointerdown' || e.pointerType === 'mouse'));
+          if (audioCtx && audioCtx.state !== 'running' && touch) {                // still silent more than a second after a proper touch: the phone gave up on it, start a fresh one
+            if (audioCtx.state === 'closed' || (stuckAt && now - stuckAt > 1200)) audioFresh(); else if (!stuckAt) stuckAt = now;
+          }
           if (!audioCtx) {
             const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) audioCtx = new AC();
+            if (AC) { const c = audioCtx = new AC(); c.onstatechange = () => { if (c === audioCtx && c.state === 'running') stuckAt = 0; }; }
           }
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
+          if (audioCtx && audioCtx.state !== 'running') {                         // 'suspended', or 'interrupted' on iPhone
+            if (!e || e.type !== 'load') wakeAt = now;
+            const p = audioCtx.resume(); if (p && p.catch) p.catch(() => {});
           }
           startMusic();
-        } catch (e) {}
+        } catch (err) {}
+      }
+      function audioFresh() {
+        const old = audioCtx; audioCtx = null; stuckAt = 0; noiseBuf = null; clearInterval(mus.iv); mus.iv = null; mus.gain = null; amb.src = null; amb.w = null;
+        try { old.close().catch(() => {}); } catch (err) {}
       }
 
       function tone(type, f1, f2, dur, vol = 0.14, delay = 0) {
-        if (!audioState.enabled || !audioCtx) return;
+        if (!audioState.enabled || !audioLive()) return;
         try {
           const t = audioCtx.currentTime + delay;
           const osc = audioCtx.createOscillator();
@@ -1274,7 +1288,7 @@
         if (!noiseBuf) { noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
         return noiseBuf;
       }
-      const sfxOK = () => audioState.enabled && audioCtx;
+      const sfxOK = () => audioState.enabled && audioLive();
       function noiseHit(delay, dur, vol, type, f0, f1, q = 1) {
         if (!sfxOK()) return;
         const t = audioCtx.currentTime + delay, s = audioCtx.createBufferSource(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
@@ -1426,8 +1440,13 @@
           if (Math.abs(mus.gain.gain.value - v) > 0.01) mus.gain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.3);
         }
       }
-      window.addEventListener('pointerdown', () => ensureAudio(), { passive: true });
-      window.addEventListener('keydown', () => ensureAudio());
+      ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach((k) => window.addEventListener(k, ensureAudio, { passive: true, capture: true }));
+      const audioWanted = () => audioState.music || audioState.enabled;
+      setTimeout(() => { if (audioWanted() && !document.hidden) ensureAudio({ type: 'load' }); }, 0);                    // starts by itself wherever the phone allows it
+      // leaving the app hushes it; coming back picks the music up again without a tap when the phone allows it
+      const audioBack = () => { if (!document.hidden && audioCtx && audioCtx.state !== 'running' && audioWanted()) { stuckAt = 0; ensureAudio({ type: 'load' }); } };
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {}); } else { audioBack(); setTimeout(audioBack, 400); } });
+      window.addEventListener('pageshow', audioBack); window.addEventListener('focus', audioBack);
 
       // ==================== GAME STATE ====================
       const game = {
@@ -4161,7 +4180,8 @@
         { id: 9, date: 'Dec 22', title: 'A brand new view', items: [
           'The whole yard has been rebuilt: real trees, flowers, clouds, mountains and a proper little house.',
           'December has its own snowy version, with lights on the trees, a snowman and glowing windows.',
-          'Cotton now peeks over the fence properly, the cat walks the pickets, planes, balloons and storms stay up in the sky, and plane banners wave like real flags.'] },
+          'Cotton now peeks over the fence properly, the cat walks the pickets, planes, balloons and storms stay up in the sky, and plane banners wave like real flags.',
+          'Music starts with your first touch anywhere, and picks up again when you come back to the game.'] },
         { id: 8, date: 'Dec 22', title: 'A whole new Backyard', items: [
           'Three new games: Frisbee (rebuilt), Burrow Bop and Agility, with a weekly board for each and trophies for the top 3.',
           'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and mixes get one from each parent.',
@@ -7935,7 +7955,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-flag';
+      const BUILD = '2026-12-22-sound';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
