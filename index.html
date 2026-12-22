@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-games" />
+  <meta name="dc-build" content="2026-12-22-past" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -95,6 +95,8 @@
     html.narrow #titlePanel { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 5px !important; padding: 8px !important; }
     html.narrow #titlePanel button { width: 100%; padding: 0.4rem 0.15rem !important; font-size: 0.68rem !important; white-space: nowrap; }
     html.narrow #titlePanel #startChaseBtn { grid-column: 1 / -1; order: -2; font-size: 1.15rem !important; padding: 0.8rem !important; }
+    #pastBtn { order: 9; flex-basis: 100%; } html.narrow #titlePanel #pastBtn { grid-column: 1 / -1; order: 9; padding: 0.35rem 0 0.15rem !important; font-size: 0.74rem !important; } html.short #titlePanel #pastBtn { flex-basis: auto; padding: 0.35rem 0.3rem !important; font-size: 0.7rem !important; }
+    #playAgainBtn { white-space: nowrap; } @media (max-width: 340px) { html.narrow #titlePanel { grid-template-columns: repeat(4, minmax(0, 1fr)); } html.narrow #titlePanel button { font-size: 0.6rem !important; } html.narrow #endCardOverlay #playAgainBtn { font-size: 0.58rem !important; padding-left: 0 !important; padding-right: 0 !important; } }
     html.narrow #titlePanel #yardBtn { grid-column: 1 / -1; order: -1; padding: 0.55rem 0.8rem !important; font-size: inherit !important; }
     #titlePanel #startChaseBtn { order: -2; } #titlePanel #yardBtn { order: -1; }
     /* phones: Backyard + Party Chase as a matching pair of tiles under Play */
@@ -439,6 +441,7 @@
 
 
         <button id="lbTitleBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🏆 Board</button>
+        <button id="pastBtn" type="button" class="hidden-ui btn-pop py-1 text-xs font-extrabold text-slate-200 cursor-pointer">📅 Missed a day? <span class="underline">Play past chases</span></button>
 
         <button id="startChaseBtn" type="button" class="btn-pop w-full sm:w-auto px-8 py-3 rounded-2xl font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-xl shadow-emerald-500/30 cursor-pointer">▶ PLAY TODAY\'S CHASE</button>
       </div>
@@ -725,7 +728,7 @@
         <div id="lbModes" class="flex flex-wrap gap-1.5 mb-2">
           <button data-lbmode="today" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Today</button>
           <button data-lbmode="yday" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">⏪ Yesterday</button>
-          <button id="lbArchiveBtn" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Archive</button>
+          <button id="lbArchiveBtn" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Past chases</button>
         </div>
         <div id="lbTwist" class="hidden-ui mb-2 text-[11px] font-bold text-amber-200"></div>
         <div id="lbTabs" class="hidden-ui flex gap-1.5 mb-3">
@@ -822,7 +825,7 @@
             <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5 text-xs text-slate-200">
               <div>📅 <b class="text-white">One official run a day.</b> Same 10 questions for everyone, new chase at <b class="text-white">midnight Eastern</b>.</div>
               <div>📱 App closed mid-chase? Open it again and tap <b class="text-white">Continue</b>: you pick up where you left off.</div>
-              <div>🗂️ Missed a day? Play any earlier chase in the <b class="text-white">Archive</b> (just for fun, not ranked).</div>
+              <div>🗂️ Missed a day? Tap <b class="text-white">Past chases</b> to play any earlier one (just for fun, not ranked).</div>
             </div>
           </section>
 
@@ -854,10 +857,10 @@
     <div id="archiveModal" class="hidden-ui absolute inset-0 z-[56] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-1">
-          <h2 class="font-display text-2xl font-bold">📅 Chase Archive</h2>
+          <h2 class="font-display text-2xl font-bold">📅 Past chases</h2>
           <button id="archClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close" aria-label="Close">✕</button>
         </div>
-        <p class="mb-3 text-[11px] font-bold text-slate-300">Play any earlier chase as often as you like. Archive runs never go on the leaderboard and don’t earn bones or streaks.</p>
+        <p class="mb-3 text-[11px] font-bold text-slate-300">Play any earlier chase as often as you like. They’re just for fun: no leaderboard, bones or streaks.</p>
         <ol id="archList" class="flex-1 overflow-y-auto space-y-1.5 text-sm min-h-[120px]"></ol>
       </div>
     </div>
@@ -967,7 +970,7 @@
             <button id="postBtn" type="button" class="hidden-ui btn-pop w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/60 text-rose-100 cursor-pointer">✉️ Post to leaderboard</button>
             <button id="endGamesBtn" type="button" class="hidden-ui btn-pop w-full px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer flex items-center gap-2.5 text-left"><span class="text-2xl leading-none">🎮</span><span class="flex-1 min-w-0 leading-tight"><span id="endGamesTop" class="block font-display text-base font-bold truncate">Keep playing</span><span id="endGamesSub" class="block text-[11px] font-extrabold opacity-80 truncate">Frisbee, Burrow Bop &amp; Agility</span></span><span class="text-lg font-black opacity-70" aria-hidden="true">›</span></button>
             <div class="flex gap-2">
-              <button id="playAgainBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">📅</span>Archive</button>
+              <button id="playAgainBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">📅</span>Past chases</button>
               <button id="reviewBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🔍</span>Review</button>
               <button id="lbEndBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🏆</span>Board</button>
               <button id="endTitleBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🏠</span>Home</button>
@@ -4232,7 +4235,8 @@
           'Music starts with your first touch anywhere, and picks up again when you come back to the game.',
           'In the Backyard, tap Decorate and you can now move the doghouse, food bowl and flower bed too. The house and trees no longer slide around behind the fence.',
           'Names other players can see now have to be friendly, for you and your pups.',
-          'Finished today’s chase? Jump straight into the Backyard games from your results.'] },
+          'Finished today’s chase? Jump straight into the Backyard games from your results.',
+          'The Archive is now called Past chases, and there’s a link to it on the menu once you’ve finished today’s.'] },
         { id: 8, date: 'Dec 22', title: 'A whole new Backyard', items: [
           'Three new games: Frisbee (rebuilt), Burrow Bop and Agility, with a weekly board for each and trophies for the top 3.',
           'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and mixes get one from each parent.',
@@ -8032,7 +8036,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-games';
+      const BUILD = '2026-12-22-past';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8079,6 +8083,7 @@
       function refreshStartBtn() {
         const b = $('startChaseBtn'); if (!b) return;
         b.textContent = window.dcTodayResult() ? '✅ SEE TODAY’S RESULT' : getRun(dayKey()) ? `▶ CONTINUE CHASE #${window.chaseNo()}` : `▶ PLAY CHASE #${window.chaseNo()}`;
+        const pb = $('pastBtn'); if (pb) pb.classList.toggle('hidden-ui', !window.dcTodayResult());   // today first: past chases only once it's done
       }
       function onStart() {
         const done = window.dcTodayResult();
@@ -8151,7 +8156,7 @@
         ['hazards', 'balls', 'poops', 'carrots', 'particles', 'floatTexts'].forEach((k) => { if (entities[k]) entities[k].length = 0; });
         [ui.skipIntroBtn, ui.titleOverlay, ui.settingsModal, ui.endCardOverlay, ui.topHud, ui.bottomDock, ui.pounceBanner].forEach(hide);
         show($('quizHud')); show($('quizPanel'));
-        $('qhChase').textContent = QZ.mode === 'official' ? `Chase #${window.chaseNo()}` : `Chase #${window.dcChaseOf(day)} · archive`;
+        $('qhChase').textContent = QZ.mode === 'official' ? `Chase #${window.chaseNo()}` : `Chase #${window.dcChaseOf(day)} · past`;
         $('qhWx').textContent = WEATHER[game.weather].icon + (QZ.trick ? ' ' + QZ.trick.icon : '');
         const R = official && data.resume, back = R && (R.q > 0 || R.shown);
         if (back) {                                                        // picking up an interrupted run where the server left it
@@ -9656,7 +9661,7 @@
           const en = $('endNote'); en.textContent = notes.join(' '); en.classList.toggle('hidden-ui', !notes.length); }
         $('reviewBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' && !QZ.list.length);
         if (game.quietEnd && window.dcBoardRefresh) window.dcBoardRefresh();   // returning: refresh a stale board without blocking the card
-        ui.endCardSub.textContent = (QZ.mode === 'practice' ? `Archive · Daily Chase #${n} (${window.dcDayLabel(r.day)}) · not ranked` : `Daily Chase #${n}`) + ` · Next chase in ${window.dcNextIn()}`;
+        ui.endCardSub.textContent = (QZ.mode === 'practice' ? `Past chase · Daily Chase #${n} (${window.dcDayLabel(r.day)}) · not ranked` : `Daily Chase #${n}`) + ` · Next chase in ${window.dcNextIn()}`;
         ui.stat1Label.textContent = 'Correct'; ui.stat1Val.textContent = `${r.correct}/10`;
         $('stat2Label').textContent = r.caught && r.correct === 10 ? 'Time' : 'Final time'; ui.stat2Val.textContent = fmtT(dcScore(r));
         $('stat3Label').textContent = 'Best streak'; ui.stat3Val.textContent = `${r.maxStreak || 0} 🔥`;
@@ -9707,7 +9712,7 @@
       function archOpen() {
         const list = $('archList'); list.textContent = '';
         const days = archDays(), A = archJ('dcArch'), T = archJ('dcArchT');
-        if (!days.length) { const li = document.createElement('li'); li.className = 'list-none text-center text-slate-300 text-xs font-bold py-6'; li.textContent = 'The archive opens tomorrow, with today’s chase in it.'; list.appendChild(li); }
+        if (!days.length) { const li = document.createElement('li'); li.className = 'list-none text-center text-slate-300 text-xs font-bold py-6'; li.textContent = 'Come back tomorrow: today’s chase will be here to replay.'; list.appendChild(li); }
         days.forEach((d) => {
           const li = document.createElement('li'); li.className = 'list-none';
           const b = document.createElement('button'); b.type = 'button'; b.dataset.archDay = d;
@@ -9722,7 +9727,7 @@
           const r1 = document.createElement('span'); r1.className = 'block ' + (off ? 'text-emerald-300' : 'text-slate-500');
           r1.textContent = off ? `Played: ${chaseCaught(off) ? '🐶' : '🐰'} ${fmtT(dcScore(off))}` : 'Not played';
           right.appendChild(r1);
-          if (best) { const r2 = document.createElement('span'); r2.className = 'block text-amber-200'; r2.textContent = `Archive best: ${best.k ? '🐶' : '🐰'} ${fmtT(best.s)}`; right.appendChild(r2); }
+          if (best) { const r2 = document.createElement('span'); r2.className = 'block text-amber-200'; r2.textContent = `Your best: ${best.k ? '🐶' : '🐰'} ${fmtT(best.s)}`; right.appendChild(r2); }
           b.append(num, mid, right);
           b.addEventListener('click', () => { hide($('archiveModal')); hide($('lbModal')); beginQuiz(true, d); });
           li.appendChild(b); list.appendChild(li);
@@ -9731,7 +9736,7 @@
       }
       window.dcOpenArchive = archOpen;
       $('archClose').addEventListener('click', () => hide($('archiveModal')));
-      $('lbArchiveBtn').addEventListener('click', archOpen);
+      $('lbArchiveBtn').addEventListener('click', archOpen); $('pastBtn').addEventListener('click', archOpen);
 
       refreshStartBtn();
       if (window.dcFools) { const tg = $('tagline'); if (tg) tg.textContent = '🤡 April Fools! Cotton is chasing the pups today. Answer fast to help her catch them!'; }
