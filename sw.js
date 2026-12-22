@@ -1,7 +1,7 @@
 // Daily Chase service worker: network first (so every update shows up right away),
 // falling back to the last cached copy when the player is offline.
 // Keeps one copy per file: a new version of a file (e.g. styles.css?v=...) replaces the old one instead of piling up.
-const CACHE = 'daily-chase-v7';
+const CACHE = 'daily-chase-v8';
 const CORE = ['./', './index.html', './styles.css', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -28,4 +28,19 @@ self.addEventListener('fetch', (e) => {
       return res;
     }).catch(() => caches.match(req).then((hit) => hit || caches.match(req, { ignoreSearch: true })).then((hit) => hit || caches.match('./index.html')))
   );
+});
+
+// ---- reminders ----
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.t || '🐰 Today’s chase is live!', { body: d.b || 'Can your pups catch Cotton?', icon: './icons/icon-192.png', tag: d.tag || 'chase', data: { u: d.u || './' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const to = new URL((e.notification.data && e.notification.data.u) || './', self.location.origin);
+  const url = to.origin === self.location.origin ? to.href : self.location.origin + '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((all) => {   // already open: just bring it forward, never reload a chase in progress
+    const w = all.find((c) => new URL(c.url).origin === self.location.origin);
+    return w ? w.focus() : self.clients.openWindow(url);
+  }));
 });

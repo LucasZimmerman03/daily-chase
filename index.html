@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-21-help" />
+  <meta name="dc-build" content="2026-12-21-race" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=6687d8d2" />
+  <link rel="stylesheet" href="styles.css?v=ccbde905" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -557,6 +557,15 @@
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">🎵 Music</span>
             <button id="musicToggleBtn" type="button" class="btn-pop px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">On</button>
           </div>
+
+          <button id="remindRow" type="button" class="hidden-ui btn-pop w-full bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between text-left">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">🔔 Reminders</span>
+            <span id="remindState" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 text-slate-300">Off</span>
+          </button>
+          <div id="buzzRow" class="hidden-ui bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">📳 Vibration</span>
+            <button id="buzzToggleBtn" type="button"></button>
+          </div>
         </div>
 
         <div class="mt-4 flex gap-2">
@@ -591,6 +600,7 @@
         </div>
         <p class="text-xs text-slate-300">You have <strong class="text-amber-300">🦴 <span id="crateWallet">0</span></strong> · Collection <strong id="crateCount" class="text-emerald-300">0/0</strong><span id="shopGold" class="text-yellow-300 font-bold"></span></p>
         <p class="text-[11px] font-bold text-sky-300 mb-2">New items in <span id="shopTimer">–</span></p>
+        <p id="shopTitle" class="hidden-ui mb-2 text-xs font-black text-violet-200"></p>
         <div id="shopGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         <p id="shopAll" class="hidden-ui mt-2 text-xs font-bold text-emerald-300">You own everything in today’s shop. New items tomorrow!</p>
         <p class="mt-3 text-[10px] text-slate-400">Everyone sees the same six items, and they change at midnight (New York time). Own an item and its ✨ gilded version shows up instead. Bones are earned only by playing: +100 for finishing each daily chase.</p>
@@ -723,6 +733,34 @@
     </div>
 
     <!-- ==================== HOW TO PLAY ==================== -->
+    <div id="vsModal" class="hidden-ui absolute inset-0 z-[59] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm max-h-full overflow-y-auto bg-slate-900 border border-fuchsia-300/40 rounded-3xl p-5 text-white text-center shadow-2xl">
+        <canvas id="vsPup" width="150" height="140" class="mx-auto w-32 h-auto rounded-2xl bg-slate-800/80 border border-white/10"></canvas>
+        <h2 id="vsTitle" class="mt-3 font-display text-2xl font-bold leading-tight break-words"></h2>
+        <div id="vsScore" class="mt-1 font-black text-lg text-amber-300"></div>
+        <p id="vsInfo" class="mt-2 text-sm text-slate-200 leading-snug"></p>
+        <button id="vsGo" type="button" class="btn-pop mt-4 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-fuchsia-400 to-orange-300 text-slate-950 shadow-xl"></button>
+        <button id="vsClose" type="button" class="btn-pop mt-2 w-full py-2 rounded-2xl text-sm font-bold text-slate-300">Not now</button>
+      </div>
+    </div>
+
+    <div id="remindModal" role="dialog" aria-label="Reminders" class="hidden-ui absolute inset-0 z-[58] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm max-h-full overflow-y-auto bg-slate-900 border border-white/15 rounded-3xl p-5 text-white shadow-2xl">
+        <div class="flex items-center justify-between"><h2 class="font-display text-2xl font-bold">🔔 Reminders</h2>
+          <button id="rmClose" type="button" aria-label="Close" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold">✕</button></div>
+        <p id="rmLead" class="mt-2 text-sm text-slate-200 leading-snug"></p>
+        <ol id="rmIos" class="hidden-ui mt-3 space-y-1.5 text-sm font-bold list-decimal list-inside bg-slate-950/60 border border-slate-800 rounded-2xl p-3"><li>Tap Share ⬆️ in Safari</li><li>Choose “Add to Home Screen”</li><li>Open Daily Chase from there, then Settings › Reminders</li></ol>
+        <div id="rmPicks" class="hidden-ui mt-3 space-y-2">
+          <div class="flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-2xl p-3"><div class="flex-1 min-w-0"><div class="text-sm font-black">🐰 New chase</div><div class="text-xs text-slate-400">Mornings, if you haven’t played yet</div></div><button id="rmM" type="button" aria-label="New chase reminder"></button></div>
+          <div class="flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-2xl p-3"><div class="flex-1 min-w-0"><div class="text-sm font-black">🔥 Streak saver</div><div class="text-xs text-slate-400">Evenings, only if a streak is on the line</div></div><button id="rmE" type="button" aria-label="Streak reminder"></button></div>
+        </div>
+        <button id="rmMain" type="button" class="btn-pop mt-4 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 shadow-xl"></button>
+        <div id="rmMail" class="hidden-ui mt-2 flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-2xl p-3"><div class="flex-1 min-w-0"><div class="text-sm font-black">✉️ Streak emails</div><div class="text-xs text-slate-400">A backup if notifications aren’t on</div></div><button id="rmMailBtn" type="button"></button></div>
+        <p id="rmMsg" role="status" class="mt-2 min-h-[1rem] text-xs font-bold"></p>
+        <button id="rmOff" type="button" class="hidden-ui btn-pop w-full py-1.5 text-xs font-bold text-slate-400">Turn off reminders</button>
+      </div>
+    </div>
+
     <div id="helpModal" class="hidden-ui absolute inset-0 z-[58] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
       <div class="w-full max-w-lg max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-2">
@@ -911,7 +949,7 @@
 
           <div id="endBtns" class="space-y-2">
             <div class="flex gap-2">
-              <button id="shareBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer">📤 Share</button>
+              <button id="shareBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer" title="Share your result and challenge a friend">👊 Challenge</button>
               <button id="endCrateBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🛍️ Today’s shop</button>
               <button id="endYardBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🐾 Visit your pups</button>
             </div>
@@ -3835,7 +3873,7 @@
         [...grid.children].forEach((c) => c.__paint && c.__paint());
         const all = offers.every((o) => o.have);
         $('shopAll').classList.toggle('hidden-ui', !all);
-        refreshCrateBtns();
+        refreshCrateBtns(); checkCollect();
         renderSitter();
       }
       function renderSitter() {
@@ -3870,6 +3908,31 @@
       $('crateClose').addEventListener('click', () => { $('crateModal').classList.add('hidden-ui'); clearInterval(shopTimerT); refreshCrateBtns(); });
       setTimeout(refreshCrateBtns, 0);
 
+      // ---- Completionist: own every item, then every gilded version ----
+      const COLLECT = window.dcCollect = { items: ITEMS.length, gild: GILDABLE };
+      function drawCrownTrophy(cv, gold, dim) {
+        const c = cv.getContext('2d'), s = Math.min(cv.width / 100, cv.height / 110); c.clearRect(0, 0, cv.width, cv.height); c.save(); c.translate(cv.width / 2, cv.height / 2 + 4 * s); c.scale(s, s); if (dim) c.globalAlpha = 0.22;
+        const M = gold ? ['#fff7c2', '#facc15', '#a16207'] : ['#e9d5ff', '#a855f7', '#581c87'], g = c.createLinearGradient(-30, -45, 30, 40); g.addColorStop(0, M[0]); g.addColorStop(0.5, M[1]); g.addColorStop(1, M[2]);
+        c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = M[2]; c.fillStyle = g;
+        c.beginPath(); c.moveTo(-34, 14); c.lineTo(-40, -26); c.lineTo(-19, -8); c.lineTo(0, -42); c.lineTo(19, -8); c.lineTo(40, -26); c.lineTo(34, 14); c.closePath(); c.fill(); c.stroke();
+        c.beginPath(); c.roundRect(-35, 14, 70, 14, 5); c.fill(); c.stroke();
+        [[-40, -28], [0, -45], [40, -28]].forEach(([x, y]) => { c.fillStyle = M[0]; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); c.stroke(); });
+        ['#f43f5e', '#38bdf8', '#34d399'].forEach((k, i) => { c.fillStyle = k; c.beginPath(); c.arc(-20 + i * 20, 21, 4, 0, 7); c.fill(); });
+        c.restore();
+      }
+      window.dcDrawCrown = drawCrownTrophy;
+      const collectTier = window.dcCollectTier = (own, gild) => (own >= COLLECT.items ? (gild >= COLLECT.gild ? 2 : 1) : 0);
+      const TITLES = window.dcCollectTitles = ['', '👑 Completionist', '✨ Golden Completionist'];
+      function checkCollect() {
+        const own = ITEMS.filter((i) => owned.has(i.id)).length, tier = collectTier(own, gilded.size), had = Number(load('dcTitle', 0)) || 0;
+        const el = $('shopTitle'); if (el) {
+          el.textContent = tier === 2 ? `${TITLES[2]}: you own everything there is!` : tier === 1 ? `${TITLES[1]}! ${COLLECT.gild - gilded.size} gilded to go for Golden.` : '';
+          el.classList.toggle('hidden-ui', !tier); }
+        if (tier <= had) return;
+        store('dcTitle', tier); if (window.dcSyncPush) window.dcSyncPush();
+        ensureAudio(); sfx.winFanfare(); if (window.gameCelebrate) window.gameCelebrate();
+        toast(`${TITLES[tier]} unlocked! It’s on your profile.`);
+      }
       // ---- outfit picker inside Customize ----
       let otTarget = 'lead';
       function renderOutfits() {
@@ -3910,6 +3973,12 @@
       // ---- How to play (opens by itself on a first visit) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 7, date: 'Dec 21', title: 'Race your friends', items: [
+          'Challenge a friend: tap Challenge after your chase and send the link. Your pup races beside theirs at the pace you really played.',
+          'Reminders: get a nudge when a new chase is live, or when your streak needs saving. Turn them on in Settings.',
+          'Bigger finishes: the last question now gets its own moment.',
+          'Own every item in the Shop? You are now a Completionist, with a crown on your profile.',
+          'Look for \u201cThis Week\u201d questions about things that just happened.'] },
         { id: 6, date: 'Dec 21', title: 'Fairer and friendlier', items: [
           'Gentler daily questions: each chase now has 5 easy, 4 medium and 1 tricky question, easiest first.',
           'Questions now arrive one at a time, so nobody can peek ahead.',
@@ -7140,22 +7209,21 @@
         try {
           const v = new URLSearchParams(location.search).get('vs');
           if (v) {
-            const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g, '+').replace(/_/g, '/')))));
-            if (o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.c >= 0 && o.c <= 10 && o.t > 0) setTimeout(() => window.dcTrack && window.dcTrack('land', { info: { stale: o.d !== dayKey() ? 1 : 0 } }), 0);
-            if (o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.d !== dayKey() && window.dcPreviewOn && window.dcPreviewOn('share')) setTimeout(() => toast(`👋 ${String(o.n || 'Your friend').slice(0, 16)} shared an earlier chase (#${window.dcChaseOf(o.d)}). Today’s is brand new: play it and send yours back!`), 1500);
-            if (o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.c >= 0 && o.c <= 10 && o.t > 0) localStorage.setItem('dcVs', JSON.stringify({ n: String(o.n || 'Your friend').slice(0, 16) || 'Your friend', d: o.d, c: o.c | 0, t: Number(o.t), g: String(o.g || '').slice(0, 10) }));
+            if (v.length > 4000) throw 0;
+            const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g, '+').replace(/_/g, '/'))))), ok = o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.c >= 0 && o.c <= 10 && o.t > 0;
+            if (ok) {
+              setTimeout(() => window.dcTrack && window.dcTrack('land', { info: { stale: o.d !== dayKey() ? 1 : 0 } }), 0);
+              const own = load('dcDaily_' + o.d, null), nm = localStorage.getItem('catchName') || '';
+              if (!(own && own.grid === o.g && Math.abs(own.time - o.t) < 0.05 && nm.slice(0, 16) === (o.n || ''))) {      // not my own link
+                localStorage.setItem('dcVs', JSON.stringify(o)); window.dcVsFresh = o;
+              }
+            }
             history.replaceState(null, '', location.pathname);
           }
           if (!v && /[?&]src=/.test(location.search)) history.replaceState(null, '', location.pathname);
         } catch (e) {}
       })();
       window.dcVs = () => { try { const o = JSON.parse(localStorage.getItem('dcVs')); return o && o.d === dayKey() ? o : null; } catch (e) { return null; } };
-      window.dcVsResult = (r) => {
-        const v = window.dcVs(); if (!v || !r || r.day !== v.d) return '';
-        const me = dcScore(r), them = dcScore({ time: v.t, correct: v.c }), d = Math.abs(me - them);
-        if (Math.abs(d) < 0.05) return `🆚 Dead heat with ${v.n}! 🤝`;
-        return me < them ? `🆚 You beat ${v.n} by ${fmtT(d)}! Send yours back 👊` : `🆚 ${v.n} wins by ${fmtT(d)}. Rematch tomorrow!`;
-      };
       // leaderboard score: your time + a penalty for every question Cotton got away on
       const MISS_PEN = 30;
       // 48.9s under a minute, 4:09.7 above (whole numbers drop the decimal: 3:00)
@@ -7263,7 +7331,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-21-help';
+      const BUILD = '2026-12-21-race';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -7279,7 +7347,7 @@
           if (!devId || noTrack() || localStorage.getItem(k)) return;
           if (!window.dcSb) { if (evQueue.length < 40) evQueue.push([kind, x]); return; }      // the database client isn't up yet: send when it is
           localStorage.setItem(k, '1');
-          const row = { device: devId, day, kind, dev: devClass(), build: BUILD };
+          const row = { device: devId, day, kind, dev: devClass(), build: BUILD.slice(0, 16) };
           if (q != null) row.q = q;
           if (x.info) row.info = x.info;
           if (internalRun()) row.internal = true;
@@ -7391,6 +7459,7 @@
             streak: Number(R.streak) || 0, maxStreak: streakOf(g), wrongs: (g.match(/Y/g) || []).length + (Number(R.wrong_this) || 0) });
           QZ.gapRaw = g ? chaseGap(g, QZ.splits) : 100; QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw)); QZ.gapVis = QZ.gap;
         }
+        QZ.finalSaid = ''; qDone(); QZ.total = QZ.doneT; vsStart(day); if (VSR.o && official) track('vs_race');
         loadQuestion();
         if (back) {
           if (R.shown && R.left != null) { const l = Math.max(0, Math.min(QZ.dl, Number(R.left))); QZ.qT0 = nowS() - (QZ.dl - l); qTick(); updateQuizHud(); }
@@ -7462,7 +7531,7 @@
           b.addEventListener('pointerdown', (e) => { e.preventDefault(); answerQuiz(k); });
           box.appendChild(b);
         });
-        renderDots(); renderMeter(); updateQuizHud();
+        renderDots(); renderMeter(); updateQuizHud(); finalMoment();
       }
       // ---- chase meter: the 🐶 closes in on 🐰 with every right answer ----
       function renderMeter(bump) {
@@ -7565,7 +7634,7 @@
           const zr = fastRun(), zoomMsg = !fast || window.dcFools ? null : zr === 10 ? ['PERFECT CHASE! ⚡', '#fde047', true] : zr === 7 ? ['MEGA ZOOMIES!', '#f9a8d4'] : zr === 5 ? ['SUPER ZOOMIES!', '#fdba74'] : zr === 3 ? ['ZOOMIES!', '#fde68a'] : null;
           if (zr === 10 && !window.dcFools) { sparkleBurst(250, LANE_Y[1] - 70, 22, ['#fde047', '#facc15', '#ffffff', '#fef08a'], 300); setTimeout(() => sfx.barkAnnie(), 120); }   // the fanfare plays once, with the ending
           if (fast) for (let i = 0; i < (window.dcFools ? 10 : 6); i++) addParticle(260 + Math.random() * 80, LANE_Y[1] - 90 + Math.random() * 60, (Math.random() - 0.3) * 220, -120 - Math.random() * 160, 2.5 + Math.random() * 2, i % 2 ? '#fde047' : '#ffffff', 0.7, 'circle', 260);
-          if (fast) sfx.focus(); else sfx.hurdle();
+          if (fast) sfx.focus(); else sfx.hurdle(); buzz(fast ? 'fast' : 'right');
           let bonusLine = '';
           const tr = QZ.trick ? QZ.trick.id : '';
           if (QZ.streak >= 3 && QZ.streak % 3 === 0) {
@@ -7612,7 +7681,7 @@
             for (let i = 0; i < 16; i++) addParticle(200 + Math.random() * 120, LANE_Y[1] - 4, -260 - Math.random() * 200, -40 - Math.random() * 90, 2 + Math.random() * 2.5, i % 2 ? '#e0f2fe' : '#7dd3fc', 0.6, 'circle', 300);
           }
           if (window.dcFools) burstGrass(300, LANE_Y[1], 8, puffColor());
-          sfx.whimper();
+          sfx.whimper(); buzz('wrong');
           $('qNote').textContent = icy ? `Whoa, ice! The pups skid out. Time cut in half and ${stunT}s to recover.` : 'Oops! The pups tripped. Time cut in half!';
         }
       }
@@ -7636,7 +7705,7 @@
         if (res && res.done) QZ.serverResult = res.result;
         QZ.anim = { type: 'escape', t: 1.6 }; AN.tauntTxt = sayLine('taunt'); AN.cb.act = ''; AN.cb.look = 0;
         QFX.lv -= 160; QFX.tv += 0.8;
-        sfx.giggle();
+        sfx.giggle(); buzz('miss');
         $('qNote').textContent = window.dcF2('Too slow! Cotton dashed ahead 🐰💨', 'Too slow! The pups dashed ahead 🐶💨');
         qDone(); QZ.total = QZ.doneT;
         if (QZ.mode === 'official') track('q_final', { q: QZ.i, info: { m: 'R', t: QZ.splits[QZ.i] } });
@@ -7692,6 +7761,7 @@
         QFX.cv += ((QZ.gap - QZ.gapVis) * 16 - QFX.cv * 7) * dt; QZ.gapVis += QFX.cv * dt;   // Cotton glides to her new spot
         { const tr = AN.cb.tier; QFX.hop += dt * ((a && a.type === 'escape') ? 3.4 : window.dcFools ? (QZ.gapVis < 25 ? 2.7 : 2) : tr === 'panic' ? 3.0 : tr === 'nervous' ? 2.45 : 1.85); }   // relaxed hops when she's ahead, frantic ones when she isn't
         if (!window.dcFools) animStep(dt);
+        vsStep(dt);
         game.gap = QZ.gapVis;
         if (a) { a.t -= dt; if (a.t <= 0) QZ.anim = null; }
         if (game.camShake > 0.1) game.camShake *= Math.pow(0.03, dt); else game.camShake = 0;
@@ -8112,6 +8182,8 @@
         if (AN.lunge) { AN.lunge.t += dt; if (AN.lunge.t > 1.6) AN.lunge = null; }
         if (AN.slip) { AN.slip.t += dt; if (AN.slip.t > AN.slip.dur) AN.slip = null; }
         if (AN.banner) AN.banner.t += dt;
+        const push = calm() || window.dcFools || game.mode !== 'quiz' || AN.photo ? 0 : QZ.i === 9 ? 1 : AN.ten > 0.35 ? 0.55 : 0;
+        AN.push = (AN.push || 0) + (push - (AN.push || 0)) * Math.min(1, dt * 2.2);
         if (AN.bub) { AN.bub.t += dt; if (AN.bub.t > AN.bub.dur) AN.bub = null; }
         const want = fastRun();
         AN.zoom += (want - AN.zoom) * Math.min(1, dt * (want > AN.zoom ? 4 : 2.2));   // combo effects ease out when the streak ends
@@ -8143,7 +8215,8 @@
         const b = AN.banner; if (!b) return;
         const life = b.big ? 2.1 : b.small ? 0.95 : 1.4, p = b.t / life; if (p >= 1) { AN.banner = null; return; }
         const pop = calm() ? 1 : (b.t < 0.34 ? 0.35 + 0.65 * eBack(b.t / 0.34) : 1), a = Math.min(1, b.t * 8) * (1 - eIO((p - 0.72) / 0.28));
-        const size = b.big ? 54 : b.small ? 34 : 46, x = AN.lunge && !calm() ? 595 : 510, y = 312 - eOut(p) * 14;
+        const size = b.big ? 54 : b.small ? 34 : 46, y = 312 - eOut(p) * 14; let x = AN.lunge && !calm() ? 595 : 510;
+        { ctx.save(); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; const C = quizCam(), l = -C.ox / C.s + 16, r = l - 32 + canvas.width * (sideways() ? 0.55 : 1) / C.s, h = ctx.measureText(b.text).width * 0.54; ctx.restore(); x = r - l < 2 * h ? (l + r) / 2 : Math.max(l + h, Math.min(r - h, x)); }   // stay inside what the camera shows
         if (!calm() && !b.small) {                                       // a few soft speed streaks trailing the word
           ctx.save(); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; const hw = ctx.measureText(b.text).width * pop / 2;
           ctx.globalAlpha = a * 0.6; ctx.strokeStyle = b.color; ctx.lineWidth = 4; ctx.lineCap = 'round';
@@ -8341,6 +8414,7 @@
             speedRatio: f.sr != null ? f.sr : o.speedRatio, earX: f.earX, headX: f.headX, tailSpeed: f.tail, pose: f.pose || 'run', lookUp: !!f.lookUp }));
           ctx.restore();
         };
+        vsDraw(y, t);
         drawPup('rear', xR, fR);
         drawPup('lead', xL, fL);
         if (stumble && a.icy) {
@@ -8474,7 +8548,13 @@
         const qp = $('quizPanel'), live = qp && !qp.classList.contains('hidden-ui'), P = AN.photo;
         if (live) { AN.panelH = qp.offsetHeight; AN.panelW = qp.offsetWidth; }
         const base = quizCam0(live || AN.panelW == null ? qp : { offsetWidth: AN.panelW, offsetHeight: AN.panelH }), cw = canvas.width, ch = canvas.height;
-        if (!P) return base;
+        if (!P) {                                                          // close call or question 10: push in on the gap between the pups and Cotton
+          if (!(AN.push > 0.01)) return base;
+          const L0 = Math.min(VSR.o ? 90 : 999, AN.rx - 95), R0 = COT_X(Math.max(0, QZ.gapVis)) + 90;
+          const s1 = Math.min(cw * (sideways() ? 0.55 : 1) / (R0 - L0), base.s * 1.35), at = (LANE_Y[1] * base.s + base.oy), s2 = Math.max(base.s, Math.min(s1, at / 320));   // keep their feet where they were
+          const vis = sideways() ? cw * 0.55 : cw, mid = (L0 + R0) / 2, to = { s: s2, ox: Math.min(0, vis / 2 - mid * s2), oy: at - LANE_Y[1] * s2 }, q = AN.push;
+          return { s: base.s + (to.s - base.s) * q, ox: base.ox + (to.ox - base.ox) * q, oy: base.oy + (to.oy - base.oy) * q };
+        }
         // photo finish: push in and centre on the dive (the question panel has gone)
         const kk = eIO(P.t / 0.9), fx = (305 + P.dL + P.cx0) / 2 - 10, s2 = Math.min(cw / 760, ch / 330), tc = { s: s2, ox: cw / 2 - fx * s2, oy: ch * 0.58 - 470 * s2 };
         return { s: base.s + (tc.s - base.s) * kk, ox: base.ox + (tc.ox - base.ox) * kk, oy: base.oy + (tc.oy - base.oy) * kk };
@@ -8488,6 +8568,201 @@
         const left = Math.min(100, AN.rx - pupBounds(pack.rear).back - 14);
         return { s, ox: Math.max(cw - W * s, -left * s), oy: (ch - panel - 4 * k) - 560 * s };
       }
+      // ==================== CHALLENGE A FRIEND: their pup replays their real run beside yours ====================
+      // The link carries the sender's score, answer marks and seconds per question (never the answers), plus their pup's look.
+      // Purely for show: nothing here touches the score, and the server never sees it.
+      const VSR = { o: null, gap: 100, vis: 100, done: 0, jy: 0, jv: 0, def: null, ph: 0 };
+      const vsClean = (o) => {                                              // links are untrusted: keep only what we understand
+        if (!o || !/^\d{4}-\d{2}-\d{2}$/.test(o.d) || !(o.c >= 0 && o.c <= 10) || !(o.t > 0 && o.t < 3000)) return null;
+        const g = String(o.g || '').replace(/[^FGYR]/g, '').slice(0, 10), s = Array.isArray(o.s) ? o.s.slice(0, 10).map(Number) : [];
+        const out = { n: String(o.n || 'Your friend').trim().slice(0, 16) || 'Your friend', d: o.d, c: o.c | 0, t: Number(o.t), g };
+        if (g.length === 10 && s.length === 10 && s.every((x) => x >= 0 && x <= 60)) out.s = s;
+        const p = o.p && typeof o.p === 'object' ? o.p : null;
+        if (p && /^[a-z0-9_]{1,40}$/i.test(String(p.i || ''))) {
+          const L2 = { i: String(p.i) }, k = p.k, flat = (x) => Object.fromEntries(Object.entries(x || {}).filter(([a, b]) => /^\w{1,16}$/.test(a) && a !== '__proto__' && ['string', 'number', 'boolean'].includes(typeof b) && String(b).length <= 24).slice(0, 40));
+          if (k && typeof k === 'object') { L2.k = Object.assign(flat(k), { id: L2.i }); if (k.mix && typeof k.mix === 'object') L2.k.mix = flat(k.mix); }
+          L2.f = Object.fromEntries(['hat', 'neck', 'toy', 'trail'].filter((x) => p.f && typeof p.f[x] === 'string' && ITEM[p.f[x]]).map((x) => [x, p.f[x]]));
+          out.p = L2;
+        }
+        return out;
+      };
+      function vsMine() {                                                   // my lead pup's look, small enough for a link
+        try {
+          const i = pack.lead, f = outfit[i] || {}, p = { i, f: {} }; ['hat', 'neck', 'toy', 'trail'].forEach((x) => { if (f[x]) p.f[x] = f[x]; });
+          if (/^k_/.test(i)) { const k = (load('dcKennel', []) || []).find((x) => x && x.id === i); if (k) { const { parents, born, ...rest } = k; p.k = rest; } }
+          return p;
+        } catch (e) { return null; }
+      }
+      const vsLooks = (o) => ({ pack: { lead: o.p ? o.p.i : 'teddy' }, kennel: o.p && o.p.k ? [o.p.k] : [], outfit: o.p ? { [o.p.i]: o.p.f || {} } : {} });
+      const vsStored = () => { try { return vsClean(JSON.parse(localStorage.getItem('dcVs'))); } catch (e) { return null; } };
+      function vsStart(day) {
+        const o = vsStored(); Object.assign(VSR, { o: null, gap: 100, vis: 100, done: 0, jy: 0, jv: 0, def: null, ph: 0 });
+        if (window.dcFools || !o || o.d !== day || !o.s) return;
+        VSR.o = o; try { VSR.def = ptyDef(vsLooks(o)); } catch (e) { VSR.def = ptyDef({}); }
+        const st = vsAt(QZ.total + (QZ.bonus || 0)); VSR.done = st.n; VSR.gap = VSR.vis = st.gap;
+      }
+      function vsAt(t) {                                                    // how far along they were after t seconds of answering
+        const o = VSR.o; let n = 0, sum = 0; while (n < 10 && sum + o.s[n] <= t + 0.001) sum += o.s[n++];
+        return { n, gap: n ? Math.max(0, Math.min(115, chaseGap(o.g.slice(0, n), o.s))) : 100 };
+      }
+      function vsStep(dt) {
+        if (!VSR.o || game.mode !== 'quiz') return;
+        const st = vsAt(QZ.total + (QZ.bonus || 0));
+        if (st.n > VSR.done) { if (VSR.o.g[st.n - 1] !== 'R') VSR.jv = -330; VSR.done = st.n; }
+        VSR.gap = st.gap; VSR.vis += (VSR.gap - VSR.vis) * Math.min(1, dt * 3);
+        if (VSR.jy < 0 || VSR.jv < 0) { VSR.jv += 1500 * dt; VSR.jy += VSR.jv * dt; if (VSR.jy >= 0) VSR.jy = VSR.jv = 0; }
+        VSR.ph += dt * 14 * Math.min(1.7, Math.max(0.5, QFX.spd));
+      }
+      function vsDraw(y, t) {                                               // their pup runs on the far side of the lawn, ahead or behind by the real difference
+        if (!VSR.o || !VSR.def || AN.photo) return;
+        const lead = QZ.gapVis - VSR.vis, x = Math.max(118, Math.min(COT_X(Math.min(QZ.gapVis, 100)) - 50, 305 + lead * 4.12)), fy = y - 94;
+        ctx.save(); ctx.globalAlpha *= 0.92;
+        ptyDraw({ def: VSR.def }, x, fy, { scale: 0.74, pose: 'run', stride: VSR.ph, jumpY: VSR.jy, speedRatio: Math.min(1, 0.35 + QFX.spd * 0.33), eyes: 'normal', t });
+        ctx.restore();
+        if (AN.banner && AN.banner.big) return;                              // let the big words have the space
+        const ft = Math.round(Math.abs(VSR.gap - QZ.gap)), txt = VSR.o.n + (ft < 1 ? ' · neck and neck' : VSR.gap < QZ.gap ? ` · ${ft} ft ahead` : ` · ${ft} ft behind`);
+        ctx.save(); ctx.font = '700 17px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const w = ctx.measureText(txt).width + 20, tx = Math.max(110 + w / 2, x + 8), ty = fy - 112;
+        ctx.fillStyle = VSR.gap < QZ.gap - 0.5 ? 'rgba(190, 24, 93, 0.92)' : 'rgba(15, 23, 42, 0.85)'; ctx.beginPath(); ctx.roundRect(tx - w / 2, ty - 13, w, 26, 13); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.fillText(txt, tx, ty + 1); ctx.restore();
+      }
+      window.__vs = () => ({ on: !!VSR.o, n: VSR.o && VSR.o.n, gap: VSR.gap, done: VSR.done, mine: QZ.gap });
+      function vsVerdict(r) {
+        const v = vsStored(); if (!v || !r || r.day !== v.d) return '';
+        const me = dcScore(r), them = dcScore({ time: v.t, correct: v.c }), d = Math.abs(me - them);
+        const mk = !!r.caught, tk = v.s ? chaseGap(v.g, v.s) <= 0 : v.c === 10;              // same order as the board: catching her comes first
+        if (mk !== tk) return mk ? `🆚 You caught Cotton and ${v.n} didn’t. You win! 👊` : `🆚 ${v.n} caught Cotton, so this one’s theirs. Rematch?`;
+        if (d < 0.05) return `🆚 Dead heat with ${v.n}! 🤝`;
+        return me < them ? `🆚 You beat ${v.n} by ${fmtT(d)}! Send yours back 👊` : `🆚 ${v.n} wins by ${fmtT(d)}. Rematch?`;
+      }
+      window.dcVsResult = vsVerdict;
+      // arriving from a friend's link: who it is, what they did, and one button to race them
+      function vsCard() {
+        const o = window.dcVsFresh; if (!o) return; window.dcVsFresh = null;
+        const t = dayKey(); if (o.d > t || o.d < LAUNCH_DAY) return;
+        const mine = load(resultKey(o.d), null), late = o.d !== t, caught = o.s ? chaseGap(o.g, o.s) <= 0 : o.c === 10;
+        $('vsTitle').textContent = `${o.n} challenged you!`;
+        $('vsScore').textContent = `${caught ? 'Caught Cotton in' : `${o.c}/10 in`} ${fmtT(dcScore({ time: o.t, correct: o.c }))}`;
+        $('vsInfo').textContent = mine && !late ? vsVerdict(Object.assign({}, mine, { caught: chaseCaught(mine) })) : late ? `That was Chase #${window.dcChaseOf(o.d)}. You can still race it, just for fun, then play today’s brand-new one.`
+          : o.s ? `Same 10 questions. ${o.n}’s pup runs beside yours at the pace they really played.` : 'Same 10 questions. Beat their time!';
+        const go = $('vsGo'); go.textContent = mine && !late ? '👊 Challenge them back' : `🏁 Race ${o.n}`;
+        go.onclick = () => { hide($('vsModal')); hide($('helpModal')); if (mine && !late) shareResult(); else if (late) beginQuiz(true, o.d); else onStart(); };
+        try { window.dcDrawLooks($('vsPup'), vsLooks(o), 'lead'); } catch (e) {}
+        show($('vsModal'));
+      }
+      $('vsClose').addEventListener('click', () => hide($('vsModal')));
+      setTimeout(vsCard, 350);
+      // ---- vibration (Android): a light tap for right, a double buzz for wrong ----
+      const canBuzz = typeof navigator.vibrate === 'function' && (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+      const BUZZ = { right: 25, fast: [20, 40, 20], wrong: [60, 50, 60], miss: 140, final: [30, 60, 30, 60, 60] };
+      const buzzOn = () => canBuzz && load('dcBuzz', true) !== false;
+      function buzz(k) { window.__buzz = (window.__buzz || []).concat(k); if (buzzOn()) try { navigator.vibrate(BUZZ[k]); } catch (e) {} }
+      if (canBuzz) {
+        const row = $('buzzRow'), b = $('buzzToggleBtn'), paint = () => { const on = buzzOn(); b.textContent = on ? 'On' : 'Off'; b.className = 'btn-pop px-3.5 py-1.5 rounded-xl text-xs font-bold ' + (on ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'); };
+        row.classList.remove('hidden-ui'); b.addEventListener('click', () => { store('dcBuzz', !buzzOn()); paint(); buzz('right'); }); paint();
+      }
+      // ---- question 10: say what's at stake, using the same formula the server uses ----
+      function finalMoment() {
+        if (window.dcFools || QZ.i !== QZ.list.length - 1 || QZ.results.length !== QZ.i || QZ.finalSaid === QZ.day + QZ.mode) return;
+        QZ.finalSaid = QZ.day + QZ.mode;
+        const g = QZ.gapRaw, sub = g + CH.miss <= 0 ? 'She’s cornered: finish it!' : g - CH.base <= 0 ? 'Get this right and you’ve got her!' : g - CH.base - CH.speed <= 0 ? 'Right AND fast catches her!' : 'Finish strong!';
+        comboBanner('FINAL QUESTION', '#fde047', true, sub); buzz('final');
+        [0, 0.28, 0.5].forEach((d, i) => tone('sine', 110 + i * 18, 58, 0.16, 0.15, d));
+      }
+      // ==================== REMINDERS: opt-in notifications (and streak emails for signed-in players) ====================
+      // Everything here stays hidden until the server says reminders are switched on, so the game works the same without them.
+      const RM = { info: null, busy: false, tried: 0 };
+      const rmTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'; } catch (e) { return 'America/New_York'; } };
+      const rmIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const rmApp = () => !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches);
+      const rmCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+      const rmSet = () => load('dcPush', null);                              // null = off, else { m, e }
+      const rmOn = () => !!rmSet() && rmCan() && Notification.permission === 'granted';
+      const rmReg = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('sw')), 8000))]);
+      const rmKey = () => Uint8Array.from(atob(RM.info.key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+      const rmSigned = () => !!(window.dcVerified && window.dcVerified());
+      async function rmLoad() {
+        if (window.claude || load('dcPlaytest', null)) return null;
+        try { const i = await rpc('reminder_info', {}, 1); RM.info = i && i.key ? i : null; } catch (e) { RM.info = RM.info || null; }
+        $('remindRow').classList.toggle('hidden-ui', !RM.info); return RM.info;
+      }
+      async function rmSave(sub) {                                           // tell the server: which phone, which reminders, and the latest streak
+        const s = sub.toJSON(), w = rmSet() || { m: true, e: true }; let st = {}; try { st = JSON.parse(localStorage.getItem('catchDailyStreak')) || {}; } catch (e) {}
+        await rpc('push_save', { p_endpoint: s.endpoint, p_p256dh: s.keys.p256dh, p_auth: s.keys.auth, p_device: deviceId(), p_tz: rmTz(), p_morning: !!w.m, p_evening: !!w.e, p_last: st.last || null, p_streak: st.count || 0 }, 2);
+      }
+      async function rmSub() {
+        const reg = await rmReg(), o = { userVisibleOnly: true, applicationServerKey: rmKey() };
+        try { return (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe(o)); }
+        catch (e) { const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe(); return reg.pushManager.subscribe(o); }
+      }
+      async function rmSync() { if (!rmOn() || !(RM.info || await rmLoad())) return; try { await rmSave(await rmSub()); } catch (e) {} }
+      window.dcRemindSync = rmSync;
+      const rmMsg = (t, bad) => { const m = $('rmMsg'); m.textContent = t || ''; m.className = 'mt-2 min-h-[1rem] text-xs font-bold ' + (bad ? 'text-rose-300' : 'text-emerald-300'); };
+      async function rmEnable() {
+        if (RM.busy) return; RM.busy = true; rmMsg('');
+        try {
+          const p = await Notification.requestPermission();                  // must come first: phones only allow it straight from a tap
+          if (p !== 'granted') { rmMsg(p === 'denied' ? 'Notifications are blocked for this site. You can allow them in your browser or phone settings.' : 'No problem. You can turn them on here any time.', p === 'denied'); return; }
+          $('rmMain').textContent = 'Turning on…';
+          const sub = await rmSub(); store('dcPush', rmSet() || { m: true, e: true });
+          try { await rmSave(sub); } catch (e) { localStorage.removeItem('dcPush'); throw e; }
+          track('push_on'); rmMsg('You’re all set! 🐾');
+          try { (await rmReg()).showNotification('🐾 Reminders are on', { body: 'We’ll let you know when a new chase is live.', icon: 'icons/icon-192.png', tag: 'chase' }); } catch (e) {}
+        } catch (e) { rmMsg('That didn’t work. Check your connection and try again.', true); }
+        finally { RM.busy = false; rmPaint(); }
+      }
+      async function rmDisable() {
+        if (RM.busy) return; RM.busy = true; localStorage.removeItem('dcPush');
+        try { const s = await (await rmReg()).pushManager.getSubscription(); if (s) { await rpc('push_remove', { p_endpoint: s.endpoint }, 2).catch(() => {}); await s.unsubscribe(); } track('push_off'); } catch (e) {}
+        RM.busy = false; rmMsg('Reminders are off.'); rmPaint();
+      }
+      async function rmPick(k) {
+        const w = Object.assign({ m: true, e: true }, rmSet()); w[k] = !w[k];
+        if (!w.m && !w.e) return rmDisable();
+        const was = rmSet(); store('dcPush', w); rmPaint();
+        try { await rmSave(await rmSub()); rmMsg('Saved.'); } catch (e) { store('dcPush', was); rmPaint(); rmMsg('Couldn’t save that. Try again.', true); }
+      }
+      async function rmEmail() {
+        if (!rmSigned()) { hide($('remindModal')); hide(ui.settingsModal); if (window.dcSignIn) window.dcSignIn(); return; }
+        if (RM.busy) return; RM.busy = true;
+        try { const on = !RM.info.email_on; await rpc('email_remind', { p_on: on, p_tz: rmTz() }, 2); RM.info.email_on = on; rmMsg(on ? 'Streak emails are on.' : 'Streak emails are off.'); } catch (e) { rmMsg('Couldn’t save that. Try again.', true); }
+        RM.busy = false; rmPaint();
+      }
+      function rmPaint() {
+        if (!RM.info) return;
+        const on = rmOn(), w = rmSet() || {}, ios = rmIos() && !rmApp(), blocked = rmCan() && Notification.permission === 'denied', b = $('rmMain');
+        const pill = (el, yes) => { el.textContent = yes ? 'On' : 'Off'; el.setAttribute('aria-pressed', yes ? 'true' : 'false'); el.className = 'btn-pop shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold ' + (yes ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'); };
+        $('rmIos').classList.toggle('hidden-ui', !ios); $('rmPicks').classList.toggle('hidden-ui', !on);
+        pill($('rmM'), on && w.m); pill($('rmE'), on && w.e);
+        b.classList.toggle('hidden-ui', ios || on || !rmCan()); b.textContent = '🔔 Turn on reminders'; b.disabled = blocked; b.style.opacity = blocked ? '0.5' : '';
+        $('rmLead').textContent = on ? 'Reminders are on for this device. Pick which ones you want:' : ios ? 'On iPhone and iPad, reminders work once the game is on your Home Screen:' : blocked ? 'Notifications are blocked for this site. Allow them in your browser or phone settings, then come back.' : !rmCan() ? 'This browser can’t show notifications.' : 'One quick nudge when a new chase is live, and another if your streak is about to slip.';
+        $('rmOff').classList.toggle('hidden-ui', !on);
+        const em = $('rmMail'); em.classList.toggle('hidden-ui', !RM.info.email_ready);
+        const e = $('rmMailBtn'); if (rmSigned()) pill(e, !!RM.info.email_on); else { e.textContent = 'Sign in'; e.className = 'btn-pop shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-slate-950'; }
+        $('remindState').textContent = on ? 'On' : 'Off'; $('remindState').className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold ' + (on ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300');
+      }
+      async function rmOpen() { rmMsg(''); if (!RM.info) await rmLoad(); if (!RM.info) return; rmPaint(); show($('remindModal')); if (rmSigned()) { await rmLoad(); rmPaint(); } }
+      window.dcRemindOpen = rmOpen;
+      $('remindRow').addEventListener('click', rmOpen);
+      $('rmClose').addEventListener('click', () => hide($('remindModal')));
+      $('rmMain').addEventListener('click', rmEnable); $('rmOff').addEventListener('click', rmDisable); $('rmMailBtn').addEventListener('click', rmEmail);
+      $('rmM').addEventListener('click', () => rmPick('m')); $('rmE').addEventListener('click', () => rmPick('e'));
+      // offered once, on the way back to the title after a finished chase, and only to people who have come back for a second day
+      $('endTitleBtn').addEventListener('click', () => {
+        try {
+          if (load('dcRemindAsked', false) || !RM.info || rmOn() || !window.dcTodayResult() || document.querySelector('#lbModal:not(.hidden-ui)')) return;
+          if (Object.keys(localStorage).filter((k) => /^dcDaily_/.test(k)).length < 2) return;
+          if (rmIos() && !rmApp() ? false : !rmCan() || Notification.permission === 'denied') return;
+          store('dcRemindAsked', true); setTimeout(() => { if (game.mode === 'title') rmOpen(); }, 500);
+        } catch (e) {}
+      });
+      (() => {                                                               // "turn these emails off" links, and taps on a notification
+        const q = new URLSearchParams(location.search), t = q.get('unsub'), s = q.get('src');
+        if (/^push_/.test(s || '')) track('push_open', { info: { k: s } });
+        if (t && /^[0-9a-f-]{36}$/i.test(t)) { history.replaceState(null, '', location.pathname); let n = 0;
+          const go = () => rpc('email_unsubscribe', { p_token: t }, 3).then(() => toast('✉️ Streak emails are off.'), () => (++n < 3 ? setTimeout(go, 2500) : toast('That didn’t work. Turn them off in Settings › Reminders.'))); setTimeout(go, 1200); }
+      })();
+      setTimeout(async () => { if (await rmLoad()) { rmPaint(); rmSync(); } }, 2600);
       // ---- results, rewards, sharing ----
       const SHARE = { G: '🟩', F: '⚡', Y: '🟨', R: '🟥' };
       function shareText(r) {
@@ -8501,10 +8776,10 @@
         let link = location.origin + location.pathname;
         try {
           const nm = (localStorage.getItem('catchName') || '').slice(0, 16);
-          const code = btoa(unescape(encodeURIComponent(JSON.stringify({ n: nm, d: r.day, c: r.correct, t: r.time, g: r.grid })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          const code = btoa(unescape(encodeURIComponent(JSON.stringify({ n: nm, d: r.day, c: r.correct, t: r.time, g: r.grid, s: (r.splits || []).map((x) => Math.round(x * 10) / 10), p: vsMine() })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
           link += '?vs=' + code + (window.dcPreviewOn && window.dcPreviewOn('share') ? '&src=share' : '');
         } catch (e) {}
-        return head + (extras ? '\n' + extras : '') + '\n' + grid + (lead ? '\n' + lead : '') + '\n' + (r.caught ? 'Beat my chase 👉' : 'Can you catch him? 👉') + (window.claude ? '' : ' ' + link);
+        return head + (extras ? '\n' + extras : '') + '\n' + grid + (lead ? '\n' + lead : '') + '\n' + (r.caught ? 'Race my pup 👉' : 'Can you catch her? Race my pup 👉') + (window.claude ? '' : ' ' + link);
       }
       async function shareResult() {
         const r = window.dcTodayResult() || QZ.final; if (!r) return;
@@ -8514,7 +8789,7 @@
           if (navigator.share && !window.claude) { await navigator.share({ text }); return; }
           await navigator.clipboard.writeText(text); btn.textContent = '✅ Copied!';
         } catch (e) { if (e && e.name === 'AbortError') return; btn.textContent = 'Couldn’t copy'; }
-        setTimeout(() => { btn.textContent = '📤 Share'; }, 2000);
+        setTimeout(() => { btn.textContent = '👊 Challenge'; }, 2000);
       }
       $('shareBtn').addEventListener('click', shareResult);
       // ---- share image (preview) ----
@@ -8595,7 +8870,7 @@
           document.documentElement.classList.remove('newbie');
           setTimeout(() => toast('🎉 Unlocked: 🏡 Backyard, 🛍️ Shop & 🐕 Customize! Plus 250 🦴 to spend.'), 900);
         }
-        const streakN = bumpStreak();
+        const streakN = bumpStreak(); rmSync();
         const earned = r.correct * 4 + (r.caught ? 20 : 0) + (r.wrongs === 0 ? 10 : 0);
         setWallet(wallet + earned);
         const bonus = window.dcDailyBonus ? window.dcDailyBonus(r.day) : 0;
@@ -8655,7 +8930,7 @@
           if (r.caught && misses.length) notes.push(`${misses.length === 1 ? 'A miss' : misses.length + ' misses'}, but your quick answers caught ${window.dcF2('Cotton', 'the pups')} anyway! 💪`);
           else if (!r.caught && misses.length && gap - (CH.miss + CH.base) <= 0) notes.push(`So close! Answer Q${misses[0]} in time and ${window.dcF2("you'd have caught Cotton", "Cotton would have caught the pups")}.`);
           else if (!r.caught && misses.length <= 2) notes.push(`${window.dcF2('Cotton', 'The pups')} got away by ${Math.max(1, Math.round(gap))} ft. Faster answers close the gap quicker ⚡`);
-          const vs = QZ.mode !== 'practice' && window.dcVsResult && window.dcVsResult(r); if (vs) notes.push(vs);
+          const vs = vsVerdict(r); if (vs) notes.unshift(vs);
           if (QZ.mode === 'practice') { if (QZ.archNote) notes.push(QZ.archNote); if (!window.dcTodayResult()) notes.push(`Today’s Chase #${window.chaseNo()} is still waiting for you!`); }
           const en = $('endNote'); en.textContent = notes.join(' '); en.classList.toggle('hidden-ui', !notes.length); }
         $('reviewBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' && !QZ.list.length);
@@ -9053,7 +9328,8 @@
     (function () {
       const $ = (id) => document.getElementById(id);
       const L = { db: null, sb: null, uid: null, user: null, canWrite: false, rows: [], mode: 'today', pending: null, name: '' };
-      const verified = () => !!(L.user && !L.user.is_anonymous && L.user.email);
+      const verified = window.dcVerified = () => !!(L.user && !L.user.is_anonymous && L.user.email);
+      window.dcSignIn = () => openAuth();
       const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
       const today = () => (() => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } })();
       const yday = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10); };
@@ -9615,6 +9891,12 @@
           cell.append(t, profEl('div', 'text-xs font-black ' + (n ? 'text-white' : 'text-slate-500'), `${PLACE_NAME[pl]} × ${n}`)); row.appendChild(cell);
         });
         tc.appendChild(row);
+        const C = window.dcCollect, co = d.coll, ct = C && co ? window.dcCollectTier(co.own, co.gild) : 0;
+        if (C && co && (ct || me)) {                                       // the collection crown
+          const cr = profEl('div', 'mt-2 pt-2 border-t border-amber-300/20 flex items-center gap-2.5'), cc = profEl('canvas', 'w-11 h-12 shrink-0'); cc.width = 88; cc.height = 96; window.dcDrawCrown(cc, ct === 2, !ct);
+          const tx = profEl('div', 'min-w-0'); tx.append(profEl('div', 'text-sm font-black ' + (ct === 2 ? 'text-yellow-300' : ct ? 'text-violet-200' : 'text-slate-400'), ct ? window.dcCollectTitles[ct] : 'Completionist'),
+            profEl('div', 'text-[10px] font-bold text-slate-300', `${Math.min(co.own, C.items)}/${C.items} items · ${Math.min(co.gild, C.gild)}/${C.gild} gilded`)); cr.append(cc, tx); tc.appendChild(cr);
+        }
         if (!(T.gold || T.silver || T.bronze)) tc.appendChild(profEl('div', 'text-[10px] font-bold text-slate-400 text-center mt-1', 'Finish a day in the top 3 to win a trophy. Days count once they’re over.'));
         body.appendChild(tc);
         // stats
