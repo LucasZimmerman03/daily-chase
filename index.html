@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-yard" />
+  <meta name="dc-build" content="2026-12-22-crawl" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -6605,23 +6605,31 @@
         gHint(G.t.toFixed(2), G.delta ? (G.delta.v <= 0 ? '🟢 −' : '🔴 +') + Math.abs(G.delta.v).toFixed(2) : `${Math.min(24, G.oi)}/24` + (G.flow >= 6 ? ' · 💨'.concat(G.flow >= 12 ? '💨' : '') : ''));
         if (G.x >= G.end) { const s = Math.round(G.t * 100) / 100; gHint(s.toFixed(2), '🏁'); gBurst(AG_X, AGY - 90, 26, ['#fde047', '#f472b6', '#38bdf8', '#ffffff']); gOver(s); }
       }
+      function agCrawl() {
+        const o = G.course.find((q) => q.k === 'tunnel' && G.x > q.x - 190 && G.x < q.x + q.len + 150); if (!o) return null;
+        const g = DOGS[G.dog].g || {}, L = 48 * (g.L || 1) * (g.size || 1) * 0.86, ez = (p) => { p = Math.max(0, Math.min(1, p)); return p * p * (3 - 2 * p); };
+        const part = (off) => { const x = G.x + off; return Math.min(ez((x - (o.x - 105)) / 85), ez((o.x + o.len + 70 - x) / 75)); };   // down before the opening, up again once clear of it
+        const d = { neck: part(L), shoulders: part(18), hips: part(-18), tail: part(-L) }; return d.neck + d.shoulders + d.hips + d.tail > 0.01 ? d : null;
+      }
+      function tubeHump(px, x, w) { const bx = AG_X - 6, d = (px - bx) / 62, e = Math.min(1, Math.max(0, (bx - x + 30) / 60), Math.max(0, (x + w + 30 - bx) / 60)); return 9 * e * Math.exp(-d * d) * (1 + 0.25 * Math.sin(G.ph)); }   // the cloth lifts over the pup's back
+      window.__crawl = agCrawl;
       function agDraw(t) {
         drawBackyard(t, G.x * 0.05, G.x * 0.4, G.x);
         const at = (x) => AG_X + (x - G.x), L0 = AG_X - 420, L1 = AG_X + 1100, back = [], front = [], pole = (x, y, h, c, w) => { ctx.strokeStyle = '#1e293b'; ctx.lineWidth = (w || 9) + 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = w || 9; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - h); ctx.stroke(); };
         const bar = (x, st, tt) => { const drop = st === 2 ? 1 : 0; const stripe = (y, dx) => { for (let k = 0; k < 4; k++) { ctx.fillStyle = k % 2 ? '#ffffff' : '#f43f5e'; ctx.fillRect(x - 13 + dx + k * 6.5, y - k * 5, 7.5, 8); } }; pole(x + 13, AGY - 22, 58, '#38bdf8', 7); if (drop) { ctx.save(); ctx.translate(x, AGY + 2); ctx.rotate(0.25); ctx.fillStyle = '#f43f5e'; ctx.fillRect(-16, -4, 34, 7); ctx.fillStyle = '#fff'; ctx.fillRect(-4, -4, 9, 7); ctx.restore(); } else { stripe(AGY - 36, 0); } front.push(() => pole(x - 13, AGY + 10, 62, '#38bdf8', 7)); };
         G.course.forEach((o, i) => { const x = at(o.x); if (x + o.len < L0 || x > L1) return;
           if (o.k === 'jump') back.push(() => bar(x, o.st)); else if (o.k === 'wide') back.push(() => { bar(x, o.h0); bar(x + o.len, o.h1); });
-          else if (o.k === 'tunnel') { const w = o.len; back.push(() => { ctx.fillStyle = '#312e81'; ctx.beginPath(); ctx.ellipse(x, AGY - 38, 22, 52, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(15,23,42,0.55)'; ctx.fillRect(x, AGY - 88, w, 100); });
-            front.push(() => { const gr = ctx.createLinearGradient(0, AGY - 92, 0, AGY + 16); gr.addColorStop(0, '#a78bfa'); gr.addColorStop(0.5, '#7c3aed'); gr.addColorStop(1, '#4c1d95'); ctx.save(); ctx.globalAlpha = 0.86; ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, AGY - 90); ctx.lineTo(x + w, AGY - 90); ctx.ellipse(x + w, AGY - 38, 22, 52, 0, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x, AGY + 14); ctx.ellipse(x, AGY - 38, 22, 52, 0, Math.PI / 2, -Math.PI / 2, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; for (let k = 40; k < w; k += 48) { ctx.beginPath(); ctx.ellipse(x + k, AGY - 38, 20, 52, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke(); } ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, AGY - 38, 22, 52, 0, 0, 7); ctx.stroke(); ctx.restore(); if (o === agCur() && !o.in) agTip(x, 'HOLD', G.hold); }); }
+          else if (o.k === 'tunnel') { const w = o.len; back.push(() => { const bg = ctx.createLinearGradient(0, AGY - 100, 0, AGY + 16); bg.addColorStop(0, '#6d28d9'); bg.addColorStop(1, '#3b1a86'); ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(x, AGY - 90); for (let q = 12; q < w; q += 12) ctx.lineTo(x + q, AGY - 90 - tubeHump(x + q, x, w)); ctx.lineTo(x + w, AGY - 90); ctx.ellipse(x + w, AGY - 38, 22, 52, 0, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x, AGY + 14); ctx.ellipse(x, AGY - 38, 22, 52, 0, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#2e1065'; ctx.beginPath(); ctx.ellipse(x, AGY - 38, 22, 52, 0, 0, 7); ctx.fill(); });
+            front.push(() => { const hump = (px) => tubeHump(px, x, w), gr = ctx.createLinearGradient(0, AGY - 92, 0, AGY + 16); gr.addColorStop(0, '#a78bfa'); gr.addColorStop(0.5, '#7c3aed'); gr.addColorStop(1, '#4c1d95'); ctx.save(); ctx.globalAlpha = 0.24; ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, AGY - 90); for (let q = 12; q < w; q += 12) ctx.lineTo(x + q, AGY - 90 - hump(x + q)); ctx.lineTo(x + w, AGY - 90); ctx.ellipse(x + w, AGY - 38, 22, 52, 0, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x, AGY + 14); ctx.ellipse(x, AGY - 38, 22, 52, 0, Math.PI / 2, -Math.PI / 2, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; for (let k = 40; k < w; k += 48) { const u = hump(x + k) / 2; ctx.beginPath(); ctx.ellipse(x + k, AGY - 38 - u, 20, 52 + u, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke(); } ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, AGY - 38, 22, 52, 0, 0, 7); ctx.stroke(); ctx.restore(); if (o === agCur() && !o.in) agTip(x, 'HOLD', G.hold); }); }
           else if (o.k === 'weave') { for (let k = 0; k < 6; k++) { const px = x + k * 100, on = o.poles[k], c = on === 2 ? '#fde047' : on ? '#4ade80' : at(o.x + k * 100) < AG_X - 50 ? '#94a3b8' : ['#fb7185', '#f8fafc'][k % 2]; (k % 2 ? front : back).push(() => { pole(px, AGY + (k % 2 ? 16 : -14), 96, c, 9); if (o === agCur() && on == null && Math.abs(px - AG_X) < 300) { ctx.save(); const near = Math.max(0, 1 - Math.abs(px - AG_X) / 300); ctx.strokeStyle = `rgba(255,255,255,${0.35 + near * 0.6})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px, AGY - 118, 9 + Math.abs(px - AG_X) * 0.09, 0, 7); ctx.stroke(); ctx.restore(); } }); } }
           if (i < 2 && o.k === 'jump' && !o.st) front.push(() => agTip(x, 'TAP', false)); });
         const fx = at(G.end); if (fx < L1) back.push(() => { pole(fx, AGY - 20, 190, '#f8fafc', 10); front.push(() => { pole(fx + 26, AGY + 18, 206, '#f8fafc', 11); }); for (let a = 0; a < 6; a++) for (let b = 0; b < 3; b++) { ctx.fillStyle = (a + b) % 2 ? '#0f172a' : '#ffffff'; ctx.fillRect(fx + a * 4.5, AGY - 208 + b * 13 + a * 1.4, 5, 13); } });
         if (G.phase === 'ready') back.push(() => { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.fillRect(at(40), AGY - 24, 8, 44); ctx.globalAlpha = 1; });
         ctx.save(); back.forEach((f) => f()); ctx.restore();
         const p = G.air >= 0 ? G.air / G.dur : 0, jy = G.air >= 0 ? -Math.sin(p * Math.PI) * 92 : 0, o = agCur(), wv = o && o.k === 'weave' && G.x > o.x - 30 && G.x < o.x + 540 ? Math.sin((G.x - o.x) / 100 * Math.PI) * 13 : 0;
-        ctx.save(); if (G.duck > 0.02) { ctx.translate(AG_X, AGY); ctx.scale(1 + G.duck * 0.1, 1 - G.duck * 0.34); ctx.translate(-AG_X, -AGY); } if (G.stun > 0) { ctx.translate(AG_X, AGY); ctx.rotate(Math.sin(G.stun * 30) * 0.12); ctx.translate(-AG_X, -AGY); }
-        const run = G.phase !== 'ready' && G.v > 12; if (!calm() && G.flow >= 6 && run) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; for (let k = 0; k < 5; k++) { const yy = AGY - 24 - k * 17, xx = AG_X - 70 - ((G.x * 1.3 + k * 71) % 120); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx - 46, yy); ctx.stroke(); } }
-        gDog(AG_X, AGY + wv, 0.86, { pose: run ? 'run' : 'sit', stride: G.ph, speedRatio: Math.min(1, G.v / 520), jumpY: jy, eyes: G.stun > 0 ? 'wow' : G.flow >= 6 || G.phase === 'over' ? 'happy' : 'normal', tailSpeed: 18, idle: !run }); ctx.restore();
+        ctx.save(); const crawl = G.phase === 'ready' ? null : agCrawl(); if (G.stun > 0) { ctx.translate(AG_X, AGY); ctx.rotate(Math.sin(G.stun * 30) * 0.12); ctx.translate(-AG_X, -AGY); }
+        const run = G.phase !== 'ready' && G.v > 12; if (!calm() && G.flow >= 6 && run && !(crawl && crawl.hips > 0.3)) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; for (let k = 0; k < 5; k++) { const yy = AGY - 24 - k * 17, xx = AG_X - 70 - ((G.x * 1.3 + k * 71) % 120); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx - 46, yy); ctx.stroke(); } }
+        gDog(AG_X, AGY + wv, 0.86, { pose: run ? 'run' : 'sit', stride: G.ph, speedRatio: Math.min(1, G.v / 520), jumpY: jy, duck: crawl, eyes: G.stun > 0 ? 'wow' : crawl && crawl.shoulders > 0.5 ? 'normal' : G.flow >= 6 || G.phase === 'over' ? 'happy' : 'normal', tailSpeed: 18, idle: !run }); ctx.restore();
         ctx.save(); front.forEach((f) => f()); ctx.restore();
         const c = Y.cam, w = canvas.width / c.s, vx = -c.ox / c.s, vy = (canvas.height - c.oy) / c.s - 26; ctx.fillStyle = 'rgba(15,23,42,0.6)'; ctx.beginPath(); ctx.roundRect(vx + 24, vy, w - 48, 9, 5); ctx.fill(); ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.roundRect(vx + 24, vy, (w - 48) * Math.min(1, G.x / G.end) + 1, 9, 5); ctx.fill();
       }
@@ -7701,7 +7709,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-yard';
+      const BUILD = '2026-12-22-crawl';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
