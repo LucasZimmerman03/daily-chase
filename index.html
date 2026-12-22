@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-scene" />
+  <meta name="dc-build" content="2026-12-22-lineup" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -2021,7 +2021,7 @@
 
       // a drifting bank of clouds that hides the sun on rainy / snowy days
       function overcast(c1, c2) {
-        if (artOvercast(c1, c2)) return;
+        ctx.save(); artSkyClip(); const done = artOvercast(c1, c2); ctx.restore(); if (done) return;
         const off = (game.time * 12) % 260;
         for (let row = 0; row < 2; row++) {
           ctx.fillStyle = row ? c2 : c1;
@@ -2128,26 +2128,28 @@
         } else if (w === 'heat') {
           const hg = ctx.createLinearGradient(0, -60, 0, 360); hg.addColorStop(0, 'rgba(249, 115, 22, 0.28)'); hg.addColorStop(1, 'rgba(250, 204, 21, 0.25)');
           ctx.fillStyle = hg; ctx.fillRect(-60, -3000, W + 120, 3362);
-          const sg = ctx.createRadialGradient(1010, 96, 30, 1010, 96, 230); sg.addColorStop(0, 'rgba(255, 237, 160, 0.85)'); sg.addColorStop(1, 'rgba(255, 237, 160, 0)');
-          ctx.fillStyle = sg; ctx.fillRect(760, -140, 500, 480);
+          ctx.save(); artSkyClip(); const sg = ctx.createRadialGradient(1010, 96, 30, 1010, 96, 230); sg.addColorStop(0, 'rgba(255, 237, 160, 0.85)'); sg.addColorStop(1, 'rgba(255, 237, 160, 0)');
+          ctx.fillStyle = sg; ctx.fillRect(760, -140, 500, 480); ctx.restore();
           ctx.fillStyle = 'rgba(234, 179, 8, 0.14)'; ctx.fillRect(-60, 362, W + 120, H + 3000);
         } else if (w === 'blossom') {
           ctx.fillStyle = 'rgba(244, 114, 182, 0.07)'; ctx.fillRect(-60, -3000, W + 120, H + 6060);
-          for (let i = 0; i < 120; i++) {
+          if (game.art >= 1) artBlossom(); else for (let i = 0; i < 120; i++) {
             const x = (((i * 53 - game.scrollFar) % (W + 40)) + W + 40) % (W + 40) - 20, y = 190 + ((i * 37) % 120);
             ctx.fillStyle = i % 3 ? 'rgba(251, 207, 232, 0.9)' : 'rgba(244, 114, 182, 0.85)'; ctx.beginPath(); ctx.arc(x, y, 3 + (i % 3), 0, Math.PI * 2); ctx.fill();
           }
         } else if (w === 'sunset') {
           const sg = ctx.createLinearGradient(0, -60, 0, 340); sg.addColorStop(0, 'rgba(91, 33, 182, 0.42)'); sg.addColorStop(0.55, 'rgba(236, 72, 153, 0.32)'); sg.addColorStop(1, 'rgba(251, 146, 60, 0.5)');
           ctx.fillStyle = sg; ctx.fillRect(-60, -3000, W + 120, 3362);
-          const su = ctx.createRadialGradient(960, 228, 20, 960, 228, 190); su.addColorStop(0, 'rgba(255, 200, 120, 0.95)'); su.addColorStop(0.25, 'rgba(255, 160, 90, 0.55)'); su.addColorStop(1, 'rgba(255, 160, 90, 0)');
-          ctx.fillStyle = su; ctx.fillRect(720, 20, 480, 360);
+          ctx.save(); artSkyClip(); const su = ctx.createRadialGradient(960, 228, 20, 960, 228, 190); su.addColorStop(0, 'rgba(255, 200, 120, 0.95)'); su.addColorStop(0.25, 'rgba(255, 160, 90, 0.55)'); su.addColorStop(1, 'rgba(255, 160, 90, 0)');
+          ctx.fillStyle = su; ctx.fillRect(720, 20, 480, 360); ctx.restore();
           ctx.fillStyle = 'rgba(251, 146, 60, 0.14)'; ctx.fillRect(-60, 362, W + 120, H + 3000);
         }
         if (game.twist && game.twist.night) {
           ctx.fillStyle = 'rgba(15, 23, 62, 0.62)'; ctx.fillRect(-60, -3000, W + 120, 3362);
           ctx.fillStyle = 'rgba(15, 23, 62, 0.34)'; ctx.fillRect(-60, 362, W + 120, H + 3000);
+          const art = game.art >= 1; ctx.save(); artSkyClip();
           for (let i = 0; i < 70; i++) {
+            if (art && (i * 97) % 215 > 150) continue;                       // not over the mountains
             ctx.fillStyle = `rgba(255, 255, 240, ${0.45 + 0.45 * Math.sin(game.time * 2 + i * 1.7)})`;
             ctx.beginPath(); ctx.arc((i * 173) % (W + 40), (i * 97) % 215, 1 + (i % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
           }
@@ -2156,6 +2158,8 @@
           ctx.fillStyle = '#f1f5f9'; ctx.beginPath(); ctx.arc(1010, 96, 44, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
           [[-14, -10, 9], [12, 8, 7], [-4, 18, 5], [16, -16, 4]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc(1010 + dx, 96 + dy, r, 0, Math.PI * 2); ctx.fill(); });
+          ctx.restore();
+          if (art) for (let k = Math.floor(((game.artFar || 0) - 1000) / 2600); k * 2600 + 760 - (game.artFar || 0) < W + 200; k++) { const x = k * 2600 + 760 - game.artFar; if (x > -200) [[-66, 238], [66, 238], [0, 180]].forEach(([dx, y]) => { artGlow(x + dx, y, 58, 'rgba(255, 205, 120, 0.5)', 1); artGlow(x + dx, y, 24, 'rgba(255, 226, 150, 0.9)', 0.8); }); }   // someone's home
         }
       }
 
@@ -2250,8 +2254,8 @@
           for (let i = 0; i < 6; i++) { const x = W + 200 - ((game.time * 30 + i * 260) % (W + 400)); ctx.beginPath(); ctx.ellipse(x, 300 + i * 55, 240, 40, 0, 0, Math.PI * 2); ctx.fill(); }
         }
         if (game.bolt) {
-          const bx = game.bolt.x; ctx.strokeStyle = `rgba(254, 249, 195, ${Math.min(1, game.bolt.t * 4)})`; ctx.lineWidth = 4; ctx.lineJoin = 'miter';
-          ctx.beginPath(); ctx.moveTo(bx, -20); let yy = -20, xx = bx; while (yy < 250) { yy += 30; xx += ((yy * 7919) % 50) - 25; ctx.lineTo(xx, yy); } ctx.stroke();
+          ctx.save(); artSkyClip(); const bx = game.bolt.x; ctx.strokeStyle = `rgba(254, 249, 195, ${Math.min(1, game.bolt.t * 4)})`; ctx.lineWidth = 4; ctx.lineJoin = 'miter';
+          ctx.beginPath(); ctx.moveTo(bx, -20); let yy = -20, xx = bx; while (yy < 250) { yy += 30; xx += ((yy * 7919) % 50) - 25; ctx.lineTo(xx, yy); } ctx.stroke(); ctx.restore();
         }
         if (game.flash > 0) { ctx.fillStyle = `rgba(255, 255, 255, ${game.flash * 0.55})`; ctx.fillRect(-60, -3000, W + 120, H + 6060); }
       }
@@ -2284,19 +2288,13 @@
 
       function gagDogCloud(g) {
         const x = across(g, 220), y = 62 + g.r * 36;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.beginPath();
-        ctx.arc(x, y, 34, 0, Math.PI * 2);
-        ctx.ellipse(x - 34, y + 14, 14, 30, 0.25, 0, Math.PI * 2);
-        ctx.ellipse(x + 34, y + 14, 14, 30, -0.25, 0, Math.PI * 2);
-        ctx.ellipse(x, y + 26, 22, 16, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(203, 213, 225, 0.9)';
-        ctx.beginPath(); ctx.arc(x - 12, y - 4, 3.5, 0, Math.PI * 2); ctx.arc(x + 12, y - 4, 3.5, 0, Math.PI * 2); ctx.ellipse(x, y + 18, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
-        // a little cloud bone trailing behind
-        const bx = x - g.dir * 110;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.fillRect(bx - 22, y + 8, 44, 12);
-        [[-22, 8], [-22, 20], [22, 8], [22, 20]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(bx + dx, y + dy, 8, 0, Math.PI * 2); ctx.fill(); });
+        const puff = (px, py, r) => { const q = ctx.createRadialGradient(px - r * 0.3, py - r * 0.45, r * 0.1, px, py, r); q.addColorStop(0, 'rgba(255, 255, 255, 1)'); q.addColorStop(0.62, 'rgba(247, 251, 255, 0.98)'); q.addColorStop(0.9, 'rgba(214, 228, 248, 0.92)'); q.addColorStop(1, 'rgba(205, 222, 246, 0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill(); };
+        ctx.save(); ctx.globalAlpha *= 0.96;
+        [[-40, 34, 13], [-44, 18, 16], [-36, 2, 17], [40, 34, 13], [44, 18, 16], [36, 2, 17], [-18, -16, 21], [18, -16, 21], [0, -22, 22], [-16, 8, 22], [16, 8, 22], [0, -2, 28], [-11, 25, 15], [11, 25, 15], [0, 28, 15]].forEach(([dx, dy, r]) => puff(x + dx, y + dy, r));
+        ctx.fillStyle = 'rgba(120, 146, 186, 0.85)'; ctx.beginPath(); ctx.arc(x - 12, y - 2, 3.4, 0, 7); ctx.arc(x + 12, y - 2, 3.4, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(x, y + 17, 6.5, 4.4, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(120, 146, 186, 0.7)'; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 9, y + 26); ctx.quadraticCurveTo(x - 4, y + 31, x, y + 24); ctx.quadraticCurveTo(x + 4, y + 31, x + 9, y + 26); ctx.stroke();
+        const bx = x - g.dir * 118; [[-14, 14, 9], [-2, 14, 9], [10, 14, 9], [-26, 7, 10], [-26, 21, 10], [24, 7, 10], [24, 21, 10]].forEach(([dx, dy, r]) => puff(bx + dx, y + dy, r));   // a little cloud bone trailing behind
+        ctx.restore();
       }
 
       // ---- shared helpers for the background gags: real pups (same renderer as the chase) and soft outlined art ----
@@ -2335,12 +2333,17 @@
 
       function gagFrisbee(g) {
         // the neighbour throws, a pup springs up from behind the fence and snags it mid-air, then drops back down
-        const t = g.t, d = g.dir, cx = 360 + g.r * 480, catchT = 1.7, s = 0.58, def = gagPupDef(g), base = 392;
+        const t = g.t, d = g.dir, art = game.art >= 1, cx = (g.tx === undefined ? (g.tx = offHouse(360 + g.r * 480)) : g.tx), catchT = 1.7, s = 0.58, def = gagPupDef(g), base = art ? 344 : 392;
         const hop = (tt) => Math.min(1, Math.max(0, (tt - catchT + 0.62) / 1.35));      // 0 → 1 over the whole hop
-        const jyAt = (tt) => -Math.sin(hop(tt) * Math.PI) * 168, tiltAt = (tt) => (hop(tt) - 0.5) * 0.7;
-        const mouth = (tt) => ({ x: cx + d * 54 * s, y: base + jyAt(tt) - 74 * s });      // where the pup's mouth is
+        const jyAt = (tt) => -Math.sin(hop(tt) * Math.PI) * (art ? 122 : 168), tiltAt = (tt) => (hop(tt) - 0.5) * 0.7;
+        const mouth = (tt) => ({ x: cx + d * 54 * s, y: base + jyAt(tt) - (def.g && def.g.breed === 'corgi' ? 60 : 74) * s });      // where the pup's mouth is
         const disc = ['#fb923c', '#ea580c', '#9a3412'], up = hop(t);
-        if (up > 0 && up < 1) {                                                         // only the part above the fence shows: it's the next yard
+        if (art) {                                                                      // seen through the pickets as well as over them
+          const run = up <= 0 ? catchT - 0.62 - t : up >= 1 ? t - (catchT + 0.73) : 0, px = cx + d * (up <= 0 ? -1 : 1) * run * 230;
+          ctx.save(); ctx.globalAlpha *= Math.min(1, t * 4, (g.dur - t) * 4); if (up > 0 && up < 1) { ctx.fillStyle = 'rgba(10, 40, 30, 0.2)'; ctx.beginPath(); ctx.ellipse(cx, 345, 34, 5, 0, 0, 7); ctx.fill(); }
+          gagPup2(def, px, base + jyAt(t), { scale: s, pose: 'run', stride: up > 0 && up < 1 ? 4.4 : t * 15, speedRatio: 1, tilt: up > 0 && up < 1 ? tiltAt(t) : 0, t, flipX: d, eyes: up < 0.42 ? 'wow' : 'happy' }, null, up > 0 && up < 1); ctx.restore();
+          if (up >= 1) gagDisc(px + d * 57 * s, mouth(9).y, 0.2 * d, 0.95, disc);
+        } else if (up > 0 && up < 1) {                                                         // only the part above the fence shows: it's the next yard
           ctx.save(); ctx.beginPath(); ctx.rect(cx - 160, 0, 320, 300); ctx.clip();
           gagPup2(def, cx, base + jyAt(t), { scale: s, pose: 'run', stride: 4.4, speedRatio: 1, tilt: tiltAt(t), t, flipX: d, eyes: up < 0.42 ? 'wow' : 'happy' }, null, true);
           ctx.restore();
@@ -2362,13 +2365,15 @@
         // a neighbourhood cat tightrope-walks the fence, sits for a judgy look at the pups, then strolls off
         if (g.sm === null) g.sm = scrollMid;
         const t = g.t, d = g.dir, sitting = t > 5 && t < 10;
-        const walked = Math.min(t, 5) * 30 + Math.max(0, t - 10) * 30;
-        const x = (d > 0 ? 120 + g.r * 400 : 1080 - g.r * 400) + d * walked - (scrollMid - g.sm), y = game.art >= 1 ? 261 : 257;
+        const walked = Math.min(t, 5) * 30 + Math.max(0, t - 10) * 30, Q = 1.18;
+        if (g.fx === undefined) g.fx = Math.round(((d > 0 ? 120 + g.r * 400 : 1080 - g.r * 400) + g.sm + d * 150 - 10) / 44) * 44 + 10 - d * 153;
+        const FX = g.fx + d * walked;
+        const x = FX - scrollMid, y = game.art >= 1 ? 253.5 : 256;
         if (x < -80 || x > W + 80) return;
         const coats = [['#f6a54a', '#e07f24', '#8a3f0e', '#fde7c8'], ['#9aa6b2', '#6b7785', '#334155', '#eef2f6'], ['#2b2f36', '#17191d', '#0b0c0e', '#f4f4f5']];
         const [c1, c2, line, belly] = coats[Math.floor(g.r * 3) % 3], striped = Math.floor(g.r * 3) % 3 < 2;
-        ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        const step = t * 7.5, bob = sitting ? 0 : Math.abs(Math.sin(step)) * 1.4;
+        ctx.save(); ctx.translate(x, y); ctx.scale(d * Q, Q); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        const step = t * 2 * Math.PI * 30 / 22, bob = sitting ? 0 : Math.abs(Math.sin(step)) * 1.4;
         // tail: a thick tapering S-curve that swishes
         const sw = Math.sin(t * (sitting ? 2.2 : 3)) * 6;
         const tail = sitting ? [[-9, -6], [-22, -2], [-24, -18 + sw * 0.5], [-16, -30 + sw]] : [[-16, -17], [-30, -22], [-30, -42 + sw], [-20, -50 + sw]];
@@ -2386,11 +2391,13 @@
           hx = 5; hy = -38;
         } else {
           // four legs in a walking gait, then the body over them
-          ctx.strokeStyle = line; ctx.lineWidth = 1.4;
-          [[-11, 0], [-5, Math.PI], [8, Math.PI * 0.5], [13, Math.PI * 1.5]].forEach(([lx, ph], i) => {
-            const sx = Math.sin(step + ph) * 4, lift = Math.max(0, Math.cos(step + ph)) * 2;
-            ctx.fillStyle = i % 2 ? c2 : c1; ctx.beginPath(); ctx.roundRect(lx - 2.3 + sx * 0.5, -14 - bob, 4.6, 14 - lift + bob, 2.3); ctx.fill(); ctx.stroke();
+          [[-12, 0.16, 1], [11, -0.1, 1], [-8, -0.12, 0], [15, 0.14, 0]].forEach(([lx, ph, far]) => {
+            const u = d * (FX + d * lx * Q - 10) / 44 + ph, k = Math.floor(u), e0 = Math.max(0, Math.min(1, (u - k - 0.28) / 0.44)), e = e0 * e0 * (3 - 2 * e0);
+            const fx2 = (d * (10 + d * 44 * (k + e)) - d * FX) / Q, fy = -Math.sin(e * Math.PI) * 6, kx = (lx + fx2) / 2 + 2.2, ky = (-14 + fy) / 2 - 0.5;
+            const leg = () => { ctx.beginPath(); ctx.moveTo(lx, -15 - bob); ctx.quadraticCurveTo(kx, ky, fx2, fy - 1.6); ctx.stroke(); };
+            ctx.strokeStyle = line; ctx.lineWidth = 6.4; leg(); ctx.strokeStyle = far ? c2 : c1; ctx.lineWidth = 3.9; leg();
           });
+          ctx.strokeStyle = line; ctx.lineWidth = 1.4;
           ctx.fillStyle = gagShade(0, -26, 0, -8, c1, c2); ctx.beginPath(); ctx.ellipse(0, -16 - bob, 19, 8.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(4, -11.5 - bob, 10, 3.2, 0, 0, Math.PI * 2); ctx.fill();
           hx = 19; hy = -25 - bob;
@@ -2414,12 +2421,12 @@
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 0.8;
         [[-1, 1.5], [1, 3.2]].forEach(([dy0, dy1]) => { ctx.beginPath(); ctx.moveTo(hx + 7, hy + 3 + dy0 * 0.6); ctx.lineTo(hx + 15, hy + 2 + dy1 - 2); ctx.stroke(); });
         ctx.restore();
-        if (sitting && t > 5.4) drawSpeechBubble(x + d * 34, 222, t < 7.6 ? 'meh.' : '😼', '#ffffff', '#0f172a', -d);
+        if (sitting && t > 5.4) drawSpeechBubble(x + d * 36, 200, t < 7.6 ? 'meh.' : '😼', '#ffffff', '#0f172a', -d);
       }
 
       function gagPup(g) {
         // a caped super-pup streaks across the sky
-        const p = g.t / g.dur, x = across(g, 170), y = 262 - Math.sin(p * Math.PI) * 92 + Math.sin(g.t * 8) * 3, d = g.dir, w = g.t * 14, s = 0.5, rot = -0.08 + (p - 0.5) * 0.3;
+        const p = g.t / g.dur, x = across(g, 170), y = (game.art >= 1 ? airY(118 - Math.sin(p * Math.PI) * 58, 60) : 262 - Math.sin(p * Math.PI) * 92) + Math.sin(g.t * 8) * 3, d = g.dir, w = g.t * 14, s = 0.5, rot = -0.08 + (p - 0.5) * 0.3;
         ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.rotate(rot); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         // speed streaks
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 2.6;
@@ -2438,7 +2445,7 @@
 
       function gagBalloon(g) {
         // a striped hot-air balloon drifts by with a pup in the basket
-        const X = across(g, 120), Y = 214 + g.r * 8 + Math.sin(g.t * 0.5) * 5, bob = Math.sin(g.t * 1.1) * 1.5;
+        const X = across(g, 120), Y = (game.art >= 1 ? airY(112 + g.r * 14, 100) : 214 + g.r * 8) + Math.sin(g.t * 0.5) * 5, bob = Math.sin(g.t * 1.1) * 1.5;
         ctx.save(); ctx.translate(X, Y); ctx.scale(0.82, 0.82); const x = 0, y = 0;
         const env = () => { ctx.beginPath(); ctx.moveTo(x - 20, y - 4); ctx.bezierCurveTo(x - 66, y - 34, x - 52, y - 98, x, y - 98); ctx.bezierCurveTo(x + 52, y - 98, x + 66, y - 34, x + 20, y - 4); ctx.closePath(); };
         ctx.save(); env(); ctx.clip();
@@ -2467,16 +2474,17 @@
       }
 
       function gagUfo(g) {
-        const t = g.t, tx = 260 + g.r * 680; let x, y;
+        if (g.tx === undefined) g.tx = offHouse(260 + g.r * 680);
+        const t = g.t, tx = g.tx, gy = game.art >= 1 ? 344 : 300; let x, y;
         if (t < 2) { const e = 1 - Math.pow(1 - t / 2, 3); x = tx + (1 - e) * 700 * g.dir; y = -60 + e * 238; }
         else if (t < 6) { x = tx + Math.sin(t * 2) * 6; y = 178 + Math.sin(t * 3) * 4; }
         else { const e = (t - 6) / 3; x = tx - e * e * 1100 * g.dir; y = 178 - e * e * 380; }
         if (t > 2.3 && t < 5.9) {                                            // soft tractor beam lifting a tennis ball
-          const a = Math.min(1, (t - 2.3) * 3, (5.9 - t) * 3), bm = ctx.createLinearGradient(0, y, 0, 300);
+          const a = Math.min(1, (t - 2.3) * 3, (5.9 - t) * 3), bm = ctx.createLinearGradient(0, y, 0, gy);
           bm.addColorStop(0, `rgba(217, 249, 157, ${0.55 * a})`); bm.addColorStop(1, `rgba(217, 249, 157, ${0.05 * a})`);
-          ctx.fillStyle = bm; ctx.beginPath(); ctx.moveTo(x - 14, y + 8); ctx.lineTo(x - 56, 300); ctx.lineTo(x + 56, 300); ctx.lineTo(x + 14, y + 8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = bm; ctx.beginPath(); ctx.moveTo(x - 14, y + 8); ctx.lineTo(x - 56, gy); ctx.lineTo(x + 56, gy); ctx.lineTo(x + 14, y + 8); ctx.closePath(); ctx.fill();
           if (t > 2.6 && t < 5.6) {
-            const by = 300 - ((t - 2.6) / 3) * (300 - y - 16);
+            const by = gy - 8 - ((t - 2.6) / 3) * (gy - y - 24);
             ctx.save(); ctx.translate(x, by); ctx.rotate(t * 4);
             ctx.fillStyle = gagShade(-6, -6, 6, 6, '#ecfccb', '#a3e635'); ctx.strokeStyle = '#4d7c0f'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(-6, 0, 6, -0.9, 0.9); ctx.arc(6, 0, 6, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
@@ -2499,8 +2507,9 @@
 
       function gagSquirrel(g) {
         // a squirrel parachutes in, acorn hugged tight
-        const p = g.t / g.dur, x = 180 + g.r * 840 + Math.sin(g.t * 1.4) * 22, y = 40 + p * 262, sw = Math.sin(g.t * 2) * 0.2;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(sw); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        if (g.tx === undefined) g.tx = offHouse(180 + g.r * 840);
+        const p = g.t / g.dur, art = game.art >= 1, x = g.tx + Math.sin(g.t * 1.4) * 22, y = art ? Math.min(336, 30 + p * 330) : 40 + p * 262, sw = Math.sin(g.t * 2) * 0.2;
+        ctx.save(); if (art && p > 0.94) ctx.globalAlpha *= Math.max(0, (1 - p) / 0.06); ctx.translate(x, y); ctx.rotate(sw); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         // canopy with panels and shading
         ctx.strokeStyle = 'rgba(71, 85, 105, 0.75)'; ctx.lineWidth = 1; [-32, -12, 12, 32].forEach((cx2) => { ctx.beginPath(); ctx.moveTo(cx2, -44); ctx.lineTo(0, -10); ctx.stroke(); });
         ctx.save(); ctx.beginPath(); ctx.moveTo(-36, -44); ctx.bezierCurveTo(-36, -78, 36, -78, 36, -44); ctx.quadraticCurveTo(27, -50, 18, -44); ctx.quadraticCurveTo(9, -50, 0, -44); ctx.quadraticCurveTo(-9, -50, -18, -44); ctx.quadraticCurveTo(-27, -50, -36, -44); ctx.closePath(); ctx.clip();
@@ -2525,10 +2534,12 @@
       }
 
       function gagKite(g) {
-        const t = g.t, x = 300 + g.r * 600 + Math.sin(t * 0.7) * 30;
+        if (g.tx === undefined) g.tx = offHouse(300 + g.r * 600);
+        const t = g.t, art = game.art >= 1, x = g.tx + Math.sin(t * 0.7) * 30;
         const y = t < 2 ? 330 - (t / 2) * 160 : t > g.dur - 2.5 ? 170 - Math.pow((t - (g.dur - 2.5)) / 2.5, 2) * 300 : 170 + Math.sin(t * 1.6) * 10;
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(x, y + 8); ctx.quadraticCurveTo(x - 40, y + 120, x - 110, 345); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y + 8); if (art) ctx.quadraticCurveTo(x - 30, y + 90, g.tx - 72, 302); else ctx.quadraticCurveTo(x - 40, y + 120, x - 110, 345); ctx.stroke();
+        if (art) { ctx.save(); ctx.globalAlpha *= Math.min(1, t * 3, (g.dur - t) * 3); gagPup2(gagPupDef(g), g.tx - 106, 342, { scale: 0.62, pose: 'sit', t, flipX: 1, eyes: 'wow', lookUp: true }); ctx.restore(); }   // the neighbour pup holding the string
         // ribbon tail with little bows
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y + 8);
         for (let i = 1; i <= 5; i++) ctx.lineTo(x - Math.sin(t * 3 + i) * 5 * i, y + 8 + i * 13); ctx.stroke();
@@ -2544,7 +2555,7 @@
 
       function gagPlane(g) {
         // a biplane tows a banner, flown by a pup in goggles
-        const x = across(g, 400), y = 168 + g.r * 22 + Math.sin(g.t * 1.3) * 5, d = g.dir;
+        const x = across(g, 400), y = (game.art >= 1 ? airY(58 + g.r * 22) : 168 + g.r * 22) + Math.sin(g.t * 1.3) * 5, d = g.dir;
         ctx.save(); ctx.translate(x, y); ctx.scale(d, 1); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
         // banner: rippling cloth on a tow line
         ctx.font = '800 15px Fredoka, Inter, sans-serif';
@@ -2576,7 +2587,7 @@
 
       function gagSleigh(g) {
         // December: two reindeer pups (antlers!) pull a sleigh with a pup in a Santa hat
-        const x = across(g, 300), y = 172 + g.r * 18 + Math.sin(g.t * 2) * 6, d = g.dir;
+        const x = across(g, 300), y = (game.art >= 1 ? airY(62 + g.r * 20, 56) : 172 + g.r * 18) + Math.sin(g.t * 2) * 6, d = g.dir;
         ctx.save(); ctx.lineCap = 'round';
         for (let i = 1; i < 10; i++) { ctx.globalAlpha = 0.55 - i * 0.05; gagSparkle(x - d * (60 + i * 15), y + 4 + Math.sin(g.t * 4 + i) * 4, 0.7 - i * 0.04, 1); }
         ctx.globalAlpha = 1; ctx.restore();
@@ -2600,10 +2611,16 @@
         ctx.restore();
       }
 
+      const GAG_AIR = { balloon: gagBalloon, pup: gagPup, plane: gagPlane, sleigh: gagSleigh };
+      let fencePeek = null;                                                 // Cotton, when she peeks over the backyard fence
       function drawGags(layer, scrollMid) {
+        if (layer === 'near' && fencePeek) fencePeek(false);
+        if (layer === 'fence' && fencePeek) fencePeek(true);
         gag.list.forEach((g) => {
+          const F = GAG_AIR[g.k], art = game.art >= 1;
           if (layer === 'sky') { if (g.k === 'dogcloud') gagDogCloud(g); }
-          else if (layer === 'near') { if (g.k === 'balloon') gagBalloon(g); else if (g.k === 'ufo') gagUfo(g); else if (g.k === 'pup') gagPup(g); else if (g.k === 'squirrel') gagSquirrel(g); else if (g.k === 'frisbee') gagFrisbee(g); else if (g.k === 'kite') gagKite(g); else if (g.k === 'plane') gagPlane(g); else if (g.k === 'sleigh') gagSleigh(g); }
+          else if (layer === 'air') { if (art && F) F(g); }
+          else if (layer === 'near') { if (F) { if (!art) F(g); } else if (g.k === 'ufo') gagUfo(g); else if (g.k === 'squirrel') gagSquirrel(g); else if (g.k === 'frisbee') gagFrisbee(g); else if (g.k === 'kite') gagKite(g); }
           else if (layer === 'fence' && g.k === 'cat') gagCat(g, scrollMid);
         });
       }
@@ -2721,7 +2738,7 @@
       const ART = { sets: {}, fade: {}, tint: {} };
       function artLoad(season) {
         if (ART.sets[season]) return; const set = ART.sets[season] = { ok: false, t0: performance.now(), tries: (ART.fade[season + '#'] = (ART.fade[season + '#'] || 0) + 1) };
-        const names = ['far', 'hills', 'near', 'trees-a', 'trees-b', 'fence', 'lawn'].map((n) => [n, `${ART_V}${n}-${season}.webp`]).concat([['clouds', `${ART_V}clouds.webp`]]);
+        const names = ['far', 'hills', 'near', 'trees-a', 'trees-b', 'fence', 'lawn', 'bush'].map((n) => [n, `${ART_V}${n}-${season}.webp`]).concat([['clouds', `${ART_V}clouds.webp`]]);
         Promise.all(names.map(([n, src]) => new Promise((yes, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { set[n] = im; (im.decode ? im.decode() : Promise.resolve()).then(yes, yes); }; im.onerror = no; im.src = src; })))
           .then(() => { set.ok = true; }, () => { if (set.tries < 4) setTimeout(() => { delete ART.sets[season]; }, 6000 * set.tries); });
       }
@@ -2744,6 +2761,32 @@
           const im = ims[((k % n) + n) % n], x = k * w - off, a = Math.max(0, x0 - x), b = Math.min(w, x1 - x + 1), s = im.naturalWidth / w; if (b <= a) continue;
           ctx.drawImage(im, a * s, 0, Math.min((b - a) * s, im.naturalWidth - a * s), im.naturalHeight, x + a, y, b - a + 0.6, h);
         }
+      }
+      // where the tree line meets the sky, so weather, stars and the moon stay BEHIND the trees and the house
+      function artSkyline(S) {
+        if (S.line) return S.line; const c = document.createElement('canvas'); c.width = 520; c.height = 62; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(S['trees-a'], 0, 0, 260, 62); q.drawImage(S['trees-b'], 260, 0, 260, 62);
+        const d = q.getImageData(0, 0, 520, 62).data, out = []; for (let x = 0; x < 520; x++) { let y = 0; while (y < 48 && d[(y * 520 + x) * 4 + 3] < 120) y++; out.push(60 + y * 5.03); } return (S.line = out);
+      }
+      function artSkyClip() {                                                // call after ctx.save(): keeps drawing in the sky only
+        const S = ART.sets[game.weatherActive && game.weather === 'snow' ? 'winter' : 'summer']; if (!(game.art >= 1) || !S || !S.ok) return;
+        const L = artSkyline(S), off = game.artFar || 0, k0 = Math.floor((off - 65) / 5), n = Math.ceil((W + 130) / 5); ctx.beginPath(); ctx.moveTo(-70, -3000);
+        for (let i = 0; i <= n; i++) ctx.lineTo((k0 + i) * 5 - off, L[(((k0 + i) % 520) + 520) % 520]); ctx.lineTo(W + 70, -3000); ctx.closePath(); ctx.clip();
+      }
+      const artTopY = () => { const m = ctx.getTransform(); return -m.f / m.d; };   // the highest point of the yard on this screen
+      const airY = (y, pad) => (game.art >= 1 ? Math.max(y, artTopY() + (pad || 46)) : y);
+      function offHouse(x) {                                                 // keep things from hovering in front of the cottage
+        if (!(game.art >= 1)) return x; const h = (((760 - (game.artFar || 0) + 700) % 2600) + 2600) % 2600 - 700; if (Math.abs(x - h) > 200) return x;
+        const a = h - 215, b = h + 215; return a < 170 ? b : b > 1030 ? a : x < h ? a : b;
+      }
+      function artBush(x, g, s) {                                            // the hedge from the 3D garden
+        const S = ART.sets[game.weatherActive && game.weather === 'snow' ? 'winter' : 'summer']; if (!(game.art >= 1) || !S || !S.bush) return false;
+        ctx.fillStyle = 'rgba(15, 40, 45, 0.22)'; ctx.beginPath(); ctx.ellipse(x, g + 2, 74 * s, 10 * s, 0, 0, 7); ctx.fill(); ctx.drawImage(S.bush, x - 100 * s, g - 148 * s, 200 * s, 160 * s); return true;
+      }
+      const ART_CROWN = [[38, 198, 66, 68], [269, 210, 56, 52], [566, 205, 76, 60], [1034, 231, 56, 42], [1163, 214, 56, 50], [1290, 180, 68, 78], [1553, 220, 62, 56], [1755, 214, 62, 50], [2051, 195, 72, 70], [2166, 239, 44, 44], [2336, 213, 66, 60]];
+      function artBlossom() {                                                // spring blossom sits on the tree crowns
+        const off = game.artFar || 0; for (let k = Math.floor((off - 200) / 2600); k * 2600 - off < W + 200; k++) ART_CROWN.forEach(([cx, cy, rx, ry], j) => {
+          const x = k * 2600 + cx - off; if (x < -140 || x > W + 140) return;
+          for (let i = 0; i < 26; i++) { const a = i * 2.4 + j, r = Math.sqrt((i + 0.5) / 26), px = x + Math.cos(a) * r * rx, py = cy + Math.sin(a) * r * ry, s = 2.6 + (i * 7 % 5) * 0.5; ctx.fillStyle = i % 3 ? 'rgba(255, 214, 234, 0.95)' : 'rgba(246, 140, 190, 0.9)'; for (let q = 0; q < 5; q++) { ctx.beginPath(); ctx.arc(px + Math.cos(q * 1.257 + i) * s, py + Math.sin(q * 1.257 + i) * s, s * 0.72, 0, 7); ctx.fill(); } ctx.fillStyle = '#ffe58a'; ctx.beginPath(); ctx.arc(px, py, s * 0.4, 0, 7); ctx.fill(); } });
       }
       const ART_GLOW = {};
       function artGlow(x, y, r, c, a) {                                      // soft round glow (made once per colour)
@@ -2783,7 +2826,7 @@
         return true;
       }
       function drawArtYard(t, scrollFar, scrollMid, scrollLawn, confetti, wint) {
-        game.artTop = ctx.getTransform().f > 40;                              // tall phones see a lot of sky
+        game.artFar = scrollFar; game.artTop = ctx.getTransform().f > 40;                              // tall phones see a lot of sky
         const S = ART.sets[wint ? 'winter' : 'summer'], sky = ctx.createLinearGradient(0, -260, 0, 270);
         (wint ? [[0, '#6a93d8'], [0.42, '#a3c0f0'], [0.74, '#cfd3f0'], [0.9, '#f6dbe0'], [1, '#ffe9d2']] : [[0, '#2b84ea'], [0.42, '#69b6fa'], [0.78, '#c3e6ff'], [1, '#fff3da']]).forEach(([p, c]) => sky.addColorStop(p, c));
         ctx.fillStyle = sky; ctx.fillRect(-60, -3000, W + 120, 3400); drawScene('tint', t, scrollFar);
@@ -2797,6 +2840,7 @@
           const x = k * 1700 + 1300 - oh; if (x < -100) continue; ctx.save(); ctx.translate(x, 255.3 + 1); ctx.rotate(calm() ? 0.4 : t * (game.weatherActive && game.weather === 'wind' ? 3 : 0.7)); for (let q = 0; q < 4; q++) { ctx.rotate(Math.PI / 2); ctx.fillStyle = '#8a6a52'; ctx.fillRect(-0.9, 0, 1.8, 27); ctx.fillStyle = 'rgba(255, 252, 244, 0.95)'; ctx.fillRect(0.9, 5, 6, 21); ctx.fillStyle = 'rgba(138, 106, 82, 0.55)'; for (let z = 0; z < 4; z++) ctx.fillRect(0.9, 9 + z * 5, 6, 0.7); } ctx.fillStyle = '#7a4a3a'; ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, 7); ctx.fill(); ctx.restore(); }
         artStrip([S.near], 'near', scrollFar * 0.6);
         if (confetti) entities.bgConfetti.forEach((c) => { ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.fillStyle = c.color; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.roundRect(-c.size, -c.size * 0.45, c.size * 2, c.size * 0.9, 2); ctx.fill(); ctx.restore(); });
+        drawGags('air');
         artStrip([S['trees-a'], S['trees-b']], 'trees', scrollFar);
         for (let k = Math.floor((scrollFar - 1000) / 2600); k * 2600 + 760 - scrollFar < W + 300; k++) {
           const x = k * 2600 + 760 - scrollFar; if (x < -300) continue;
@@ -4092,7 +4136,8 @@
       const NEWS = [
         { id: 9, date: 'Dec 22', title: 'A brand new view', items: [
           'The whole yard has been rebuilt: real trees, flowers, clouds, mountains and a proper little house.',
-          'December has its own snowy version, with lights on the trees, a snowman and glowing windows.'] },
+          'December has its own snowy version, with lights on the trees, a snowman and glowing windows.',
+          'Cotton now peeks over the fence properly, the cat walks the pickets, and planes, balloons and storms stay up in the sky.'] },
         { id: 8, date: 'Dec 22', title: 'A whole new Backyard', items: [
           'Three new games: Frisbee (rebuilt), Burrow Bop and Agility, with a weekly board for each and trophies for the top 3.',
           'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and mixes get one from each parent.',
@@ -6340,7 +6385,7 @@
       function renderYard() {
         const t = game.time;
         if (Y.g) { gRender(); return; }
-        drawBackyard(t, game.scrollFar, 0, 0); peekDraw(t);
+        if (game.art >= 1) { fencePeek = (paws) => peekArt(t, paws); try { drawBackyard(t, game.scrollFar, 0, 0); } finally { fencePeek = null; } } else { drawBackyard(t, game.scrollFar, 0, 0); peekDraw(t); }
         const items = [];
         Y.deco.forEach((q) => items.push({ y: DECO_BY[q.i].fixed ? -1 : DECO_BY[q.i].flat ? decoXY(q).y - 26 : decoXY(q).y, f: () => { decoDraw(q, t); if (Y.edit && Y.edit.sel === q.i && !DECO_BY[q.i].fixed) { const p = decoXY(q); ctx.save(); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, DECO_BY[q.i].w * ySc(p.y) + 12, 22, 0, 0, 7); ctx.stroke(); ctx.restore(); } } }));
         if (Y.bf && Y.bf.on) items.push({ y: Y.bf.y, f: () => bfDraw(t) });
@@ -6876,7 +6921,14 @@
         }
         ctx.restore();
       }
-      function decoLights(t) { const y0 = 286, a = Y.xmin - 60, b = Y.xmax + 60, n = Math.max(3, Math.round((b - a) / 170)); ctx.save(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#1e293b'; for (let i = 0; i < n; i++) { const x0 = a + (b - a) * i / n, w = (b - a) / n; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + w / 2, y0 + 54, x0 + w, y0); ctx.stroke(); for (let k = 1; k < 6; k++) { const p = k / 6, x = x0 + w * p, y = y0 + 108 * p * (1 - p) / 2 * 1, on = calm() || Math.sin(t * 3 + k * 2 + i) > -0.3, c = ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c'][(k + i) % 5]; if (on) { ctx.globalAlpha = 0.3; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y + 9, 13, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } ctx.fillStyle = on ? c : '#64748b'; ctx.beginPath(); ctx.ellipse(x, y + 8, 5.5, 7.5, 0, 0, 7); ctx.fill(); } } ctx.restore(); }
+      function decoLights(t) {
+        const art = game.art >= 1, y0 = art ? 259 : 266, sag = 23, k0 = Math.floor((Y.xmin - 60 - 10) / 176), k1 = Math.ceil((Y.xmax + 60 - 10) / 176); ctx.save(); ctx.lineCap = 'round';
+        for (let i = k0; i < k1; i++) { const x0 = 10 + i * 176, at = (p) => [x0 + 176 * p, y0 + 4 * sag * p * (1 - p)];
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + 88, y0 + sag * 2, x0 + 176, y0); ctx.stroke(); ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.arc(x0, y0, 2.6, 0, 7); ctx.fill();
+          for (let k = 1; k < 7; k++) { const [x, y] = at(k / 7), on = calm() || Math.sin(t * 3 + k * 2 + i) > -0.3, c = ['#fde047', '#f472b6', '#38bdf8', '#4ade80', '#fb923c'][(((k + i) % 5) + 5) % 5];
+            if (on) { ctx.globalAlpha = 0.28; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y + 9, 13, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+            ctx.fillStyle = '#1e293b'; ctx.fillRect(x - 2.4, y - 0.5, 4.8, 4); ctx.fillStyle = on ? c : '#64748b'; ctx.beginPath(); ctx.ellipse(x, y + 9, 5, 6.8, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'; ctx.beginPath(); ctx.ellipse(x - 1.6, y + 6.5, 1.3, 2, 0.4, 0, 7); ctx.fill(); } }
+        ctx.restore(); }
 
       // ---- the Decorate drawer ----
       function decoOpen() { if (Y.visit) return; Y.edit = { sel: null, drag: null, sure: null }; Y.tag = null; hide($('yardDock')); show($('decoPanel')); $('yardHint').textContent = 'Drag things to move them'; decoPaint(); }
@@ -6958,6 +7010,14 @@
       }
       const peekUp = () => { const P = Y.peek; return P && P.on ? Math.min(1, P.t / 0.3, P.boo !== false ? Math.max(0, 1 - P.boo * 5) : (5.5 - P.t) / 0.3) : 0; };
       function peekHit(p) { const P = Y.peek; if (!P || !P.on || P.boo !== false || Math.abs(p.x - P.x) > 46 || p.y > FENCE_Y + 10 || p.y < FENCE_Y - 100) return false; P.boo = 0; sfx.giggle(); addFloatText(P.x, FENCE_Y - 80, yPick(['Eek!', 'You saw me?!', 'Nope!']), '#fbcfe8'); return true; }
+      // she stands on the lower rail behind the pickets, looking over the top with her paws hooked on two of them
+      function peekArt(t, paws) {
+        const u = peekUp(); if (u <= 0) return; const P = Y.peek, x = Math.round((P.x - 32) / 44) * 44 + 32, e = u * u * (3 - 2 * u);
+        if (!paws) { ctx.save(); ctx.beginPath(); ctx.rect(x - 90, 0, 180, 350); ctx.clip(); try { drawCotton(x, 304 + 104 * (1 - e), { scale: 1.2, t, noShadow: true, standUp: true, mood: P.boo !== false ? 'wow' : 'smug', flipX: Math.sin(t) > 0 ? 1 : -1 }); } finally { ctx.restore(); } return; }
+        const k = Math.max(0, (u - 0.55) / 0.45); if (k <= 0) return;
+        const prev = curMap, fur = outfit.cotton && outfit.cotton.fur; curMap = fur && FUR[fur] ? { set: COTTON_SET, t: FUR[fur] } : null;
+        try { [-22, 22].forEach((dx) => { ctx.save(); ctx.translate(x + dx * 0.9, 253 + (1 - k) * 10); ctx.globalAlpha = k; ctx.fillStyle = '#cbb7a2'; ctx.strokeStyle = '#5c4b3c'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, 0, 8, 6.4, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(-2.6, 2); ctx.lineTo(-2.6, 5); ctx.moveTo(2.6, 2); ctx.lineTo(2.6, 5); ctx.stroke(); ctx.restore(); }); } finally { curMap = prev; }
+      }
       function peekDraw(t) { const u = peekUp(); if (u <= 0) return; const P = Y.peek; ctx.save(); ctx.beginPath(); ctx.rect(P.x - 80, FENCE_Y - 200, 160, 200); ctx.clip(); try { drawCotton(P.x, FENCE_Y + 104 - 84 * u, { scale: 1.05, t, noShadow: true, standUp: true, mood: P.boo !== false ? 'wow' : 'smug', flipX: Math.sin(t) > 0 ? 1 : -1 }); } finally { ctx.restore(); } }
       function bfDraw(t) { const B = Y.bf; if (!B || !B.on) return; const f = Math.abs(Math.sin(t * 13)); ctx.save(); ctx.fillStyle = 'rgba(5,46,22,0.18)'; ctx.beginPath(); ctx.ellipse(B.x, B.y, 8, 3, 0, 0, 7); ctx.fill(); ctx.translate(B.x, B.y - B.z); ctx.scale(1.25, 1.25); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.3; ctx.fillStyle = B.c; [-1, 1].forEach((s) => { ctx.beginPath(); ctx.ellipse(s * 7 * f, -4, 8 * f + 0.6, 9, s * 0.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(s * 5 * f, 6, 5 * f + 0.5, 6, -s * 0.4, 0, 7); ctx.fill(); ctx.stroke(); }); ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(0, 0, 1.9, 8, 0, 0, 7); ctx.fill(); ctx.restore(); }
 
@@ -7518,11 +7578,11 @@
         fence(ct, t, g) {                                                  // the original: a vault onto the fence, shades and a carrot
           drawAnnie(390, 480, { scale: 1.15, pose: 'lounge', eyes: 'tired', tailSpeed: 7, t, idle: true });
           drawTeddy(600, 490, { scale: 1.18, pose: 'lounge', eyes: 'tired', tailSpeed: 7.5, t: t + 0.6, idle: true });
-          const vaultP = Math.min(1, ct / 0.72), cx = 770 + vaultP * 145, cy = 480 + (276 - 480) * vaultP - Math.sin(vaultP * Math.PI) * 95;
+          const vaultP = Math.min(1, ct / 0.72), seat = game.art >= 1 ? Math.round((915 + game.scrollMid - 32) / 44) * 44 + 32 - game.scrollMid : 915, cx = 770 + vaultP * (seat - 770), cy = 480 + ((game.art >= 1 ? 257 : 276) - 480) * vaultP - Math.sin(vaultP * Math.PI) * 95;
           drawCotton(cx, cy, { scale: 1.12, t, flipX: -1, shades: ct > 0.75, carrot: ct > 0.95, noShadow: true, idle: ct > 1 });
           if (ct > 0.85) {
-            if (!game.quizRun) queueBubble(915, 210, 'Too slow! Better luck next time! 😎', '#fbcfe8', '#0f172a', 0);
-            else queueBubble(915, 222, window.dcF2(game.endLine || 'See you tomorrow! 😎', 'You got away this time, pups! 😎'), '#fbcfe8', '#0f172a', 0);
+            if (!game.quizRun) queueBubble(seat, game.art >= 1 ? 190 : 210, 'Too slow! Better luck next time! 😎', '#fbcfe8', '#0f172a', 0);
+            else queueBubble(seat, game.art >= 1 ? 202 : 222, window.dcF2(game.endLine || 'See you tomorrow! 😎', 'You got away this time, pups! 😎'), '#fbcfe8', '#0f172a', 0);
           }
         },
         hole(ct, t, g) {                                                   // down a rabbit hole, then a cheeky peek
@@ -7562,7 +7622,7 @@
           }
           const cot = () => drawCotton(cx, cy, { scale: 1.08, t, hop, flipX: flip, standUp: stand, mood, tongueOut: stand && mood === 'happy', noShadow: behind, idle: stand });
           if (behind) cot();
-          ctx.save(); ctx.translate(BX, g); ctx.rotate(wob); ctx.translate(-BX, -g); drawLushBush(BX, g - 0.42 * BH, 120, BH, true); ctx.restore();
+          ctx.save(); ctx.translate(BX, g); ctx.rotate(wob); ctx.translate(-BX, -g); if (!artBush(BX, g, 1.2)) drawLushBush(BX, g - 0.42 * BH, 120, BH, true); ctx.restore();
           if (!behind) cot();
           const dp = eOut(ct / 1.0);
           drawAnnie(ct < 1 ? 330 + 235 * dp : 565, g, { scale: 1.12, pose: ct < 1 ? 'run' : 'stand', stride: ct * 15, eyes: ct < 1 ? 'happy' : 'confused', lookUp: ct > 1.2, tailSpeed: 12, t });
@@ -7849,7 +7909,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-scene';
+      const BUILD = '2026-12-22-lineup';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
