@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-sound" />
+  <meta name="dc-build" content="2026-12-22-prints" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -1787,7 +1787,7 @@
       function startIntroCutscene() {
         ensureAudio();
         prepRunSeed(true);
-        game.mode = 'intro_cutscene';
+        game.mode = 'intro_cutscene'; game.runN = (game.runN || 0) + 1;
         game.introTime = 0;
         game.introBarkPlayed = false;
         game.introGigglePlayed = false;
@@ -2036,7 +2036,15 @@
         ctx.restore();
       }
 
-      function drawBackyard(...a) { drawBackyardBase(...a); weatherGround(); }
+      function drawBackyard(...a) {
+        const m = game.mode, area = m === 'title' || m === 'yard' || m === 'party' ? m : 'run', here = area + (m === 'yard' ? game.spot || '' : area === 'run' ? game.runN || 0 : '');
+        if (here !== PR.here) {
+          if (PR.area !== area && (area === 'title' || area === 'yard')) { entities.particles.length = 0; entities.floatTexts.length = 0; }
+          PR.here = here; PR.area = area; PR.list.length = 0; PR.last = {};
+        }
+        game.lawnNow = a[3] || 0;                                              // how far THIS lawn has scrolled, so prints stick to the ground they're on
+        drawBackyardBase(...a); weatherGround();
+      }
 
       // a drifting bank of clouds that hides the sun on rainy / snowy days
       function overcast(c1, c2) {
@@ -2071,7 +2079,7 @@
       const PR = { list: [], last: {} };
       function trackPrint(key, x, y, kind, s) {
         if (ctx !== MAIN_CTX || !(game.weatherActive && game.weather === 'snow')) return;
-        const L = game.scrollLawn || 0, X = x + L, st = PR.last[key], step = kind === 'paw' ? 26 * s : 70 * s;
+        const L = game.lawnNow || 0, X = x + L, st = PR.last[key], step = kind === 'paw' ? 26 * s : 70 * s;
         if (!st || Math.abs(X - st.x) > 300 || Math.abs(y - st.y) > 80) { PR.last[key] = { x: X, y, n: 0 }; return; }
         if (Math.abs(X - st.x) < step) return;
         const dir = X > st.x ? 1 : -1; st.n++; st.x = X; st.y = y;
@@ -2080,7 +2088,7 @@
         if (PR.list.length > 220) PR.list.splice(0, PR.list.length - 220);
       }
       function snowGround() {
-        const L = game.scrollLawn || 0, t = game.time || 0, top = 362;
+        const L = game.lawnNow || 0, t = game.time || 0, top = 362;
         if (!(game.art >= 1)) {
         const g = ctx.createLinearGradient(0, top, 0, H + 40);
         g.addColorStop(0, 'rgba(250, 252, 255, 0.96)'); g.addColorStop(0.45, 'rgba(242, 246, 252, 0.95)'); g.addColorStop(1, 'rgba(222, 232, 246, 0.97)');
@@ -4181,7 +4189,8 @@
           'The whole yard has been rebuilt: real trees, flowers, clouds, mountains and a proper little house.',
           'December has its own snowy version, with lights on the trees, a snowman and glowing windows.',
           'Cotton now peeks over the fence properly, the cat walks the pickets, planes, balloons and storms stay up in the sky, and plane banners wave like real flags.',
-          'Music starts with your first touch anywhere, and picks up again when you come back to the game.'] },
+          'Music starts with your first touch anywhere, and picks up again when you come back to the game.',
+          'In the Backyard, tap Decorate and you can now move the doghouse, food bowl and flower bed too.'] },
         { id: 8, date: 'Dec 22', title: 'A whole new Backyard', items: [
           'Three new games: Frisbee (rebuilt), Burrow Bop and Agility, with a weekly board for each and trophies for the top 3.',
           'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and mixes get one from each parent.',
@@ -6178,15 +6187,15 @@
       }
       window.dcDecor = () => ({ have: decorNow(), catches: chaseHistory().catches, slots: DECOR.map((d) => ({ id: d.id, at: d.at })) });
       function drawDecor(id) {
-        const name = ((typeof pack !== 'undefined' && DOGS[pack.lead]) || {}).name || 'Pup';
+        const name = (Y.visit ? DOGS[(Y.dogs[0] || {}).id] : typeof pack !== 'undefined' && DOGS[pack.lead] || {}) ?.name || 'Pup';
         ctx.save();
-        if (id === 'bowl') { const x = yardSpot(170, 30), y = YG0 + 18;
+        if (id === 'bowl') { const x = 0, y = 0;
           ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(x, y + 3, 30, 7, 0, 0, 7); ctx.fill();
           ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(x - 28, y - 14); ctx.lineTo(x + 28, y - 14); ctx.lineTo(x + 22, y); ctx.lineTo(x - 22, y); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#7c2d12'; ctx.beginPath(); ctx.ellipse(x, y - 14, 28, 6, 0, 0, 7); ctx.fill();
           ctx.fillStyle = '#a16207'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(x - 15 + k * 6, y - 16 + (k % 2) * 2, 3, 0, 7); ctx.fill(); }
           ctx.fillStyle = '#fef3c7'; ctx.font = '900 9px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🦴', x, y - 4); }
-        else if (id === 'house') { const x = yardSpot(1040, 78), y = YG0 - 6;
+        else if (id === 'house') { const x = 0, y = 0;
           ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.beginPath(); ctx.ellipse(x, y + 4, 78, 12, 0, 0, 7); ctx.fill();
           ctx.fillStyle = '#b45309'; ctx.fillRect(x - 62, y - 78, 124, 80);
           ctx.strokeStyle = 'rgba(120,53,15,0.5)'; ctx.lineWidth = 2; for (let k = 1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(x - 62, y - 78 + k * 16); ctx.lineTo(x + 62, y - 78 + k * 16); ctx.stroke(); }
@@ -6194,9 +6203,9 @@
           ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.moveTo(x - 26, y + 2); ctx.lineTo(x - 26, y - 38); ctx.arc(x, y - 38, 26, Math.PI, 0); ctx.lineTo(x + 26, y + 2); ctx.closePath(); ctx.fill();
           ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.roundRect(x - 34, y - 104, 68, 18, 5); ctx.fill();
           ctx.fillStyle = '#78350f'; ctx.font = '900 11px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name.slice(0, 10).toUpperCase(), x, y - 95); }
-        else if (id === 'flowers') {                                    // the bed fills the gap between the bowl and the doghouse (12 flowers on a wide screen)
-          const x0 = Math.max(470, yardSpot(170, 30) + 45), xEnd = Math.min(731, yardSpot(1040, 78) - 92), nf = Math.max(4, Math.min(12, Math.floor((xEnd - x0) / 21) + 1));
-          const y = YG0 - 4, t = calm() ? 0 : game.time;
+        else if (id === 'flowers') {
+          const nf = 8, x0 = -73.5, y = -2, t = calm() ? 0 : game.time;
+          ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(0, 7, 92, 8, 0, 0, 7); ctx.fill();
           ctx.fillStyle = '#713f12'; ctx.beginPath(); ctx.roundRect(x0 - 10, y - 6, (nf - 1) * 21 + 29, 14, 7); ctx.fill();
           for (let k = 0; k < nf; k++) { const fx = x0 + k * 21, sway = Math.sin(t * 1.3 + k) * 2, h = 22 + (k % 3) * 6;
             ctx.strokeStyle = '#15803d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, y - 2); ctx.lineTo(fx + sway, y - h); ctx.stroke();
@@ -6227,7 +6236,7 @@
           jump: 0, vj: 0, happyT: 0, bubble: '', bubbleT: 0, pets: 0, munchT: 0
         }));
         Y.sel = 0; Y.toy = null; Y.treat = null; Y.rest = null; Y.pet = -1; Y.place = true;
-        setupSurprise(); Y.decor = decorNow(); decorHello(); Y.deco = decoLoad();
+        setupSurprise(); decorHello(); Y.deco = decoLoad();
         for (const k in yardHold) delete yardHold[k];
         if (Y.dogs[0]) say(Y.dogs[0], 'Play with us! 🐾', 2.2);
         yardUI();
@@ -6429,7 +6438,7 @@
         ctx.restore();
       }
       function renderYard() {
-        const t = game.time;
+        const t = game.time; game.spot = (Y.visit ? Y.visit.name : '') + '|' + (Y.g ? Y.g.id : '');
         if (Y.g) { gRender(); return; }
         if (game.art >= 1) { fencePeek = (paws) => peekArt(t, paws); try { drawBackyard(t, game.scrollFar, 0, 0); } finally { fencePeek = null; } } else { drawBackyard(t, game.scrollFar, 0, 0); peekDraw(t); }
         const items = [];
@@ -6450,7 +6459,6 @@
         if (Y.toy && Y.toy.st !== 'held') items.push({ y: Y.toy.y + 0.5, f: () => drawFlyer(Y.toy.id, Y.toy) });
         if (Y.treat) items.push({ y: Y.treat.y + 0.5, f: () => drawFlyer('treat', Y.treat) });
         if (Y.surp) items.push({ y: Y.surp.y - 1, f: drawSurprise });
-        (Y.decor || []).forEach((id) => items.push({ y: id === 'bowl' ? YG0 + 18 : YG0 - 6, f: () => drawDecor(id) }));
         items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
         renderParticlesAndTexts();
         Y.dogs.forEach((d, i) => {
@@ -6762,7 +6770,7 @@
         ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(-5, -45, 2.2, 0, 7); ctx.arc(5, -45, 2.2, 0, 7); ctx.fill(); ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(0, -39, 3.4, 0, 7); ctx.fill(); ctx.restore(); }
       function cottonAs(fur, draw) { const had = outfit.cotton; if (fur) outfit.cotton = { fur }; try { draw(); } finally { if (fur) { if (had === undefined) delete outfit.cotton; else outfit.cotton = had; } } }
       function bpDraw(t) {
-        drawBackyard(t, game.scrollFar, 0, 0); (Y.deco || []).filter((q) => q.y < 0.1).forEach((q) => decoDraw(q, t));
+        drawBackyard(t, game.scrollFar, 0, 0); (Y.deco || []).filter((q) => q.y < 0.1 && !DECO_BY[q.i].earn).forEach((q) => decoDraw(q, t));
         G.holes.forEach((o, i) => {
           const h = bpHole(i), s = h.s, u = bpUp(o), shake = o.rust > 0 && !o.who ? Math.sin(t * 60) * 3 : 0;
           ctx.save(); ctx.translate(h.x + shake, h.y); ctx.fillStyle = '#7c4a21'; ctx.beginPath(); ctx.ellipse(0, 0, 58 * s, 21 * s, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#2b1608'; ctx.beginPath(); ctx.ellipse(0, -1, 45 * s, 14 * s, 0, 0, 7); ctx.fill();
@@ -6922,6 +6930,10 @@
 
       // ==================== DECORATE: buy things for the yard, drag them where you like, and the pups use them ====================
       const DECO = [
+        // earned by catching Cotton, never sold (see DECOR); x and y are where they stand until you move them
+        { id: 'bowl',   icon: '🥣', name: 'Food bowl',        price: 0, w: 30, h: 34, earn: 1, x: 0.05, y: 0.09 },
+        { id: 'house',  icon: '🏠', name: 'Doghouse',         price: 0, w: 76, h: 136, earn: 7, x: 0.95, y: 0 },
+        { id: 'flowers',icon: '🌷', name: 'Flower bed',       price: 0, w: 88, h: 48, earn: 25, x: 0.42, y: 0 },
         { id: 'bed',    icon: '🛏️', name: 'Comfy dog bed',   price: 150, w: 56, act: 'nap' },
         { id: 'hydrant',icon: '🚒', name: 'Fire hydrant',     price: 100, w: 26, act: 'sniff' },
         { id: 'sunfl',  icon: '🌻', name: 'Sunflowers',       price: 120, w: 46 },
@@ -6938,10 +6950,16 @@
         { id: 'statue', icon: '🏆', name: 'Golden Cotton',    price: 1000, w: 44, act: 'sniff' }
       ];
       const DECO_BY = Object.fromEntries(DECO.map((d) => [d.id, d]));
-      const decoOwned = () => (load('dcYardOwn', []) || []).filter((x) => DECO_BY[x]);
-      const decoClean = (a) => { const seen = new Set(); return (Array.isArray(a) ? a : []).filter((q) => q && DECO_BY[q.i] && !seen.has(q.i) && seen.add(q.i)).slice(0, 14).map((q) => ({ i: q.i, x: Math.max(0, Math.min(1, Number(q.x) || 0)), y: Math.max(0, Math.min(1, Number(q.y) || 0)) })); };
-      const decoLoad = () => decoClean(load('dcYardDeco', [])).filter((q) => decoOwned().includes(q.i));
-      const decoSave = () => { store('dcYardDeco', Y.deco.map((q) => ({ i: q.i, x: Math.round(q.x * 1000) / 1000, y: Math.round(q.y * 1000) / 1000 }))); };
+      const decoBought = () => (load('dcYardOwn', []) || []).filter((x) => DECO_BY[x] && !DECO_BY[x].earn);
+      const decoOwned = () => [...decoBought(), ...decorNow()];
+      const decoClean = (a, shown) => { const seen = new Set(); return (Array.isArray(a) ? a : []).filter((q) => q && DECO_BY[q.i] && !(shown && q.h) && !seen.has(q.i) && seen.add(q.i)).slice(0, 17).map((q) => ({ i: q.i, x: Math.max(0, Math.min(1, Number(q.x) || 0)), y: Math.max(0, Math.min(1, Number(q.y) || 0)) })); };
+      // an earned thing shows up by itself; if it's put away we remember that with h: 1
+      const decoLoad = () => {
+        const raw = load('dcYardDeco', []), own = decoOwned(), all = decoClean(raw).filter((q) => own.includes(q.i)), away = (Array.isArray(raw) ? raw : []).filter((q) => q && q.h && DECO_BY[q.i] && DECO_BY[q.i].earn).map((q) => q.i);
+        decorNow().forEach((id) => { if (!all.some((q) => q.i === id)) all.push({ i: id, x: DECO_BY[id].x, y: DECO_BY[id].y }); });
+        return all.filter((q) => !away.includes(q.i));
+      };
+      const decoSave = () => { store('dcYardDeco', Y.deco.map((q) => ({ i: q.i, x: Math.round(q.x * 1000) / 1000, y: Math.round(q.y * 1000) / 1000 })).concat(decorNow().filter((id) => !Y.deco.some((q) => q.i === id)).map((id) => ({ i: id, x: DECO_BY[id].x, y: DECO_BY[id].y, h: 1 })))); };
       // places are kept as fractions of the lawn, so a yard looks right on any screen
       const decoXY = (q) => { const w = (DECO_BY[q.i].w || 0) * 0.7, a = Y.xmin - 30 + w, b = Y.xmax + 30 - w; return { x: a + q.x * (b - a), y: YG0 + 6 + q.y * (Y.ymax - YG0 - 6) }; };
       function decoDraw(q, t) {
@@ -6949,8 +6967,9 @@
         const p = decoXY(q), s = ySc(p.y) * 1.02, C = (f, st, lw) => { ctx.fillStyle = f; ctx.strokeStyle = st || '#334155'; ctx.lineWidth = lw || 2.4; }, fs = () => { ctx.fill(); ctx.stroke(); }, tt = calm() ? 0 : t;
         const el = (x, y, a, b) => { ctx.beginPath(); ctx.ellipse(x, y, a, b, 0, 0, 7); }, rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
         ctx.save(); ctx.translate(p.x, p.y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        if (!D.flat) { ctx.fillStyle = 'rgba(5,46,22,0.22)'; el(0, 3, D.w * 0.8, D.w * 0.16 + 3); ctx.fill(); }
+        if (!D.flat && !D.earn) { ctx.fillStyle = 'rgba(5,46,22,0.22)'; el(0, 3, D.w * 0.8, D.w * 0.16 + 3); ctx.fill(); }
         switch (q.i) {
+          case 'bowl': case 'house': case 'flowers': drawDecor(q.i); break;
           case 'bed': C('#7c3aed', '#4c1d95'); el(0, -6, 60, 22); fs(); C('#ddd6fe', '#7c3aed'); el(0, -9, 44, 14); fs(); C('#a78bfa', '#4c1d95'); ctx.beginPath(); ctx.moveTo(-58, -8); ctx.quadraticCurveTo(-54, -34, 0, -34); ctx.quadraticCurveTo(54, -34, 58, -8); ctx.quadraticCurveTo(40, -24, 0, -24); ctx.quadraticCurveTo(-40, -24, -58, -8); fs(); break;
           case 'hydrant': C('#ef4444', '#7f1d1d'); rr(-14, -50, 28, 48, 6); fs(); rr(-20, -8, 40, 10, 4); fs(); el(0, -52, 17, 11); fs(); C('#fca5a5', '#7f1d1d'); el(0, -30, 7, 7); fs(); C('#dc2626', '#7f1d1d'); rr(-23, -36, 10, 12, 3); fs(); rr(13, -36, 10, 12, 3); fs(); rr(-4, -68, 8, 8, 2); fs(); break;
           case 'sunfl': [-28, 0, 27].forEach((x, k) => { const h = 74 + (k % 2) * 22, w = Math.sin(tt * 1.2 + k) * 3; ctx.strokeStyle = '#15803d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.quadraticCurveTo(x, -h / 2, x + w, -h); ctx.stroke(); C('#16a34a', '#14532d', 1.6); ctx.beginPath(); ctx.ellipse(x + 9, -h * 0.4, 11, 5, -0.5, 0, 7); fs(); for (let a = 0; a < 10; a++) { C('#facc15', '#a16207', 1.3); ctx.beginPath(); ctx.ellipse(x + w + Math.cos(a * 0.628) * 15, -h + Math.sin(a * 0.628) * 15, 8, 5, a * 0.628, 0, 7); fs(); } C('#78350f', '#451a03'); el(x + w, -h, 10, 10); fs(); }); break;
@@ -6981,18 +7000,19 @@
       function decoClose() { if (!Y.edit) return; Y.edit = null; decoSave(); if (window.dcSyncPush) window.dcSyncPush(); show($('yardDock')); hide($('decoPanel')); $('yardHint').textContent = YARD_HINT; }
       function decoPaint(msg) {
         const own = decoOwned(), list = $('decoList'), keep = list.scrollLeft; list.textContent = ''; $('decoBones').textContent = `🦴 ${wallet}`;
-        DECO.slice().sort((a, b) => own.includes(b.id) - own.includes(a.id) || a.price - b.price).forEach((D) => {
+        DECO.slice().sort((a, b) => own.includes(b.id) - own.includes(a.id) || !!a.earn - !!b.earn || a.price - b.price).forEach((D) => {
           const have = own.includes(D.id), out = Y.deco.some((q) => q.i === D.id), sure = Y.edit.sure === D.id, b = ygEl('button', 'btn-pop shrink-0 w-[6.4rem] rounded-2xl border p-2 text-center text-white ' + (out ? 'border-emerald-400 bg-emerald-500/25' : sure ? 'border-amber-300 bg-amber-400/20' : 'border-white/10 bg-slate-800/80')); b.dataset.deco = D.id;
-          b.append(ygEl('span', 'block text-2xl leading-none', D.icon), ygEl('span', 'mt-1 block text-[11px] font-extrabold leading-tight min-h-[1.7rem]', D.name), ygEl('span', 'block text-[11px] font-black ' + (have ? 'text-emerald-300' : wallet >= D.price ? 'text-amber-300' : 'text-slate-400'), have ? (out ? 'Put away' : 'Put out') : sure ? `Buy for ${D.price}?` : `🦴 ${D.price}`));
+          b.append(ygEl('span', 'block text-2xl leading-none', D.icon), ygEl('span', 'mt-1 block text-[11px] font-extrabold leading-tight min-h-[1.7rem]', D.name), ygEl('span', 'block text-[11px] font-black ' + (have ? 'text-emerald-300' : !D.earn && wallet >= D.price ? 'text-amber-300' : 'text-slate-400'), !have && D.earn ? `🔒 ${D.earn} catch${D.earn === 1 ? '' : 'es'}` : have ? (out ? 'Put away' : 'Put out') : sure ? `Buy for ${D.price}?` : `🦴 ${D.price}`));
           b.addEventListener('click', () => decoTap(D)); list.append(b); });
-        list.scrollLeft = keep; $('decoNote').textContent = msg || 'Tap to buy or put out. The pups use some of these!';
+        list.scrollLeft = keep; $('decoNote').textContent = msg || 'Drag anything on the lawn to move it. Tap below to buy, put out or put away.';
       }
       function decoTap(D) {
         const own = decoOwned();
         if (!own.includes(D.id)) {
+          if (D.earn) { Y.edit.sure = null; decoPaint(`Catch Cotton ${D.earn === 1 ? 'once' : D.earn + ' times'} in the daily chase to earn the ${D.name.toLowerCase()}.`); return; }
           if (wallet < D.price) { Y.edit.sure = null; decoPaint(`You need ${D.price - wallet} more 🦴 for the ${D.name.toLowerCase()}.`); sfx.whimper(); return; }
           if (Y.edit.sure !== D.id) { Y.edit.sure = D.id; decoPaint(`Tap again to buy the ${D.name.toLowerCase()}.`); return; }
-          setWallet(wallet - D.price); store('dcYardOwn', [...own, D.id]); Y.edit.sure = null; if (window.dcTrack) window.dcTrack('yard_deco', { info: { k: D.id } }); decoPlace(D); sfx.winFanfare(); decoPaint(`${D.icon} It’s yours! Drag it where you like.`); decoSave(); if (window.dcSyncPush) window.dcSyncPush(); return;
+          setWallet(wallet - D.price); store('dcYardOwn', [...decoBought(), D.id]); Y.edit.sure = null; if (window.dcTrack) window.dcTrack('yard_deco', { info: { k: D.id } }); decoPlace(D); sfx.winFanfare(); decoPaint(`${D.icon} It’s yours! Drag it where you like.`); decoSave(); if (window.dcSyncPush) window.dcSyncPush(); return;
         }
         Y.edit.sure = null; if (Y.deco.some((q) => q.i === D.id)) { Y.deco = Y.deco.filter((q) => q.i !== D.id); sfx.plop(); decoSave(); decoPaint(`${D.icon} Put away.`); } else { decoPlace(D); decoSave(); decoPaint(`${D.icon} Drag it where you like.`); }
       }
@@ -7000,7 +7020,7 @@
         let best = null, bd = -1; for (let k = 0; k < 24; k++) { const q = { i: D.id, x: yRand(0.05, 0.95), y: yRand(0, 0.75) }, p = decoXY(q); let d = 999; Y.deco.forEach((o) => { if (DECO_BY[o.i].fixed) return; const r = decoXY(o); d = Math.min(d, Math.hypot(p.x - r.x, (p.y - r.y) * 1.6)); }); if (d > bd) { bd = d; best = q; } }
         Y.deco.push(best); Y.edit.sel = D.id; decoSave(); const p = decoXY(best); if (!calm()) sparkleBurst(p.x, p.y - 40, 14, ['#fde047', '#ffffff', '#f9a8d4']); sfx.boing();
       }
-      function decoAt(p) { let hit = null, by = -1; Y.deco.forEach((q) => { const D = DECO_BY[q.i]; if (D.fixed) return; const c = decoXY(q), s = ySc(c.y); if (Math.abs(p.x - c.x) < (D.w + 10) * s && p.y < c.y + 30 && p.y > c.y - (D.flat ? 50 : q.i === 'swing' || q.i === 'arch' ? 190 : 100) * s && c.y > by) { hit = q; by = c.y; } }); return hit; }
+      function decoAt(p) { let hit = null, by = -1, hw = 1e9; Y.deco.forEach((q) => { const D = DECO_BY[q.i]; if (D.fixed) return; const c = decoXY(q), s = ySc(c.y), hs = q.i === 'swing' || q.i === 'arch' ? 200 : D.w; if (Math.abs(p.x - c.x) < (D.w + 10) * s && p.y < c.y + 30 && p.y > c.y - (D.h || (D.flat ? 50 : q.i === 'swing' || q.i === 'arch' ? 190 : 100)) * s - (D.h ? 10 : 0) && (hs < hw || (hs === hw && c.y > by))) { hit = q; by = c.y; hw = hs; } }); return hit; }
       function decoPt(kind, p) {
         const E = Y.edit; if (kind === 'down') { const q = decoAt(p); if (q) { const c = decoXY(q); E.drag = { q, dx: c.x - p.x, dy: c.y - p.y }; E.sel = q.i; } return; }
         if (kind === 'move' && E.drag) { const q = E.drag.q, w = DECO_BY[q.i].w * 0.7, a = Y.xmin - 30 + w, b = Y.xmax + 30 - w; q.x = Math.max(0, Math.min(1, (p.x + E.drag.dx - a) / Math.max(1, b - a))); q.y = Math.max(0, Math.min(1, (p.y + E.drag.dy - YG0 - 6) / (Y.ymax - YG0 - 6))); return; }
@@ -7079,7 +7099,7 @@
         Y.visit = { name: String(d.name || 'Player').slice(0, 16), tmp: [] };
         Y.dogs = ids.map((id, i) => { const p = ptyDef({ pack: { lead: id }, kennel: ken, outfit: outf }), k = '__v' + i; DOGS[k] = Object.assign({}, p.def, { name: String((typeof names[id] === 'string' && names[id]) || p.def.name || 'Pup').slice(0, 14) }); outfit[k] = p.fit; Y.visit.tmp.push(k);
           return { id: k, x: 600 + (i - (ids.length - 1) / 2) * (view.fit ? 85 : 150), y: 520 + (i % 2) * 70, face: i % 2 ? -1 : 1, st: 'idle', pose: 'sit', timer: 0.5 + i * 0.6, tx: 0, ty: 0, spd: 0, stride: 0, jump: 0, vj: 0, happyT: 0, bubble: '', bubbleT: 0, pets: 0, munchT: 0 }; });
-        Y.sel = 0; Y.place = true; Y.surp = null; Y.decor = []; Y.deco = decoClean(P(d.deco, [])); $('yardTitle').textContent = `🏡 ${Y.visit.name}’s yard`; $('yardHint').textContent = 'Say hi to their pups!';
+        Y.sel = 0; Y.place = true; Y.surp = null; Y.deco = decoClean(P(d.deco, []), true); $('yardTitle').textContent = `🏡 ${Y.visit.name}’s yard`; $('yardHint').textContent = 'Say hi to their pups!';
         [$('yardDock'), $('yardDress'), $('yardBreed')].forEach(hide); say(Y.dogs[0], `Welcome to ${Y.visit.name}’s!`, 2.4); if (window.dcTrack) window.dcTrack('yard_visit'); return true;
       };
       function visitEnd() { if (!Y.visit) return; Y.visit.tmp.forEach((k) => { delete DOGS[k]; delete outfit[k]; delete yardHold[k]; }); Y.visit = null; Y.dogs = []; [$('yardDock'), $('yardDress'), $('yardBreed')].forEach(show); $('yardTitle').textContent = '🏡 Backyard'; $('yardHint').textContent = YARD_HINT; }
@@ -7955,7 +7975,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-sound';
+      const BUILD = '2026-12-22-prints';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
