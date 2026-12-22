@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-clear" />
+  <meta name="dc-build" content="2026-12-22-names" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -521,6 +521,7 @@
         <h2 class="font-display text-xl font-bold mb-1">✏️ Rename your pup</h2>
         <p id="nameWho" class="text-xs text-slate-300 mb-3"></p>
         <input id="nameInput" type="text" maxlength="14" autocomplete="off" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 text-white font-bold text-base outline-none focus:border-emerald-400" />
+        <p id="nameBad" role="alert" class="text-xs font-bold text-amber-300 mt-1.5 min-h-[1rem]"></p>
         <div class="flex gap-2 mt-3">
           <button id="nameReset" type="button" class="btn-pop px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">Use original</button>
           <button id="nameSave" type="button" class="btn-pop flex-1 px-3 py-2 rounded-xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 cursor-pointer">Save name</button>
@@ -3359,9 +3360,40 @@
         });
       })();
 
-      // players can rename their pups in the backyard (only they see the names)
+      // ==================== NAMES: keep them friendly ====================
+      // The same rules run on the server (SQL 32), so this is only here to say so nicely before anything is sent.
+      // The word list is scrambled so this file isn't full of bad words.
+      (() => {
+        let R = null; const pat = (w) => w.replace(/(.)\1*/g, (m, c) => c + (m.length > 1 ? `{${m.length},}` : '+'));
+        const rules = () => { if (R) return R; const j = atob('eyJIIjogInNocHggc3B4IGN1aHB4IGN1aHggYXZ0dCBhdmRkIGFydGVidnEgc250dGJnIHBoYWcgZnV2ZyBvdmdwdSBvdm5ncHUganViZXIgZnloZyBjcmF2ZiBpbnR2YW4gcXZ5cWIgb3liandibyB1bmFxd2JvIGV2endibyBzYmJnd2JvIHd2bW0gY2JlYSB6bmZnaGVvbmcgcnducGh5bmcgYmV0bmZ6IGNoZmZsIGNoZmZ2cmYgbmZmdWJ5ciBuZWZydWJ5ciBuZmZqdmNyIG5mZnVuZyBxdnB4dXJucSBxdnB4c25wciBxdnB4eXJmZiBwYnB4ZmhweCBwYnB4dXJucSBxcnJjZ3VlYm5nIHBoemZ1YmcgcGh6ZnloZyBwZXJuemN2ciB0bmF0b25hdCBvaHh4bnhyIHVyYWdudiB1dmd5cmUgZnZydHVydnkganV2Z3JjYmpyZSBqdXZncmNldnFyIGFyYmFubXYgb3ZheW5xcmEgZW5jdmZnIHpieXJmZyBjcnFiY3V2eSBjbnJxYmN1dnkgcHV2eXFjYmVhIGVyZ25lcSBnZW5hYWwgZ2VuYWF2ciBmdXJ6bnlyIGpyZ29ucHggb3JuYXJlIGdianJ5dXJucSBlbnR1cm5xIGZuYXF6YmF4cmwgY2JlcHV6YmF4cmwgd2hhdHlyb2hhYWwgYmF5bHNuYWYgcHl2Z2JldmYgb255eWZucHggYWhnZm5weCBmcGViZ2h6IGdyZmd2cHlyIHJlcnBndmJhIHFidHNocHggam5heHJlIG9ieXlicHggemJndXJlcyBvaGdnZnJrIG9oZ2djeWh0IHN2YXRyZW9uYXQgdGJxcW56YSB4dnl5bGJoZWZyeXMgeHZ5eWhlZnJ5cyB1bmF0bGJoZWZyeXMgdGJ4bGYgY3JhcXJ3YiBwbm9lYmEgcHV2YXRucSB1dndicXJjaGduIG95bG5nIGZwdXJ2ZmYgbmVmcHV5YnB1IGp2cHVmcmUgc2JnbXIgY2hnbnZhIHJhcGh5cmUiLCAiVyI6ICJuYW55IG5haGYgbmVmciBuZWZyZiBuZmYgbmZmcmYgbm1tIG9uZmduZXEgb25mZ25lcWYgb3FmeiBvYmFyZSBvYmFyZWYgb2JibyBvYmJvdnJmIG9iYm9mIHBubW1iIHB1dmF0biBwdXZheCBwdXZheGYgcHl2ZyBweXZnZiBwYnBudmFyIHBicHggcGJweGYgcGJhYW5lcSBwYmJwdSBwYmJhIHBiYmFmIHBlbnB4dXJucSBwaHliIHBoeWJmIHBoeiBwaHp6cmUgcGh6enZhdCBwaHpmIHBoYWF2eXZhdGhmIHBoYWFsIHBseG4gcXZweCBxdnB4ZiBxdnggcXZ5cyBxbHhyIHFseHJmIHJmcGJlZyByZnBiZWdmIHNudCBzbnRiZyBzbnRmIHNuYyBzbmNjdmF0IHNyeXB1IHNyeXluZ3ZiIHNyYWduYWx5IHNoeCBzaHhyZSBzaHhmIHNoZCB0cmZnbmNiIHR2eXMgdGJieCB0YmJ4ZiB0ZWJienJlIHRnc2IgdGxjIHRsY2IgdW5lcWJhIHVydnkgdXJlYnZhIHViciB1YnJmIHViemIgdWJ6YmYgdWJieHJlIHViYnhyZWYgdWJlYWwgdWhlciB2YXByZmcgdmZ2eSB3bnB4dmF0IHducHhic3Mgd25jIHduY2Ygd3JleGJzcyB3YnFyZSB4dnhyIHh2eHJmIHh4eCB4aGFnIHhoYWdmIHhoZWpuIHhsZiB5cmZvYiB5cmZvYmYgeWxhcHV2YXQgem5ldnBiYSB6cmVxciB6cmd1IHp2cmVxbiB6dnlzIHp2eXNmIHp2YXB1dm4gYW54cnEgYW5tdiBhbm12ZiBhdnQgYXZ0cmUgYXZ0ZiBhYmFwciBhYmJmciBhZnNqIGFocXIgYWhxcmYgYWhxcm0gYmV0bCBjbnJxYiBjbnJxYmYgY254diBjbnh2ZiBjcnFiIGNycWJvcm5lIGNycWJmIGN2ZmYgY3ZmZnJxIGN2ZmZyZSBjYnl5biBjZXZweCBjZXZweGYgY2ViZmd2Z2hnciBjaGduIGNoZ25mIGNoZ2IgY2hnYmYgZGhycnMgZW5jciBlbmNycSBlbmNyZSBlbmNyZiBlbmNybCBlbmN2YXQgZm55YmNyIGZwdXliYXQgZnJ6cmEgZnJrIGZya2IgZnJrZyBmcmtndmF0IGZya2wgZnhuYXggZnhuYXhmIGZ5bnQgZnludGYgZnpydHpuIGZjcmV6IGZjdnAgZmN2cHggZmN2cGYgZmdzaCBmZ2V2Y2NyZSBmZ2V2Y2NyZWYgZmdlYmFtYiBmaHZwdnFueSBmaHZwdnFyIGdyZWViZXZmZyBndWJnIGd1YmdmIGd1ZXJyZmJ6ciBndmdmIGd2Z2d2cmYgZ3ZnZ2wgZ2puZyBnam5nZiBpbnQgaW53bmx3bmwgaXJldG4gaXJldG5mIGpuYXggam5heGYganJncWVybnogamJjIGpiY2YgamdzIGtrayBtYmVlbiIsICJPIjogImd1cmVuY3ZmZyBmcGhhZ3ViZWNyIGxuem5mdXZnbiB4dmFiZnV2Z24gem5nZmhmdXZnbiB6YmV2ZnV2Z24genZsbmZ1dmduIGxiZnV2Z254biBnYmZ1dmdueG4gZnV2Z254ciBmdXZ2Z254ciBuZnV2Z24gY2hmdXZnIHBlaGZ1dmcgZnpuZnV2ZyBzdmF2ZnV2ZyBqbmZ1dmcgb2VoZnV2ZyBxbmZ1dmcgZWhmdXZnIHBuZnV2ZyBzeW5mdXZnIHN2ZnV2ZyBqdmZ1dmcganViZXJueXlsIGp1YmVybnFmIGZ5aGdmeGwgY2hmZmxwbmcgY2hmZmxqdnl5YmogZXJnbmVxbmFnIGZhdnR0cmUgcmVycGd2YmFxbmwgY3JhdmZnYmFyIGNiZWFwdW52IHBicHhyZWZjbmF2cnkgem52YXJwYmJhIGluYXFseHIgemJvbHF2cHggcXZweGdlbnBsIHF2cHhweW5leCB4ZnV2ZyB1bmVmdXZnIGluZWZ1dmcgbmVmdXZnIHZmdXZnbiBhdmZ1dmcgZnV2Z255IGZ1dmduYWZ1aCBmdXZndncgY3VoeHJnIGVuY2NyZSBlbmNjdmF0IGp1dmdneXJlIGZqbmF4IGNiYmVhcmZmIGdlbmNjdmZnIG5mZnJmZiBuYWFueSBsYmZ1dmduIGF2dHR5IG9ybmFyZWwgZnV2dmdyIHBicHhhb2h5eSBwYnB4bmNiYiBwYnB4bnFiYnF5ciBmanJuZXJhdHJhIHpieXJmZ3ZhbiBvdmdwYnZhIHJmZnJrIHp2cXF5cmZyayBmaGZmcmsgbmZmbmZmdmEgcGJweG5nYmIgcGJweG5ndnJ5IiwgIlQiOiAibnF6dmEgbnF6dmFmIG5xenZhdmZnZW5nYmUgemJxcmVuZ2JlIHpicXJlbmdiZWYgemJxIHpicWYgYnNzdnB2bnkgZmduc3MgZmhjY2JlZyBxcmlyeWJjcmUgcW52eWxwdW5mcmdybnogcW52eWxwdW5mcmJzc3Zwdm55IHFudnlscHVuZnJmaGNjYmVnIHRuenJ6bmZncmUgZmxmZ3J6IHVyeWNxcmZ4In0=').replace(/[a-z]/g, (c) => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97)), d = JSON.parse(j), L = (k) => d[k].split(' ');
+          return (R = { h: new RegExp(L('H').map(pat).join('|')), w: new RegExp('^(' + L('W').map(pat).join('|') + ')$'), o: new RegExp(L('O').map((w) => w.split('').join(' ?')).join('|'), 'g'), t: new Set(L('T')) }); };
+        const swap = (s, a, b) => { const A = Array.from(a), B = Array.from(b); return Array.from(s).map((c) => { const i = A.indexOf(c); return i < 0 ? c : B[i]; }).join(''); };
+        const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u206f\u2800\u3164\ufeff\uffa0<>]/g;
+        const clean = (s, n) => Array.from(String(s == null ? '' : s).replace(HIDDEN, '').replace(/([\u0300-\u036f])[\u0300-\u036f]+/g, '$1').replace(/\s+/g, ' ').trim()).slice(0, n || 16).join('').trim();
+        const hits = (v) => {
+          const r = rules(), toks = v.replace(r.o, ' ').split(/[^a-z]+/).filter(Boolean), all = toks.slice(); let run = '', last = 0, n = 0;
+          toks.forEach((t) => { if (n && (t.length === 1 || last === 1 || (t.length <= 2 && last <= 2))) { run += t; n++; } else { if (n > 1) all.push(run); run = t; n = 1; } last = t.length; }); if (n > 1) all.push(run);   // f u c k, a s s
+          return all.some((t) => r.h.test(t) || r.w.test(t));
+        };
+        // null when it's fine, otherwise why not: 'word', 'team', 'contact' or 'empty'
+        function check(raw) {
+          const s = clean(raw, 40); if (!s) return 'empty';
+          const x = s.normalize('NFKD').replace(/[\u0300-\u036f\u200d\ufe0f]/g, ''), low = swap(x.toLowerCase(), 'авсеёнкмортухіїѕјԁɡıłøđαβεικνορτυχ', 'abceehkmoptyxiisjdgilodabeikvoptux'), camel = swap(x.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase(), 'авсеёнкмортухіїѕјԁɡıłøđαβεικνορτυχ', 'abceehkmoptyxiisjdgilodabeikvoptux');
+          if (!/[\p{L}\p{N}]/u.test(x) && !/[\u2190-\uffff]|[\u{10000}-\u{10ffff}]/u.test(x)) return 'empty';
+          if (/https?:|www\.|\.(com|net|org|gg|io|co|tv|me|app|xyz|ru|link)([^a-z]|$)|@[a-z0-9-]+\./.test(low) || low.replace(/[^0-9]/g, '').length >= 7) return 'contact';
+          if (/1488|\u{1f595}|[\u5350\u534d]/u.test(low)) return 'word';
+          const flat = low.replace(/[^a-z]/g, ''); if (rules().t.has(flat) || flat.includes('playdailychase')) return 'team';
+          const V = [low, camel].flatMap((q) => [q, swap(q, '0134578@$!|+€£(', 'oieastbasiitelc')]);
+          if (/[a-z]\*+[a-z]/.test(low)) 'aeiou'.split('').forEach((c) => V.push(low.replace(/\*+/g, c)));
+          return V.some(hits) ? 'word' : null;
+        }
+        const SAY = { word: 'Let’s pick a friendlier name 🐾', team: 'That name is kept for the Daily Chase team. Try another!', contact: 'Names can’t have links, emails or phone numbers.', empty: 'Names need at least one letter or number.' };
+        window.dcName = { check, clean, say: (n) => { const k = check(n); return k ? SAY[k] : ''; }, fix: (n, d) => { const c = clean(n); return c && !check(c) ? c : d; } };
+      })();
+      // players can rename their pups in the backyard (friends who visit see the names too)
+      function dcBadPup(n) { const k = window.dcName.check(n); return k === 'word' || k === 'contact' ? window.dcName.say(n) : ''; }
       (() => { let nm = {}; try { nm = JSON.parse(localStorage.getItem('dcDogNames') || '{}') || {}; } catch (e) {}
-        Object.keys(DOGS).forEach((id) => { DOGS[id].orig = DOGS[id].name; if (typeof nm[id] === 'string' && nm[id].trim()) DOGS[id].name = nm[id].trim().slice(0, 14); }); })();
+        Object.keys(DOGS).forEach((id) => { DOGS[id].orig = DOGS[id].name; if (typeof nm[id] === 'string' && nm[id].trim() && !dcBadPup(nm[id])) DOGS[id].name = nm[id].trim().slice(0, 14); }); })();
       const COAT = {
         teddy: new Set(['#f8ebd4', '#e6c394', '#d3a672', '#e8c99e', '#d4a774', '#cfa472', '#edd0a6', '#cfa97b']),
         ollie: null,
@@ -4196,7 +4228,8 @@
           'December has its own snowy version, with lights on the trees, a snowman and glowing windows.',
           'Cotton now peeks over the fence properly, the cat walks the pickets, planes, balloons and storms stay up in the sky, and plane banners wave like real flags.',
           'Music starts with your first touch anywhere, and picks up again when you come back to the game.',
-          'In the Backyard, tap Decorate and you can now move the doghouse, food bowl and flower bed too. The house and trees no longer slide around behind the fence.'] },
+          'In the Backyard, tap Decorate and you can now move the doghouse, food bowl and flower bed too. The house and trees no longer slide around behind the fence.',
+          'Names other players can see now have to be friendly, for you and your pups.'] },
         { id: 8, date: 'Dec 22', title: 'A whole new Backyard', items: [
           'Three new games: Frisbee (rebuilt), Burrow Bop and Agility, with a weekly board for each and trophies for the top 3.',
           'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and mixes get one from each parent.',
@@ -6620,7 +6653,7 @@
         say2('Checking the board…');
         try {
           const run = await G.runP; if (!run) throw new Error('offline');
-          const v = await window.dcRpc('yard_post', { p_run: run, p_score: score, p_name: localStorage.getItem('catchName') || 'Player', p_looks: ygLook(G.dog) }, 2);
+          const v = await window.dcRpc('yard_post', { p_run: run, p_score: score, p_name: window.dcName.fix(localStorage.getItem('catchName'), 'Player'), p_looks: ygLook(G.dog) }, 2);
           say2(v.place === 1 ? `👑 You’re #1 of ${v.players} this week!` : `You’re #${v.place} of ${v.players} this week!`, v.place <= 3 ? 'text-amber-300' : 'text-emerald-300'); ygHubC = null;
         } catch (e) { say2('Couldn’t reach the weekly board. Your best is saved on this device.', 'text-rose-200'); }
       }
@@ -7341,13 +7374,14 @@
       });
       $('yardName').addEventListener('click', () => {
         const d = Y.dogs[Y.sel]; if (!d) return;
-        $('nameWho').textContent = `Give ${DOGS[d.id].name} a new name. Only you see it.`;
+        $('nameWho').textContent = `Give ${DOGS[d.id].name} a new name. Friends who visit will see it too.`; $('nameBad').textContent = '';
         $('nameInput').value = DOGS[d.id].name; $('nameReset').textContent = `Use “${DOGS[d.id].orig}”`;
         $('nameModal').classList.remove('hidden-ui'); setTimeout(() => { $('nameInput').focus(); $('nameInput').select(); }, 50);
       });
       const saveName = (nm) => {
         const d = Y.dogs[Y.sel]; if (!d) return;
         const clean = String(nm || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+        const bad = clean && dcBadPup(clean); if (bad) { $('nameBad').textContent = bad; $('nameInput').select(); return; }
         const names = load('dcDogNames', {});
         if (!clean || clean === DOGS[d.id].orig) delete names[d.id]; else names[d.id] = clean;
         store('dcDogNames', names); DOGS[d.id].name = clean || DOGS[d.id].orig;
@@ -7980,7 +8014,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-clear';
+      const BUILD = '2026-12-22-names';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -10006,7 +10040,7 @@
       const yday = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10); };
       const chaseOf = (k) => (window.dcChaseOf ? window.dcChaseOf(k) : 1);
       const fmt = (t) => (window.dcFmtT ? window.dcFmtT(t) : Number(t).toFixed(1) + 's');
-      L.name = store.get('catchName') || '';
+      L.name = window.dcName.fix(store.get('catchName') || '', ''); if (!L.name && store.get('catchName')) store.set('catchName', '');
       $('lbName').value = L.name;
 
       function msg(t) { const m = $('lbMsg'); if (!t) { m.classList.add('hidden-ui'); return; } m.textContent = t; m.classList.remove('hidden-ui'); }
@@ -10791,8 +10825,9 @@
         return 'Something went wrong. (' + s.slice(0, 120) + ')';
       }
       async function sendCode() {
-        const n = $('authName').value.trim().slice(0, 16), em = $('authEmail').value.trim().toLowerCase();
+        const n = window.dcName.clean($('authName').value), em = $('authEmail').value.trim().toLowerCase();
         if (!n) { amsg('Pick a name for the leaderboard.'); $('authName').focus(); return; }
+        { const bad = await nameNo(n); if (bad) { amsg(bad); $('authName').focus(); return; } }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { amsg('Enter a valid email address.'); $('authEmail').focus(); return; }
         L.name = n; store.set('catchName', n); $('lbName').value = n;
         const btn = $('authSend'); busy(btn, true, 'Sending…'); amsg('');
@@ -10841,9 +10876,15 @@
       }));
       $('authCode').addEventListener('input', () => { const v = $('authCode').value.replace(/\D/g, ''); if (v.length === 6) verifyCode(); });
 
+      // quick check here, then ask the server, which may know a few more. If it can't be reached it checks again when the name is saved.
+      async function nameNo(n) {
+        const bad = window.dcName.say(n); if (bad || !L.sb) return bad;
+        try { const r = await Promise.race([L.sb.rpc('name_check', { p_name: n }), new Promise((ok) => setTimeout(() => ok({}), 2500))]); return r && !r.error && r.data ? 'Let’s pick a friendlier name 🐾' : ''; } catch (e) { return ''; }
+      }
       async function saveName() {
-        const n = $('lbName').value.trim().slice(0, 16); if (!n) return;
-        L.name = n; store.set('catchName', n);
+        const n = window.dcName.clean($('lbName').value); if (!n) return;
+        { const bad = await nameNo(n); if (bad) { msg(bad); $('lbName').focus(); return; } }
+        L.name = n; $('lbName').value = n; store.set('catchName', n);
         if (L.pending) { const p = L.pending; L.pending = null; await post(p); return; }
         msg('Name saved.');
         if (L.sb && verified()) { try { await L.sb.from('daily_results').update({ name: n }).eq('user_id', L.uid); L.sb.auth.updateUser({ data: { name: n } }).catch(() => {}); sbLoad(); } catch (e) {} }
@@ -10870,7 +10911,7 @@
                 const u = session && session.user;
                 L.user = u && !u.is_anonymous ? u : null; L.uid = L.user ? L.user.id : null; L.canWrite = !!L.uid;
                 const mn = L.user && L.user.user_metadata && L.user.user_metadata.name;
-                if (mn && !L.name) { L.name = String(mn).slice(0, 16); store.set('catchName', L.name); $('lbName').value = L.name; }
+                if (mn && !L.name && !window.dcName.check(mn)) { L.name = window.dcName.clean(mn); store.set('catchName', L.name); $('lbName').value = L.name; }
               };
               const { data: { session } } = await L.sb.auth.getSession();
               setUser(session);
@@ -10932,7 +10973,8 @@
         const ken = (J('dcKennel', []) || []).filter((k) => k && ids.indexOf(k.id) >= 0);
         return { pack: { lead, rear }, outfit: pick(J('dcOutfit', {})), kennel: ken, names: pick(J('dcDogNames', {})) };
       }
-      const myName = () => ($('pName').value || '').trim().slice(0, 16);
+      const myName = () => window.dcName.clean($('pName').value || '');
+      const nameBad = () => { const bad = window.dcName.say(myName()); if (!bad) return false; msg(bad); $('pName').focus(); return true; };
       function pupCanvas(looks, px, cls) {
         const cv = E('canvas', cls || ''); cv.width = px; cv.height = px;
         try { window.dcDrawLooks && window.dcDrawLooks(cv, looks || {}, 'lead'); } catch (e) {}
@@ -10954,7 +10996,7 @@
       function open(opt) {
         opt = opt || {};
         UI.classList.remove('hidden-ui'); document.documentElement.classList.add('party-open');
-        if (!$('pName').value) $('pName').value = (ls('dcPartyName') || ls('catchName') || '').slice(0, 16);
+        if (!$('pName').value) $('pName').value = window.dcName.fix(ls('dcPartyName') || '', '') || window.dcName.fix(ls('catchName') || '', '');
         if (P.code && P.token) { applyScreen(); poll(true); return; }
         const s = sess.get();
         if (s && s.code && s.token) { P.code = s.code; P.token = s.token; P.screen = 'home'; poll(true); return; }   // the room's state picks the screen
@@ -10978,12 +11020,14 @@
       }
       async function create() {
         if (!myName()) { msg('Type a name first.'); $('pName').focus(); return; }
+        if (nameBad()) return;
         const b = $('pCreate'); b.disabled = true; msg('');
         try { await enter(await rpc('party_create', { p_name: myName(), p_looks: myLooks() })); } catch (e) { msg(MSG[e.message] || MSG.offline); }
         b.disabled = false;
       }
       async function quick() {
         if (!myName()) { msg('Type a name first.'); $('pName').focus(); return; }
+        if (nameBad()) return;
         const b = $('pQuick'); b.disabled = true; msg('');
         try { await enter(await rpc('party_quick', { p_name: myName(), p_looks: myLooks() })); } catch (e) { msg(MSG[e.message] || MSG.offline); }
         b.disabled = false;
@@ -10992,7 +11036,7 @@
         const c = P.code, t = P.token; reset();
         if (c && t) { try { await rpc('party_leave', { p_code: c, p_token: t }); } catch (e) {} }
         $('pRematch').disabled = true;
-        try { await enter(await rpc('party_quick', { p_name: myName() || ls('dcPartyName') || 'Player', p_looks: myLooks() })); }
+        try { await enter(await rpc('party_quick', { p_name: window.dcName.fix(myName() || ls('dcPartyName') || '', 'Player'), p_looks: myLooks() })); }
         catch (e) { screen('home'); msg(MSG[e.message] || MSG.offline); }
         $('pRematch').disabled = false;
       }
@@ -11000,6 +11044,7 @@
         const code = String(codeIn || $('pJoinCode').value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
         if (code.length !== 4) { msg('Room codes are 4 letters.'); $('pJoinCode').focus(); return; }
         if (!myName()) { msg('Type a name first.'); $('pName').focus(); return; }
+        if (nameBad()) return;
         const b = $('pJoin'); b.disabled = true; msg('');
         try { await enter(await rpc('party_join', { p_code: code, p_name: myName(), p_looks: myLooks() })); try { await rpc('party_dismiss_invite', { p_code: code }); } catch (e) {} }
         catch (e) { msg(MSG[e.message] || MSG.offline); }
