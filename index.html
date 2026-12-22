@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-prints" />
+  <meta name="dc-build" content="2026-12-22-still" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -1758,7 +1758,7 @@
       }
 
       function goToTitle() {
-        game.mode = 'title'; game.quizRun = false;
+        game.mode = 'title'; game.quizRun = false; game.scrollFar = 0;
         hide($('quizHud')); hide($('quizPanel'));
         refreshStartBtn(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo();
         game.weatherActive = HOLIDAY; if (HOLIDAY) game.weather = 'snow'; game.flash = 0;
@@ -4190,7 +4190,7 @@
           'December has its own snowy version, with lights on the trees, a snowman and glowing windows.',
           'Cotton now peeks over the fence properly, the cat walks the pickets, planes, balloons and storms stay up in the sky, and plane banners wave like real flags.',
           'Music starts with your first touch anywhere, and picks up again when you come back to the game.',
-          'In the Backyard, tap Decorate and you can now move the doghouse, food bowl and flower bed too.'] },
+          'In the Backyard, tap Decorate and you can now move the doghouse, food bowl and flower bed too. The house and trees no longer slide around behind the fence.'] },
         { id: 8, date: 'Dec 22', title: 'A whole new Backyard', items: [
           'Three new games: Frisbee (rebuilt), Burrow Bop and Agility, with a weekly board for each and trophies for the top 3.',
           'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and mixes get one from each parent.',
@@ -5995,7 +5995,6 @@
       // ==================== SCENE 1: TITLE SCREEN ====================
       function updateTitle(dt) {
         game.time += dt;
-        game.scrollFar += 14 * dt;
         // dogs & Cotton run laps around the yard; every so often someone gets tagged and the chase flips
         const T = game.tc || (game.tc = { th: 0, dir: 1, vel: 1, swapT: 7, bubble: 0, who: '' });
         T.swapT -= dt;
@@ -6225,7 +6224,7 @@
         if (window.dcTrack) window.dcTrack('yard');
         visitEnd(); if (Y.edit) decoClose(); Y.g = null; Y.tag = null; Y.peek = null; Y.bf = null; hide($('ygHud')); hide($('ygCard'));
         ensureAudio();
-        game.mode = 'yard'; game.quizRun = false;
+        game.mode = 'yard'; game.quizRun = false; game.scrollFar = 0;
         game.weatherActive = HOLIDAY; if (HOLIDAY) game.weather = 'snow';
         hide(ui.titleOverlay); hide(ui.endCardOverlay); hide(ui.topHud); hide(ui.bottomDock);
         show($('yardUI'));
@@ -6316,7 +6315,7 @@
       function updateYard(dt) {
         if (Y.g) { gUpdate(dt); return; }
         if (Y.surp && Y.surp.pop) Y.surp.pop += dt;
-        game.time += dt; game.scrollFar += 8 * dt;
+        game.time += dt;
         if (Y.toy && Y.toy.st === 'air') flyStep(Y.toy, dt);
         if (Y.treat && Y.treat.st === 'air') flyStep(Y.treat, dt);
         landWatch(); livelyStep(dt);
@@ -7975,7 +7974,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-prints';
+      const BUILD = '2026-12-22-still';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
