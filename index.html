@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-25-pups" />
+  <meta name="dc-build" content="2026-12-25-beat" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=37b53978" />
+  <link rel="stylesheet" href="styles.css?v=f18a469e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -199,6 +199,11 @@
     .qd-now { background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
     .qd-G { background: #22c55e; } .qd-F { background: #facc15; } .qd-Y { background: #fb923c; } .qd-R { background: #ef4444; }
     @media (hover: none) and (pointer: coarse) { .qkey { display: none; } }
+    /* who won? */
+    #btPair { display: flex; align-items: stretch; justify-content: center; gap: 0.6rem; margin-top: 0.8rem; } #btPair > i { flex: none; align-self: center; font-style: normal; font-family: Fredoka, Inter, sans-serif; font-weight: 700; color: #94a3b8; } .bt-side { position: relative; flex: 1 1 0; min-width: 0; padding: 0.4rem 0.3rem 0.5rem; border-radius: 1.1rem; background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.1); } .bt-side canvas { width: 100%; max-width: 8rem; height: auto; margin: 0 auto; } .bt-side b { display: block; font-size: 0.95rem; line-height: 1.15; overflow-wrap: anywhere; } .bt-side span { display: block; font-size: 0.72rem; font-weight: 800; color: #cbd5e1; line-height: 1.25; } .bt-win { border-color: #fcd34d; background: rgba(252,211,77,0.14); } .bt-win::before { content: '👑'; position: absolute; top: -0.85rem; left: 50%; transform: translateX(-50%) rotate(-6deg); font-size: 1.35rem; line-height: 1; } .bt-win span { color: #fde68a; }
+    #btMore { margin-top: 0.7rem; padding: 0.5rem 0.7rem; border-radius: 1rem; background: rgba(255,255,255,0.06); font-size: 0.8rem; font-weight: 700; line-height: 1.6; color: #e2e8f0; } #btMore.hidden-ui, #btTwo.hidden-ui { display: none; } #btActs { margin-top: 0.9rem; }
+    @media (max-height: 640px) and (max-aspect-ratio: 11/10) { #btBox { padding: 0.9rem; } #btTitle { font-size: 1.3rem; } .bt-side canvas { max-width: 5rem; } #btMore { max-height: 3.5rem; overflow-y: auto; margin-top: 0.4rem; font-size: 0.74rem; line-height: 1.5; } #btActs { margin-top: 0.6rem; } #btGo { padding: 0.6rem 0; font-size: 1rem; } }
+    @media (max-height: 430px) and (min-aspect-ratio: 11/10) { #btBox { max-width: 40rem; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; align-items: center; padding: 0.9rem; } #btTitle { grid-column: 1 / -1; font-size: 1.25rem; } #btPair { grid-row: 2 / span 3; margin-top: 0.9rem; } .bt-side canvas { max-width: 5.5rem; } #btActs { margin-top: 0.4rem; } #btMore { margin-top: 0.3rem; font-size: 0.74rem; line-height: 1.4; max-height: 4.6rem; overflow-y: auto; } }
     /* puppies */
     #nurseryModal { background: rgba(2, 6, 23, 0.92); padding: 0.5rem; color: #fff; }
     #nuBox { position: relative; width: 100%; max-width: 32rem; height: 100%; max-height: 56rem; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.6rem; background: #0f172a; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
@@ -878,8 +883,22 @@
         <h2 id="vsTitle" class="mt-3 font-display text-2xl font-bold leading-tight break-words"></h2>
         <div id="vsScore" class="mt-1 font-black text-lg text-amber-300"></div>
         <p id="vsInfo" class="mt-2 text-sm text-slate-200 leading-snug"></p>
+        <input id="vsName" type="text" maxlength="16" autocomplete="off" class="hidden-ui mt-3 w-full px-3 py-2.5 rounded-2xl bg-slate-800 border border-white/15 text-white text-center font-bold text-base outline-none focus:border-fuchsia-300" />
+        <p id="vsBad" role="status" class="hidden-ui mt-1 text-xs font-bold text-rose-300"></p>
         <button id="vsGo" type="button" class="btn-pop mt-4 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-fuchsia-400 to-orange-300 text-slate-950 shadow-xl"></button>
         <button id="vsClose" type="button" class="btn-pop mt-2 w-full py-2 rounded-2xl text-sm font-bold text-slate-300">Not now</button>
+      </div>
+    </div>
+
+    <div id="beatModal" role="dialog" aria-labelledby="btTitle" class="hidden-ui absolute inset-0 z-[57] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="btBox" class="w-full max-w-sm max-h-full overflow-y-auto bg-slate-900 border border-amber-300/40 rounded-3xl p-5 text-white text-center shadow-2xl">
+        <h2 id="btTitle" class="font-display text-2xl font-bold leading-tight break-words"></h2>
+        <div id="btPair"><div class="bt-side"><canvas id="btPupA" width="260" height="230"></canvas><b id="btThem"></b><span id="btThemS"></span></div><i aria-hidden="true">vs</i><div class="bt-side"><canvas id="btPupB" width="260" height="230"></canvas><b>You</b><span id="btMeS"></span></div></div>
+        <p id="btInfo" class="mt-2 text-sm font-bold text-slate-200 leading-snug"></p>
+        <div id="btMore" class="hidden-ui"></div>
+        <div id="btActs"><button id="btGo" type="button" class="btn-pop w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 shadow-xl cursor-pointer"></button>
+        <button id="btTwo" type="button" class="hidden-ui btn-pop mt-2 w-full py-2.5 rounded-2xl text-sm font-black bg-white/10 border border-white/15 text-slate-100 cursor-pointer"></button>
+        <button id="btClose" type="button" class="btn-pop mt-1.5 w-full py-2 rounded-2xl text-sm font-bold text-slate-300 cursor-pointer">OK</button></div>
       </div>
     </div>
 
@@ -892,6 +911,7 @@
         <div id="rmPicks" class="hidden-ui mt-3 space-y-2">
           <div class="flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-2xl p-3"><div class="flex-1 min-w-0"><div class="text-sm font-black">🐰 New chase</div><label class="mt-1 flex items-center gap-1.5 text-xs text-slate-400">Every day at <select id="rmTM" aria-label="New chase reminder time" class="rm-time"></select></label><div class="mt-1 text-[11px] text-slate-500">Skipped if you’ve already played</div></div><button id="rmM" type="button" aria-label="New chase reminder"></button></div>
           <div class="flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-2xl p-3"><div class="flex-1 min-w-0"><div class="text-sm font-black">🔥 Streak saver</div><label class="mt-1 flex items-center gap-1.5 text-xs text-slate-400">At <select id="rmTE" aria-label="Streak saver time" class="rm-time"></select></label><div id="rmReset" class="mt-1 text-[11px] text-slate-500"></div></div><button id="rmE" type="button" aria-label="Streak reminder"></button></div>
+          <div id="rmFriends" class="hidden-ui flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-2xl p-3"><div class="flex-1 min-w-0"><div class="text-sm font-black">😼 Friend alerts</div><div class="mt-1 text-xs text-slate-400">When a friend beats you or races your challenge</div><div class="mt-1 text-[11px] text-slate-500">Up to 3 a day, never at night.</div></div><button id="rmF" type="button" aria-label="Friend alerts"></button></div>
         </div>
         <button id="rmMain" type="button" class="btn-pop mt-4 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 shadow-xl"></button>
         <div id="rmMail" class="hidden-ui mt-2 flex items-center gap-3 bg-slate-950/60 border border-slate-800 rounded-2xl p-3"><div class="flex-1 min-w-0"><div class="text-sm font-black">✉️ Streak emails</div><div class="text-xs text-slate-400">A backup if notifications aren’t on</div></div><button id="rmMailBtn" type="button"></button></div>
@@ -2092,7 +2112,7 @@
 
       window.addEventListener('keydown', (e) => {
         const k = e.key.toLowerCase();
-        if (game.mode === 'title' && (e.code === 'Space' || e.code === 'Enter') && !document.querySelector('#dogModal:not(.hidden-ui), #lbModal:not(.hidden-ui), #authModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #badgeModal:not(.hidden-ui), #crateModal:not(.hidden-ui)')) {
+        if (game.mode === 'title' && (e.code === 'Space' || e.code === 'Enter') && !document.querySelector('#beatModal:not(.hidden-ui), #dogModal:not(.hidden-ui), #lbModal:not(.hidden-ui), #authModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #badgeModal:not(.hidden-ui), #crateModal:not(.hidden-ui)')) {
           e.preventDefault(); onStart(); return;
         }
         if (game.mode === 'quiz') { const n = parseInt(e.key, 10); if (n >= 1 && n <= 4) { e.preventDefault(); answerQuiz(n - 1); } return; }
@@ -4338,6 +4358,10 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 15, date: 'Dec 25', title: 'Find out who won', items: [
+          'Send someone a challenge and you’ll see how they did: both scores, both pups, and who gets the crown.',
+          'Beaten by a friend on today’s board? You’ll hear about that too, with a quick way to get even.',
+          'Turn on alerts in ⚙️ Settings › Reminders to know the moment it happens. Up to 3 a day, never at night, and you can switch them off any time.'] },
         { id: 14, date: 'Dec 25', title: 'Puppies that take after their parents', items: [
           'Every puppy now looks like both parents: one’s coat, the other’s ears, and a bit of each everywhere else. Yes, that includes the dog you made.',
           'They come home tiny. Finish a daily chase and they grow. Three chases and they’re all grown up. Miss a day and they just wait for you.',
@@ -8728,7 +8752,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-25-pups';
+      const BUILD = '2026-12-25-beat';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -9127,7 +9151,7 @@
         if (QZ.mode === 'official') {
           store(resultKey(QZ.day), r); QZ.fresh = true; try { localStorage.setItem('dcRewardDue', QZ.day); } catch (e) {}
           track('finish', { info: { c: r.caught ? 1 : 0, close: (r.caught ? r.gap > -7 : r.gap <= 8) ? 1 : 0, n: r.correct, t: r.time, slow: QZ.fr ? Math.round(1000 * QZ.slowFr / QZ.fr) / 10 : null, skip: game.introSkipped ? 1 : 0 } });
-          if (window.dcVs && window.dcVs()) track('ref_finish');
+          if (window.dcVs && window.dcVs()) { track('ref_finish'); setTimeout(chalDone, 5200); }
         }
         if (photoWorthy(r)) startPhoto(r);                                 // the official time and result are already locked in above
         else if (r.caught) triggerWinCutscene(); else triggerLoseCutscene();
@@ -9975,7 +9999,7 @@
         if (!o || !/^\d{4}-\d{2}-\d{2}$/.test(o.d) || !(o.c >= 0 && o.c <= 10) || !(o.t > 0 && o.t < 3000)) return null;
         const g = String(o.g || '').replace(/[^FGYR]/g, '').slice(0, 10), s = Array.isArray(o.s) ? o.s.slice(0, 10).map(Number) : [];
         const out = { n: String(o.n || 'Your friend').trim().slice(0, 16) || 'Your friend', d: o.d, c: o.c | 0, t: Number(o.t), g };
-        if (g.length === 10 && s.length === 10 && s.every((x) => x >= 0 && x <= 60)) out.s = s;
+        if (g.length === 10 && s.length === 10 && s.every((x) => x >= 0 && x <= 60)) out.s = s; if (/^[a-z0-9]{12}$/.test(String(o.k || ''))) out.k = String(o.k);
         const p = o.p && typeof o.p === 'object' ? o.p : null;
         if (p && /^[a-z0-9_]{1,40}$/i.test(String(p.i || ''))) {
           const L2 = { i: String(p.i) }, k = p.k, flat = (x) => Object.fromEntries(Object.entries(x || {}).filter(([a, b]) => /^\w{1,16}$/.test(a) && a !== '__proto__' && ['string', 'number', 'boolean'].includes(typeof b) && String(b).length <= 24).slice(0, 40));
@@ -10039,13 +10063,15 @@
       function vsCard() {
         const o = window.dcVsFresh; if (!o) return; window.dcVsFresh = null;
         const t = dayKey(); if (o.d > t || o.d < LAUNCH_DAY) return;
-        const mine = load(resultKey(o.d), null), late = o.d !== t, caught = o.s ? chaseGap(o.g, o.s) <= 0 : o.c === 10;
+        const mine = load(resultKey(o.d), null), late = o.d !== t; if (mine && !late && (localStorage.getItem('catchName') || '').trim()) setTimeout(chalDone, 900); const caught = o.s ? chaseGap(o.g, o.s) <= 0 : o.c === 10;
         $('vsTitle').textContent = `${o.n} challenged you!`;
         $('vsScore').textContent = `${caught ? 'Caught Cotton in' : `${o.c}/10 in`} ${fmtT(dcScore({ time: o.t, correct: o.c }))}`;
         $('vsInfo').textContent = mine && !late ? vsVerdict(Object.assign({}, mine, { caught: chaseCaught(mine) })) : late ? `That was Chase #${window.dcChaseOf(o.d)}. You can still race it, just for fun, then play today’s brand-new one.`
-          : o.s ? `Same 10 questions. ${o.n}’s pup runs beside yours at the pace they really played.` : 'Same 10 questions. Beat their time!';
+          : o.s ? `Same 10 questions. ${o.n}’s pup runs beside yours at the pace they really played.${o.k ? ' They’ll hear who won.' : ''}` : 'Same 10 questions. Beat their time!';
+        const ni = $('vsName'), nb = $('vsBad'), ask = !!o.k && !late && !(localStorage.getItem('catchName') || '').trim(); ni.classList.toggle('hidden-ui', !ask); hide(nb); ni.value = ''; ni.placeholder = `Your name, so ${o.n} knows it’s you`; ni.setAttribute('aria-label', ni.placeholder); ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { ni.blur(); $('vsGo').click(); } };
+        const named = () => { if (!ask) return true; const v = window.dcName.clean(ni.value || ''); if (!v) return true; const bad = window.dcName.say(v); if (bad) { nb.textContent = bad; show(nb); ni.focus(); return false; } localStorage.setItem('catchName', v); return true; };
         const go = $('vsGo'); go.textContent = mine && !late ? '👊 Challenge them back' : `🏁 Race ${o.n}`;
-        go.onclick = () => { hide($('vsModal')); hide($('helpModal')); if (mine && !late) shareResult(); else if (late) beginQuiz(true, o.d); else onStart(); };
+        go.onclick = () => { if (!named()) return; if (mine && !late) chalDone(true); hide($('vsModal')); hide($('helpModal')); if (mine && !late) shareResult(); else if (late) beginQuiz(true, o.d); else onStart(); };
         try { window.dcDrawLooks($('vsPup'), vsLooks(o), 'lead'); } catch (e) {}
         show($('vsModal'));
       }
@@ -10075,7 +10101,7 @@
       const rmIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       const rmApp = () => !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches);
       const rmCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-      const rmSet = () => load('dcPush', null);                              // null = off, else { m, e }
+      const rmSet = () => load('dcPush', null);                              // null = off, else { m, e, f }
       const RM_H = [9, 19], rmClock = (h) => `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
       const rmHour = (v, d) => (Number.isInteger(v) && v >= 0 && v <= 23 ? v : d);
       const rmResetAt = () => {                                              // the chase resets at midnight Eastern: when is that on this phone's clock?
@@ -10098,7 +10124,7 @@
       }
       async function rmSave(sub) {                                           // tell the server: which phone, which reminders, and the latest streak
         const s = sub.toJSON(), w = rmSet() || { m: true, e: true }; let st = {}; try { st = JSON.parse(localStorage.getItem('catchDailyStreak')) || {}; } catch (e) {}
-        await rpc('push_save', { p_endpoint: s.endpoint, p_p256dh: s.keys.p256dh, p_auth: s.keys.auth, p_device: deviceId(), p_tz: rmTz(), p_morning: !!w.m, p_evening: !!w.e, p_last: st.last || null, p_streak: st.count || 0, p_hour_m: rmTimes().hm, p_hour_e: rmTimes().he }, 2);
+        await rpc('push_save', { p_endpoint: s.endpoint, p_p256dh: s.keys.p256dh, p_auth: s.keys.auth, p_device: deviceId(), p_tz: rmTz(), p_morning: !!w.m, p_evening: !!w.e, p_last: st.last || null, p_streak: st.count || 0, p_hour_m: rmTimes().hm, p_hour_e: rmTimes().he, ...(RM.info && RM.info.beats ? { p_friends: w.f !== false } : {}) }, 2);
       }
       async function rmSub() {
         const reg = await rmReg(), o = { userVisibleOnly: true, applicationServerKey: rmKey() };
@@ -10127,8 +10153,8 @@
         RM.busy = false; rmMsg('Reminders are off.'); rmPaint();
       }
       async function rmPick(k) {
-        const w = Object.assign({ m: true, e: true }, rmSet()); w[k] = !w[k];
-        if (!w.m && !w.e) return rmDisable();
+        const w = Object.assign({ m: true, e: true, f: true }, rmSet()); w[k] = !w[k];
+        if (!w.m && !w.e && !(w.f && RM.info && RM.info.beats)) return rmDisable();
         const was = rmSet(); store('dcPush', w); rmPaint();
         try { await rmSave(await rmSub()); rmMsg('Saved.'); } catch (e) { store('dcPush', was); rmPaint(); rmMsg('Couldn’t save that. Try again.', true); }
       }
@@ -10151,9 +10177,9 @@
         const T = rmTimes(); [['rmTM', false, T.hm, w.m], ['rmTE', true, T.he, w.e]].forEach(([id, late, cur, yes]) => {
           const s = $(id); s.textContent = ''; rmHours(late).forEach((h) => { const o = document.createElement('option'); o.value = h; o.textContent = rmClock(h); s.appendChild(o); }); s.value = String(cur); s.disabled = !yes; s.style.opacity = yes ? '' : '0.5'; });
         $('rmReset').textContent = `Only if a streak is on the line. Chases reset at ${rmReset() || rmResetAt().getMinutes() ? rmResetAt().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'midnight'}.`;
-        pill($('rmM'), on && w.m); pill($('rmE'), on && w.e);
-        b.classList.toggle('hidden-ui', ios || on || !rmCan()); b.textContent = '🔔 Turn on reminders'; b.disabled = blocked; b.style.opacity = blocked ? '0.5' : '';
-        $('rmLead').textContent = on ? 'Reminders are on for this device. Pick which ones you want, and when:' : ios ? 'On iPhone and iPad, reminders work once the game is on your Home Screen:' : blocked ? 'Notifications are blocked for this site. Allow them in your browser or phone settings, then come back.' : !rmCan() ? 'This browser can’t show notifications.' : 'One quick nudge when a new chase is live, and another if your streak is about to slip.';
+        pill($('rmM'), on && w.m); pill($('rmE'), on && w.e); pill($('rmF'), on && w.f !== false); $('rmFriends').classList.toggle('hidden-ui', !RM.info.beats);
+        b.classList.toggle('hidden-ui', ios || on || !rmCan()); b.textContent = BT.why === 'beat' ? '🔔 Tell me who wins' : '🔔 Turn on reminders'; b.disabled = blocked; b.style.opacity = blocked ? '0.5' : '';
+        $('rmLead').textContent = on ? 'Reminders are on for this device. Pick which ones you want, and when:' : ios ? (BT.why === 'beat' ? 'Want to know who wins? On iPhone and iPad, alerts work once the game is on your Home Screen:' : 'On iPhone and iPad, reminders work once the game is on your Home Screen:') : blocked ? 'Notifications are blocked for this site. Allow them in your browser or phone settings, then come back.' : !rmCan() ? 'This browser can’t show notifications.' : BT.why === 'beat' ? 'Want to know who wins? We’ll tell you the moment a friend finishes your challenge, and when a new chase is live.' : RM.info.beats ? 'One quick nudge when a new chase is live, one if your streak is about to slip, and one when a friend beats you.' : 'One quick nudge when a new chase is live, and another if your streak is about to slip.';
         $('rmOff').classList.toggle('hidden-ui', !on);
         const em = $('rmMail'); em.classList.toggle('hidden-ui', !RM.info.email_ready);
         const e = $('rmMailBtn'); if (rmSigned()) pill(e, !!RM.info.email_on); else { e.textContent = 'Sign in'; e.className = 'btn-pop shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-slate-950'; }
@@ -10162,9 +10188,9 @@
       async function rmOpen() { rmMsg(''); if (!RM.info) await rmLoad(); if (!RM.info) return; rmPaint(); show($('remindModal')); if (rmSigned()) { await rmLoad(); rmPaint(); } }
       window.dcRemindOpen = rmOpen;
       $('remindRow').addEventListener('click', rmOpen);
-      $('rmClose').addEventListener('click', () => hide($('remindModal')));
+      $('rmClose').addEventListener('click', () => { BT.why = ''; hide($('remindModal')); });
       $('rmMain').addEventListener('click', rmEnable); $('rmOff').addEventListener('click', rmDisable); $('rmMailBtn').addEventListener('click', rmEmail);
-      $('rmM').addEventListener('click', () => rmPick('m')); $('rmE').addEventListener('click', () => rmPick('e'));
+      $('rmM').addEventListener('click', () => rmPick('m')); $('rmE').addEventListener('click', () => rmPick('e')); $('rmF').addEventListener('click', () => rmPick('f'));
       $('rmTM').addEventListener('change', (e) => rmTime('hm', e.target.value)); $('rmTE').addEventListener('change', (e) => rmTime('he', e.target.value));
       // offered once, on the way back to the title after a finished chase, and only to people who have come back for a second day
       $('endTitleBtn').addEventListener('click', () => {
@@ -10183,6 +10209,59 @@
           const go = () => rpc('email_unsubscribe', { p_token: t }, 3).then(() => toast('✉️ Streak emails are off.'), () => (++n < 3 ? setTimeout(go, 2500) : toast('That didn’t work. Turn them off in Settings › Reminders.'))); setTimeout(go, 1200); }
       })();
       setTimeout(async () => { if (await rmLoad()) { rmPaint(); rmSync(); } }, 2600);
+      // ==================== WHO WON? When a friend finishes your challenge (or passes you on the friends board), you find out ====================
+      // The link carries a random code. The server compares the two runs it already checked; this side only says "that's my challenge" and "I finished it".
+      const BT = { rows: [], at: 0, busy: false, off: 0, why: '' };
+      const chalOfficial = (r) => { const mine = r && load(resultKey(r.day), null); return !!(mine && mine.grid === r.grid && !window.dcFools && !window.claude && !load('dcPlaytest', null)); };
+      function chalCode(r) {                                                 // one code per chase, made here so sharing never has to wait for the network
+        if (!r || r.day !== dayKey() || !chalOfficial(r)) return null; let c = load('dcChal', null);
+        if (!c || c.day !== r.day || !/^[a-z0-9]{12}$/.test(c.code || '')) { const a = new Uint8Array(12); crypto.getRandomValues(a); c = { day: r.day, code: [...a].map((x) => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''), ok: false }; store('dcChal', c); }
+        return c.code;
+      }
+      async function chalOpen() {
+        const c = load('dcChal', null); if (!c || c.ok || !c.sent || c.day !== dayKey()) return; const p = proofFor(c.day);
+        try { const d = await rpc('challenge_open', { p_code: c.code, p_run: p.run || null, p_token: p.token || null, p_day: c.day }, 2); if (d && d.ok) store('dcChal', Object.assign(load('dcChal', c), { ok: true })); } catch (e) {}   // tried again next time the game opens
+      }
+      async function chalDone(quiet) {                                       // I raced somebody's link: let them know how it went
+        const v = vsStored(); if (!v || !v.k || v.d !== dayKey() || load('dcChalDone', '') === v.k) return; const r = load(resultKey(v.d), null); if (!r || !chalOfficial(r)) return; const p = proofFor(v.d);
+        try { const d = await rpc('challenge_done', { p_code: v.k, p_run: p.run || null, p_token: p.token || null, p_day: v.d, p_name: (localStorage.getItem('catchName') || '').slice(0, 16), p_looks: vsMine() }, 2); store('dcChalDone', v.k); if (d && d.ok && !quiet) toast(`📣 ${v.n} will see how you did.`); }
+        catch (e) { if (/no_code|too_late|bad_run/.test(String(e && e.message))) store('dcChalDone', v.k); }
+      }
+      // ---- "Sam beat you!" ----
+      const btClear = () => (game.mode === 'title' || game.mode === 'over' || game.endCardShown) && game.mode !== 'quiz' && !window.dcWardOn && !window.dcMakeOn && !window.dcNurseOn && !document.documentElement.classList.contains('party-open') && ![...document.querySelectorAll('[id$="Modal"]')].some((m) => m.id !== 'beatModal' && !m.classList.contains('hidden-ui'));
+      async function beatLoad() {
+        if (BT.busy || BT.off > 2 || window.claude || load('dcPlaytest', null) || Date.now() - BT.at < 20000 || game.mode === 'quiz') return; BT.busy = true; BT.at = Date.now();
+        try { const d = await rpc('beat_news', { p_device: deviceId(), p_seen: null }, 1); BT.off = 0; const rows = ((d && d.rows) || []).filter((x) => x && x.id && typeof x.name === 'string' && Number(x.t) > 0 && Number(x.mt) > 0); if (rows.length) { BT.rows = rows; beatWait(0); } } catch (e) { BT.off++; }   // the database isn't ready for this yet: stay quiet
+        BT.busy = false;
+      }
+      function beatWait(n) { if (!BT.rows.length || !$('beatModal').classList.contains('hidden-ui')) return; if (document.hidden || !btClear()) { if (n < 240) setTimeout(() => beatWait(n + 1), 1500); return; } beatShow(); }   // never on top of something else
+      const btPup = (cv, p, win, flip) => { try { const o = vsClean({ d: dayKey(), c: 0, t: 1, g: '', p }) || {}; const k = document.createElement('canvas'); k.width = 300; k.height = 280; window.dcDrawLooks(k, vsLooks(o), 'lead'); const d = k.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, 300, 280).data; let x0 = 300, x1 = 0, y0 = 280, y1 = 0; for (let y = 0; y < 280; y += 2) for (let x = 0; x < 300; x += 2) if (d[(y * 300 + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        const c = cv.getContext('2d'), w = x1 - x0 + 4, h = y1 - y0 + 4, z = Math.min(cv.width * 0.94 / w, cv.height * 0.94 / h); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high'; if (flip) { c.translate(cv.width, 0); c.scale(-1, 1); } if (w > 8) c.drawImage(k, x0 - 1, y0 - 1, w, h, (cv.width - w * z) / 2, cv.height * 0.98 - h * z, w * z, h * z); } catch (e) {} cv.parentElement.classList.toggle('bt-win', win); };   // both fill their frame, nose to nose
+      const btScore = (k, c, t) => (k ? 'Caught in ' : `${c}/10 · `) + fmtT(dcScore({ time: t, correct: c }));
+      const btGap = (x) => fmtT(Math.abs(dcScore({ time: x.t, correct: x.c }) - dcScore({ time: x.mt, correct: x.mc })));
+      function beatShow() {
+        const L = BT.rows, x = L[0], nm = x.name.slice(0, 16), today = x.day === dayKey(), done = !!window.dcTodayResult(), won = x.won; if (!x) return;
+        $('btTitle').textContent = won === true ? `😼 ${nm} beat you!` : won === false ? `🏆 You beat ${nm}!` : `🤝 You and ${nm} tied!`;
+        $('btThem').textContent = nm; $('btThemS').textContent = btScore(x.k, x.c, x.t); $('btMeS').textContent = btScore(x.mk, x.mc, x.mt); btPup($('btPupA'), x.looks, won === true); btPup($('btPupB'), vsMine(), won === false, true);
+        const when = today ? 'today’s chase' : `Chase #${window.dcChaseOf(x.day)}`; $('btInfo').textContent = won == null ? `A dead heat on ${when}.` : x.k !== x.mk ? (won ? `They caught Cotton on ${when} and you didn’t.` : `Cotton got away from them on ${when}.`) : `By ${btGap(x)} on ${when}.`;
+        const box = $('btMore'); box.textContent = ''; L.slice(1, 5).forEach((y) => { const d = document.createElement('div'), n = y.name.slice(0, 16); d.textContent = y.won === true ? `😼 ${n} beat you${y.k === y.mk ? ` by ${btGap(y)}` : ''}` : y.won === false ? `🏆 You beat ${n}${y.k === y.mk ? ` by ${btGap(y)}` : ''}` : `🤝 Tied with ${n}`; box.append(d); }); if (L.length > 5) { const d = document.createElement('div'); d.textContent = `…and ${L.length - 5} more`; box.append(d); } box.classList.toggle('hidden-ui', L.length < 2);
+        const go = $('btGo'), two = $('btTwo'), shut = () => hide($('beatModal'));
+        if (!done) { go.textContent = `▶ ${won === true ? 'Get even in' : 'Play'} Chase #${window.chaseNo()}`; go.onclick = () => { track('beat_go', { info: { k: 'play' } }); shut(); hide(ui.endCardOverlay); onStart(); }; }
+        else if (won === false) { go.textContent = '👊 Challenge someone else'; go.onclick = () => { track('beat_go', { info: { k: 'share' } }); shut(); shareResult(); }; }
+        else { go.textContent = '🎉 Rematch in a Party Chase'; go.onclick = () => { track('beat_go', { info: { k: 'party' } }); shut(); if (window.dcParty) window.dcParty.open(); }; }
+        const ask = RM.info && RM.info.beats && !rmOn() && (rmIos() && !rmApp() ? true : rmCan() && Notification.permission !== 'denied'), pal = x.user && !x.friend && window.dcFriendAct; two.classList.toggle('hidden-ui', !ask && !pal);
+        if (ask) { two.textContent = '🔔 Tell me the moment it happens'; two.onclick = () => { shut(); BT.why = 'beat'; rmOpen(); }; } else if (pal) { two.textContent = `👥 Add ${nm} as a friend`; two.onclick = () => { two.disabled = true; two.textContent = '📨 Sending…'; window.dcFriendAct.add(x.user).then((d) => { two.textContent = d ? (d.status === 'friends' ? '🎉 You’re friends now!' : '📨 Request sent') : 'That didn’t work. Try again later.'; }).finally(() => { setTimeout(() => { two.disabled = false; }, 1500); }); }; }
+        show($('beatModal')); track('beat_seen', { info: { w: won === true ? 1 : 0, n: L.length } }); if (won === true) sfx.whimper(); else if (won === false) sfx.boing(); const ids = L.map((y) => y.id); BT.rows = []; rpc('beat_news', { p_device: deviceId(), p_seen: ids }, 2).catch(() => {});
+      }
+      $('btClose').addEventListener('click', () => hide($('beatModal')));
+      // the moment you've sent a challenge is the moment you want to know who wins
+      function beatAsk() {
+        if (!RM.info || !RM.info.beats || rmOn() || (load('dcBeatAsked', 0) || 0) >= 2 || !(rmIos() && !rmApp() ? true : rmCan() && Notification.permission !== 'denied')) return;
+        store('dcBeatAsked', (load('dcBeatAsked', 0) || 0) + 1); store('dcRemindAsked', true); setTimeout(() => { if (btClear()) { BT.why = 'beat'; rmOpen(); } }, 700);
+      }
+      setTimeout(() => { chalOpen(); chalDone(true); beatLoad(); }, 3400);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(beatLoad, 700); }); $('endTitleBtn').addEventListener('click', () => setTimeout(beatLoad, 1200));
+      window.__bt = BT; window.__beatLoad = () => { BT.at = 0; return beatLoad(); };
       // ---- results, rewards, sharing ----
       const SHARE = { G: '🟩', F: '⚡', Y: '🟨', R: '🟥' };
       function shareText(r) {
@@ -10196,7 +10275,7 @@
         let link = location.origin + location.pathname;
         try {
           const nm = (localStorage.getItem('catchName') || '').slice(0, 16);
-          const code = btoa(unescape(encodeURIComponent(JSON.stringify({ n: nm, d: r.day, c: r.correct, t: r.time, g: r.grid, s: (r.splits || []).map((x) => Math.round(x * 10) / 10), p: vsMine() })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+          const code = btoa(unescape(encodeURIComponent(JSON.stringify({ n: nm, d: r.day, c: r.correct, t: r.time, g: r.grid, s: (r.splits || []).map((x) => Math.round(x * 10) / 10), p: vsMine(), k: chalCode(r) || undefined })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
           link += '?vs=' + code + (window.dcPreviewOn && window.dcPreviewOn('share') ? '&src=share' : '');
         } catch (e) {}
         return head + (extras ? '\n' + extras : '') + '\n' + grid + (lead ? '\n' + lead : '') + '\n' + (r.caught ? 'Race my pup 👉' : 'Can you catch her? Race my pup 👉') + (window.claude ? '' : ' ' + link);
@@ -10204,10 +10283,10 @@
       async function shareResult() {
         const r = window.dcTodayResult() || QZ.final; if (!r) return;
         const text = shareText(r), btn = $('shareBtn');
-        track('share');
+        track('share'); { const c = load('dcChal', null); if (c && c.day === r.day && !c.ok) { c.sent = 1; store('dcChal', c); chalOpen(); } }
         try {
-          if (navigator.share && !window.claude) { await navigator.share({ text }); return; }
-          await navigator.clipboard.writeText(text); btn.textContent = '✅ Copied!';
+          if (navigator.share && !window.claude) { await navigator.share({ text }); beatAsk(); return; }
+          await navigator.clipboard.writeText(text); btn.textContent = '✅ Copied!'; beatAsk();
         } catch (e) { if (e && e.name === 'AbortError') return; btn.textContent = 'Couldn’t copy'; }
         setTimeout(() => { btn.textContent = '👊 Challenge'; }, 2000);
       }
@@ -11746,8 +11825,8 @@
         clearTimeout(P.timer); P.timer = null; P.code = P.token = null; P.st = null; P.q = {}; P.qAt = {}; P.qBusy = {}; P.mine = {}; P.round = 0; P.curK = -1; P.ph = null;
         P.tiles = {}; P.fxDone = {}; P.friendsFor = null; $('pPlayers').textContent = ''; sess.set(null);
       }
-      async function leave() {
-        const c = P.code, t = P.token, wasMatch = P.screen === 'match'; reset(); screen('home'); if (wasMatch) hide(); loadInvites();
+      async function leave(inRace) {
+        const c = P.code, t = P.token, wasMatch = inRace === true || P.screen === 'match'; reset(); screen('home'); if (wasMatch) hide(); loadInvites();
         if (c && t) { try { await rpc('party_leave', { p_code: c, p_token: t }); } catch (e) {} }
       }
       function lost(why) { reset(); screen('home'); msg(MSG[why] || MSG.not_in_room); }
@@ -11909,7 +11988,7 @@
         b.id = 'pQuit'; b.type = 'button';
         b.addEventListener('click', () => {
           if (Date.now() - P.leaveArm > 2500) { P.leaveArm = Date.now(); b.textContent = 'Leave? Tap again'; setTimeout(() => { if (Date.now() - P.leaveArm >= 2500) b.textContent = 'Leave'; }, 2600); return; }
-          leave();
+          leave(true);
         });
         const hud = $('quizHud'), right = hud.lastElementChild; hud.insertBefore(b, right); right.classList.add('ml-auto');
         return b;
