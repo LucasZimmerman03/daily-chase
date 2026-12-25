@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-25-agil" />
+  <meta name="dc-build" content="2026-12-25-hold" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -4380,7 +4380,8 @@
           'Weave poles are fixed. Tap as your pup’s face reaches each one, right when the ring closes. Before, that tap could land on the wrong pole or not count.',
           '“PERFECT!” now means perfect: the full speed boost. Anything else tells you if you were early or late.',
           'Your best is now your best on this week’s course, since the course changes every Monday.',
-          'Your result shows how many moves were perfect. All perfect is as fast as your pup can go!'] },
+          'Your result shows how many moves were perfect. All perfect is as fast as your pup can go!',
+          'Holding your thumb down no longer brings up the iPhone magnifier.'] },
         { id: 16, date: 'Dec 25', title: 'A whole winter of chases', items: [
           'The snow stays until spring. The Christmas lights come down after New Year, and January brings sunny, foggy, windy and golden days in the snow.',
           'The pups swap their Santa hats for party hats on New Year’s Eve and New Year’s Day.',
@@ -7199,6 +7200,11 @@
       });
       const stopPet = (e) => { Y.pet = -1; if (game.mode !== 'yard' || !Y.cam) return; if (Y.g) gPt(e.type === 'pointerup' ? 'up' : 'cancel', yardPoint(e), e.pointerId); else if (Y.edit) decoPt('up', yardPoint(e)); };
       canvas.addEventListener('pointerup', stopPet); canvas.addEventListener('pointercancel', stopPet);
+      // iPhones pop up the text magnifier when you hold a finger down or tap quickly and then hold, even with nothing to select. Claiming the touch stops it; the game itself listens to pointer events, which still arrive.
+      // (In the plain yard, a touch that still has to wake the sound is left alone.)
+      const claimTouch = (e) => { if (game.mode === 'yard' && e.cancelable && (Y.g || (audioCtx && audioCtx.state === 'running'))) e.preventDefault(); };
+      canvas.addEventListener('touchstart', claimTouch, { passive: false }); canvas.addEventListener('touchend', claimTouch, { passive: false });
+      canvas.addEventListener('contextmenu', (e) => { if (game.mode === 'yard') e.preventDefault(); });   // same idea for a long press on Android
 
       // ==================== BACKYARD GAMES: three one-thumb games, a weekly board for each ====================
       // Everything runs in the yard itself. Scores go to the server only for signed-in players; everyone keeps their own bests.
@@ -8804,7 +8810,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-25-agil';
+      const BUILD = '2026-12-25-hold';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
