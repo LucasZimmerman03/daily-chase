@@ -1,0 +1,10 @@
+Daily Chase "Make your dog" photo reader
+
+dog.bin and dog.json hold weights converted from two public Google models:
+  MobileNet v2 (1.0, 224, quantized), trained on ImageNet: names the breed
+  DeepLab v3 (MobileNet v2, 0.5, quantized), trained on PASCAL VOC: cuts the dog out of the picture
+Downloaded from https://github.com/google-coral/test_data
+Copyright Google LLC, licensed under the Apache License, Version 2.0 (see LICENSE.txt).
+Changes: the weights were repacked into one file. The code that runs them (dog.wasm, dog-simd.wasm, reader.js) was written for Daily Chase.
+
+Everything runs in the player's browser. Photos are never uploaded.
