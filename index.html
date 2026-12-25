@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-25-mydog" />
+  <meta name="dc-build" content="2026-12-25-pups" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
   <link rel="canonical" href="https://playdailychase.com/" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="application-name" content="Daily Chase" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://playdailychase.com/#website","name":"Daily Chase","alternateName":["playdailychase","Daily Chase trivia"],"url":"https://playdailychase.com/"},{"@type":"VideoGame","name":"Daily Chase","url":"https://playdailychase.com/","description":"A free daily trivia game. Answer 10 questions fast to help Teddy and Annie catch Cotton the bunny, compare your time on the daily leaderboard, and collect and breed dogs.","genre":["Trivia","Puzzle","Casual"],"gamePlatform":["Web browser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Any","image":"https://playdailychase.com/og.jpg?v=4","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Daily Chase","url":"https://playdailychase.com/","logo":"https://playdailychase.com/icons/icon-512.png"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://playdailychase.com/#website","name":"Daily Chase","alternateName":["playdailychase","Daily Chase trivia"],"url":"https://playdailychase.com/"},{"@type":"VideoGame","name":"Daily Chase","url":"https://playdailychase.com/","description":"A free daily trivia game. Answer 10 questions fast to help Teddy and Annie catch Cotton the bunny, compare your time on the daily leaderboard, make your own dog from a photo, and raise puppies.","genre":["Trivia","Puzzle","Casual"],"gamePlatform":["Web browser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Any","image":"https://playdailychase.com/og.jpg?v=4","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Daily Chase","url":"https://playdailychase.com/","logo":"https://playdailychase.com/icons/icon-512.png"}}]}</script>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Daily Chase" />
@@ -33,8 +33,8 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png?v=3" />
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
-  <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=798f9828" />
+  <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
+  <link rel="stylesheet" href="styles.css?v=37b53978" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -199,6 +199,19 @@
     .qd-now { background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
     .qd-G { background: #22c55e; } .qd-F { background: #facc15; } .qd-Y { background: #fb923c; } .qd-R { background: #ef4444; }
     @media (hover: none) and (pointer: coarse) { .qkey { display: none; } }
+    /* puppies */
+    #nurseryModal { background: rgba(2, 6, 23, 0.92); padding: 0.5rem; color: #fff; }
+    #nuBox { position: relative; width: 100%; max-width: 32rem; height: 100%; max-height: 56rem; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.6rem; background: #0f172a; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
+    #nurseryClose { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 6; width: 2.25rem; height: 2.25rem; border-radius: 0.8rem; background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.16); font-weight: 900; cursor: pointer; }
+    #nuStage { position: relative; flex: 0 0 33%; min-height: 9.5rem; overflow: hidden; transition: flex-basis 0.3s ease; } #nurseryModal[data-step=ready] #nuStage { flex-basis: 56%; } #nurseryModal[data-step=meet] #nuStage { flex-basis: 44%; } #nuCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #nuPlate { position: absolute; top: 0.6rem; left: 0.6rem; padding: 0.35rem 0.7rem; border-radius: 0.9rem; background: rgba(15,23,42,0.82); font-size: 0.72rem; font-weight: 800; color: #fde68a; } #nuPlate div:first-child { font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.1rem; line-height: 1.15; color: #fff; }
+    #nuSide { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } #nurseryBody { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0.2rem 0.8rem 0.9rem; } #nuFoot { flex: none; padding: 0.5rem 0.7rem 0.65rem; border-top: 1px solid rgba(255,255,255,0.08); } #nuFoot.hidden-ui { display: none; }
+    .nu-go { width: 100%; padding: 0.7rem 0.4rem; border-radius: 1rem; background: linear-gradient(90deg, #f472b6, #fb7185); color: #2a0a18; font-family: Fredoka, Inter, sans-serif; font-size: 1.1rem; font-weight: 700; cursor: pointer; } .nu-go.mk-dull { background: #334155; color: #cbd5e1; }
+    .nu-maybe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; } .nu-maybe canvas { width: 100%; border-radius: 0.9rem; background: radial-gradient(circle at 50% 45%, #94a3b8, #334155); } .nu-none { grid-column: 1 / -1; padding: 0.9rem; border-radius: 0.9rem; border: 2px dashed rgba(255,255,255,0.18); text-align: center; font-size: 0.78rem; font-weight: 700; color: #94a3b8; }
+    .nu-leg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; } .nu-leg .wr-nm { font-size: 0.66rem; text-align: center; display: block; } .nu-grow { display: grid; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); gap: 0.4rem; } .nu-kid { display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.6rem; border-radius: 1rem; background: rgba(244,114,182,0.12); border: 1px solid rgba(244,114,182,0.35); } .nu-kid canvas { width: 3.7rem; flex: none; border-radius: 0.7rem; background: radial-gradient(circle at 50% 45%, #94a3b8, #475569); } .nu-kid b { display: block; font-size: 0.88rem; line-height: 1.1; } .nu-kid small { display: block; font-size: 0.68rem; font-weight: 700; color: #f9a8d4; } .nu-paws i { font-style: normal; font-size: 0.85rem; margin-right: 0.15rem; opacity: 0.25; filter: grayscale(1); } .nu-paws i.on { opacity: 1; filter: none; }
+    .nu-big { margin-top: 0.8rem; text-align: center; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.15; } .nu-sub { margin: 0.35rem auto 0.2rem; max-width: 24rem; text-align: center; font-size: 0.82rem; font-weight: 600; color: #cbd5e1; line-height: 1.35; } .nu-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin: 0.6rem 0 0.2rem; } .nu-chips span { padding: 0.3rem 0.6rem; border-radius: 99px; background: rgba(255,255,255,0.1); font-size: 0.74rem; font-weight: 800; } .nu-chips .nu-pow { background: #064e3b; color: #a7f3d0; } .nu-name { display: flex; gap: 0.4rem; align-items: stretch; } .nu-name .mk-name { flex: 1; min-width: 0; margin: 0; } .nu-name .wr-btn { font-size: 1.2rem; }
+    @media (min-aspect-ratio: 11/10) { #nuBox { flex-direction: row; max-width: 66rem; max-height: 44rem; } #nuStage, #nurseryModal[data-step=ready] #nuStage, #nurseryModal[data-step=meet] #nuStage { flex: 0 0 46%; min-height: 0; } #nurseryClose { right: auto; left: calc(46% - 2.9rem); } #nurseryModal[data-step=ready] #nurseryBody, #nurseryModal[data-step=wait] #nurseryBody { padding-top: 0.6rem; } }
+    @media (max-height: 430px) and (min-aspect-ratio: 11/10) { #nuFoot { padding: 0.3rem 0.7rem 0.4rem; } .nu-go { padding: 0.42rem 0; font-size: 0.95rem; } .nu-big { font-size: 1.2rem; margin-top: 0.4rem; } .nu-chips { margin-top: 0.35rem; } } @media (max-height: 600px) and (max-aspect-ratio: 11/10) { .nu-go { padding: 0.55rem 0.3rem; font-size: 1rem; } .nu-big { font-size: 1.25rem; margin-top: 0.5rem; } #nurseryModal[data-step=meet] #nuStage { flex-basis: 37%; } }
     /* make your dog */
     #makeModal { background: rgba(2, 6, 23, 0.92); padding: 0.5rem; color: #fff; }
     #mkBox { position: relative; width: 100%; max-width: 32rem; height: 100%; max-height: 56rem; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.6rem; background: #0f172a; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
@@ -220,6 +233,7 @@
     .mk-sws { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.55rem; align-items: center; } .mk-sw, .mk-any { width: 2.45rem; height: 2.45rem; border-radius: 50%; border: 3px solid rgba(255,255,255,0.28); } .mk-sw.on { border-color: #fde047; box-shadow: 0 0 0 2px #0f172a inset; } .mk-any { position: relative; display: flex; align-items: center; justify-content: center; background: conic-gradient(#f87171, #fbbf24, #4ade80, #38bdf8, #a78bfa, #f87171); cursor: pointer; overflow: hidden; } .mk-any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .mk-same { padding: 0.5rem 0.8rem; border-radius: 99px; background: rgba(255,255,255,0.1); font-size: 0.75rem; font-weight: 800; }
     .mk-photo { display: block; width: 100%; max-height: 13rem; object-fit: contain; border-radius: 1rem; background: #1e293b; cursor: crosshair; touch-action: manipulation; }
     .mk-sls { padding-top: 0.4rem; } .mk-sl { display: grid; grid-template-columns: 3rem 3.1rem 1fr 4.4rem; align-items: center; gap: 0.4rem; height: 2.35rem; font-size: 0.7rem; font-weight: 700; color: #94a3b8; } .mk-sl b { color: #fff; font-size: 0.85rem; } .mk-sl span:nth-of-type(1) { text-align: right; } .mk-sl input { width: 100%; accent-color: #38bdf8; height: 1.6rem; }
+    .mk-bye { display: block; margin: 0.9rem auto 0; padding: 0.4rem 0.9rem; font-size: 0.76rem; font-weight: 800; color: #fda4af; }
     .mk-pows { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; } .mk-pow { text-align: left; padding: 0.45rem 0.65rem; border-radius: 0.9rem; background: rgba(255,255,255,0.07); border: 2px solid transparent; } .mk-pow b { display: block; font-size: 0.82rem; } .mk-pow span { font-size: 0.66rem; font-weight: 600; color: #94a3b8; line-height: 1.2; display: block; } .mk-pow.on { border-color: #34d399; background: #064e3b; }
     #mkDone { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; padding: 0.8rem 0.9rem 0.9rem; } #mkCard { flex: 0 1 auto; min-height: 0; max-width: 100%; aspect-ratio: 4 / 5; border-radius: 1.2rem; box-shadow: 0 14px 30px rgba(0,0,0,0.5); animation: mkPop 0.6s cubic-bezier(.3,1.5,.5,1) both; } @keyframes mkPop { from { opacity: 0; transform: scale(0.7) rotate(-5deg); } } @media (prefers-reduced-motion: reduce) { #mkCard { animation: none; } }
     #mkDoneSide { flex: none; width: 100%; text-align: center; } #mkMeet { font-size: 1.35rem; font-weight: 700; line-height: 1.15; } #mkMeet2 { margin: 0.2rem 0 0.55rem; font-size: 0.78rem; font-weight: 600; color: #cbd5e1; line-height: 1.35; } #mkDoneSide label { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin: 0.4rem 0 0; font-size: 0.76rem; font-weight: 700; color: #cbd5e1; } #mkDoneSide label.hidden-ui { display: none; } #mkDoneSide input { width: 1.05rem; height: 1.05rem; accent-color: #38bdf8; } #mkShare, #mkPlay { width: 100%; padding: 0.65rem 0; border-radius: 1rem; font-family: Fredoka, Inter, sans-serif; font-size: 1.05rem; font-weight: 700; color: #0f172a; } #mkShare { background: #38bdf8; } #mkPlay { margin-top: 0.5rem; background: linear-gradient(90deg, #34d399, #2dd4bf); } #mkFin { padding: 0.4rem 1rem 0; font-size: 0.82rem; font-weight: 800; color: #94a3b8; }
@@ -542,7 +556,7 @@
         </div>
         <div class="flex flex-col items-end gap-1.5">
           <button id="yardDress" type="button" class="btn-pop whitespace-nowrap px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">🎀 Dress up</button>
-          <button id="yardBreed" type="button" class="btn-pop whitespace-nowrap px-3 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">💞 Breed</button>
+          <button id="yardBreed" type="button" class="btn-pop whitespace-nowrap px-3 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🍼 Puppies</button>
         </div>
       </div>
       <div class="pointer-events-auto p-2 sm:p-3" id="yardBottom">
@@ -587,14 +601,11 @@
         <div id="ygList"></div><div id="ygBoard" class="hidden-ui"></div>
       </div>
     </div>
-    <div id="nurseryModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
-      <div class="w-full max-w-md max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-4 text-white shadow-2xl">
-        <div class="flex items-center justify-between mb-1">
-          <h2 class="font-display text-xl font-bold">💞 Puppy Nursery</h2>
-          <button id="nurseryClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
-        </div>
-        <p class="text-xs text-slate-300 mb-3">Pair up two pups and a new puppy arrives tomorrow. You have <strong class="text-amber-300">🦴 <span id="nurseryWallet">0</span></strong></p>
-        <div id="nurseryBody"></div>
+    <div id="nurseryModal" role="dialog" aria-label="Puppies" class="hidden-ui absolute inset-0 z-50 flex items-center justify-center">
+      <div id="nuBox">
+        <button id="nurseryClose" type="button" class="btn-pop" title="Close" aria-label="Close">✕</button>
+        <div id="nuStage"><canvas id="nuCv" aria-hidden="true"></canvas><div id="nuPlate"><div>🍼 Puppies</div><div>🦴 <span id="nurseryWallet">0</span></div></div></div>
+        <div id="nuSide"><div id="nurseryBody"></div><div id="nuFoot"></div></div>
       </div>
     </div>
     <div id="pupsModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
@@ -949,7 +960,7 @@
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🛍️</div><b class="text-white">Shop</b><div class="text-slate-300">Six hats, toys and outfits a day. Own one? Its ✨ gilded version shows up.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🏡</div><b class="text-white">Backyard</b><div class="text-slate-300">Play Frisbee, Burrow Bop and Agility for up to 120 🦴 a day and weekly trophies, decorate, and raise your pups’ 💕 love.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">📷</div><b class="text-white">Your own dog</b><div class="text-slate-300">Make your dog from a photo or from scratch, in 🐕 Customize. They’ll lead your pack.</div></div>
-              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🍼</div><b class="text-white">Nursery</b><div class="text-slate-300">Pair two pups for 150 🦴 and a puppy arrives the next day. 30 breeds, 4 legendary.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🍼</div><b class="text-white">Puppies</b><div class="text-slate-300">Pick two parents in the Backyard for 150 🦴. The pup takes after both, arrives the next day, and grows with every chase you finish.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🎉</div><b class="text-white">Party Chase</b><div class="text-slate-300">Race live against other players with Quick Play, or make a private room for friends.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">👥</div><b class="text-white">Friends</b><div class="text-slate-300">Add friends for your own board, a Weekly Cup and head-to-heads.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">📤</div><b class="text-white">Share &amp; Review</b><div class="text-slate-300">Send a spoiler-free result, then see the answers and how fast everyone was.</div></div>
@@ -3457,17 +3468,25 @@
         shiba: [{}, { c1: '#2b2a2e', tag: 'Black & Tan' }]
       };
       // looks can arrive from other players (links, parties, profiles): keep every number in a sensible range and every colour a real colour
-      const GENE_N = { L: [0.6, 1.7], D: [0.6, 1.4], ll: [0.3, 1.7], th: [7, 19], hs: [0.7, 1.4], size: [0.55, 1.35], fluff: [0, 1.1] }, GENE_C = ['c1', 'c2', 'c3', 'ear', 'muz', 'paw', 'leg', 'tip', 'mask', 'nose', 'iris', 'inner', 'eyep'];
+      const GENE_N = { L: [0.6, 1.7], D: [0.6, 1.4], ll: [0.3, 1.7], th: [7, 19], hs: [0.7, 1.4], size: [0.55, 1.35], fluff: [0, 1.1] }, GENE_C = ['c1', 'c2', 'c3', 'ear', 'muz', 'paw', 'leg', 'tip', 'mask', 'nose', 'iris', 'inner', 'eyep', 'tuft'];
       function geneClean(m) {
         const g = Object.assign({}, m); Object.keys(GENE_N).forEach((k) => { if (g[k] == null) return; const v = Number(g[k]); if (!isFinite(v)) delete g[k]; else g[k] = Math.max(GENE_N[k][0], Math.min(GENE_N[k][1], v)); });
         GENE_C.forEach((k) => { if (g[k] != null && !/^#[0-9a-f]{6}$/i.test(g[k])) delete g[k]; }); ['ears', 'tail', 'snout', 'pat'].forEach((k) => { if (g[k] != null && typeof g[k] !== 'string') delete g[k]; }); if (g.snout && !/^(short|mid|long|flat)$/.test(g.snout)) delete g.snout; if (!g.c1) g.c1 = '#c98a4b'; delete g.elem; return g;
       }
       // build the look of a kennel dog: its breed recipe, coat variant, and (for mixes) its own genes
-      function kennelGene(k) {
+      function kennelGene0(k) {
         if (k.mix) return Object.assign({ seed: k.seed }, geneClean(k.mix), { shiny: !!k.shiny });
         const b = BREEDS[k.breed] || BREEDS.lab, v = (VARIANTS[k.breed] || [{}])[k.v || 0] || {};
         return Object.assign({ seed: k.seed }, b.g, v, { shiny: !!k.shiny });
       }
+      // ---- puppies start tiny and grow up: one step for each daily chase you finish (gr 0 to 3; no gr at all means grown up) ----
+      const PUP_DAYS = 3;
+      function pupGr(k) { return k && k.gr != null ? Math.max(0, Math.min(3, Number(k.gr) || 0)) : 3; }
+      function babify(g, gr) {                                                // big head, short legs, small everything else
+        const q = Math.max(0, 1 - gr / 3), n = (k) => (g[k] == null ? 1 : g[k]); if (q <= 0) return g;
+        return Object.assign({}, g, { size: Math.max(0.42, n('size') * (1 - 0.42 * q)), hs: Math.min(1.5, n('hs') * (1 + 0.2 * q)), ll: n('ll') * (1 - 0.24 * q), L: n('L') * (1 - 0.15 * q) });
+      }
+      function kennelGene(k) { return babify(kennelGene0(k), pupGr(k)); }
       function kennelName(k) {
         if (k.mix) return k.mixName || 'Mixed pup';
         const b = BREEDS[k.breed]; return b ? b.name : 'Pup';
@@ -4319,6 +4338,11 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 14, date: 'Dec 25', title: 'Puppies that take after their parents', items: [
+          'Every puppy now looks like both parents: one’s coat, the other’s ears, and a bit of each everywhere else. Yes, that includes the dog you made.',
+          'They come home tiny. Finish a daily chase and they grow. Three chases and they’re all grown up. Miss a day and they just wait for you.',
+          'See what a pair’s puppies could look like before you choose, then name yours and share the picture.',
+          'Legendary pups are still out there. No more list of 30 breeds to tick off, and everyone you’ve already raised stays with you.'] },
         { id: 13, date: 'Dec 25', title: 'Put your own dog in the game', items: [
           'Upload a photo of your dog. The game spots the breed, matches the fur and makes a pup that looks like yours. Then fix anything it got wrong.',
           'No photo? Build them from scratch: over 100 breeds, any color, markings, ears, tail, size and a superpower.',
@@ -4349,7 +4373,7 @@
           'The Archive is now called Past chases, and there’s a link to it on the menu once you’ve finished today’s.'] },
         { id: 8, date: 'Dec 22', title: 'A whole new Backyard', items: [
           'Three new games: Frisbee (rebuilt), Burrow Bop and Agility, with a weekly board for each and trophies for the top 3.',
-          'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and mixes get one from each parent.',
+          'Breeds have talents now. Corgis weave, huskies run, beagles sniff out Cotton, and puppies get one from each parent.',
           'Decorate your yard with a pool, trampoline, campfire and more. Your pups will use them.',
           'Visit a friend\u2019s yard from their profile.',
           'Livelier pups: tag, zoomies, naps, digging, and a certain bunny peeking over the fence.'] },
@@ -4677,6 +4701,7 @@
         cuteEyes(ex, ey, eyes, t, g.iris || '#1a110b', Object.assign(dark ? { sclera: '#fefefe', lineInk: '#fefefe' } : {}, g.iris ? { iris: g.iris } : {}));
         if (floppy) kitEar(g, true, earSwing); else kitEar(g, true, earSwing);
         if (g.elem) kitCrest(g, t);
+        if (g.tuft) { const sw = Math.sin(t * 2.6) * 0.8; ctx.fillStyle = g.tuft; ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 2.2; [1, 0].forEach((pass) => [[-6, -23, 6.2], [12, -23, 6], [3 + sw * 0.4, -27, 7.4]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); if (pass) ctx.stroke(); else ctx.fill(); })); }   // Teddy's curls run in the family
         dogAcc('kit');
       }
       // elemental legendaries: a crest on the head, an aura behind and effects around them
@@ -4933,11 +4958,11 @@
       // ==================== THE DRESSING ROOM: pick your pups, dress them up, and watch it happen live ====================
       const dogModal = $('dogModal');
       const WR = { on: false, yard: false, who: [], sel: 0, tab: 'pups', last: 'pups', tryOn: null, arm: false, armT: 0, info: null, hop: 9, pos: {}, parts: [], bg: null, raf: 0, now: 0, q: [], thumbs: new Map(), B: {}, day: null };
-      const WR_TAB = { pups: ['🐕', 'Pups'], hat: ['🎩', 'Hats'], neck: ['🎀', 'Collars'], toy: ['🎾', 'Toys'], trail: ['✨', 'Trails'], dex: ['📖', 'Breeds'], fur: ['🎨', 'Fur'], cacc: ['🕶️', 'Extras'] };
+      const WR_TAB = { pups: ['🐕', 'Pups'], hat: ['🎩', 'Hats'], neck: ['🎀', 'Collars'], toy: ['🎾', 'Toys'], trail: ['✨', 'Trails'], fur: ['🎨', 'Fur'], cacc: ['🕶️', 'Extras'] };
       const wrEl = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; if (tag === 'button') e.type = 'button'; return e; };
       const wrKey = () => WR.who[WR.sel], wrName = (k) => (k === 'cotton' ? 'Cotton' : DOGS[k].name);
       const wrSlots = (k) => (k === 'cotton' ? ['fur', 'cacc'] : ['hat', 'neck', 'toy', 'trail']);
-      const wrTabs = () => (wrKey() === 'cotton' || WR.yard ? wrSlots(wrKey()) : ['pups', 'hat', 'neck', 'toy', 'trail', 'dex']);
+      const wrTabs = () => (wrKey() === 'cotton' || WR.yard ? wrSlots(wrKey()) : ['pups', 'hat', 'neck', 'toy', 'trail']);
       const wrOn = (k, slot) => { const o = outfit[k] || {}, id = o[slot]; return id && ITEM[id] ? { id, gold: !!(o.g && o.g[slot] && gilded.has(id)) } : null; };
       const wrOffers = () => { const S = shopFor(shopDay()), m = {}; [S.feat, ...S.daily].map(offerFor).forEach((o) => { if (!o.have) m[o.it.id] = o; }); return m; };   // what you could buy right now
       const wrTry = () => (WR.tryOn && WR.tryOn.k === wrKey() ? WR.tryOn : null);
@@ -5049,10 +5074,7 @@
         const bar = $('wrBar'), k = wrKey(), t = WR.tab, L = wrEl('div', 'wr-say'), R = wrEl('div', 'wr-act'), T = wrTry(), say = (a, b) => { L.append(wrEl('b', '', a), wrEl('span', '', b)); }; bar.textContent = '';
         const act = (txt, cls, fn, off) => { const b = wrEl('button', 'btn-pop wr-btn ' + cls, txt); b.disabled = !!off; b.addEventListener('click', fn); R.append(b); return b; }, tagTry = $('wrTry');
         tagTry.classList.toggle('hidden-ui', !T); if (T) tagTry.textContent = `👀 Just trying it on`;
-        if (t === 'pups') { const slot = k === pack.lead ? 'lead' : 'sidekick', i = WR.info; if (i && i.lock) say(`🔒 ${DOGS[i.lock].name}`, `To unlock: ${badgeFor(i.lock).desc}`); else say(`Pick your ${slot === 'lead' ? 'lead dog' : 'sidekick'}`, 'Just for looks. All pups run the same.'); if (DOGS[k].mine) act('✏️ Edit', 'wr-pink', () => { const s = WR.sel; wrClose(); mkOpen({ id: k, back: () => wrOpen([pack.lead, pack.rear, 'cotton'], s, false) }); }).id = 'wrEdit'; act('⇄ Swap', 'wr-soft', () => { pack = { lead: pack.rear, rear: pack.lead }; savePack(); WR.who = [pack.lead, pack.rear, 'cotton']; WR.sel = 1 - WR.sel; WR.info = null; wrPoof(['#fde047', '#38bdf8', '#ffffff']); ensureAudio(); sfx.hurdle(); wrAll(); }).id = 'wrSwap'; }
-        else if (t === 'dex') { const i = WR.info && WR.info.breed, br = i && BREEDS[i], ids = Object.keys(BREEDS), have = wrHave(), n = ids.filter((x) => have[x]).length;
-          if (br && br.rar === 'L' && !have[i]) say('✨ A legendary mystery', 'Nobody knows what it is until it’s born.'); else if (br) say(`${br.name} · ${RARITY[br.rar].name}`, `${(BREED_TALENT[i] || 'steady').split(' ').map((x) => `${TALENT[x].icon} ${TALENT[x].name}`).join(' · ')}${have[i] ? '' : ' · Not found yet'}`); else say(`${n} of ${ids.length} breeds found`, 'Breed two pups in the Nursery to find more.');
-          act('💞 Nursery', 'wr-pink', () => { wrClose(); $('yardBtn').click(); $('yardBreed').click(); }); }
+        if (t === 'pups') { const slot = k === pack.lead ? 'lead' : 'sidekick', i = WR.info; if (i && i.lock) say(`🔒 ${DOGS[i.lock].name}`, `To unlock: ${badgeFor(i.lock).desc}`); else say(`Pick your ${slot === 'lead' ? 'lead dog' : 'sidekick'}`, 'Just for looks. All pups run the same.'); if (DOGS[k].mine) act('✏️ Edit', 'wr-pink', () => { const s = WR.sel; wrClose(); mkOpen({ id: k, back: () => wrOpen([pack.lead, pack.rear, 'cotton'], s, false) }); }).id = 'wrEdit'; else if (DOGS[k].kennel) act(WR.bye === k ? 'Tap again' : '🏡 Rehome', 'wr-soft', () => { const nm = DOGS[k].name; if (WR.bye !== k) { WR.bye = k; setTimeout(() => { if (WR.bye === k) { WR.bye = null; if (WR.on) wrBar(); } }, 3000); wrBar(); return; } WR.bye = null; const s = WR.sel; if (letGo(k)) toast(`🏡 ${nm} went to a loving family.`); wrOpen([pack.lead, pack.rear, 'cotton'], s, false); }).id = 'wrBye'; act('⇄ Swap', 'wr-soft', () => { pack = { lead: pack.rear, rear: pack.lead }; savePack(); WR.who = [pack.lead, pack.rear, 'cotton']; WR.sel = 1 - WR.sel; WR.info = null; wrPoof(['#fde047', '#38bdf8', '#ffffff']); ensureAudio(); sfx.hurdle(); wrAll(); }).id = 'wrSwap'; }
         else {
           const all = ITEMS.filter((i) => i.slot === t), got = all.filter((i) => owned.has(i.id)).length, cur = wrOn(k, t), off = wrOffers();
           if (T) { const it = ITEM[T.id], o = off[T.id]; say(`${it.icon} ${T.gold ? 'Gilded ' : ''}${it.name}`, o && o.gold === !!T.gold ? `${RARITY[it.rar].name} · In today’s shop` : `${RARITY[it.rar].name} · Not in the shop today. Six new items every day.`);
@@ -5067,11 +5089,10 @@
         bar.append(L, R);
       }
       const WR_NONE = (slot, k) => { const elem = k !== 'cotton' && DOGS[k].g && DOGS[k].g.elem; return slot === 'fur' ? ['Classic', 'Classic brown fur'] : HOLIDAY && (slot === 'cacc' || (slot === 'hat' && !elem)) ? ['Santa Hat', 'Wearing: 🎅 Santa Hat', '🎄 Holiday'] : { hat: ['No hat', 'No hat on'], neck: ['No collar', 'No collar on'], toy: ['No toy', 'No toy'], trail: ['No trail', 'No trail'], cacc: ['Nothing', 'Nothing extra on'] }[slot]; };
-      const wrHave = () => { const h = {}; Object.values(DOGS).forEach((d) => { if (d.kennel && d.breed) h[d.breed] = (h[d.breed] || 0) + 1; }); return h; };
       const wrLater = (fn) => { const g = WR.gen; WR.q.push(() => { if (g === WR.gen) fn(); }); };
 
       function wrGrid() {
-        const box = $('wrGrid'), k = wrKey(), t = WR.tab; box.textContent = ''; box.scrollTop = 0; WR.q.length = 0; WR.gen = (WR.gen || 0) + 1; box.className = 'wr-grid' + (t === 'dex' ? ' wr-small' : '');
+        const box = $('wrGrid'), k = wrKey(), t = WR.tab; box.textContent = ''; box.scrollTop = 0; WR.q.length = 0; WR.gen = (WR.gen || 0) + 1; box.className = 'wr-grid';
         const card = (cls, name, w, h) => { const b = wrEl('button', 'wr-card btn-pop ' + cls), cv = wrEl('canvas'); cv.width = w || 232; cv.height = h || 184; b.append(cv, wrEl('span', 'wr-nm', name), wrEl('span', 'wr-tag')); box.append(b); return [b, cv, b.lastChild]; };
         if (t === 'pups') {
           const ids = Object.keys(DOGS).filter((id) => !/^__/.test(id)); ids.filter(dogUnlocked).concat(ids.filter((id) => !dogUnlocked(id))).forEach((id) => {
@@ -5079,10 +5100,7 @@
             if (lock) { b.dataset.locked = '1'; b.title = 'Unlock: ' + badgeFor(id).desc; } tag.textContent = '';
             wrLater(() => wrFace(cv, id)); b.addEventListener('click', () => { if (lock) { WR.info = { lock: id }; wrMark(); return; } wrPickPup(id); }); });
           if (!mkFull()) { const m = wrEl('button', 'wr-card wr-new wr-make btn-pop'); m.id = 'wrMake'; m.append(wrEl('i', '', '📷'), wrEl('span', 'wr-nm', 'Make your dog'), wrEl('span', 'wr-tag', 'From a photo')); m.addEventListener('click', () => { wrClose(); mkOpen({ back: () => wrOpen([pack.lead, pack.rear, 'cotton'], 0, false) }); }); box.insertBefore(m, box.firstChild); }
-          const n = wrEl('button', 'wr-card wr-new btn-pop'); n.append(wrEl('i', '', '💞'), wrEl('span', 'wr-nm', 'New puppy'), wrEl('span', 'wr-tag', 'Go to the Nursery')); n.addEventListener('click', () => { wrClose(); $('yardBtn').click(); $('yardBreed').click(); }); const firstLock = box.querySelector('[data-locked]'); box.insertBefore(n, firstLock);
-        } else if (t === 'dex') {
-          const have = wrHave(); Object.keys(RARITY).forEach((r) => { const ids = Object.keys(BREEDS).filter((x) => BREEDS[x].rar === r), hd = wrEl('div', 'wr-hd'); hd.style.setProperty('--c', RARITY[r].color); hd.append(wrEl('b', '', RARITY[r].name), wrEl('span', '', `${ids.filter((x) => have[x]).length}/${ids.length}`)); box.append(hd);
-            ids.forEach((x) => { const got = !!have[x], legend = r === 'L', [b, cv, tag] = card('wr-breed' + (got ? '' : ' wr-dim'), got || !legend ? BREEDS[x].name : '???', 144, 126); b.style.setProperty('--c', RARITY[r].color); b.dataset.breed = x; tag.remove(); wrLater(() => wrBreed(cv, x, got, legend)); b.addEventListener('click', () => { WR.info = { breed: x }; wrMark(); }); }); });
+          const n = wrEl('button', 'wr-card wr-new btn-pop'); n.append(wrEl('i', '', '🍼'), wrEl('span', 'wr-nm', 'Have a puppy'), wrEl('span', 'wr-tag', 'From two pups')); n.addEventListener('click', () => { wrClose(); $('yardBtn').click(); $('yardBreed').click(); }); const firstLock = box.querySelector('[data-locked]'); box.insertBefore(n, firstLock);
         } else {
           const off = wrOffers(), rank = (i) => (owned.has(i.id) ? 0 : off[i.id] ? 1 : 2), rr = 'CREL', [n, ncv] = card('wr-none', WR_NONE(t, k)[0]); n.dataset.item = ''; n.style.setProperty('--c', '#94a3b8'); wrLater(() => wrThumb(ncv, k, t, null, false)); n.addEventListener('click', () => wrWear(t, null));
           ITEMS.filter((i) => i.slot === t).map((i, x) => [i, x]).sort((a, b) => rank(a[0]) - rank(b[0]) || rr.indexOf(a[0].rar) - rr.indexOf(b[0].rar) || a[1] - b[1]).forEach(([i]) => {
@@ -5096,8 +5114,7 @@
         const k = wrKey(), t = WR.tab, T = wrTry(), cur = wrOn(k, t), off = wrOffers();
         $('wrGrid').querySelectorAll('.wr-card').forEach((b) => {
           const tag = b.querySelector('.wr-tag');
-          if (b.dataset.dog) { const id = b.dataset.dog, lead = pack.lead === id, rear = pack.rear === id, lock = !!b.dataset.locked; b.classList.toggle('on', k === id); b.classList.toggle('wr-lock', lock); b.classList.toggle('try', !!(WR.info && WR.info.lock === id)); tag.textContent = lock ? '🔒 How to unlock' : lead ? '🥇 Lead' : rear ? '🐾 Sidekick' : DOGS[id].mine ? '❤️ Your dog' : DOGS[id].kennel ? RARITY[DOGS[id].rar || 'C'].name : window.dcTalents ? window.dcTalents(id).map((x) => `${x.icon} ${x.name}`).join(' ') : ''; }
-          else if (b.dataset.breed) b.classList.toggle('try', !!(WR.info && WR.info.breed === b.dataset.breed));
+          if (b.dataset.dog) { const id = b.dataset.dog, lead = pack.lead === id, rear = pack.rear === id, lock = !!b.dataset.locked; b.classList.toggle('on', k === id); b.classList.toggle('wr-lock', lock); b.classList.toggle('try', !!(WR.info && WR.info.lock === id)); tag.textContent = lock ? '🔒 How to unlock' : lead ? '🥇 Lead' : rear ? '🐾 Sidekick' : DOGS[id].mine ? '❤️ Your dog' : pupGr(kenOf(id)) < PUP_DAYS ? `🍼 ${pupGr(kenOf(id))} of ${PUP_DAYS}` : DOGS[id].kennel ? RARITY[DOGS[id].rar || 'C'].name : window.dcTalents ? window.dcTalents(id).map((x) => `${x.icon} ${x.name}`).join(' ') : ''; }
           else if (b.dataset.item != null) { const id = b.dataset.item, it = ITEM[id], own = !id || owned.has(id), on = !T && (id ? !!cur && cur.id === id : !cur), o = off[id]; b.classList.toggle('on', on); b.classList.toggle('try', !!T && T.id === id); b.classList.toggle('wr-lock', !own); b.classList.toggle('wr-sale', !!o && !o.gold);
             b.setAttribute('aria-pressed', on ? 'true' : 'false'); tag.textContent = on ? (id ? '✓ Wearing' : '✓ Right now') : !id ? WR_NONE(t, k)[2] || 'Take it off' : own ? (gilded.has(id) ? '✨ Gold' : o ? '✨ Gold in shop' : RARITY[it.rar].name) : o ? `🛍️ ${innerWidth < 346 ? '' : 'Today · '}${o.price} 🦴` : `🔒 ${RARITY[it.rar].name}`; }
         });
@@ -5267,11 +5284,14 @@
       function mkCalc() {
         const g = MK.fixed ? Object.assign({}, MK.fixed) : MK.read ? mkPaint(MK.base, MK.read.fur) : Object.assign({}, MK_ALL[MK.base][1]), o = MK.over, c0 = g.c1;
         if (o.c1 && o.c1 !== c0) { const A = mkLab(c0), d = (k) => mkLum(g[k]) - A[0]; ['ear', 'muz', 'leg', 'paw', 'tip'].forEach((k) => { if (g[k] && !(k in o) && mkDist(mkLab(g[k]), A) < 30) g[k] = Math.abs(d(k)) < 3 ? o.c1 : mkShade(o.c1, Math.max(-16, Math.min(14, d(k)))); }); }
-        Object.assign(g, o); const p = mkLum(g.c1);
+        Object.assign(g, o); mkFit(g); return (MK.g = g);
+      }
+      function mkFit(g) {
+        const p = mkLum(g.c1);
         // markings need colours that show up on this coat
         const need = (k, light, dark) => { if (!g[k] || mkDist(mkLab(g[k]), mkLab(g.c1)) < 14) g[k] = p > 70 ? dark : light; };
         if (['bicolor', 'husky', 'tux'].includes(g.pat)) need('c2', W_, '#c98a4b'); if (g.pat === 'patches') need('c2', W_, '#8a5230'); if (g.pat === 'spots') { need('c2', W_, '#25232a'); g.c3 = g.c2; } if (g.pat === 'merle') { need('c2', '#dfe3ea', '#5b6472'); need('c3', TAN, TAN); } if (g.pat === 'saddle') { if (!g.c3 || mkDist(mkLab(g.c3), mkLab(g.c1)) < 14) g.c3 = p < 34 ? TAN : MK_DK; if (!g.c2) g.c2 = g.c1; } if (g.pat === 'tri') { need('c2', W_, TAN); if (!g.c3 || mkDist(mkLab(g.c3), mkLab(g.c1)) < 14) g.c3 = p < 50 ? TAN : '#8a5230'; } if (g.pat === 'brindle' && (!g.c3 || mkDist(mkLab(g.c3), mkLab(g.c1)) < 14)) g.c3 = p < 34 ? '#8a6a4a' : MK_DK;
-        Object.keys(g).forEach((k) => { if (g[k] == null || g[k] === '') delete g[k]; }); return (MK.g = g);
+        Object.keys(g).forEach((k) => { if (g[k] == null || g[k] === '') delete g[k]; });
       }
       // keep it small: it travels in challenge links and to friends' screens
       function mkPack(g) { const o = {}; ['ears', 'tail', 'snout', 'pat', 'c1', 'c2', 'c3', 'ear', 'muz', 'paw', 'leg', 'tip', 'mask', 'nose', 'iris', 'eyep'].forEach((k) => { if (g[k] != null) o[k] = g[k]; }); if (g.pat && g.blaze === false) o.blaze = false; [['L', 1], ['D', 1], ['ll', 1], ['th', 13], ['hs', 1], ['size', 1], ['fluff', 0]].forEach(([k, d]) => { if (g[k] != null && Math.abs(g[k] - d) > 0.005) o[k] = Math.round(g[k] * 100) / 100; }); return o; }
@@ -5308,7 +5328,7 @@
       // ---- opening, closing, moving between steps ----
       function mkOpen(o) {
         o = o || {}; const k = o.id && mkMine().find((x) => x.id === o.id); if (!k && mkFull()) { toast(`You’ve made ${MK_LIMIT} dogs, that’s the most for now. You can edit them any time!`); return; }
-        Object.assign(MK, { on: true, id: k ? k.id : null, base: (k && MK_ALL[k.base] && k.base) || 'mixed', fixed: k ? Object.assign({}, k.mix) : null, over: {}, seed: k ? k.seed : 3 + Math.floor(Math.random() * 90000), name: k ? DOGS[k.id].name : '', tal: (k && k.tal) || 'steady', photo: null, read: null, part: 'c1', run: false, hop: 0, parts: [], q: [], bg: null, now: 0, back: o.back || null, tab: 'breed', shot: null, dirty: false, ex: null, show: 9 });
+        Object.assign(MK, { on: true, sub: null, id: k ? k.id : null, base: (k && MK_ALL[k.base] && k.base) || 'mixed', fixed: k ? Object.assign({}, k.mix) : null, over: {}, seed: k ? k.seed : 3 + Math.floor(Math.random() * 90000), name: k ? DOGS[k.id].name : '', tal: (k && k.tal) || 'steady', photo: null, read: null, part: 'c1', run: false, hop: 0, parts: [], q: [], bg: null, now: 0, back: o.back || null, tab: 'breed', shot: null, dirty: false, ex: null, show: 9 });
         window.dcMakeOn = true; show($('makeModal')); mkGo(k ? 'edit' : 'start'); cancelAnimationFrame(MK.raf); MK.raf = requestAnimationFrame(mkFrame);
       }
       function mkClose(quiet) { MK.on = window.dcMakeOn = false; MK.q.length = 0; MK.gen++; MK.photo = MK.read = MK.shot = null; mkSleep(); cancelAnimationFrame(MK.raf); hide($('makeModal')); hide($('mkSure')); delete DOGS.__mk; const b = MK.back; MK.back = null; if (b && !quiet) b(); }
@@ -5383,6 +5403,7 @@
       function mkName(box) {
         mkHead(box, 'What’s your dog’s name?'); const i = wrEl('input', 'mk-name'); i.id = 'mkNameIn'; i.maxLength = 14; i.placeholder = 'Name'; i.value = MK.name; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Your dog’s name'); i.addEventListener('input', () => { MK.name = i.value.trim(); MK.dirty = true; $('mkBad').textContent = ''; mkFoot(); }); i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { i.blur(); mkNext(); } }); box.append(i); const bad = wrEl('p', 'mk-bad'); bad.id = 'mkBad'; bad.setAttribute('role', 'status'); box.append(bad);
         mkHead(box, 'Their superpower', 'Helps in the Backyard games. The daily chase is the same for everyone.'); const c = wrEl('div', 'mk-pows'); Object.keys(TALENT).forEach((k) => { const b = wrEl('button', 'mk-pow btn-pop' + (MK.tal === k ? ' on' : '')); b.append(wrEl('b', '', `${TALENT[k].icon} ${TALENT[k].name}`), wrEl('span', '', TALENT[k].does)); b.addEventListener('click', () => { MK.tal = k; MK.dirty = true; [...c.children].forEach((x) => x.classList.toggle('on', x === b)); ensureAudio(); sfx.plop(); }); c.append(b); }); box.append(c);
+        if (MK.id) { const q = wrEl('button', 'btn-pop mk-bye', `Say goodbye to ${DOGS[MK.id].name}`); q.id = 'mkBye'; let arm = 0; q.addEventListener('click', () => { const id = MK.id, nm = DOGS[id].name; if (!arm) { arm = setTimeout(() => { arm = 0; q.textContent = `Say goodbye to ${nm}`; }, 3000); q.textContent = `Tap again: ${nm} moves out for good`; return; } clearTimeout(arm); if (letGo(id)) toast(`🏡 ${nm} went to a loving family.`); mkClose(); }); box.append(q); }
         if (!MK.name && !(matchMedia && matchMedia('(pointer: coarse)').matches)) setTimeout(() => i.focus(), 60);
       }
       function mkNext() {
@@ -5399,6 +5420,9 @@
       }
 
       // ---- ta-da: a picture worth sharing ----
+      function mkPresent(o) {
+        Object.assign(MK, { on: true, id: o.id, name: o.name, sub: o.sub, base: 'mixed', back: o.back || null, photo: null, read: null, shot: null, q: [], parts: [], dirty: false, run: false, now: 0 }); window.dcMakeOn = true; show($('makeModal')); $('mkMeet').textContent = o.title; $('mkMeet2').textContent = o.line; hide($('mkWith').parentElement); mkGo('done'); $('mkPlay').textContent = '🏡 See them in the Backyard'; mkPicture(); cancelAnimationFrame(MK.raf); MK.raf = requestAnimationFrame(mkFrame);
+      }
       function mkReveal() {
         const nm = MK.name; $('mkMeet').textContent = `${nm} is in the chase!`; $('mkMeet2').textContent = `${nm} is your lead dog now, so they’ll be out front chasing Cotton.` + (window.dcVerified && window.dcVerified() ? '' : ' Sign in from the menu to keep them on all your devices.'); $('mkWith').parentElement.classList.toggle('hidden-ui', !MK.photo); $('mkWith').checked = true; mkGo('done');
         const done = !!(window.dcTodayResult && window.dcTodayResult()); $('mkPlay').textContent = done ? '🎀 Dress them up' : '▶ Play today’s chase'; mkPicture();
@@ -5408,7 +5432,7 @@
         const go = () => wrWith(c, () => {
           c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingQuality = 'high'; c.drawImage(bg, 0, 0, W2, H2); const tg = c.createLinearGradient(0, 0, 0, 520); tg.addColorStop(0, 'rgba(15,23,42,0.72)'); tg.addColorStop(1, 'rgba(15,23,42,0)'); c.fillStyle = tg; c.fillRect(0, 0, W2, 520);
           const txt = (s, x, y, size, col, w, max) => { let z = size; c.textAlign = 'center'; c.textBaseline = 'middle'; do { c.font = `700 ${z}px Fredoka, Inter, sans-serif`; z -= 4; } while (max && c.measureText(s).width > max && z > 30); c.lineJoin = 'round'; c.lineWidth = w; c.strokeStyle = '#0f172a'; c.strokeText(s, x, y); c.fillStyle = col; c.fillText(s, x, y); };
-          txt('MEET', W2 / 2, 92, 62, '#ffffff', 16); txt(MK.name.toUpperCase(), W2 / 2, 212, 190, '#fde047', 34, 980); txt(`the ${MK.base === 'mixed' ? 'one-of-a-kind mutt' : mkNm(MK.base)}`, W2 / 2, 336, 54, '#ffffff', 14, 960);
+          txt('MEET', W2 / 2, 92, 62, '#ffffff', 16); txt(MK.name.toUpperCase(), W2 / 2, 212, 190, '#fde047', 34, 980); txt(MK.sub || `the ${MK.base === 'mixed' ? 'one-of-a-kind mutt' : mkNm(MK.base)}`, W2 / 2, 336, 54, '#ffffff', 14, 960);
           drawCotton(ph ? 975 : 930, ph ? 905 : 940, { scale: ph ? 2.0 : 2.6, t: 0.4, standUp: true, mood: 'wow', alert: true, flipX: -1 });
           BARE = !!ph; const k = MK.id, B = wrBounds(k), top = ph ? 0 : 34, S = Math.min((ph ? 560 : 640) / (B.top + top), (ph ? 500 : 700) / (B.x1 - B.x0)); BARE = !!ph; drawDog(k, (ph ? 640 : 470) - (B.x0 + B.x1) / 2 * S, fy, { scale: S, pose: 'sit', eyes: 'happy', t: 0 }); BARE = false;
           if (ph) { const s = MK.photo, b = (MK.read && MK.read.box) || [0, 0, 1, 1], bw = Math.max((b[2] - b[0]) * s.width, (b[3] - b[1]) * s.height * 0.86) * 1.12, zw = Math.min(s.width, s.height * 0.86, bw), zh = zw / 0.86, x = Math.max(0, Math.min(s.width - zw, (b[0] + b[2]) / 2 * s.width - zw / 2)), y = Math.max(0, Math.min(s.height - zh, (b[1] + b[3]) / 2 * s.height - zh / 2)); c.save(); c.translate(256, 640); c.rotate(-0.07); c.shadowColor = 'rgba(15,23,42,0.45)'; c.shadowBlur = 30; c.shadowOffsetY = 12; c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(-206, -240, 412, 510, 14); c.fill(); c.shadowColor = 'transparent'; c.drawImage(s, x, y, zw, zh, -184, -218, 368, 428); c.restore(); }
@@ -5416,14 +5440,14 @@
         }); go(); if (!bg.ready) setTimeout(() => { if (MK.on && MK.step === 'done' && artFor(HOLIDAY) > 0) mkPicture(); }, 700);
       }
       async function mkShare() {
-        const b = $('mkShare'), text = `I put ${MK.name} in Daily Chase 🐾 Can your dog catch Cotton? https://playdailychase.com/?src=mydog`; if (window.dcTrack) window.dcTrack('dog_share'); const blob = await new Promise((r) => $('mkCard').toBlob(r, 'image/jpeg', 0.92)); if (!blob) return; const file = new File([blob], `${MK.name.replace(/[^\w-]+/g, '') || 'my-dog'}-daily-chase.jpg`, { type: 'image/jpeg' });
+        const b = $('mkShare'), text = MK.sub ? `Meet ${MK.name}, ${MK.sub} 🍼 Raise your own in Daily Chase: https://playdailychase.com/?src=mypup` : `I put ${MK.name} in Daily Chase 🐾 Can your dog catch Cotton? https://playdailychase.com/?src=mydog`; if (window.dcTrack) window.dcTrack('dog_share'); const blob = await new Promise((r) => $('mkCard').toBlob(r, 'image/jpeg', 0.92)); if (!blob) return; const file = new File([blob], `${MK.name.replace(/[^\w-]+/g, '') || 'my-dog'}-daily-chase.jpg`, { type: 'image/jpeg' });
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); try { await navigator.clipboard.writeText(text); } catch (e) {} b.textContent = '✅ Picture saved'; setTimeout(() => { b.textContent = '📤 Share the picture'; }, 2200);
       }
       $('mkClose').addEventListener('click', mkLeave); $('mkLater').addEventListener('click', () => mkClose()); $('mkCam').addEventListener('click', () => { ensureAudio(); $('mkFile').click(); }); $('mkFile').addEventListener('change', mkFile); $('mkScratch').addEventListener('click', () => { hide($('mkOops')); MK.base = 'mixed'; MK.read = null; MK.over = {}; MK.fixed = null; MK.tab = 'breed'; mkGo('edit'); mkPoof(14); });
       $('mkNext').addEventListener('click', mkNext); $('mkRun').addEventListener('click', () => { MK.run = !MK.run; $('mkRun').textContent = MK.run ? '🪑 Sit' : '🏃 Run'; }); $('mkCv').addEventListener('click', () => { if (MK.step === 'edit') { mkPoof(10); mkBark(); } }); $('mkStay').addEventListener('click', () => hide($('mkSure'))); $('mkGoAway').addEventListener('click', () => mkClose());
       $('mkShare').addEventListener('click', mkShare); $('mkWith').addEventListener('change', mkPicture); $('mkFin').addEventListener('click', () => mkClose()); $('mkPip').addEventListener('click', () => { MK.tab = 'color'; mkAll(); });
-      $('mkPlay').addEventListener('click', () => { const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
+      $('mkPlay').addEventListener('click', () => { if (MK.sub) { mkClose(); if (game.mode === 'title') $('yardBtn').click(); return; } const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
       window.addEventListener('keydown', (e) => { if (!MK.on || e.key !== 'Escape') return; e.stopImmediatePropagation(); if (!$('mkSure').classList.contains('hidden-ui')) hide($('mkSure')); else mkLeave(); }, true);
       window.dcMakeDog = mkOpen;
       // offered once, on the way home from a finished chase
@@ -6832,11 +6856,11 @@
         for (const k in yardHold) delete yardHold[k];
         if (Y.dogs[0]) say(Y.dogs[0], ydLeft() < YD_UNIT * YD_MAX * 3 ? 'Play with us! 🐾' : ['Frisbee time? 🥏', 'Let’s bop Cotton! 🐰', 'Race you! 🏁'][hashStr(dayKey()) % 3], 2.6);
         { const s = Y.surp; if (s && s.kind === 'gift' && s.found && !SURP_Q && !ydLoad().gift) { const n = ydGift(); if (n) setTimeout(() => toast(`🎁 The present you opened today had ${n} 🦴 in it!`), 900); } }   // opened before presents paid out
-        yardUI();
+        yardUI(); pupsShowOff();
       }
       function leaveYard() {
         if (Y.edit) decoClose(); visitEnd(); Y.g = null; hide($('ygamesModal'));
-        hide($('yardUI')); hide($('nameModal')); hide($('pupsModal')); hide($('nurseryModal'));
+        hide($('yardUI')); hide($('nameModal')); hide($('pupsModal')); if (NU.on) nuClose();
         for (const k in yardHold) delete yardHold[k];
         if (window.dcSyncPush) window.dcSyncPush();
         goToTitle();
@@ -7058,7 +7082,7 @@
           const sc = ySc(d.y), top = d.y - (d.pose === 'lounge' && !d.shown ? 92 : 128) * sc + d.jump;
           if (i === Y.sel) {
             ctx.save(); ctx.font = '900 15px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            const nx = loveNext(d.id), label = Y.visit ? DOGS[d.id].name : `${DOGS[d.id].name}  💕 Lv ${loveLv(d.id)}` + (nx ? ` · ${loveOf(d.id)}/${nx}` : ' · max'), w = ctx.measureText(label).width + 22, ly = top - (d.bubbleT > 0 ? 44 : 6);
+            const nx = loveNext(d.id), kid = Y.visit ? 3 : pupGr(kenOf(d.id)), label = Y.visit ? DOGS[d.id].name : kid < PUP_DAYS ? `${DOGS[d.id].name}  🍼 ${kid}/${PUP_DAYS} grown` : `${DOGS[d.id].name}  💕 Lv ${loveLv(d.id)}` + (nx ? ` · ${loveOf(d.id)}/${nx}` : ' · max'), w = ctx.measureText(label).width + 22, ly = top - (d.bubbleT > 0 ? 44 : 6);
             ctx.fillStyle = 'rgba(15, 23, 42, 0.82)'; ctx.beginPath(); ctx.roundRect(d.x - w / 2, ly - 13, w, 26, 13); ctx.fill();
             ctx.fillStyle = '#fde68a'; ctx.fillText(label, d.x, ly + 1); ctx.restore();
           }
@@ -7136,7 +7160,7 @@
       const DOG_TALENT = { teddy: 'steady', annie: 'nimble', biscuit: 'eye', maple: 'nose', snowball: 'lucky', pepper: 'spring', mocha: 'fast', ollie: 'spring' };
       // purebreds have their breed's talent, legendaries have two, and a mix gets one from each parent breed
       function talentsOfPup(k) {
-        if (k.tal && TALENT[k.tal]) return [k.tal];                              // homemade dogs: their owner picked it
+        if (k.tal && TALENT[k.tal]) return [k.tal].concat(k.tal2 && TALENT[k.tal2] && k.tal2 !== k.tal ? [k.tal2] : []);   // homemade dogs: their owner picked it. Puppies: one from each parent
         const from = k.mix && Array.isArray(k.mixOf) ? k.mixOf : [k.breed], out = [];
         from.forEach((b) => { const t = (BREED_TALENT[b] || '').split(' ').filter(Boolean); (k.mix ? t.slice(0, 1) : t).forEach((x) => { if (!out.includes(x)) out.push(x); }); });
         return out.length ? out : ['steady'];
@@ -7859,47 +7883,46 @@
       function visitEnd() { if (!Y.visit) return; Y.visit.tmp.forEach((k) => { delete DOGS[k]; delete outfit[k]; delete yardHold[k]; }); Y.visit = null; Y.dogs = []; [$('yardDock'), $('yardDress'), $('yardBreed')].forEach(show); $('yardTitle').textContent = '🏡 Backyard'; $('yardHint').textContent = YARD_HINT; }
       window.__yard = () => Y; window.__decoXY = decoXY; window.__DECO = DECO;
 
-      // ==================== NURSERY: breed two pups, the puppy arrives tomorrow ====================
-      const BREED_COST = 150;
-      const DUPE_BONES = { C: 75, R: 150, E: 300, L: 600 };   // breeding a breed you already have pays out bones instead
-      // already own this breed? (mixes are always one of a kind; a shiny only repeats if you already own that breed shiny)
-      const isDupe = (pup) => !pup.mix && Object.values(DOGS).some((d) => d.kennel && d.breed === pup.breed && (!pup.shiny || d.shiny));
-      const RAR_ORDER = ['C', 'R', 'E', 'L'];
+      // ==================== PUPPIES: two parents, a pup that takes after both, home tomorrow, grown up after three chases ====================
+      const BREED_COST = 150, PUP_MAX = 30, LEGEND_DUPE = 600;                // a legendary you already have pays bones instead
+      const RAR_ORDER = ['C', 'R', 'E', 'L'], PUP_CALL = ['Pip', 'Bean', 'Dot', 'Noodle', 'Peanut', 'Button', 'Scout', 'Poppy', 'Waffles', 'Pickle', 'Tater', 'Mochi', 'Ziggy', 'Juno', 'Clover', 'Moose', 'Pepita', 'Banjo', 'Fig', 'Olive', 'Sprout', 'Rolo', 'Nugget', 'Taco'];
       const dogRar = (id) => (DOGS[id] && DOGS[id].rar) || (DOGS[id] && DOGS[id].base !== 'kit' && badgeFor(id) ? 'R' : 'C');
-      const ownedDogs = () => Object.keys(DOGS).filter((id) => dogUnlocked(id));
-      let nurse = { a: null, b: null, picking: null };
-      function breedOdds(a, b) {
-        const o = { C: 55, R: 30, E: 12, L: 3 };
-        [a, b].forEach((id) => { const r = dogRar(id); if (r === 'R') { o.R += 3; o.C -= 3; } if (r === 'E') { o.E += 4; o.L += 1; o.C -= 5; } if (r === 'L') { o.L += 4; o.E += 3; o.C -= 7; } });
-        // well-loved parents: each love level above 1 adds 1.5% legendary (up to +12% with two Lv 5 pups)
-        const lb = ((loveLv(a) - 1) + (loveLv(b) - 1)) * 1.5; o.L += lb; o.C -= lb;
-        Object.keys(o).forEach((k) => { o[k] = Math.round(o[k] * 10) / 10; });
-        return o;
+      const ownedDogs = () => Object.keys(DOGS).filter((id) => !/^__/.test(id) && dogUnlocked(id));
+      const kenOf = (id) => (/^k_/.test(id) ? (load('dcKennel', []) || []).find((k) => k && k.id === id) : null);
+      const bredPups = () => (load('dcKennel', []) || []).filter((k) => k && !k.mine);
+      const growing = () => bredPups().filter((k) => pupGr(k) < PUP_DAYS && DOGS[k.id]);
+      const isFamily = (a, b) => { const A = (kenOf(a) || {}).parents || [], B = (kenOf(b) || {}).parents || []; return A.includes(b) || B.includes(a) || (A.length === 2 && B.length === 2 && A.every((x) => B.includes(x))); };
+      const litter = () => load('dcLitter', null);
+      const pupReady = window.dcPupReady = () => { const l = litter(); return !!(l && l.pup && l.day && l.day < dayKey()); };
+      const isDupe = (pup) => !pup.mix && Object.values(DOGS).some((d) => d.kennel && d.breed === pup.breed && (!pup.shiny || d.shiny));
+
+      // the first eight pups aren't built from the kit, so this is what they pass on
+      const PUP_G = (() => {
+        const T = (c1, ear) => ({ c1, muz: '#fbf3e4', ear, paw: '#fbf3e4', ears: 'long', tail: 'plume', snout: 'mid', fluff: 0.3, tuft: '#fbf3e4' }), A = (c1) => ({ c1, c2: '#fbf7f0', c3: '#d98a4a', pat: 'tri', blaze: true, muz: '#fbf7f0', paw: '#fbf7f0', tip: '#fbf7f0', ears: 'long', tail: 'saber', snout: 'mid', iris: '#6b3f1f' });
+        return { teddy: T('#dcb582', '#7a6350'), biscuit: T('#a8683c', '#5e4a3c'), maple: T('#e2662a', '#6b4a34'), snowball: T('#d6d0cc', '#6b5f58'), annie: A('#23252d'), pepper: A('#78818f'), mocha: A('#7a4526'), ollie: { c1: '#b5622c', c2: '#fbf7f0', pat: 'bicolor', blaze: true, mask: '#25232a', muz: '#25232a', ear: '#4a2a18', paw: '#fbf7f0', ears: 'long', tail: 'saber', snout: 'mid' } };
+      })();
+      const parentG = (id) => (DOGS[id] && DOGS[id].base === 'kit' ? DOGS[id].g : PUP_G[id] || PUP_G.teddy);
+      // the coat always comes from one parent and the ears from the other, so you can see both of them in every pup
+      function kidOf(a, b) {
+        const R = Math.random, flip = R() < 0.5, xi = flip ? a : b, yi = flip ? b : a, X = parentG(xi), Y = parentG(yi), own = (P, k) => P[k] && mkDist(mkLab(P[k]), mkLab(P.c1)) > 20, g = { c1: X.c1, ears: Y.ears || 'flop' }, from = { coat: xi, ears: yi };
+        const far = (h) => mkDist(mkLab(h), mkLab(X.c1)) > 24, e = own(Y, 'ear') ? Y.ear : R() < 0.75 && far(Y.ear || Y.c1) ? Y.ear || Y.c1 : own(X, 'ear') ? X.ear : null; if (e) g.ear = e;   // the ears usually keep that parent's colour too
+        const mi = !X.pat ? (Y.pat && R() < 0.7 ? yi : xi) : !Y.pat ? (R() < 0.7 ? xi : yi) : R() < 0.5 ? xi : yi, M = mi === xi ? X : Y, pale = mkLum(X.c1) > 80 && far(Y.c1); if (pale && (mi === yi || !X.pat)) { if (R() < 0.8) { g.pat = 'patches'; g.c2 = Y.c1; from.marks = yi; } } else if (M.pat) { ['pat', 'c2', 'c3', 'blaze'].forEach((k) => { if (M[k] != null) g[k] = M[k]; }); from.marks = mi; }
+        const F = R() < 0.5 ? X : Y; if (F.mask) { g.mask = F.mask; g.muz = F.muz; } else if (own(F, 'muz')) g.muz = F.muz; else if (F === Y && R() < 0.6 && far(Y.muz || Y.c1)) g.muz = Y.muz || Y.c1; if (F.eyep) g.eyep = F.eyep; if (own(F, 'nose') && F.nose) g.nose = F.nose;
+        const ti = R() < 0.5 ? xi : yi, T = ti === xi ? X : Y; g.tail = T.tail || 'plume'; from.tail = ti; if (own(T, 'tip')) g.tip = T.tip;
+        const P = R() < 0.5 ? X : Y; if (own(P, 'paw')) g.paw = P.paw; if (own(X, 'leg')) g.leg = X.leg; g.snout = (R() < 0.5 ? X : Y).snout || 'mid'; const I = (R() < 0.5 ? X : Y).iris; if (I) g.iris = I;
+        if ((X.tuft || Y.tuft) && R() < 0.65) g.tuft = X.tuft || Y.tuft;
+        [['L', 1], ['D', 1], ['ll', 1], ['th', 13], ['hs', 1], ['size', 1], ['fluff', 0]].forEach(([k, d]) => { const t = 0.2 + R() * 0.6, v = (X[k] == null ? d : X[k]) * t + (Y[k] == null ? d : Y[k]) * (1 - t); g[k] = Math.round(v * 100) / 100; });
+        mkFit(g); return { g: geneClean(g), from };
       }
-      function pickRar(o) { let x = Math.random() * 100; for (const r of RAR_ORDER) { x -= o[r]; if (x < 0) return r; } return 'C'; }
-      function mixName(a, b) {
-        const A = a.split(' ')[0], B = b.split(' ').slice(-1)[0];
-        return A.slice(0, Math.ceil(A.length / 2)) + B.slice(Math.floor(B.length / 2)).toLowerCase();
-      }
+      function mixName(a, b) { const A = a.split(' ')[0], B = b.split(' ').slice(-1)[0]; return (A.slice(0, Math.ceil(A.length / 2)) + B.slice(Math.floor(B.length / 2)).toLowerCase()).slice(0, 14); }
+      const kindOf = (id) => String(DOGS[id].orig || DOGS[id].name).replace(/ \d+$/, '');   // never the name someone typed in: this one isn't checked by the server
+      // well-loved parents, and rarer ones, have better odds
+      function legendOdds(a, b) { let o = 3; [a, b].forEach((id) => { const r = dogRar(id); o += (r === 'E' ? 1 : r === 'L' ? 4 : 0) + (loveLv(id) - 1) * 1.5; }); return Math.round(o * 10) / 10; }
       function rollPup(a, b) {
-        const ka = DOGS[a] && DOGS[a].base === 'kit' ? DOGS[a] : null, kb = DOGS[b] && DOGS[b].base === 'kit' ? DOGS[b] : null;
-        const seed = (Math.random() * 1e9) >>> 0, shiny = Math.random() < 0.04, x = Math.random();
-        // 15%: a true mix of two breed-kit parents
-        if (ka && kb && x < 0.15 && (ka.breed !== kb.breed || ka.g.c1 !== kb.g.c1)) {
-          const pick = (k) => (Math.random() < 0.5 ? ka.g : kb.g)[k];
-          const coat = Math.random() < 0.5 ? ka.g : kb.g, avg = (k, d) => (((ka.g[k] || d) + (kb.g[k] || d)) / 2) * (0.95 + Math.random() * 0.1);
-          const mix = { ears: pick('ears'), tail: pick('tail'), snout: pick('snout'), pat: coat.pat, c1: coat.c1, c2: coat.c2, c3: coat.c3, ear: coat.ear, muz: coat.muz, paw: coat.paw, leg: coat.leg, tip: coat.tip, mask: coat.mask, blaze: coat.blaze, iris: pick('iris'),
-            L: avg('L', 1), D: avg('D', 1), ll: avg('ll', 1), th: avg('th', 13), hs: avg('hs', 1), size: avg('size', 1), fluff: avg('fluff', 0) };
-          const rar = RAR_ORDER[Math.max(RAR_ORDER.indexOf(ka.rar || 'C'), RAR_ORDER.indexOf(kb.rar || 'C'))];
-          return { id: 'k_' + seed.toString(36), seed, shiny, mix, rar, mixName: mixName(ka.name.replace(/ \d+$/, ''), kb.name.replace(/ \d+$/, '')), mixOf: [ka.breed || '', kb.breed || ''] };
-        }
-        // 25%: takes after a parent's breed (when a parent is from the breed kit)
-        let breed = null;
-        const kits = [ka, kb].filter((k) => k && k.breed && BREEDS[k.breed]);
-        if (kits.length && x < 0.4) breed = kits[Math.floor(Math.random() * kits.length)].breed;
-        if (!breed) { const r = pickRar(breedOdds(a, b)); const pool = Object.keys(BREEDS).filter((k) => BREEDS[k].rar === r); breed = pool[Math.floor(Math.random() * pool.length)]; }
-        const vars = VARIANTS[breed] || [{}], v = Math.random() < 0.45 ? Math.floor(Math.random() * vars.length) : 0;
-        return { id: 'k_' + seed.toString(36), seed, shiny, breed, v };
+        const seed = (Math.random() * 1e9) >>> 0, id = 'k_' + seed.toString(36), shiny = Math.random() < 0.04;
+        if (Math.random() * 100 < legendOdds(a, b)) { const all = Object.keys(LEG_HINT), left = all.filter((x) => !Object.values(DOGS).some((d) => d.kennel && d.breed === x)), pool = left.length ? left : all; return { pup: { id, seed, shiny, breed: pool[Math.floor(Math.random() * pool.length)], v: 0, gr: 0 } }; }
+        const { g, from } = kidOf(a, b), tal = [a, b].map((x) => { const t = talentsOf(x); return t[Math.floor(Math.random() * t.length)]; }), rar = RAR_ORDER[Math.min(2, Math.max(RAR_ORDER.indexOf(dogRar(a)), RAR_ORDER.indexOf(dogRar(b))))];
+        const pup = { id, seed, shiny, mix: g, rar, mixName: mixName(kindOf(a), kindOf(b)), mixOf: [], tal: tal[0], gr: 0 }; if (tal[1] !== tal[0]) pup.tal2 = tal[1]; return { pup, from };
       }
       function hoursToMidnight() {
         try {
@@ -7908,164 +7931,137 @@
           const left = (24 * 60 - (h * 60 + m)); return left >= 60 ? `${Math.round(left / 60)} hour${Math.round(left / 60) === 1 ? '' : 's'}` : `${left} min`;
         } catch (e) { return 'a few hours'; }
       }
-      const litter = () => load('dcLitter', null);
-      const pupReady = window.dcPupReady = () => { const l = litter(); return !!(l && l.day && l.day < dayKey()); };
-      function drawDogOn(cv, id, x, y, o) {
-        const pc = cv.getContext('2d'); patchCtx(pc); const prev = ctx; ctx = pc;
-        try { pc.clearRect(0, 0, cv.width, cv.height); drawDog(id, x, y, o); } catch (e) {} finally { ctx = prev; }
-      }
-      function dogCard(id, opts = {}) {
-        const b = document.createElement('button'); b.type = 'button';
-        const r = dogRar(id), rc = RARITY[r].color;
-        b.className = 'btn-pop relative rounded-2xl p-1 border text-white bg-slate-800/80 hover:bg-slate-700 cursor-pointer ' + (opts.on ? 'border-emerald-400 bg-emerald-500/25' : 'border-white/10');
-        b.style.boxShadow = `inset 0 -3px 0 ${rc}`;
-        const cv = document.createElement('canvas'); cv.width = 96; cv.height = 92; cv.className = 'block mx-auto w-full h-auto';
-        const nm = document.createElement('span'); nm.className = 'block text-[11px] font-extrabold truncate'; nm.textContent = (DOGS[id].shiny ? '✨ ' : '') + DOGS[id].name;
-        const lv = loveLv(id), lt = document.createElement('span'); lt.className = 'block text-[10px] font-black ' + (lv >= 4 ? 'text-pink-300' : 'text-pink-200/70'); lt.textContent = '💕'.repeat(Math.min(lv, 5)) + ` Lv ${lv}`;
-        b.append(cv, nm, lt); previewDog(cv, id);
-        return b;
-      }
-      function renderNursery() { renderNursery0(); if (window.dcPreviewOn && window.dcPreviewOn('clues')) clueJournal($('nurseryBody')); }
       const LEG_HINT = { volt: ['⚡', 'Crackles like a summer storm'], blaze: ['🔥', 'Warm as a campfire'], frost: ['❄️', 'Cold as a snow day'], cosmo: ['🌌', 'Sparkles like the night sky'] };
-      function clueState() {
-        const kn = Object.values(DOGS).filter((d) => d.kennel && !d.mine), bred = kn.length;
-        const has = (r) => kn.some((d) => d.breed && BREEDS[d.breed] && BREEDS[d.breed].rar === r);
-        const found = Object.keys(LEG_HINT).filter((k) => kn.some((d) => d.breed === k));
-        const clues = [
-          { on: true, t: 'Legendary pups are rare: about 3 in every 100 litters to start.' },
-          { on: bred >= 1, t: 'Love matters: every 💕 love level above 1 on a parent adds +1.5% Legendary.', lock: 'Breed your first pup to reveal' },
-          { on: bred >= 3, t: 'Rarity runs in families: an Epic parent adds +1% Legendary, a Legendary parent +4%.', lock: 'Breed 3 pups to reveal' },
-          { on: has('E') || has('L'), t: 'Two Lv 5 parents add up to +12%. Bond in the Backyard before you breed.', lock: 'Raise an Epic pup to reveal' },
-          { on: found.length > 0, t: `There are 4 elemental pups. Pair a Legendary to pass on its spark.`, lock: 'Find a Legendary to reveal' }];
-        return { clues, found, bred };
+
+      // ---- growing up ----
+      const chasesLeft = (gr) => { const n = PUP_DAYS - gr; return `${n} more chase${n === 1 ? '' : 's'} to grow up`; };
+      const pupLook = (id, gr) => { const k = kenOf(id); if (!k || !DOGS[id]) return; DOGS[id].g = babify(kennelGene0(k), gr); delete WR.B[id]; Object.keys(PUPB).forEach((x) => { if (x.startsWith(id + '|')) delete PUPB[x]; }); };
+      function pupTween(id, from, to, wait) {                                  // grows right in front of you
+        if (calm()) { pupLook(id, to); return; } pupLook(id, from); const t0 = performance.now() + (wait || 0), go = () => { if (!DOGS[id]) return; const q = Math.max(0, Math.min(1, (performance.now() - t0) / 800)); pupLook(id, from + (to - from) * (1 - Math.pow(1 - q, 3) * Math.cos(q * 7))); if (q < 1) requestAnimationFrame(go); else pupLook(id, to); }; requestAnimationFrame(go);
       }
-      window.dcClues = () => { const s = clueState(); return { open: s.clues.filter((c) => c.on).length, total: s.clues.length, found: s.found }; };
-      function clueJournal(box) {
-        const s = clueState(), det = document.createElement('details'); det.id = 'clueJournal';
-        det.className = 'mt-3 rounded-2xl bg-violet-950/50 border border-violet-400/30 px-3 py-2 text-left';
-        const sm = document.createElement('summary'); sm.className = 'cursor-pointer select-none text-sm font-black text-violet-200';
-        sm.textContent = `📜 Clue journal · ${s.clues.filter((c) => c.on).length}/${s.clues.length} clues · ${s.found.length}/4 legendaries`; det.append(sm);
-        const ul = document.createElement('div'); ul.className = 'mt-2 space-y-1 text-[11px]';
-        s.clues.forEach((c, i) => { const d = document.createElement('div'); d.className = c.on ? 'text-violet-100' : 'text-slate-500 italic'; d.textContent = `${i + 1}. ${c.on ? c.t : '🔒 ' + c.lock}`; ul.append(d); });
-        const lg = document.createElement('div'); lg.className = 'grid grid-cols-2 gap-1.5 mt-2';
-        Object.keys(LEG_HINT).forEach((k) => { const got = s.found.includes(k), d = document.createElement('div');
-          d.className = 'rounded-xl px-2 py-1.5 text-[11px] ' + (got ? 'bg-amber-400/20 text-amber-100 font-bold' : 'bg-slate-900/70 text-slate-300');
-          d.textContent = got ? `${LEG_HINT[k][0]} ${BREEDS[k].name} ${BREEDS[k].title || ''}` : `${LEG_HINT[k][0]} ??? · ${LEG_HINT[k][1]}`; lg.append(d); });
-        const note = document.createElement('div'); note.className = 'text-[10px] text-slate-400 mt-1.5'; note.textContent = 'Element hints are just for fun: which Legendary arrives is luck.';
-        det.append(ul, lg, note); box.append(det);
+      // called once when an official chase is finished: every puppy at home grows a step
+      function pupsGrow(day) {
+        const ken = load('dcKennel', []) || [], up = []; ken.forEach((k) => { if (!k || k.gr == null || pupGr(k) >= PUP_DAYS || (k.gd && k.gd >= day)) return; const was = pupGr(k); k.gr = was + 1; k.gd = day; up.push({ id: k.id, was, gr: k.gr }); }); if (!up.length) return up;
+        store('dcKennel', ken); const nm = (x) => (DOGS[x.id] ? DOGS[x.id].name : 'Your puppy'), big = up.filter((x) => x.gr >= PUP_DAYS), small = up.filter((x) => x.gr < PUP_DAYS), and = (l) => (l.length > 2 ? `${l.length} puppies` : l.map(nm).join(' and '));
+        up.forEach((x) => pupTween(x.id, x.was, x.gr, 2400)); setTimeout(() => { if (small.length) toast(`🍼 ${and(small)} grew!` + (small.length === 1 ? ` ${chasesLeft(small[0].gr)}.` : '')); if (big.length) toast(`🎉 ${and(big)} ${big.length > 1 ? 'are' : 'is'} all grown up!`); }, 1500);
+        if (big.length && window.dcTrack) window.dcTrack('pup_grown'); return up;
       }
-      function renderNursery0() {
-        const box = $('nurseryBody'); box.textContent = '';
-        const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-        const l = litter();
-        $('nurseryWallet').textContent = wallet;
-        if (l && pupReady()) {
-          // the puppy is here: reveal it
-          const pup = l.pup, tmp = '__pup';
-          DOGS[tmp] = { name: kennelName(pup), base: 'kit', g: kennelGene(pup), t: null, rar: pup.mix ? pup.rar : BREEDS[pup.breed].rar };
-          const rar = DOGS[tmp].rar, R = RARITY[rar];
-          const card = el('div', 'relative rounded-3xl p-3 border-2 text-center bg-slate-950/60');
-          card.style.borderColor = R.color; card.style.boxShadow = `0 0 40px ${R.color}55`;
-          card.append(el('div', 'text-[11px] font-black tracking-widest uppercase', (pup.shiny ? '✨ Shiny · ' : '') + R.name));
-          card.lastChild.style.color = R.color;
-          const cv = document.createElement('canvas'); cv.width = 260; cv.height = 210; cv.className = 'block mx-auto w-full max-w-[260px] h-auto';
-          card.append(cv, el('div', 'font-display text-2xl font-bold mt-1', `🐣 ${DOGS[tmp].name}`));
-          const v = !pup.mix && VARIANTS[pup.breed] && VARIANTS[pup.breed][pup.v || 0];
-          card.append(el('div', 'text-xs text-slate-300', pup.mix ? `A ${BREEDS[pup.mixOf[0]] ? BREEDS[pup.mixOf[0]].name : 'pup'} × ${BREEDS[pup.mixOf[1]] ? BREEDS[pup.mixOf[1]].name : 'pup'} mix` : (BREEDS[pup.breed] && BREEDS[pup.breed].title ? `${DOGS[tmp].name} ${BREEDS[pup.breed].title}!` : v && v.tag ? `${v.tag} coat` : 'Your newest pup')));
-          card.append(el('div', 'mt-1 text-xs font-black text-amber-200', talentsOfPup(pup).map((t) => `${TALENT[t].icon} ${TALENT[t].name}: ${TALENT[t].does}`).join(' · ')));
-          const dupe = isDupe(pup), bonus = DUPE_BONES[rar] || 75;
-          if (dupe) card.append(el('div', 'mt-2 rounded-xl bg-amber-400/15 border border-amber-300/40 px-3 py-2 text-xs font-bold text-amber-200', `You already have a ${DOGS[tmp].name}, so this ${R.name.toLowerCase()} pup goes to a loving family and you get ${bonus} 🦴!`));
-          box.append(el('div', 'text-sm font-bold text-emerald-300 mb-2 text-center', 'Your puppy has arrived!'), card);
-          let tt = 0; const anim = () => { if ($('nurseryModal').classList.contains('hidden-ui') || !DOGS[tmp]) return; tt += 1 / 60; drawDogOn(cv, tmp, 130, 190, { scale: 1.25, pose: 'sit', eyes: tt < 1.2 ? 'wow' : 'happy', t: tt }); requestAnimationFrame(anim); };
-          requestAnimationFrame(anim);
-          const go = el('button', 'btn-pop w-full mt-3 px-3 py-2.5 rounded-2xl text-sm font-black bg-gradient-to-r ' + (dupe ? 'from-amber-300 to-orange-400' : 'from-emerald-400 to-teal-400') + ' text-slate-950 cursor-pointer', dupe ? `Collect ${bonus} 🦴` : 'Welcome home! 🏡');
-          go.type = 'button'; box.append(go);
-          ensureAudio(); sfx.winFanfare();
-          go.addEventListener('click', () => {
-            delete DOGS[tmp];
-            if (dupe) {
-              setWallet(wallet + bonus); store('dcLitter', null);
-              if (window.dcSyncPush) window.dcSyncPush();
-              refreshPupBadge(); toast(`🦴 +${bonus} bones! (You already had a ${kennelName(pup)}.)`);
-              renderNursery(); return;
-            }
-            const ken = load('dcKennel', []); ken.push(Object.assign({ born: dayKey(), parents: [l.a, l.b] }, pup)); store('dcKennel', ken);
-            const base = kennelName(pup), same = Object.values(DOGS).filter((d) => d.kennel && d.name.replace(/ \d+$/, '') === base).length;
-            DOGS[pup.id] = { name: same ? `${base} ${same + 1}` : base, base: 'kit', g: kennelGene(pup), t: null, kennel: true, rar, breed: pup.breed, shiny: !!pup.shiny };
-            DOGS[pup.id].orig = DOGS[pup.id].name;
-            store('dcLitter', null);
-            const yd = load('dcYardDogs', null) || Y.dogs.map((d) => d.id);
-            if (yd.length < YARD_MAX && !yd.includes(pup.id)) { yd.push(pup.id); store('dcYardDogs', yd); }
-            if (window.dcSyncPush) window.dcSyncPush();
-            refreshPupBadge();
-            if (game.mode === 'yard') { enterYard(); const d = Y.dogs.find((q) => q.id === pup.id); if (d) { Y.sel = Y.dogs.indexOf(d); say(d, 'Hi! I’m new here! 💕', 2.4); yardUI(); } }
-            toast(`🐣 ${DOGS[pup.id].name} joined your pack! Rename them in the Backyard.`);
-            renderNursery();
-          });
-          return;
-        }
-        if (l) {
-          // waiting for tomorrow
-          const row = el('div', 'flex items-center justify-center gap-2');
-          [l.a, l.b].forEach((id, i) => { if (DOGS[id]) { const c = dogCard(id); c.disabled = true; c.classList.add('w-28'); row.append(c); } if (i === 0) row.append(el('div', 'text-3xl', '💞')); });
-          box.append(row, (() => { const d = el('div', 'text-center text-5xl mt-3'); d.append(el('span', 'egg-wobble', '🥚')); return d; })(),
-            el('div', 'text-center font-display text-lg font-bold mt-1', 'A puppy is on the way!'),
-            el('div', 'text-center text-xs text-slate-300', `It arrives at midnight (Eastern), in about ${hoursToMidnight()}. Come back tomorrow to meet it.`));
-          return;
-        }
-        // pick two parents
-        const owned = ownedDogs();
-        const slots = el('div', 'flex items-center justify-center gap-2');
-        ['a', 'b'].forEach((k, i) => {
-          const id = nurse[k];
-          const s = id ? dogCard(id, { on: nurse.picking === k }) : el('button', 'btn-pop w-24 h-28 rounded-2xl border-2 border-dashed text-slate-300 text-xs font-bold cursor-pointer ' + (nurse.picking === k ? 'border-emerald-400 bg-emerald-500/15' : 'border-white/25 bg-slate-800/60'), 'Tap to pick a pup');
-          s.type = 'button'; s.classList.add('w-28');
-          s.addEventListener('click', () => { nurse.picking = k; renderNursery(); });
-          slots.append(s); if (i === 0) slots.append(el('div', 'text-3xl', '💞'));
-        });
-        box.append(slots);
-        if (nurse.picking) {
-          box.append(el('div', 'text-xs text-slate-300 mt-3 mb-1.5 text-center', `Choose ${nurse.picking === 'a' ? 'the first' : 'the second'} parent`));
-          const grid = el('div', 'grid grid-cols-4 gap-1.5');
-          owned.forEach((id) => {
-            const other = nurse.picking === 'a' ? nurse.b : nurse.a; if (id === other) return;
-            const c = dogCard(id, { on: nurse[nurse.picking] === id });
-            c.addEventListener('click', () => { nurse[nurse.picking] = id; nurse.picking = !nurse.a ? 'a' : !nurse.b ? 'b' : null; renderNursery(); });
-            grid.append(c);
-          });
-          box.append(grid);
-        }
-        const ok = nurse.a && nurse.b, o = ok ? breedOdds(nurse.a, nurse.b) : breedOdds('teddy', 'annie');
-        box.append(el('div', 'mt-3 text-center text-xs font-extrabold text-amber-200', `${BREED_COST} 🦴 · Puppy arrives at midnight ET · A breed you already have pays bones instead`));
-        { const det = document.createElement('details'); det.className = 'mt-1 text-[11px] text-slate-400 text-center';
-          const sm = document.createElement('summary'); sm.className = 'cursor-pointer font-bold text-slate-300 select-none'; sm.textContent = '🎲 See the odds';
-          det.append(sm, el('p', 'mt-1', `Odds: Common ${o.C}% · Rare ${o.R}% · Epic ${o.E}% · Legendary ${o.L}%. Rarer parents raise the odds, and so does love: every 💕 love level above 1 on a parent adds +1.5% Legendary (bond with your pups in the Backyard). Puppies often take after a parent, two breed pups can have a one-of-a-kind mix, and 1 in 25 is ✨ shiny. Already have that breed? You get bones instead: ${DUPE_BONES.C} / ${DUPE_BONES.R} / ${DUPE_BONES.E} / ${DUPE_BONES.L} 🦴 by rarity.`)); box.append(det); }
-        const go = el('button', 'btn-pop w-full mt-2 px-3 py-2.5 rounded-2xl text-sm font-black ' + (ok && wallet >= BREED_COST ? 'bg-gradient-to-r from-pink-400 to-rose-400 text-slate-950 cursor-pointer' : 'bg-slate-700 text-slate-400 cursor-not-allowed'),
-          !ok ? 'Pick two pups' : wallet >= BREED_COST ? `💞 Breed · ${BREED_COST} 🦴` : `Need ${BREED_COST} 🦴 (${BREED_COST - wallet} to go)`);
-        go.type = 'button'; box.append(go);
-        go.addEventListener('click', () => {
-          if (!ok || wallet < BREED_COST || litter()) return;
-          setWallet(wallet - BREED_COST);
-          store('dcLitter', { day: dayKey(), a: nurse.a, b: nurse.b, pup: rollPup(nurse.a, nurse.b) });
-          if (window.dcSyncPush) window.dcSyncPush();
-          ensureAudio(); sfx.focus();
-          nurse = { a: null, b: null, picking: null }; renderNursery();
-        });
+      // in the Backyard, anyone who grew since your last visit shows it off
+      function pupsShowOff() {
+        const seen = load('dcPupSeen', {}) || {}, now = {}; bredPups().forEach((k) => { if (k.gr == null) return; const gr = pupGr(k), was = seen[k.id]; now[k.id] = gr; const d = Y.dogs.find((q) => q.id === k.id); if (!d || was == null || was >= gr) return; pupTween(k.id, was, gr, 700); setTimeout(() => { if (game.mode !== 'yard' || !Y.dogs.includes(d)) return; say(d, gr >= PUP_DAYS ? 'I’m all grown up! 🎉' : 'Look, I grew! 🐾', 2.8); d.jump = -1; d.vj = -420; const sc = ySc(d.y); for (let i = 0; i < 10; i++) addParticle(d.x + yRand(-30, 30), d.y - 70 * sc, yRand(-70, 70), yRand(-140, -60), 0, '', 1.4, 'heart', 0); }, 900); }); store('dcPupSeen', now);
+      }
+      // a new family for a pup (yours to undo until you tap twice): remembered, so another device can't bring them back
+      function letGo(id) {
+        const k = kenOf(id); if (!k) return false; store('dcKennel', (load('dcKennel', []) || []).filter((x) => x && x.id !== id)); store('dcGone', [...new Set([...(load('dcGone', []) || []), id])].slice(-300));
+        ['lead', 'rear'].forEach((s) => { if (pack[s] === id) { const o = pack[s === 'lead' ? 'rear' : 'lead']; pack[s] = ['teddy', 'annie'].find((x) => x !== o); } }); savePack(); const y = load('dcYardDogs', null); if (Array.isArray(y)) store('dcYardDogs', y.filter((x) => x !== id)); delete DOGS[id];
+        if (game.mode === 'yard') enterYard(); if (window.dcSyncPush) window.dcSyncPush(); return true;
+      }
+
+      // ---- the screen ----
+      const NU = { on: false, a: null, b: null, order: [], step: 'pick', hop: 9, parts: [], q: [], gen: 0, bg: null, raf: 0, now: 0, name: '', call: 0 };
+      const nuOk = (id) => !!DOGS[id] && dogUnlocked(id) && pupGr(kenOf(id)) >= PUP_DAYS;
+      const nuLater = (fn) => { const g = NU.gen; NU.q.push(() => { if (g === NU.gen) fn(); }); };
+      const nuPoof = (n, cols) => { NU.hop = 0; if (calm()) return; const x = (NU.w || 300) / 2, y = (NU.fy || 200) - (NU.h || 240) * 0.2; cols = cols || ['#fde047', '#f9a8d4', '#ffffff', '#7dd3fc']; for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = 70 + Math.random() * 130; NU.parts.push({ x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 20, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 70, r: 4 + Math.random() * 5, t: 0, l: 0.6 + Math.random() * 0.5, c: cols[i % cols.length] }); } };
+      function nuBasket(c, x, y, s, t, peek, still) {                          // a wicker basket with somebody wriggling under the blanket
+        const w = still ? 0 : Math.sin(t * (peek ? 9 : 2.4)) * (peek ? 3.2 : 1.4), up = still ? 0 : Math.max(0, Math.sin(t * (peek ? 5 : 1.6))) * (peek ? 7 : 3); c.save(); c.translate(x, y); c.scale(s, s); c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#2a1d14';
+        c.fillStyle = 'rgba(15,23,42,0.25)'; c.beginPath(); c.ellipse(0, 2, 62, 10, 0, 0, 7); c.fill();
+        c.fillStyle = '#8a5a30'; c.beginPath(); c.ellipse(0, -34, 54, 13, 0, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = '#f9a8d4'; c.beginPath(); c.moveTo(-48, -32); c.bezierCurveTo(-46, -52 - up * 0.4, -30, -66 - up, -10 + w, -64 - up); c.bezierCurveTo(8 + w, -78 - up, 38, -70 - up * 0.6, 48, -32); c.closePath(); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,0.75)'; [[-26, -46], [-6 + w, -54 - up * 0.7], [16 + w, -60 - up * 0.7], [32, -46], [4, -42]].forEach(([a, b]) => { c.beginPath(); c.arc(a, b, 3, 0, 7); c.fill(); });
+        c.fillStyle = '#c98a4b'; c.beginPath(); c.moveTo(-54, -34); c.quadraticCurveTo(0, -12, 54, -34); c.lineTo(44, -4); c.quadraticCurveTo(0, 10, -44, -4); c.closePath(); c.fill(); c.stroke(); c.lineWidth = 2; c.strokeStyle = 'rgba(42,29,20,0.45)'; for (let i = -3; i <= 3; i++) { c.beginPath(); c.moveTo(i * 15, -24 + Math.abs(i) * -2.4); c.lineTo(i * 12.5, 1 - Math.abs(i) * 1.2); c.stroke(); } c.beginPath(); c.moveTo(-49, -20); c.quadraticCurveTo(0, 0, 49, -20); c.stroke();
+        c.restore();
+      }
+      function nuFrame(now) {
+        if (!NU.on) return; NU.raf = requestAnimationFrame(nuFrame); if (game.mode !== 'yard' && game.mode !== 'title') { nuClose(); return; } if (document.hidden) return; for (let i = 0; i < 3 && NU.q.length; i++) NU.q.shift()();
+        const cv = $('nuCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); NU.bg = null; }
+        const dt = Math.min(0.05, (now - (NU.now || now)) / 1000), still = calm(), t = still ? 0.6 : now / 1000, fy = h - Math.max(20, h * 0.12); NU.now = now; NU.hop += dt; if (!NU.bg || (!NU.bg.ready && artFor(HOLIDAY) > 0)) NU.bg = wrScene(w, h, dpr, fy);
+        const c = cv.getContext('2d'), meet = NU.step === 'meet', mid = NU.step !== 'pick', dog = (id, x, y, tall, wide, f, o) => { const B = wrBounds(id), s = Math.min(tall / (B.top + 6), wide / (B.x1 - B.x0)); drawDog(id, x - f * (B.x0 + B.x1) / 2 * s, y, Object.assign({ scale: s, pose: 'sit', t: t + (f < 0 ? 1.3 : 0), flipX: f, eyes: 'happy', idle: !still, tailSpeed: 14 }, o)); };
+        wrWith(c, () => {
+          c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingQuality = 'high'; c.drawImage(NU.bg, 0, 0, w, h); const lt = c.createRadialGradient(w / 2, fy - h * 0.3, 10, w / 2, fy - h * 0.3, h * 0.8); lt.addColorStop(0, 'rgba(255,255,255,0.3)'); lt.addColorStop(0.55, 'rgba(255,255,255,0)'); lt.addColorStop(1, 'rgba(15,23,42,0.4)'); c.fillStyle = lt; c.fillRect(0, 0, w, h);
+          const l = NU.step === 'pick' ? null : litter() || NU.last, A = NU.step === 'pick' ? NU.a : l && l.a, Bb = NU.step === 'pick' ? NU.b : l && l.b, ph = Math.min(h * (mid ? 0.46 : 0.62), fy - 14), pw = w * (mid ? 0.27 : 0.38), py = mid ? fy - h * 0.05 : fy;
+          BARE = true; [[A, 1], [Bb, -1]].forEach(([id, f]) => { const x = w / 2 - f * w * (mid ? 0.33 : 0.24); if (id && DOGS[id]) { BARE = true; const g = parentG(id), k = Math.min(1, Math.pow((g.size || 1), 0.6)); dog(id, x, py, ph * k, pw * Math.max(0.8, k), f); } else if (!mid) { c.save(); c.setLineDash([7, 7]); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.9)'; c.fillStyle = 'rgba(15,23,42,0.35)'; c.beginPath(); c.ellipse(x, py - ph * 0.36, ph * 0.3, ph * 0.36, 0, 0, 7); c.fill(); c.stroke(); c.restore(); c.fillStyle = '#fff'; c.font = `700 ${Math.round(ph * 0.34)}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, py - ph * 0.35); } });
+          if (!mid) { const p = 1 + (still ? 0 : Math.sin(t * 5) * 0.08), s = Math.min(w, h * 1.4) * 0.042 * p; c.save(); c.translate(w / 2, fy - Math.min(h * 0.6, w * 0.42)); c.scale(s / 10, s / 10); c.fillStyle = NU.a && NU.b ? '#fb7185' : 'rgba(255,255,255,0.6)'; c.strokeStyle = '#0f172a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(0, 10); c.bezierCurveTo(-18, -3, -11, -17, 0, -7); c.bezierCurveTo(11, -17, 18, -3, 0, 10); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+          else if (!meet) nuBasket(c, w / 2, fy + 3, Math.min(h * 0.0052, w * 0.0033), t, NU.step === 'ready', still);
+          else if (DOGS.__pup) { const hp = NU.hop < 0.6 ? Math.sin(NU.hop / 0.6 * Math.PI) * (still ? 0.3 : 1) : 0, gw = NU.hop < 0.5 && !still ? 0.4 + NU.hop * 1.2 : 1; BARE = true; dog('__pup', w / 2, fy + 3, Math.min(h * 0.5, fy - 20) * gw, w * 0.36 * gw, 1, { jumpY: -hp * 34, eyes: NU.hop < 1 ? 'wow' : 'happy', tailSpeed: 24 }); }
+          if (NU.step === 'wait' && !still) for (let i = 0; i < 3; i++) { const q = (t * 0.35 + i / 3) % 1; c.globalAlpha = Math.sin(q * Math.PI); c.fillStyle = '#fff'; c.font = `700 ${Math.round(h * (0.05 + q * 0.03))}px Fredoka, sans-serif`; c.fillText('z', w / 2 + 14 + q * 24, fy - h * 0.38 - q * h * 0.16); } c.globalAlpha = 1;
+          NU.parts = NU.parts.filter((q) => (q.t += dt) < q.l); NU.parts.forEach((q) => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 260 * dt; const r = q.r * Math.sin(Math.min(1, (1 - q.t / q.l) * 1.6) * Math.PI / 2); c.fillStyle = q.c; c.beginPath(); for (let j = 0; j < 10; j++) { const an = j * Math.PI / 5 + q.t * 4, rr = j % 2 ? r * 0.45 : r; c.lineTo(q.x + Math.cos(an) * rr, q.y + Math.sin(an) * rr); } c.closePath(); c.fill(); });
+        }); NU.w = w; NU.h = h; NU.fy = fy;
+      }
+      const nuHead = (box, a, b, act) => { const h = wrEl('div', 'mk-h'); h.append(wrEl('b', '', a)); if (act) h.append(act); if (b) h.append(wrEl('span', '', b)); box.append(h); return h; };
+      const nuFoot = (txt, cls, fn) => { const f = $('nuFoot'); f.textContent = ''; if (!txt) { hide(f); return; } show(f); const b = wrEl('button', 'btn-pop nu-go ' + (cls || ''), txt); b.id = 'nuGo'; b.type = 'button'; b.addEventListener('click', fn); f.append(b); };
+      const nuPaws = (gr) => { const p = wrEl('span', 'nu-paws'); for (let i = 0; i < PUP_DAYS; i++) p.append(wrEl('i', i < gr ? 'on' : '', '🐾')); return p; };
+      function nuFace(cv, id) { const c = cv.getContext('2d'), B = wrBounds(id), s = Math.min(cv.height * 0.9 / (B.top + 4), cv.width * 0.92 / (B.x1 - B.x0)); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); wrWith(c, () => { NOFX = true; BARE = true; drawDog(id, cv.width / 2 - (B.x0 + B.x1) / 2 * s, cv.height * 0.95, { scale: s, pose: 'sit', eyes: 'happy', t: 0 }); }); }   // fills the card, however small the pup
+      function nuGrow(box) {
+        const l = growing(); if (!l.length) return; nuHead(box, 'Growing up', 'They grow each time you finish a daily chase.'); const g = wrEl('div', 'nu-grow');
+        l.forEach((k) => { const gr = pupGr(k), b = wrEl('div', 'nu-kid'), cv = wrEl('canvas'), d = wrEl('div'); cv.width = 120; cv.height = 100; d.append(wrEl('b', '', DOGS[k.id].name), nuPaws(gr), wrEl('small', '', chasesLeft(gr))); b.append(cv, d); nuLater(() => nuFace(cv, k.id)); g.append(b); }); box.append(g);
+      }
+      function nuLegends(box) {
+        const have = {}; Object.values(DOGS).forEach((d) => { if (d.kennel && d.breed) have[d.breed] = 1; }); const n = Object.keys(LEG_HINT).filter((k) => have[k]).length, o = NU.a && NU.b ? legendOdds(NU.a, NU.b) : 3;
+        nuHead(box, `Legendary pups · ${n} of 4`, `Once in a while a pup is born with powers of its own. ${NU.step === 'pick' ? `These two: ${o}% chance. ` : ''}Parents you’ve bonded with in the Backyard have better odds.`); const g = wrEl('div', 'nu-leg'); g.id = 'nuLegends';
+        Object.keys(LEG_HINT).forEach((k) => { const got = !!have[k], b = wrEl('div', 'wr-card' + (got ? '' : ' wr-dim')), cv = wrEl('canvas'); cv.width = 144; cv.height = 126; b.style.setProperty('--c', RARITY.L.color); b.title = got ? BREEDS[k].name : LEG_HINT[k][1]; b.append(cv, wrEl('span', 'wr-nm', got ? BREEDS[k].name : `${LEG_HINT[k][0]} ???`)); nuLater(() => wrBreed(cv, k, got, true)); g.append(b); }); box.append(g);
+      }
+      function nuMaybe() {                                                    // a few pups these two could have
+        const g = $('nuMaybe'); if (!g) return; g.textContent = ''; if (!NU.a || !NU.b) { g.append(wrEl('p', 'nu-none', 'Pick two parents to see what their puppy could look like.')); return; } const { a, b } = NU;
+        const met = new Set(); for (let i = 0; i < 4; i++) { const cv = wrEl('canvas'); cv.width = 160; cv.height = 140; g.append(cv); nuLater(() => { const id = '__n' + i; let kid, sig, n = 0; do { kid = kidOf(a, b).g; sig = ['c1', 'ears', 'ear', 'pat', 'muz', 'tuft'].map((k) => kid[k]).join(); } while (met.has(sig) && ++n < 12); met.add(sig); DOGS[id] = { name: '', base: 'kit', g: babify(Object.assign({ seed: 3 + Math.floor(Math.random() * 9e4) }, kid), 0), t: null }; delete WR.B[id]; try { nuFace(cv, id); } finally { delete DOGS[id]; } }); }
+      }
+      function nuMark() {
+        $('nurseryBody').querySelectorAll('[data-par]').forEach((b) => { const id = b.dataset.par, on = NU.a === id || NU.b === id, gr = pupGr(kenOf(id)), one = NU.a && !NU.b ? NU.a : NU.b && !NU.a ? NU.b : null, fam = !on && one && isFamily(one, id); b.classList.toggle('on', on); b.classList.toggle('wr-lock', gr < PUP_DAYS || !!fam); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = gr < PUP_DAYS ? '🍼 Too little' : on ? '✓ Parent' : fam ? '👪 Family' : `💕 Lv ${loveLv(id)}`; });
+        const ok = NU.a && NU.b, full = bredPups().length >= PUP_MAX, short = wallet < BREED_COST; nuFoot(full ? `Your home is full (${PUP_MAX} pups)` : !ok ? 'Pick two parents' : short ? `Need ${BREED_COST} 🦴 (${BREED_COST - wallet} to go)` : `💞 Have a puppy · ${BREED_COST} 🦴`, full || !ok || short ? 'mk-dull' : '', () => { if (full) toast('Find a home for one of your pups first, in 🐕 Customize.'); else if (!ok) toast('Tap two grown-up pups to pick the parents.'); else if (short) toast('Finish the daily chase or play in the Backyard to earn more 🦴.'); else nuStart(); });
+      }
+      function nuPick(id) {
+        ensureAudio(); if (!nuOk(id)) { toast(`🍼 ${DOGS[id].name} is too little. ${chasesLeft(pupGr(kenOf(id)))}.`); return; }
+        if (NU.a === id) NU.a = null; else if (NU.b === id) NU.b = null; else {
+          const keep = NU.a && NU.b ? NU.order[1] : NU.a || NU.b; if (keep && isFamily(keep, id)) { if (NU.a && NU.b) { NU.a = id; NU.b = null; NU.order = [id]; sfx.plop(); nuMaybe(); nuMark(); return; } toast('👪 They’re family! Pick someone else.'); return; }
+          if (NU.a && NU.b) { if (NU.order[0] === NU.a) NU.a = null; else NU.b = null; } if (!NU.a) NU.a = id; else NU.b = id;
+        } NU.order = NU.order.filter((x) => x !== id && (x === NU.a || x === NU.b)); if (NU.a === id || NU.b === id) NU.order.push(id); if (DOGS[id].base === 'teddy') sfx.barkTeddy(); else sfx.barkAnnie(); renderPickBits();
+      }
+      function renderPickBits() { nuMaybe(); nuMark(); const l = $('nurseryBody').querySelector('#nuLegends'), h = l && l.previousElementSibling; if (h && NU.a && NU.b) h.lastChild.textContent = `Once in a while a pup is born with powers of its own. These two: ${legendOdds(NU.a, NU.b)}% chance. Parents you’ve bonded with in the Backyard have better odds.`; }
+      function nuStart() {
+        if (!NU.a || !NU.b || wallet < BREED_COST || litter() || bredPups().length >= PUP_MAX || !nuOk(NU.a) || !nuOk(NU.b)) return; const { a, b } = NU, r = rollPup(a, b); setWallet(wallet - BREED_COST); store('dcLitter', Object.assign({ day: dayKey(), a, b }, r)); if (window.dcSyncPush) window.dcSyncPush(); if (window.dcTrack) window.dcTrack('pup_start');
+        ensureAudio(); sfx.focus(); NU.a = NU.b = null; NU.order = []; renderNursery(); nuPoof(22, ['#fb7185', '#f9a8d4', '#ffffff']); refreshPupBadge();
+      }
+      function renderNursery() {
+        const box = $('nurseryBody'); box.textContent = ''; box.scrollTop = 0; NU.q.length = 0; NU.gen++; $('nurseryWallet').textContent = wallet; let l = litter(); if (l && (!l.pup || kenOf(l.pup.id) || (load('dcGone', []) || []).includes(l.pup.id))) { store('dcLitter', null); l = null; }
+        const step = (NU.step = l ? (pupReady() ? 'ready' : 'wait') : 'pick'); $('nurseryModal').dataset.step = step;
+        if (step === 'ready') { box.append(wrEl('div', 'nu-big', 'Your puppy is here!'), wrEl('p', 'nu-sub', 'Somebody’s wriggling under that blanket.')); nuFoot('🎁 Meet your puppy!', '', nuMeet); nuGrow(box); return; }
+        if (step === 'wait') { box.append(wrEl('div', 'nu-big', 'A puppy is on the way!'), wrEl('p', 'nu-sub', `Arrives at midnight (Eastern), in about ${hoursToMidnight()}. Come back tomorrow to meet them.`)); nuGrow(box); nuLegends(box); nuFoot(''); return; }
+        if (!nuOk(NU.a)) NU.a = null; if (!nuOk(NU.b) || NU.b === NU.a) NU.b = null; nuGrow(box);
+        const dice = wrEl('button', 'btn-pop wr-btn wr-soft', '🎲 More'); dice.id = 'nuDice'; dice.addEventListener('click', () => { ensureAudio(); sfx.boing(); nuMaybe(); }); nuHead(box, 'Their puppy could look like', 'A bit of both parents, every time.', dice); const m = wrEl('div', 'nu-maybe'); m.id = 'nuMaybe'; box.append(m);
+        nuHead(box, 'Pick the parents', 'Tap two grown-up pups.'); const g = wrEl('div', 'mk-grid'), ids = ownedDogs(); ids.sort((x, y) => (y === NU.a || y === NU.b) - (x === NU.a || x === NU.b) || nuOk(y) - nuOk(x)); ids.forEach((id) => { const b = wrEl('button', 'wr-card btn-pop'), cv = wrEl('canvas'); cv.width = 168; cv.height = 140; b.type = 'button'; b.dataset.par = id; b.append(cv, wrEl('span', 'wr-nm', DOGS[id].name), wrEl('span', 'wr-tag')); nuLater(() => wrFace(cv, id)); b.addEventListener('click', () => nuPick(id)); g.append(b); }); nuMaybe(); box.append(g); nuLegends(box); nuMark();
+      }
+      // under the blanket
+      function nuMeet() {
+        const l = litter(); if (!l || !pupReady()) { renderNursery(); return; } const pup = l.pup, leg = !pup.mix && (BREEDS[pup.breed] || {}).rar === 'L', dupe = isDupe(pup), box = $('nurseryBody'), nm = (id) => (DOGS[id] ? DOGS[id].name : 'Mom or dad'); if (pup.gr == null) pup.gr = 0; NU.last = l;
+        DOGS.__pup = { name: kennelName(pup), base: 'kit', g: kennelGene(pup), t: null, rar: pup.mix ? pup.rar : (BREEDS[pup.breed] || {}).rar || 'C' }; delete WR.B.__pup; NU.step = 'meet'; $('nurseryModal').dataset.step = 'meet'; NU.q.length = 0; NU.gen++; box.textContent = ''; box.scrollTop = 0; ensureAudio(); sfx.winFanfare(); setTimeout(() => sfx.yips(), 350); nuPoof(30, leg ? ['#fde047', '#c084fc', '#ffffff', '#f97316'] : null);
+        const tal = talentsOfPup(pup).map((t) => TALENT[t]); box.append(wrEl('div', 'nu-big', leg ? `✨ A legendary pup: ${BREEDS[pup.breed].name}!` : pup.shiny ? '✨ A shiny puppy!' : 'It’s a puppy!'));
+        const ch = wrEl('div', 'nu-chips'); if (l.from) { ch.append(wrEl('span', '', `🎨 ${nm(l.from.coat)}’s coat`), wrEl('span', '', `👂 ${nm(l.from.ears)}’s ears`)); if (l.from.tail) ch.append(wrEl('span', '', `🐕 ${nm(l.from.tail)}’s tail`)); } tal.forEach((t) => ch.append(wrEl('span', 'nu-pow', `${t.icon} ${t.name}`))); box.append(ch);
+        if (dupe) { const n = leg ? LEGEND_DUPE : { C: 75, R: 150, E: 300 }[DOGS.__pup.rar] || 75; box.append(wrEl('p', 'nu-sub', `You already have a ${kennelName(pup)}, so this one goes to a loving family and you get ${n} 🦴.`)); nuFoot(`Collect ${n} 🦴`, '', () => { if (!litter()) return; store('dcLitter', null); delete DOGS.__pup; setWallet(wallet + n); if (window.dcSyncPush) window.dcSyncPush(); refreshPupBadge(); toast(`🦴 +${n} bones!`); renderNursery(); }); return; }
+        const used = new Set(Object.values(DOGS).map((d) => d.name)), pool = PUP_CALL.filter((x) => !used.has(x)), pick = () => pool[Math.floor(Math.random() * pool.length)] || kennelName(pup); nuHead(box, 'What will you call them?'); const row = wrEl('div', 'nu-name'), i = wrEl('input', 'mk-name'), d = wrEl('button', 'btn-pop wr-btn wr-soft', '🎲'); i.id = 'nuName'; i.maxLength = 14; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Your puppy’s name'); i.value = pick(); d.type = 'button'; d.setAttribute('aria-label', 'Another name'); d.addEventListener('click', () => { i.value = pick(); $('nuBad').textContent = ''; ensureAudio(); sfx.plop(); nuFootMeet(); }); row.append(i, d); const bad = wrEl('p', 'mk-bad'); bad.id = 'nuBad'; bad.setAttribute('role', 'status'); box.append(row, bad);
+        const nuFootMeet = () => { const v = i.value.trim(); $('nuGo').textContent = v ? `🏡 Welcome home, ${v}!` : 'Give them a name first'; $('nuGo').classList.toggle('mk-dull', !v); }; nuFoot('…', '', () => nuHome(i.value)); nuFootMeet(); i.addEventListener('input', () => { bad.textContent = ''; nuFootMeet(); }); i.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { i.blur(); nuHome(i.value); } });
+        box.append(wrEl('p', 'nu-sub', '🍼 They’re tiny now. Finish three daily chases and they’ll be all grown up.'));
+      }
+      function nuHome(v) {
+        const l = litter(), nm = String(v || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); if (!l || !l.pup) { renderNursery(); return; } const bad = nm ? dcBadPup(nm) : 'Give your puppy a name first.'; if (bad) { $('nuBad').textContent = bad; $('nuName').focus(); return; }
+        const pup = l.pup, ken = load('dcKennel', []) || []; if (!ken.some((k) => k && k.id === pup.id)) { ken.push(Object.assign({ born: dayKey(), parents: [l.a, l.b] }, pup, { gr: pupGr(pup.gr == null ? { gr: 0 } : pup) })); store('dcKennel', ken); } const k = ken.find((x) => x && x.id === pup.id), names = load('dcDogNames', {}) || {}; names[k.id] = nm; store('dcDogNames', names); store('dcLitter', null); delete DOGS.__pup;
+        DOGS[k.id] = { name: nm, orig: kennelName(k), base: 'kit', g: kennelGene(k), t: null, kennel: true, rar: k.mix ? k.rar : (BREEDS[k.breed] || {}).rar || 'C', breed: k.breed, shiny: !!k.shiny }; delete WR.B[k.id]; const seen = load('dcPupSeen', {}) || {}; seen[k.id] = pupGr(k); store('dcPupSeen', seen);
+        const yd = load('dcYardDogs', null) || Y.dogs.filter((d) => !/^__/.test(d.id)).map((d) => d.id); if (!yd.includes(k.id)) { if (yd.length >= YARD_MAX) { const keep = (x) => x === pack.lead || x === pack.rear || (DOGS[x] && DOGS[x].mine); let i = yd.length - 1; while (i > 0 && keep(yd[i])) i--; yd.splice(i, 1); } yd.splice(Math.floor(yd.length / 2), 0, k.id); store('dcYardDogs', yd); } if (window.dcTrack) window.dcTrack('pup_home'); if (window.dcSyncPush) window.dcSyncPush(); refreshPupBadge(); const par = [l.a, l.b].filter((x) => DOGS[x]).map((x) => DOGS[x].name); nuClose();
+        const back = () => { if (game.mode !== 'yard') return; enterYard(); const d = Y.dogs.find((q) => q.id === k.id); if (d) { Y.sel = Y.dogs.indexOf(d); say(d, 'Hi! I’m new here! 💕', 2.6); yardUI(); } }; mkPresent({ id: k.id, name: nm, sub: par.length === 2 ? `${par[0]} & ${par[1]}’s puppy` : 'the puppy', title: `Welcome home, ${nm}!`, line: `${nm} is tiny now and grows every time you finish a daily chase.`, back });
       }
       function openNursery() {
-        if (!nurse.a && !nurse.b) nurse = { a: pack.lead, b: pack.rear, picking: null };
-        if (!dogUnlocked(nurse.a) || !DOGS[nurse.a]) nurse.a = null; if (!dogUnlocked(nurse.b) || !DOGS[nurse.b]) nurse.b = null;
-        renderNursery(); $('nurseryModal').classList.remove('hidden-ui');
+        NU.on = window.dcNurseOn = true; NU.bg = null; NU.now = 0; NU.parts = []; NU.hop = 9; const own = ownedDogs().filter(nuOk); if (!nuOk(NU.a) || !nuOk(NU.b)) { const L = [pack.lead, pack.rear, 'teddy', 'annie', ...own].filter((x, i, a) => nuOk(x) && a.indexOf(x) === i); NU.a = L[0] || null; NU.b = L.find((x) => x !== NU.a && !isFamily(NU.a, x)) || null; NU.order = [NU.a, NU.b].filter(Boolean); }
+        show($('nurseryModal')); renderNursery(); cancelAnimationFrame(NU.raf); NU.raf = requestAnimationFrame(nuFrame);
       }
+      function nuClose() { NU.on = window.dcNurseOn = false; NU.q.length = 0; NU.gen++; cancelAnimationFrame(NU.raf); hide($('nurseryModal')); delete DOGS.__pup; refreshPupBadge(); }
+      window.addEventListener('keydown', (e) => { if (NU.on && e.key === 'Escape') { e.stopImmediatePropagation(); nuClose(); } }, true);
+      window.__nu = () => NU; window.__kidOf = kidOf; window.__rollPup = rollPup; window.dcLetGo = letGo; window.__pupsGrow = pupsGrow;
       function refreshPupBadge() {
         const ready = pupReady(), b = $('yardBtn'), n = $('yardBreed');
         if (b) { $('yardBtnIcon').textContent = ready ? '🐣' : '🏡'; $('yardBtnLabel').textContent = ready ? 'Your puppy is here!' : 'Backyard'; $('yardBtnSub').textContent = ready ? 'Come meet them in the Backyard' : 'Mini games, pups & decor'; }
-        if (n) n.textContent = ready ? '🐣 Puppy!' : '💞 Breed';
+        if (n) n.textContent = ready ? '🐣 Puppy!' : '🍼 Puppies';
         if (n) n.classList.toggle('crate-ready', ready);
         if (b) b.classList.toggle('crate-ready', ready);
       }
       $('yardBreed').addEventListener('click', openNursery);
-      $('nurseryClose').addEventListener('click', () => { $('nurseryModal').classList.add('hidden-ui'); delete DOGS.__pup; refreshPupBadge(); });
+      $('nurseryClose').addEventListener('click', nuClose);
       setTimeout(refreshPupBadge, 0);
       setTimeout(() => { if (pupReady()) toast('🐣 Your puppy has arrived! Meet it in the Backyard.'); }, 2600);
 
@@ -8732,7 +8728,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-25-mydog';
+      const BUILD = '2026-12-25-pups';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -10294,7 +10290,7 @@
           document.documentElement.classList.remove('newbie');
           setTimeout(() => toast('🎉 Unlocked: 🏡 Backyard, 🛍️ Shop & 🐕 Customize! Plus 250 🦴 to spend.'), 900);
         }
-        const streakN = bumpStreak(); rmSync();
+        const streakN = bumpStreak(); rmSync(); pupsGrow(r.day);
         const earned = r.correct * 4 + (r.caught ? 20 : 0) + (r.wrongs === 0 ? 10 : 0);
         setWallet(wallet + earned);
         const bonus = window.dcDailyBonus ? window.dcDailyBonus(r.day) : 0;
@@ -10715,7 +10711,7 @@
         if (game.mode !== 'paused') updateGags(dt * tsc);
         musicMood();
 
-        if (window.dcWardOn || window.dcMakeOn) return;
+        if (window.dcWardOn || window.dcMakeOn || window.dcNurseOn) return;
         ctx.save();
         const scene = game.mode === 'intro_cutscene' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene';
         const vy = (game.mode === 'title' && view.oyTitle != null) ? view.oyTitle : (scene && view.oyScene !== null ? view.oyScene : game.mode === 'title' && !view.fit ? wideTitleY() : view.oy);
@@ -11134,7 +11130,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcBones', 'dcOwned', 'dcGilded', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcYardBest', 'dcYardDay', 'dcYardOwn', 'dcYardDeco', 'dcBestCorrect', 'dcArch', 'dcArchT'];
+      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcBones', 'dcOwned', 'dcGilded', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcGone', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcYardBest', 'dcYardDay', 'dcYardOwn', 'dcYardDeco', 'dcBestCorrect', 'dcArch', 'dcArchT'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -11178,7 +11174,9 @@
         if (R.dcFrisbeeBest != null) { const a = J(store.get('dcFrisbeeBest'), {}), b = J(R.dcFrisbeeBest, {}); Object.keys(b).forEach((k) => { a[k] = Math.max(a[k] || 0, Number(b[k]) || 0); }); store.set('dcFrisbeeBest', JSON.stringify(a)); }
         const isPt = (id) => /^k_pt_/.test(id || '') && !store.get('dcPlaytest');
         let ptGone = false;
-        if (R.dcKennel != null) { const a = J(store.get('dcKennel'), []), ids = new Set(a.map((k) => k && k.id)); J(R.dcKennel, []).forEach((k) => { if (k && isPt(k.id)) { ptGone = true; return; } if (k && k.id && !ids.has(k.id)) a.push(k); else if (k && k.mine) { const i = a.findIndex((x) => x && x.id === k.id); if (i >= 0 && (Number(k.ed) || 0) > (Number(a[i].ed) || 0)) a[i] = k; } }); store.set('dcKennel', JSON.stringify(a)); }
+        if (R.dcKennel != null) { const a = J(store.get('dcKennel'), []), ids = new Set(a.map((k) => k && k.id)); J(R.dcKennel, []).forEach((k) => { if (k && isPt(k.id)) { ptGone = true; return; } if (k && k.id && !ids.has(k.id)) a.push(k); else if (k && k.gr != null) { const x = a.find((y) => y && y.id === k.id); if (x && x.gr != null) { if ((Number(k.gr) || 0) > (Number(x.gr) || 0)) x.gr = k.gr; if (k.gd && (!x.gd || k.gd > x.gd)) x.gd = k.gd; } } else if (k && k.mine) { const i = a.findIndex((x) => x && x.id === k.id); if (i >= 0 && (Number(k.ed) || 0) > (Number(a[i].ed) || 0)) a[i] = k; } }); store.set('dcKennel', JSON.stringify(a)); }
+        { const gone = [...new Set([...(J(store.get('dcGone'), []) || []), ...(J(R.dcGone, []) || [])])].filter((x) => typeof x === 'string').slice(-300);     // pups who moved out stay out, on every device
+          if (gone.length) { store.set('dcGone', JSON.stringify(gone)); const g = new Set(gone); store.set('dcKennel', JSON.stringify((J(store.get('dcKennel'), []) || []).filter((k) => k && !g.has(k.id)))); if (R.dcLitter != null) { const q = J(R.dcLitter, null); if (q && q.pup && g.has(q.pup.id)) R.dcLitter = null; } } }
         if (R.dcLitter != null && J(store.get('dcLitter'), null) == null) { const b = J(R.dcLitter, null); if (b && b.pup && isPt(b.pup.id)) ptGone = true; else if (b && b.pup && !J(store.get('dcKennel'), []).some((k) => k && k.id === b.pup.id)) store.set('dcLitter', R.dcLitter); }
         if (R.dcLoveDay != null) { const a = J(store.get('dcLoveDay'), null), b = J(R.dcLoveDay, null); if (b && b.day && (!a || b.day > a.day)) store.set('dcLoveDay', JSON.stringify(b)); else if (a && b && a.day === b.day) { Object.keys(b.gains || {}).forEach((k) => { a.gains[k] = Math.max(a.gains[k] || 0, b.gains[k] || 0); }); store.set('dcLoveDay', JSON.stringify(a)); } }
         if (R.dcTreats != null) { const a = J(store.get('dcTreats'), null), b = J(R.dcTreats, null); if (b && b.day && (!a || b.day > a.day || (b.day === a.day && (b.n || 0) > (a.n || 0)))) store.set('dcTreats', JSON.stringify(b)); }
@@ -12172,7 +12170,7 @@
     <div style="max-width:640px;margin:24px auto;padding:16px;font-family:sans-serif;color:#0f172a;background:#fff;border-radius:16px">
       <h1>Daily Chase · A Daily Trivia Game with Dogs</h1>
       <p>Daily Chase is a free daily trivia game. Every day there are 10 new multiple-choice questions. Answer fast to help Teddy and Annie catch Cotton the bunny: a wrong answer halves your time left, and a missed question adds 30 seconds to your final time.</p>
-      <p>Share your result, compare times on the daily leaderboard, add friends and race them every day, shop for dog outfits that change every day, and breed 30 dog breeds in the Backyard.</p>
+      <p>Share your result, compare times on the daily leaderboard, add friends and race them every day, shop for dog outfits that change every day, make your own dog from a photo, and raise puppies in the Backyard.</p>
       <p>Please turn on JavaScript to play.</p>
     </div>
   </noscript>
