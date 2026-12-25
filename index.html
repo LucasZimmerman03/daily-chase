@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-25-hold" />
+  <meta name="dc-build" content="2026-12-25-home" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=6fc4f2df" />
+  <link rel="stylesheet" href="styles.css?v=a3c37df2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -85,32 +85,7 @@
     }
     html.hsapp #titleOverlay { padding-top: 1rem; }
     html.hsapp #topHud { padding-top: 0; }
-    html.narrow #titleOverlay h1.dc-logo svg { width: 175px; }
-    /* Phones held upright: keep the menus compact so the pups stay visible */
-    html.narrow #titleOverlay .inline-flex { display: none; }
-    #tagline { text-shadow: 0 0 3px #fff, 0 0 8px rgba(255, 255, 255, 0.85), 0 0 14px rgba(255, 255, 255, 0.6); }
-    html.narrow #tagline { font-size: 11px; margin-top: 2px; } html.dc-done #tagline { display: none; }
-    html.narrow #dailyInfo { gap: 4px; margin-top: 4px; }
-    html.narrow #dailyInfo span { font-size: 10px !important; padding: 2px 8px !important; }
-    html.narrow #titlePanel { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 5px !important; padding: 8px !important; }
-    html.narrow #titlePanel button { width: 100%; padding: 0.4rem 0.15rem !important; font-size: 0.68rem !important; white-space: nowrap; }
-    html.narrow #titlePanel #startChaseBtn { grid-column: 1 / -1; order: -2; font-size: 1.15rem !important; padding: 0.8rem !important; }
-    #pastBtn { order: 9; flex-basis: 100%; } html.narrow #titlePanel #pastBtn { grid-column: 1 / -1; order: 9; padding: 0.35rem 0 0.15rem !important; font-size: 0.74rem !important; } html.short #titlePanel #pastBtn { flex-basis: auto; padding: 0.35rem 0.3rem !important; font-size: 0.7rem !important; }
-    #playAgainBtn { white-space: nowrap; } @media (max-width: 340px) { html.narrow #titlePanel { grid-template-columns: repeat(4, minmax(0, 1fr)); } html.narrow #titlePanel button { font-size: 0.6rem !important; } html.narrow #titlePanel #cratesBtn, html.narrow #titlePanel #customizeBtn, html.narrow #titlePanel #badgesBtn, html.narrow #titlePanel #lbTitleBtn { font-size: 0.56rem !important; letter-spacing: -0.02em; padding-left: 0 !important; padding-right: 0 !important; } html.narrow #endCardOverlay #playAgainBtn { font-size: 0.58rem !important; padding-left: 0 !important; padding-right: 0 !important; } }
-    html.narrow #titlePanel #yardBtn { grid-column: 1 / -1; order: -1; padding: 0.55rem 0.8rem !important; font-size: inherit !important; }
-    #titlePanel #startChaseBtn { order: -2; } #titlePanel #yardBtn { order: -1; }
-    /* phones: Backyard + Party Chase as a matching pair of tiles under Play */
-    html.narrow #titlePanel #yardBtn, html.narrow #titlePanel #partyBtn { order: -1; height: 100%; min-height: 86px; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 0.7rem 0.5rem 0.6rem !important; white-space: normal; text-align: center; border-radius: 1.1rem; font-size: inherit !important; }
-    html.narrow #titlePanel #yardBtn { grid-column: 1 / 3; } html.narrow #titlePanel #partyBtn { grid-column: 3 / 5; }
-    html.narrow #titlePanel #yardBtn > span:last-child, html.narrow #titlePanel #partyBtn .party-tx { text-align: center; }
-    html.narrow #yardBtnIcon, html.narrow #partyBtn .party-ic { font-size: 1.7rem; line-height: 1; }
-    html.narrow #yardBtnLabel, html.narrow #partyBtn .party-lb { font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.08rem; line-height: 1.15; }
-    html.narrow #titlePanel #yardBtn .yard-sub, html.narrow #partyBtn .party-sub { display: block; font-family: Inter, system-ui, sans-serif; font-size: 10.5px; font-weight: 800; line-height: 1.2; opacity: 0.8; margin-top: 2px; }
-    html.narrow #titlePanel #partyBtn { box-shadow: 0 10px 15px -3px rgba(139, 92, 246, 0.3); }
-    @media (max-width: 360px) { #titleTools { max-width: 116px; gap: 6px; } #titleTools > button { width: 2.3rem; height: 2.3rem; font-size: 1.05rem; } #titleTools #walletPill { padding: 0.4rem 0.55rem; font-size: 0.8rem; } }
-    html.newbie #yardBtn, html.newbie #cratesBtn, html.newbie #customizeBtn, html.newbie #badgesBtn, html.newbie #lbTitleBtn, html.newbie #walletPill, html.newbie #friendsBtn, html.newbie #partyBtn { display: none !important; }
-    @media (min-width: 640px) { html:not(.short) #titlePanel #startChaseBtn, html:not(.short) #titlePanel #yardBtn { width: 100%; max-width: 560px; margin: 0 auto; } }
-    html.short #titlePanel #yardBtn { padding: 0.35rem 0.75rem !important; } html.short #titlePanel #yardBtn .yard-sub { display: none; } html.short #titlePanel #yardBtn #yardBtnLabel { font-size: 0.9rem; } html.short #titlePanel #yardBtnIcon { font-size: 1rem; }
+    #playAgainBtn { white-space: nowrap; } @media (max-width: 340px) { html.narrow #endCardOverlay #playAgainBtn { font-size: 0.58rem !important; padding-left: 0 !important; padding-right: 0 !important; } }
     html.narrow #endCardOverlay .slide-up-card { padding: 0.7rem 0.8rem; }
     html.narrow #endCardOverlay .flex-col { gap: 0.5rem; }
     html.narrow #endCardTitle { font-size: 1.15rem; }
@@ -127,16 +102,6 @@
     html.rot #topHud, html.rot #bottomDock, html.rot #titleOverlay { padding-left: max(8px, env(safe-area-inset-top)); }
     /* Short screens (landscape phones): compact title, HUD and controls */
     html.short #badgeToast { top: 8px !important; left: 12px !important; right: auto; bottom: auto; transform: none !important; max-width: 180px; white-space: normal; font-size: 12px; padding: 8px 10px; }
-    html.short #titlePanel { flex-direction: row !important; flex-wrap: wrap !important; justify-content: center !important; padding: 0.45rem 0.6rem !important; gap: 0.35rem !important; border-radius: 1.1rem !important; }
-    html.short #titlePanel button { padding: 0.35rem 0.55rem !important; font-size: 0.72rem !important; border-radius: 0.7rem !important; width: auto !important; white-space: nowrap; }
-    html.short #titlePanel #startChaseBtn { font-size: 0.9rem !important; padding: 0.45rem 0.85rem !important; }
-    html.short #titlePanel .diff-label { display: none; }
-    html.short #titlePanel > div:first-child { gap: 0.25rem !important; }
-    html.short #titleOverlay .inline-flex { display: none; }
-    html.short #titleOverlay h1.dc-logo { margin-top: 0; }
-    html.short #titleOverlay h1.dc-logo svg { width: 140px; }
-    html.short #dailyInfo { margin-top: 2px; }
-    html.short #dailyInfo span { font-size: 10px !important; padding: 2px 8px !important; }
     html.short #endCardOverlay .slide-up-card { padding: 0.6rem 0.85rem; }
     html.short #endCardOverlay .grid { margin-top: 0.4rem; padding-top: 0.4rem; }
     html.short #topHud { top: 6px; left: 8px; right: 8px; }
@@ -224,8 +189,8 @@
     #mkStage { position: relative; flex: 0 0 36%; min-height: 10.5rem; overflow: hidden; } #mkCv, #mkShot { position: absolute; inset: 0; width: 100%; height: 100%; } #mkCv { cursor: pointer; }
     #makeModal[data-step=start] #mkStage { flex-basis: 42%; } #makeModal[data-step=busy] #mkStage { flex-basis: 62%; } #makeModal[data-step=done] #mkStage, #makeModal[data-step=done] #mkSide, #makeModal[data-step=done] #mkClose { display: none; }
     #mkPlate { position: absolute; top: 0.6rem; left: 0.6rem; max-width: 62%; padding: 0.35rem 0.7rem; border-radius: 0.9rem; background: rgba(15,23,42,0.82); } #mkTitle { font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.1rem; line-height: 1.15; } #mkWhat { font-size: 0.7rem; font-weight: 800; color: #bae6fd; }
-    #mkRun { position: absolute; right: 0.6rem; bottom: 0.6rem; height: 1.95rem; padding: 0 0.7rem; border-radius: 0.75rem; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.14); font-size: 0.72rem; font-weight: 900; } #mkPip { position: absolute; left: 0.6rem; bottom: 0.6rem; width: 5rem; height: 5rem; border-radius: 0.9rem; border: 3px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.4); cursor: pointer; background: #334155; }
-    #mkSide { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; } #mkStart { flex: 1; min-height: 0; overflow-y: auto; padding: 0.9rem 1rem 0.7rem; text-align: center; } #mkStart h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.7rem; } #mkOops { margin-bottom: 0.6rem; padding: 0.5rem 0.75rem; border-radius: 0.9rem; background: rgba(251,113,133,0.18); border: 1px solid rgba(251,113,133,0.45); font-size: 0.8rem; font-weight: 700; }
+    #mkTools { position: absolute; right: 0.6rem; bottom: 0.6rem; display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; } #mkRun, #mkUndo { height: 1.95rem; padding: 0 0.7rem; border-radius: 0.75rem; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.14); font-size: 0.72rem; font-weight: 900; } #mkPip { position: absolute; left: 0.6rem; bottom: 0.6rem; width: 5rem; height: 5rem; border-radius: 0.9rem; border: 3px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.4); cursor: pointer; background: #334155; }
+    #mkSide { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; } #mkStart { flex: 1; min-height: 0; overflow-y: auto; padding: 0.9rem 1rem 0.7rem; text-align: center; } #mkStart h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.7rem; } #mkOops { margin-bottom: 0.6rem; padding: 0.5rem 0.75rem; border-radius: 0.9rem; background: rgba(251,113,133,0.18); border: 1px solid rgba(251,113,133,0.45); font-size: 0.8rem; font-weight: 700; }
     #mkCam, #mkScratch { width: 100%; display: flex; align-items: center; gap: 0.8rem; padding: 0.75rem 1rem; border-radius: 1.15rem; text-align: left; } #mkCam { background: linear-gradient(90deg, #38bdf8, #34d399); color: #0f172a; box-shadow: 0 10px 20px -6px rgba(56,189,248,0.45); } #mkScratch { margin-top: 0.55rem; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14); } #mkCam i, #mkScratch i { font-style: normal; font-size: 1.8rem; line-height: 1; } #mkCam b { display: block; font-family: Fredoka, Inter, sans-serif; font-size: 1.2rem; line-height: 1.2; } #mkScratch b { display: block; font-size: 0.95rem; } #mkCam small, #mkScratch small { display: block; line-height: 1.25; font-size: 0.74rem; font-weight: 700; opacity: 0.8; }
     .mk-tip { margin-top: 0.65rem; font-size: 0.72rem; font-weight: 600; color: #cbd5e1; line-height: 1.35; } #mkLater { margin-top: 0.3rem; padding: 0.4rem 1rem; font-size: 0.8rem; font-weight: 800; color: #94a3b8; }
     #mkBusy { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem; padding: 1rem; text-align: center; } #mkBusy.hidden-ui, #mkEdit.hidden-ui, #mkDone.hidden-ui { display: none; } #mkSay1 { font-size: 1.45rem; font-weight: 700; } #mkSay2 { font-size: 0.78rem; font-weight: 600; color: #94a3b8; min-height: 2.2em; } #mkBar { width: 78%; height: 0.7rem; border-radius: 99px; background: #1e293b; overflow: hidden; } #mkLoad { display: block; height: 100%; width: 6%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 0.35s ease; }
@@ -235,7 +200,10 @@
     .mk-grid, .mk-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.1rem, 1fr)); gap: 0.4rem; grid-auto-rows: max-content; } .mk-guess { grid-template-columns: repeat(5, minmax(0, 1fr)); } .mk-guess .wr-nm { font-size: 0.62rem; } @media (max-width: 640px) { .mk-guess { grid-template-columns: repeat(4, minmax(0, 1fr)); } .mk-guess > :nth-child(4):nth-last-child(2) { display: none; } } @media (max-width: 345px) { #mkTabs { gap: 0.15rem; padding-left: 0.3rem; padding-right: 0.3rem; } #mkTabs .wr-tab { font-size: 0.52rem !important; letter-spacing: -0.02em; } } .mk-grid .wr-nm, .mk-row .wr-nm { min-height: 2.1em; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; } .mk-grid[data-none]:not([data-none=""])::after { content: attr(data-none); grid-column: 1 / -1; padding: 0.8rem; text-align: center; font-size: 0.8rem; color: #94a3b8; }
     .mk-find, .mk-name { width: 100%; padding: 0.55rem 0.8rem; border-radius: 0.9rem; background: #1e293b; border: 1px solid rgba(255,255,255,0.16); font-size: 16px; font-weight: 700; color: #fff; outline: none; margin-bottom: 0.5rem; } .mk-find:focus, .mk-name:focus { border-color: #38bdf8; } .mk-name { font-family: Fredoka, Inter, sans-serif; font-size: 1.5rem; text-align: center; padding: 0.6rem; margin-bottom: 0.2rem; } .mk-bad { min-height: 1.2em; text-align: center; font-size: 0.78rem; font-weight: 800; color: #fda4af; }
     .mk-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.3rem; } .mk-chip { display: flex; align-items: center; gap: 0.35rem; padding: 0.38rem 0.65rem; border-radius: 99px; background: rgba(255,255,255,0.08); border: 2px solid transparent; font-size: 0.75rem; font-weight: 800; } .mk-chip i { width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); } .mk-chip.on { border-color: #fde047; background: rgba(253,224,71,0.16); } #mkExtra { margin-top: 0.7rem; }
-    .mk-sws { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.55rem; align-items: center; } .mk-sw, .mk-any { width: 2.45rem; height: 2.45rem; border-radius: 50%; border: 3px solid rgba(255,255,255,0.28); } .mk-sw.on { border-color: #fde047; box-shadow: 0 0 0 2px #0f172a inset; } .mk-any { position: relative; display: flex; align-items: center; justify-content: center; background: conic-gradient(#f87171, #fbbf24, #4ade80, #38bdf8, #a78bfa, #f87171); cursor: pointer; overflow: hidden; } .mk-any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .mk-same { padding: 0.5rem 0.8rem; border-radius: 99px; background: rgba(255,255,255,0.1); font-size: 0.75rem; font-weight: 800; }
+    .mk-sws { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr)); gap: 0.45rem 0.3rem; margin-top: 0.6rem; justify-items: center; } .mk-any.on { box-shadow: 0 0 0 3px #0f172a, 0 0 0 5px #fde047; }
+    .mk-match { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.5rem; } .mk-match > b { font-size: 0.78rem; margin-right: 0.15rem; } .mk-as { display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem 0.3rem 0.35rem; border-radius: 99px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); font-size: 0.74rem; font-weight: 700; } .mk-as i { width: 1.25rem; height: 1.25rem; border-radius: 50%; border: 2px solid rgba(255,255,255,0.75); } .mk-as.on { border-color: #fde047; }
+    .mk-blend { font-size: 0.74rem; font-weight: 600; color: #bae6fd; } .mk-blend { margin-top: 0.4rem; } .mk-blend:empty { display: none; } #mkBody .mk-same { margin-top: 0.7rem; }
+    @media (max-width: 640px) { #mkParts, .mk-match { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-left: -0.7rem; margin-right: -0.7rem; padding: 1px 0.7rem; } #mkParts::-webkit-scrollbar, .mk-match::-webkit-scrollbar { display: none; } #mkParts > *, .mk-match > * { flex: none; } } .mk-sw, .mk-any { width: 2.45rem; height: 2.45rem; border-radius: 50%; border: 3px solid rgba(255,255,255,0.28); } .mk-sw.on { border-color: #fde047; box-shadow: 0 0 0 2px #0f172a inset; } .mk-any { position: relative; display: flex; align-items: center; justify-content: center; background: conic-gradient(#f87171, #fbbf24, #4ade80, #38bdf8, #a78bfa, #f87171); cursor: pointer; overflow: hidden; } .mk-any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .mk-same { padding: 0.5rem 0.8rem; border-radius: 99px; background: rgba(255,255,255,0.1); font-size: 0.75rem; font-weight: 800; }
     .mk-photo { display: block; width: 100%; max-height: 13rem; object-fit: contain; border-radius: 1rem; background: #1e293b; cursor: crosshair; touch-action: manipulation; }
     .mk-sls { padding-top: 0.4rem; } .mk-sl { display: grid; grid-template-columns: 3rem 3.1rem 1fr 4.4rem; align-items: center; gap: 0.4rem; height: 2.35rem; font-size: 0.7rem; font-weight: 700; color: #94a3b8; } .mk-sl b { color: #fff; font-size: 0.85rem; } .mk-sl span:nth-of-type(1) { text-align: right; } .mk-sl input { width: 100%; accent-color: #38bdf8; height: 1.6rem; }
     .mk-bye { display: block; margin: 0.9rem auto 0; padding: 0.4rem 0.9rem; font-size: 0.76rem; font-weight: 800; color: #fda4af; }
@@ -298,13 +266,6 @@
     html.wide #endCardOverlay .slide-up-card > .grid { grid-column: 1; grid-row: 2; align-self: end; grid-template-columns: 1fr 1fr 1fr 1.6fr; }
     html.short #endCardOverlay .slide-up-card > .grid { grid-template-columns: 1fr 1fr 1fr 1.55fr; }
     html.wide #endBreak, html.wide #endCardSub, html.wide #endFact { font-size: 0.82rem; margin-top: 0.3rem; }
-    /* the menu's three ways to play line up as one row */
-    html.wide #titlePanel #startChaseBtn, html.wide #titlePanel #yardBtn, html.wide #titlePanel #partyBtn { width: auto; max-width: none; margin: 0; min-height: 64px; border-radius: 1rem; }
-    html.wide #titlePanel #startChaseBtn { flex: 1.4 1 36%; } html.wide #titlePanel #yardBtn, html.wide #titlePanel #partyBtn { flex: 1 1 27%; order: -1; padding: 0.5rem 0.8rem; gap: 0.65rem; }
-    html.wide.newbie #titlePanel #startChaseBtn { flex: 0 1 560px; }
-    html.wide:not(.newbie) #titlePanel::before { content: ''; order: -1; flex-basis: 100%; height: 0; margin-bottom: -0.5rem; } html.wide:not(.newbie) #titlePanel #yardBtn, html.wide:not(.newbie) #titlePanel #partyBtn { order: -2; } html.wide:not(.newbie) #titlePanel #startChaseBtn { order: -3; }   /* the four small buttons always share the second row */
-    html.wide #partyBtn .party-ic { font-size: 1.5rem; } html.wide #partyBtn .party-tx { text-align: left; line-height: 1.25; } html.wide #partyBtn .party-lb { display: block; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.125rem; }
-    html.wide #partyBtn .party-sub { display: block; font-size: 11px; font-weight: 800; opacity: 0.8; }
     html.short #quizPanel > div { padding: 10px 12px; border-radius: 18px; }
     html.short #qText { font-size: 15px; margin-bottom: 6px; }
     /* phones held upright: a compact question card so the chase gets the screen */
@@ -364,6 +325,36 @@
     :root { --sal: env(safe-area-inset-left, 0px); }
     .btn-pop { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, background-color 0.15s ease; }
     .btn-pop:active { transform: scale(0.93); }
+    /* ==================== home screen: quiet glass, one accent, one icon set ==================== */
+    #titleOverlay { --g: rgba(22, 31, 52, 0.84); --ln: rgba(255,255,255,0.12); --ink: #f6f2ea; --sub: #b8c2d6; --tile: rgba(255,255,255,0.075); --tile2: rgba(255,255,255,0.13); --go: #f4e7cf; --goink: #35210f; --hot: #f2c38b; --hotink: #35210f; --i1: #f0b8a4; --i2: #bdbcf0; --lift: 0 18px 40px -18px rgba(8, 14, 30, 0.6); }
+    #titleOverlay[data-look=snow] { --g: rgba(251,252,255,0.88); --ln: rgba(255,255,255,0.9); --ink: #22304a; --sub: #56637c; --tile: rgba(34,48,74,0.06); --tile2: rgba(34,48,74,0.11); --go: #2f7a5e; --goink: #ffffff; --hot: #b4532f; --hotink: #ffffff; --i1: #b4532f; --i2: #5a57a8; --lift: 0 18px 40px -20px rgba(24, 36, 66, 0.45); }
+    #titleOverlay svg[viewBox="0 0 24 24"] { display: block; width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #titleOverlay svg .f { fill: currentColor; stroke: none; opacity: 0.2; } #titleOverlay svg .s { fill: currentColor; stroke: none; }
+    .hm-glass { background: var(--g); border: 1px solid var(--ln); box-shadow: var(--lift); -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); color: var(--ink); }
+    #titleOverlay button { cursor: pointer; } #titleOverlay .btn-pop:active { transform: scale(0.97); } #titleOverlay button:focus-visible, #dailyInfo [role=button]:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+    #hmTop { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+    #titleOverlay h1.dc-logo { flex: 0 1 270px; min-width: 0; margin: 0; } #titleOverlay h1.dc-logo svg { width: 100%; height: auto; }
+    #titleTools { flex: none; display: flex; align-items: center; padding: 0.2rem; border-radius: 99px; } #titleTools button { position: relative; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; } #titleTools button:hover { background: var(--tile2); } #walletPill { display: flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem 0 0.65rem; font-size: 0.88rem; white-space: nowrap; font-variant-numeric: tabular-nums; } #walletPill b { font-weight: 700; } #titleOverlay #walletPill svg { width: 1.25rem; height: 1.25rem; color: var(--hot); }
+    #titleTools #helpBtnDot { top: 0.32rem; right: 0.28rem; width: 0.6rem; height: 0.6rem; border: 0; background: var(--hot); } #titleTools #friendsBadge, #partyBadge { top: -0.15rem; right: -0.15rem; min-width: 1.15rem; height: 1.15rem; border: 0; background: var(--hot); color: var(--hotink); font-size: 0.66rem; } #titleOverlay #partyBadge { position: absolute; top: -0.25rem; right: -0.2rem; }
+    #infoCard { width: fit-content; max-width: min(100%, 25rem); margin-top: 0.55rem; padding: 0.5rem 0.8rem 0.55rem; border-radius: 1.1rem; font-size: 0.78rem; line-height: 1.32; } #tagline { font-weight: 700; } html:not(.newbie):not(.fools) #tagline { display: none; } html.newbie #tagline, html.fools #tagline { margin-bottom: 0.25rem; }
+    #dailyInfo { display: flex; flex-direction: column; align-items: flex-start; gap: 0.16rem; } #dailyInfo > span { font-weight: 500; color: var(--sub); text-wrap: balance; } #dailyInfo > .hd { font-weight: 700; color: var(--ink); } #dailyInfo > .act { margin-top: 0.15rem; font-weight: 700; color: var(--hot); cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+    #titlePanel { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 0.5rem; width: 100%; max-width: 37rem; margin: 0 auto; padding: 0.6rem; border-radius: 1.75rem; }
+    #startChaseBtn { order: -3; flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.4rem 1.2rem; border-radius: 1.25rem; background: var(--go); color: var(--goink); font-family: Fredoka, Inter, sans-serif; font-size: 1.3rem; font-weight: 600; line-height: 1.15; } #startChaseBtn:hover { filter: brightness(1.05); }
+    #startChaseBtn::before { content: ''; flex: none; width: 0.85em; height: 0.95em; background: currentColor; clip-path: polygon(8% 0, 100% 50%, 8% 100%); } #startChaseBtn[data-s=done]::before { width: 1em; height: 1em; clip-path: polygon(8% 52%, 22% 38%, 40% 56%, 80% 14%, 94% 28%, 40% 84%); }
+    .hm-tile { order: -2; flex: 1 1 calc(50% - 0.25rem); min-width: 0; position: relative; display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 1.25rem; background: var(--tile); color: var(--ink); text-align: left; } .hm-tile:hover { background: var(--tile2); } .hm-ic { flex: none; display: flex; font-size: 1.45rem; line-height: 1; } #yardBtn .hm-ic { color: var(--i1); } #partyBtn .hm-ic { color: var(--i2); } #titleOverlay .hm-tile svg { width: 1.75rem; height: 1.75rem; } .hm-tx { min-width: 0; } .hm-tx b { display: block; font-family: Fredoka, Inter, sans-serif; font-size: 1.08rem; font-weight: 600; line-height: 1.15; } .hm-tx small { display: block; margin-top: 0.12rem; font-size: 0.72rem; font-weight: 500; line-height: 1.25; color: var(--sub); }
+    .hm-tab { position: relative; flex: 1 1 20%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.16rem; padding: 0.4rem 0.1rem 0.32rem; border-radius: 1rem; color: var(--ink); font-size: 0.72rem; font-weight: 600; line-height: 1.15; white-space: nowrap; } .hm-tab:hover { background: var(--tile); } .hm-tab svg { opacity: 0.88; } .hm-tab.hm-new { color: var(--hot); } .hm-tab.hm-new::after { content: ''; position: absolute; top: 0.32rem; left: calc(50% + 0.55rem); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--hot); }
+    #pastBtn { order: 9; flex: 1 1 100%; padding: 0.1rem 0 0.25rem; font-size: 0.76rem; font-weight: 500; color: var(--sub); } #pastBtn span { font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
+    html.newbie #yardBtn, html.newbie #cratesBtn, html.newbie #customizeBtn, html.newbie #badgesBtn, html.newbie #lbTitleBtn, html.newbie #walletPill, html.newbie #friendsBtn, html.newbie #partyBtn { display: none !important; } html.newbie #titlePanel { max-width: 30rem; }
+    /* phones held upright */
+    html.narrow #titleOverlay h1.dc-logo { flex-basis: 152px; } html.narrow #titleTools button { width: 2.35rem; height: 2.35rem; } html.narrow #titleTools svg { width: 1.35rem; height: 1.35rem; } html.narrow #walletPill { padding: 0 0.3rem 0 0.5rem; font-size: 0.82rem; } html.narrow #infoCard { max-width: 86%; font-size: 0.72rem; margin-top: 0.45rem; } html.newbie.narrow #infoCard { max-width: 88%; font-size: 0.8rem; }
+    html.narrow #titlePanel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; } html.narrow #startChaseBtn, html.narrow #pastBtn { grid-column: 1 / -1; } html.narrow .hm-tile { grid-column: span 2; flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 0.65rem 0.75rem 0.7rem; } html.narrow #titleOverlay .hm-tile svg { width: 1.6rem; height: 1.6rem; }
+    @media (max-width: 345px) { html.narrow #infoCard { max-width: 92%; font-size: 0.68rem; } #titleTools #walletPill { font-size: 0.74rem; padding-left: 0.4rem; gap: 0.1rem; } html.narrow #titleTools button { width: 2.1rem; height: 2.1rem; } html.narrow .hm-tab { font-size: 0.66rem; } html.narrow .hm-tx b { font-size: 1rem; } html.narrow .hm-tx small { font-size: 0.68rem; } html.narrow .hm-tile { padding: 0.5rem 0.6rem 0.55rem; } html.narrow #startChaseBtn { min-height: 3.1rem; } }
+    /* phones held sideways: one slim row */
+    html.short #hmTop { align-items: flex-start; } html.short #titleOverlay h1.dc-logo { flex-basis: 140px; } html.short #infoCard { position: absolute; top: max(0.9rem, env(safe-area-inset-top)); left: calc(max(1rem, env(safe-area-inset-left)) + 150px); max-width: 42%; margin: 0; font-size: 0.7rem; padding: 0.4rem 0.7rem; }
+    html.short.newbie #tagline { display: block; } html.short #titlePanel { width: fit-content; min-width: min(100%, 46rem); max-width: 100%; flex-wrap: nowrap; align-items: center; gap: 0.3rem; padding: 0.4rem; border-radius: 1.3rem; } html.short #startChaseBtn { flex: 1 0 auto; min-height: 2.75rem; padding: 0.2rem 0.9rem; font-size: 1rem; border-radius: 0.95rem; white-space: nowrap; } html.short .hm-tile { flex: 0.6 0 auto; gap: 0.4rem; padding: 0.3rem 0.7rem; min-height: 2.75rem; border-radius: 0.95rem; } html.short #titleOverlay .hm-tile svg { width: 1.35rem; height: 1.35rem; } html.short .hm-tx b { font-size: 0.86rem; white-space: nowrap; } html.short .hm-tx small { display: none; } html.short .hm-tab { flex: 0 0 3.5rem; padding: 0.2rem 0; font-size: 0.62rem; } html.short .hm-tab svg { width: 1.25rem; height: 1.25rem; } html.short #pastBtn { order: 2; flex: 0 1 4.4rem; min-width: 3.4rem; font-size: 0.64rem; line-height: 1.2; padding: 0 0.2rem; } html.short #pastBtn i { display: none; } html.newbie.short #titlePanel { min-width: 20rem; }
+    @media (max-width: 760px) { html.short #titlePanel { gap: 0.22rem; } html.short .hm-ic { display: none; } html.short #startChaseBtn { font-size: 0.9rem; padding: 0.2rem 0.7rem; gap: 0.4rem; } html.short .hm-tab { flex-basis: 3.05rem; font-size: 0.58rem; } html.short .hm-tx b { font-size: 0.82rem; } }
+    /* computers: everything in one bar */
+    html.wide #titlePanel { max-width: 72rem; flex-wrap: nowrap; align-items: center; padding: 0.65rem; } html.wide #startChaseBtn { flex: 1.6 0 auto; min-height: 4.1rem; font-size: 1.4rem; white-space: nowrap; } html.wide .hm-tile { flex: 1 0 auto; min-height: 4.1rem; } html.wide .hm-tab { flex: 0 0 4.9rem; min-height: 4.1rem; font-size: 0.78rem; } html.wide #pastBtn { order: 2; flex: 0 0 6.8rem; padding: 0 0.3rem; font-size: 0.74rem; line-height: 1.35; } html.wide #pastBtn i { display: block; } @media (max-width: 1150px) { html.wide #startChaseBtn { font-size: 1.15rem; padding: 0.4rem 0.9rem; } html.wide .hm-tab { flex-basis: 4.2rem; font-size: 0.74rem; } html.wide #pastBtn { flex-basis: 6.3rem; font-size: 0.7rem; } } html.wide.newbie #titlePanel { max-width: 32rem; }
+
 
     @keyframes pulseRing {
       0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
@@ -493,13 +484,10 @@
     </div>
 
     <!-- ==================== ILLUSTRATED TITLE SCREEN UI OVERLAY ==================== -->
-    <div id="titleOverlay" class="absolute inset-0 z-30 flex flex-col justify-between p-4 sm:p-6 pointer-events-none">
-      <div class="flex items-start justify-between">
-        <div class="pointer-events-auto">
-          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 backdrop-blur-md border border-amber-200 text-amber-800 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
-            🧠 Daily trivia · 🐶 Catch Cotton
-          </div>
-          <h1 class="dc-logo mt-1"><span class="sr-only">Daily Chase</span>
+    <div id="titleOverlay" data-look="dusk" class="absolute inset-0 z-30 flex flex-col justify-between p-4 sm:p-6 pointer-events-none">
+      <div>
+        <div id="hmTop">
+          <h1 class="dc-logo pointer-events-auto"><span class="sr-only">Daily Chase</span>
             <svg viewBox="72 24 496 196" role="img" aria-label="Daily Chase" xmlns="http://www.w3.org/2000/svg">
               <defs><path id="dcSignArc" d="M 110 178 Q 320 80 530 178"/>
                 <linearGradient id="dcSignWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98543"/><stop offset="1" stop-color="#a5672f"/></linearGradient>
@@ -516,39 +504,23 @@
               <g fill="#fff7e6" stroke="#4a2a10" stroke-width="3" transform="translate(0 40)"><ellipse cx="320" cy="150" rx="12" ry="10"/><circle cx="306" cy="136" r="5"/><circle cx="315" cy="129" r="5"/><circle cx="326" cy="129" r="5"/><circle cx="335" cy="136" r="5"/></g>
             </svg>
           </h1>
-          <p id="tagline" class="mt-1 text-xs sm:text-sm font-extrabold text-slate-800 drop-shadow-[0_1px_0_rgba(255,255,255,0.95)]">Answer 10 questions fast to help the pups catch Cotton!</p>
-          <div id="dailyInfo" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+          <div id="titleTools" class="hm-glass pointer-events-auto"><span id="walletPill" title="Bones: earn them by playing, spend them in the Shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8.200 13.200 13.200 8.200a2.600 2.600 0 1 1 4.500-2.200 2.600 2.600 0 1 1-1.300 4.700l-5.200 5.200a2.600 2.600 0 1 1-4.700 1.300 2.600 2.600 0 1 1 1.700-4z"/><path d="M8.200 13.200 13.200 8.200a2.600 2.600 0 1 1 4.500-2.200 2.600 2.600 0 1 1-1.300 4.700l-5.200 5.200a2.600 2.600 0 1 1-4.700 1.300 2.600 2.600 0 1 1 1.700-4z"/></svg><b>0</b></span><claude-share></claude-share>
+            <button id="friendsBtn" type="button" class="btn-pop" title="Friends" aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="9" cy="8.600" r="3.200"/><circle cx="9" cy="8.600" r="3.200"/><path d="M3 19.200c.4-3.500 2.800-5.200 6-5.200s5.600 1.700 6 5.200M15.600 5.700a3.100 3.100 0 0 1 0 5.800M17.400 14.400c2.100.6 3.300 2.200 3.600 4.800"/></svg><span id="friendsBadge" class="hidden-ui absolute px-1 rounded-full font-black leading-none flex items-center justify-center"></span></button>
+            <button id="helpBtn" type="button" class="btn-pop" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.300a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400" stroke-width="2.200"/><circle cx="12" cy="17.800" r=".7" class="s"/></svg></button>
+            <button id="titleGearBtn" type="button" class="btn-pop" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="6.200"/><circle cx="12" cy="12" r="6.200"/><circle cx="12" cy="12" r="2.300"/><circle cx="12" cy="12" r="8.300" stroke-width="2.600" stroke-linecap="butt" stroke-dasharray="3.100 3.419" stroke-dashoffset="1.550"/></svg></button></div>
         </div>
-        <div id="titleTools" class="flex flex-wrap justify-end items-center gap-2 pointer-events-auto shrink-0 max-w-[148px] sm:max-w-none"><span id="walletPill" class="whitespace-nowrap px-3 py-2 rounded-2xl bg-white/90 text-slate-900 text-sm font-extrabold shadow-md tabular-nums" title="Bones: earn them by playing, spend them in the Shop">🦴 0</span><claude-share></claude-share>
-        <button id="friendsBtn" type="button" class="btn-pop pointer-events-auto relative w-11 h-11 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-slate-200 text-slate-800 flex items-center justify-center text-xl shadow-md" title="Friends" aria-label="Friends">👥<span id="friendsBadge" class="hidden-ui absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 border-2 border-white text-white text-[11px] font-black leading-none flex items-center justify-center"></span></button>
-
-        <button id="helpBtn" type="button" class="btn-pop pointer-events-auto w-11 h-11 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-slate-200 text-slate-800 flex items-center justify-center text-xl font-black shadow-md" title="How to play">❓</button>
-        <button id="titleGearBtn" type="button" class="btn-pop pointer-events-auto w-11 h-11 rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md border border-slate-200 text-slate-800 flex items-center justify-center text-xl shadow-md" title="Settings">
-          ⚙️
-        </button></div>
+        <div id="infoCard" class="hm-glass pointer-events-auto"><p id="tagline">Answer 10 questions fast to help the pups catch Cotton!</p><div id="dailyInfo"></div></div>
       </div>
 
-      <div id="titlePanel" class="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-2 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-3 sm:px-5 sm:py-3.5 shadow-2xl pointer-events-auto">
-
-
-        <button id="yardBtn" type="button" class="btn-pop w-full px-6 py-2.5 rounded-2xl font-display font-bold bg-gradient-to-r from-pink-400 via-rose-400 to-orange-300 hover:brightness-110 text-slate-950 shadow-lg shadow-rose-500/30 cursor-pointer flex items-center justify-center gap-2.5">
-          <span id="yardBtnIcon" class="text-2xl leading-none">🏡</span>
-          <span class="text-left leading-tight"><span id="yardBtnLabel" class="block text-lg">Backyard</span><span id="yardBtnSub" class="yard-sub block text-[11px] font-sans font-extrabold opacity-80">Mini games, pups &amp; decor</span></span>
-        </button>
-
-        <button id="partyBtn" type="button" class="btn-pop relative px-4 py-2 rounded-2xl text-xs font-black bg-gradient-to-r from-fuchsia-400 via-violet-400 to-indigo-400 hover:brightness-110 text-slate-950 shadow-md shadow-violet-500/30 cursor-pointer flex items-center justify-center gap-1" title="Party Chase: race other players live"><span class="party-ic leading-none">🎉</span><span class="party-tx leading-tight"><span class="party-lb block">Party Chase</span><span class="party-sub hidden">Race other players live</span></span><span id="partyBadge" class="hidden-ui absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 border-2 border-white text-white text-[11px] font-black leading-none flex items-center justify-center"></span></button>
-
-        <button id="cratesBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🛍️ Shop</button>
-
-        <button id="customizeBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🐕 Customize</button>
-
-        <button id="badgesBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🏅 Badges</button>
-
-
-        <button id="lbTitleBtn" type="button" class="btn-pop px-4 py-2 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🏆 Board</button>
-        <button id="pastBtn" type="button" class="hidden-ui btn-pop py-1 text-xs font-extrabold text-slate-200 cursor-pointer">📅 Missed a day? <span class="underline">Play past chases</span></button>
-
-        <button id="startChaseBtn" type="button" class="btn-pop w-full sm:w-auto px-8 py-3 rounded-2xl font-display text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-xl shadow-emerald-500/30 cursor-pointer">▶ PLAY TODAY\'S CHASE</button>
+      <div id="titlePanel" class="hm-glass pointer-events-auto">
+        <button id="yardBtn" type="button" class="btn-pop hm-tile"><span id="yardBtnIcon" class="hm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M5.5 10.6 12 5.2l6.5 5.4v8.1a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M3.2 12 12 4.6l8.8 7.4M5.5 10.2v8.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.5"/><path d="M9.8 19.5v-4.2a2.2 2.2 0 0 1 4.4 0v4.2"/></svg></span><span class="hm-tx"><b id="yardBtnLabel">Backyard</b><small id="yardBtnSub">Mini games &amp; pups</small></span></button>
+        <button id="partyBtn" type="button" class="btn-pop hm-tile" title="Party Chase: race other players live"><span class="hm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M6 5c4-2.2 7.4 2 12.5-.2v8.6C13.400 15.600 10 11.400 6 13.600z"/><path d="M6 20.500V4M6 5c4-2.200 7.400 2 12.500-.2v8.600C13.400 15.600 10 11.400 6 13.600"/></svg></span><span class="hm-tx"><b>Party Chase</b><small>Race players live</small></span><span id="partyBadge" class="hidden-ui absolute px-1 rounded-full font-black leading-none flex items-center justify-center"></span></button>
+        <button id="cratesBtn" type="button" class="btn-pop hm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M5.600 8.500h12.800l-.9 10.200a1.300 1.300 0 0 1-1.300 1.200H7.800a1.300 1.300 0 0 1-1.300-1.200z"/><path d="M5.600 8.500h12.800l-.9 10.200a1.300 1.300 0 0 1-1.300 1.200H7.800a1.300 1.300 0 0 1-1.300-1.200zM8.900 11V7.200a3.100 3.100 0 0 1 6.200 0V11"/></svg><span class="hm-lb">Shop</span></button>
+        <button id="customizeBtn" type="button" class="btn-pop hm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 11.800c-2.700 0-5.200 2.700-5.200 5 0 1.700 1.300 2.700 2.800 2.700 1 0 1.600-.4 2.400-.4s1.400.4 2.400.4c1.500 0 2.800-1 2.800-2.700 0-2.300-2.500-5-5.200-5z"/><path d="M12 11.800c-2.700 0-5.200 2.700-5.200 5 0 1.700 1.300 2.700 2.800 2.700 1 0 1.600-.4 2.400-.4s1.400.4 2.400.4c1.500 0 2.800-1 2.800-2.700 0-2.300-2.500-5-5.200-5z"/><ellipse cx="5" cy="10.600" rx="1.500" ry="2"/><ellipse cx="9.300" cy="6.400" rx="1.600" ry="2.200"/><ellipse cx="14.700" cy="6.400" rx="1.600" ry="2.200"/><ellipse cx="19" cy="10.600" rx="1.500" ry="2"/></svg><span class="hm-lb">Customize</span></button>
+        <button id="badgesBtn" type="button" class="btn-pop hm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="14.800" r="5"/><path d="M9.300 10.400 6.400 4h4.200L12 7l1.400-3h4.200l-2.900 6.400"/><circle cx="12" cy="14.800" r="5"/><path d="m12 12.600.8 1.500 1.600.2-1.200 1.100.3 1.600-1.500-.8-1.500.8.3-1.600-1.200-1.100 1.600-.2z" stroke-width="1"/></svg><span class="hm-lb">Badges</span></button>
+        <button id="lbTitleBtn" type="button" class="btn-pop hm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7.500 4.500h9V10a4.500 4.500 0 0 1-9 0z"/><path d="M7.500 4.500h9V10a4.500 4.500 0 0 1-9 0zM7.500 6H4.300c0 3 1.200 4.700 3.500 5M16.500 6h3.200c0 3-1.200 4.700-3.500 5M12 14.500v3M8.300 20h7.400M10 17.500h4l.7 2.500H9.300z"/></svg><span class="hm-lb">Board</span></button>
+        <button id="pastBtn" type="button" class="hidden-ui btn-pop"><i class="not-italic">Missed a day? </i><span class="underline">Play past chases</span></button>
+        <button id="startChaseBtn" type="button" class="btn-pop">Play today’s chase</button>
       </div>
     </div>
 
@@ -759,7 +731,7 @@
           <canvas id="mkCv" aria-hidden="true"></canvas><canvas id="mkShot" class="hidden-ui" aria-hidden="true"></canvas>
           <div id="mkPlate"><div id="mkTitle"></div><div id="mkWhat"></div></div>
           <canvas id="mkPip" class="hidden-ui" title="Your photo"></canvas>
-          <button id="mkRun" type="button" class="btn-pop hidden-ui">🏃 Run</button>
+          <div id="mkTools"><button id="mkUndo" type="button" class="btn-pop hidden-ui">↩ Undo</button><button id="mkRun" type="button" class="btn-pop hidden-ui">🏃 Run</button></div>
         </div>
         <div id="mkSide">
           <div id="mkStart" data-step="start">
@@ -3824,7 +3796,7 @@
         const d = Math.max(0, Math.round(n)) - wallet, mine = bones[BONES_DEV];
         if (d > 0) mine[0] += d; else if (d < 0) mine[1] -= d;           // record the change on this device's line
         wallet = bonesTotal(bones); store('dcBones', bones); store('dcWallet', wallet);   // dcWallet stays for older versions of the page
-        const w = $('walletPill'); if (w) w.textContent = `🦴 ${wallet}`;
+        const w = $('walletPill'); if (w) { w.lastElementChild.textContent = wallet.toLocaleString('en-US'); w.setAttribute('aria-label', wallet + ' bones'); }
         const c = $('crateWallet'); if (c) c.textContent = wallet;
       }
       const saveOwned = () => store('dcOwned', [...owned]);
@@ -4239,8 +4211,7 @@
         swapOldCrate();
         const fresh = !shopSeen(), b = $('cratesBtn'), e = $('endCrateBtn');
         if (b) {
-          b.textContent = fresh ? '🛍️ New shop!' : '🛍️ Shop';
-          b.className = 'btn-pop px-4 py-2 rounded-2xl text-xs cursor-pointer ' + (fresh ? 'font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-md crate-ready' : 'font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15');
+          b.querySelector('.hm-lb').textContent = fresh ? 'New shop' : 'Shop'; b.classList.toggle('hm-new', fresh);
         }
         if (e) { e.classList.toggle('hidden-ui', !fresh); e.textContent = '🛍️ Today’s shop'; }
         const y = $('endYardBtn'); if (y) { y.classList.toggle('hidden-ui', fresh); const nw = window.dcPupReady && window.dcPupReady(); y.textContent = nw ? '🍼 Meet your new pup' : '🐾 Visit your pups'; }
@@ -4376,6 +4347,11 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 18, date: 'Dec 25', title: 'A calmer home screen, better dog colors', items: [
+          'The home screen has a fresh, quieter look: one main button, simple icons, and everything about today in one little card.',
+          'Dog colors now stay exactly how you pick them. Spots and other markings can match the coat, or any other part, with one tap.',
+          'Tap your dog to choose the part you want to color, and set a marking’s color right where you pick it.',
+          'New Undo button, more fur colors, and one color all over if you like it simple.'] },
         { id: 17, date: 'Dec 25', title: 'Fairer Agility', items: [
           'Weave poles are fixed. Tap as your pup’s face reaches each one, right when the ring closes. Before, that tap could land on the wrong pole or not count.',
           '“PERFECT!” now means perfect: the full speed boost. Anything else tells you if you were early or late.',
@@ -4473,7 +4449,7 @@
       }
       (() => {                                                              // first-timers have nothing to catch up on
         try { if (!localStorage.getItem('dcSeenHelp') && !localStorage.getItem('dcNewsSeen')) localStorage.setItem('dcNewsSeen', String(NEWS_TOP)); } catch (e) {}
-        const b = $('helpBtn'); b.classList.add('relative');
+        const b = $('helpBtn');
         const dot = document.createElement('span'); dot.id = 'helpBtnDot'; dot.className = 'hidden-ui absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white';
         b.appendChild(dot); refreshNewsDot();
         if (newsUnseen()) setTimeout(() => { if (game.mode === 'title' && !document.documentElement.classList.contains('newbie')) toast('📰 New update! Tap ❓ to see what\u2019s new.'); }, 2600);
@@ -4654,7 +4630,7 @@
           ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 8; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 4.5; ctx.stroke();
           if (tip !== c) { ctx.beginPath(); ctx.moveTo(-27, -18); ctx.quadraticCurveTo(-29, -22, -30, -26); ctx.strokeStyle = tip; ctx.stroke(); }
         } else if (k === 'otter') {
-          ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(-26, -8, -38, -2); ctx.quadraticCurveTo(-26, 4, 0, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(-26, -8, -38, -2); ctx.quadraticCurveTo(-26, 4, 0, 6); ctx.closePath(); ctx.fill(); if (tip !== c) { ctx.save(); ctx.clip(); ctx.fillStyle = tip; ctx.beginPath(); ctx.ellipse(-37, -2, 11, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(-26, -8, -38, -2); ctx.quadraticCurveTo(-26, 4, 0, 6); ctx.closePath(); } ctx.stroke();
         } else if (k === 'pom') {
           ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-14, -24);
           ctx.strokeStyle = KIT_OUT; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.stroke();
@@ -5331,7 +5307,7 @@
       // ---------- the screens: photo (or from scratch) → does it look right? → name → reveal ----------
       const MK = { on: false, step: 'start', tab: 'breed', base: 'mixed', fixed: null, over: {}, g: {}, seed: 7, name: '', tal: 'steady', id: null, photo: null, read: null, part: 'c1', run: false, hop: 9, parts: [], q: [], gen: 0, pics: new Map(), back: null, raf: 0, now: 0, bg: null, shot: null };
       const MK_TAB = { breed: ['🐕', 'Breed'], color: ['🎨', 'Colors'], marks: ['🐾', 'Markings'], ears: ['👂', 'Ears & tail'], shape: ['📏', 'Shape'], name: ['✏️', 'Name'] };
-      const MK_COL = ['#fbf7f0', '#f1e3c6', '#e9c98f', '#d9a04a', '#e3a76f', '#c98a4b', '#b5622c', '#8a5230', '#5a3520', '#d8c3a5', '#b9bfc7', '#8b9099', '#5b6472', '#3f4046', '#25232a'], MK_EYE = ['#1a110b', '#6b3f1f', '#b8792a', '#2f8fd8', '#8fb0bf', '#5f8a4e'], MK_NOSE = ['#16100c', '#5a3a2c', '#c98a86'];
+      const MK_COL = ['#fbf7f0', '#f1e3c6', '#e9c98f', '#d9a04a', '#e3a76f', '#c98a4b', '#b5622c', '#8a5230', '#5a3520', '#a68a6d', '#6e5a4e', '#d3d7dc', '#b9bfc7', '#8b9099', '#5b6472', '#3f4046', '#25232a'], MK_EYE = ['#1a110b', '#6b3f1f', '#b8792a', '#2f8fd8', '#8fb0bf', '#5f8a4e'], MK_NOSE = ['#16100c', '#5a3a2c', '#c98a86'];
       const MK_PATS = [['none', 'Plain', {}], ['bib', 'White chest', { pat: 'bicolor', blaze: false }], ['blaze', 'Chest & stripe', { pat: 'bicolor', blaze: true }], ['saddle', 'Saddle', { pat: 'saddle' }], ['brows', 'Eyebrows', { pat: 'tri', blaze: false }], ['tri', 'Tricolor', { pat: 'tri', blaze: true }], ['patches', 'Patches', { pat: 'patches' }], ['spots', 'Spots', { pat: 'spots' }], ['merle', 'Merle', { pat: 'merle' }], ['brindle', 'Brindle', { pat: 'brindle' }], ['husky', 'Husky face', { pat: 'husky' }]];
       const MK_EARS = [['drop', 'Short floppy'], ['flop', 'Floppy'], ['long', 'Extra long'], ['fluffy', 'Curly'], ['prick', 'Pointy'], ['bat', 'Big pointy'], ['rose', 'Folded']], MK_TAILS = [['otter', 'Straight'], ['whip', 'Thin'], ['curl', 'Curled'], ['plume', 'Feathery'], ['saber', 'Low'], ['pom', 'Pom-pom'], ['stub', 'Stubby']], MK_NOSES = [['short', 'Short'], ['mid', 'Medium'], ['long', 'Long'], ['flat', 'Flat']];
       const MK_SL = [['size', 'Size', 'Tiny', 'Huge', 0.62, 1.26, 1], ['ll', 'Legs', 'Short', 'Long', 0.42, 1.45, 1], ['L', 'Body', 'Short', 'Long', 0.8, 1.45, 1], ['D', 'Build', 'Slim', 'Chunky', 0.82, 1.25, 1], ['fluff', 'Coat', 'Smooth', 'Super fluffy', 0, 1, 0], ['hs', 'Head', 'Small', 'Big', 0.86, 1.2, 1]];
@@ -5345,12 +5321,15 @@
         Object.assign(g, o); mkFit(g); return (MK.g = g);
       }
       function mkFit(g) {
-        const p = mkLum(g.c1);
-        // markings need colours that show up on this coat
-        const need = (k, light, dark) => { if (!g[k] || mkDist(mkLab(g[k]), mkLab(g.c1)) < 14) g[k] = p > 70 ? dark : light; };
-        if (['bicolor', 'husky', 'tux'].includes(g.pat)) need('c2', W_, '#c98a4b'); if (g.pat === 'patches') need('c2', W_, '#8a5230'); if (g.pat === 'spots') { need('c2', W_, '#25232a'); g.c3 = g.c2; } if (g.pat === 'merle') { need('c2', '#dfe3ea', '#5b6472'); need('c3', TAN, TAN); } if (g.pat === 'saddle') { if (!g.c3 || mkDist(mkLab(g.c3), mkLab(g.c1)) < 14) g.c3 = p < 34 ? TAN : MK_DK; if (!g.c2) g.c2 = g.c1; } if (g.pat === 'tri') { need('c2', W_, TAN); if (!g.c3 || mkDist(mkLab(g.c3), mkLab(g.c1)) < 14) g.c3 = p < 50 ? TAN : '#8a5230'; } if (g.pat === 'brindle' && (!g.c3 || mkDist(mkLab(g.c3), mkLab(g.c1)) < 14)) g.c3 = p < 34 ? '#8a6a4a' : MK_DK;
+        const p = mkLum(g.c1), o = MK.over, F = MK.fixed;
+        // A marking color you chose yourself always stays, even if it matches the coat (so spots can blend right in). Only colors nobody chose are nudged so a new marking shows up.
+        const own = (k) => k in o || !!(F && F[k] && F[k] === g[k] && F.pat === g.pat && !('c1' in o)), hides = (k) => !g[k] || (!own(k) && mkDist(mkLab(g[k]), mkLab(g.c1)) < 14);
+        const need = (k, light, dark) => { if (hides(k)) g[k] = p > 70 ? dark : light; };
+        if (['bicolor', 'husky', 'tux'].includes(g.pat)) need('c2', W_, '#c98a4b'); if (g.pat === 'patches') need('c2', W_, '#8a5230'); if (g.pat === 'spots') { need('c2', W_, '#25232a'); g.c3 = g.c2; } if (g.pat === 'merle') { need('c2', '#dfe3ea', '#5b6472'); need('c3', TAN, TAN); } if (g.pat === 'saddle') { if (hides('c3')) g.c3 = p < 34 ? TAN : MK_DK; if (!g.c2) g.c2 = g.c1; } if (g.pat === 'tri') { need('c2', W_, TAN); if (hides('c3')) g.c3 = p < 50 ? TAN : '#8a5230'; } if (g.pat === 'brindle' && hides('c3')) g.c3 = p < 34 ? '#8a6a4a' : MK_DK;
         Object.keys(g).forEach((k) => { if (g[k] == null || g[k] === '') delete g[k]; });
       }
+      // picking a different marking: a color left over from the last one that would make it invisible starts fresh
+      const mkUnhide = (o) => { const c = Object.assign({}, o); ['c2', 'c3'].forEach((k) => { if (c[k] && mkDist(mkLab(c[k]), mkLab(MK.g.c1)) < 14) delete c[k]; }); return c; };
       // keep it small: it travels in challenge links and to friends' screens
       function mkPack(g) { const o = {}; ['ears', 'tail', 'snout', 'pat', 'c1', 'c2', 'c3', 'ear', 'muz', 'paw', 'leg', 'tip', 'mask', 'nose', 'iris', 'eyep'].forEach((k) => { if (g[k] != null) o[k] = g[k]; }); if (g.pat && g.blaze === false) o.blaze = false; [['L', 1], ['D', 1], ['ll', 1], ['th', 13], ['hs', 1], ['size', 1], ['fluff', 0]].forEach(([k, d]) => { if (g[k] != null && Math.abs(g[k] - d) > 0.005) o[k] = Math.round(g[k] * 100) / 100; }); return o; }
       const mkSlot = (g) => { DOGS.__mk = { name: MK.name || 'Your dog', base: 'kit', g: Object.assign({ seed: MK.seed }, geneClean(g)), t: null }; delete WR.B.__mk; };
@@ -5375,9 +5354,23 @@
           const rx = Math.min(w * 0.3, h * 0.46), ry = rx * 0.2; c.lineWidth = 2; c.fillStyle = 'rgba(15,23,42,0.25)'; c.beginPath(); c.ellipse(w / 2, fy + ry * 0.55, rx * 1.08, ry * 1.08, 0, 0, 7); c.fill(); c.fillStyle = '#0c4a6e'; c.strokeStyle = '#0f172a'; c.beginPath(); c.ellipse(w / 2, fy + ry * 0.32, rx, ry, 0, 0, 7); c.fill(); c.stroke();
           const rg = c.createLinearGradient(0, fy - ry, 0, fy + ry); rg.addColorStop(0, '#7dd3fc'); rg.addColorStop(1, '#0ea5e9'); c.fillStyle = rg; c.beginPath(); c.ellipse(w / 2, fy, rx, ry, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.ellipse(w / 2, fy, rx * 0.86, ry * 0.82, 0, 0, 7); c.stroke();
           if (DOGS.__mk && MK.step !== 'busy') { BARE = true; const B = wrBounds('__mk'), sz = DOGS.__mk.g.size || 1, S = Math.min((fy - 16) / Math.max(150, B.top + 8), w * 0.62 / Math.max(120, B.x1 - B.x0)) * Math.pow(1 / sz, 0.3), hp = MK.hop < 0.5 ? Math.sin(MK.hop / 0.5 * Math.PI) * (still ? 0.3 : 1) : 0; BARE = true;
+            MK.pose = { x: w / 2 - (B.x0 + B.x1) / 2 * S, y: fy, s: S, pose: MK.run ? 'run' : 'sit', stride: MK.run ? t * 11 : 0, t };
             drawDog('__mk', w / 2 - (B.x0 + B.x1) / 2 * S, fy, { scale: S, pose: MK.run ? 'run' : 'sit', stride: MK.run ? t * 11 : 0, speedRatio: MK.run ? 0.8 : 0, t, jumpY: -hp * 26 * S, eyes: MK.hop < 1.4 ? 'happy' : 'normal', idle: !MK.run && !still, tailSpeed: MK.hop < 1.6 ? 22 : 10 }); }
           MK.parts = MK.parts.filter((q) => (q.t += dt) < q.l); MK.parts.forEach((q) => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 260 * dt; const r = q.r * Math.sin(Math.min(1, (1 - q.t / q.l) * 1.6) * Math.PI / 2); c.fillStyle = q.c; c.beginPath(); for (let j = 0; j < 10; j++) { const an = j * Math.PI / 5 + q.t * 4, rr = j % 2 ? r * 0.45 : r; c.lineTo(q.x + Math.cos(an) * rr, q.y + Math.sin(an) * rr); } c.closePath(); c.fill(); });
         }); MK.w = w; MK.h = h; MK.fy = fy;
+      }
+      // which part of the dog is under this finger? The same dog is drawn out of sight with every part in its own flat color, and the color found there names the part.
+      const MK_KEY = { c1: '#ff0000', c2: '#00ff00', c3: '#0000ff', ear: '#ffff00', muz: '#ff00ff', leg: '#00ffff', paw: '#ff8000', tip: '#8000ff', mask: '#0080ff', eyep: '#80ff00', iris: '#ff0080', nose: '#008040' };
+      function mkHit(cx, cy) {
+        const r = $('mkCv').getBoundingClientRect(), w = Math.round(MK.w || 0), h = Math.round(MK.h || 0), P = MK.pose; if (!w || !h || !P) return null;
+        const g = Object.assign({}, MK.g), names = mkParts().map((q) => q[0]); names.forEach((k) => { g[k] = MK_KEY[k]; }); if (g.pat === 'spots') g.c3 = g.c2; const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d', { willReadFrequently: true });
+        DOGS.__mt = { name: '', base: 'kit', g: Object.assign({ seed: MK.seed }, geneClean(g)), t: null }; try { wrWith(c, () => { NOFX = true; BARE = true; drawDog('__mt', P.x, P.y, { scale: P.s, pose: P.pose, stride: P.stride, t: P.t, eyes: 'normal', noShadow: true }); }); } finally { delete DOGS.__mt; delete WR.B.__mt; }
+        const x = Math.round((cx - r.left) * w / r.width), y = Math.round((cy - r.top) * h / r.height), rgb = names.map((k) => [k, parseInt(MK_KEY[k].slice(1, 3), 16), parseInt(MK_KEY[k].slice(3, 5), 16), parseInt(MK_KEY[k].slice(5, 7), 16)]);
+        for (let R = 0; R <= 14; R += 2) for (let a = 0; a < (R ? 12 : 1); a++) {
+          const px = Math.round(x + Math.cos(a * Math.PI / 6) * R), py = Math.round(y + Math.sin(a * Math.PI / 6) * R); if (px < 0 || py < 0 || px >= w || py >= h) continue; const d = c.getImageData(px, py, 1, 1).data; if (d[3] < 200) continue;
+          const hit = rgb.find((q) => Math.abs(q[1] - d[0]) + Math.abs(q[2] - d[1]) + Math.abs(q[3] - d[2]) < 40); if (hit) return hit[0];
+        }
+        return null;
       }
       function mkPoof(n, cols) { MK.hop = 0; if (calm()) return; const x = (MK.w || 300) / 2, y = (MK.fy || 200) - (MK.h || 240) * 0.34; cols = cols || ['#fde047', '#7dd3fc', '#ffffff', '#f472b6']; for (let i = 0; i < (n || 18); i++) { const a = i / (n || 18) * 6.283, v = 70 + Math.random() * 120; MK.parts.push({ x: x + Math.cos(a) * 24, y: y + Math.sin(a) * 24, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: 4 + Math.random() * 5, t: 0, l: 0.6 + Math.random() * 0.4, c: cols[i % cols.length] }); } }
       const mkBark = () => { ensureAudio(); if ((MK.g.size || 1) < 0.85) sfx.barkTeddy(); else sfx.barkAnnie(); };
@@ -5386,7 +5379,7 @@
       // ---- opening, closing, moving between steps ----
       function mkOpen(o) {
         o = o || {}; const k = o.id && mkMine().find((x) => x.id === o.id); if (!k && mkFull()) { toast(`You’ve made ${MK_LIMIT} dogs, that’s the most for now. You can edit them any time!`); return; }
-        Object.assign(MK, { on: true, sub: null, id: k ? k.id : null, base: (k && MK_ALL[k.base] && k.base) || 'mixed', fixed: k ? Object.assign({}, k.mix) : null, over: {}, seed: k ? k.seed : 3 + Math.floor(Math.random() * 90000), name: k ? DOGS[k.id].name : '', tal: (k && k.tal) || 'steady', photo: null, read: null, part: 'c1', run: false, hop: 0, parts: [], q: [], bg: null, now: 0, back: o.back || null, tab: 'breed', shot: null, dirty: false, ex: null, show: 9 });
+        Object.assign(MK, { on: true, sub: null, id: k ? k.id : null, base: (k && MK_ALL[k.base] && k.base) || 'mixed', fixed: k ? Object.assign({}, k.mix) : null, over: {}, seed: k ? k.seed : 3 + Math.floor(Math.random() * 90000), name: k ? DOGS[k.id].name : '', tal: (k && k.tal) || 'steady', photo: null, read: null, part: 'c1', run: false, hop: 0, parts: [], q: [], bg: null, now: 0, back: o.back || null, tab: 'breed', shot: null, dirty: false, ex: null, show: 9, hist: [], hTag: '', hAt: 0 }); $('mkUndo').classList.add('hidden-ui');
         window.dcMakeOn = true; show($('makeModal')); mkGo(k ? 'edit' : 'start'); cancelAnimationFrame(MK.raf); MK.raf = requestAnimationFrame(mkFrame);
       }
       function mkClose(quiet) { MK.on = window.dcMakeOn = false; MK.q.length = 0; MK.gen++; MK.photo = MK.read = MK.shot = null; mkSleep(); cancelAnimationFrame(MK.raf); hide($('makeModal')); hide($('mkSure')); delete DOGS.__mk; const b = MK.back; MK.back = null; if (b && !quiet) b(); }
@@ -5396,7 +5389,7 @@
         $('mkTitle').textContent = MK.id ? `✏️ ${MK.name}` : step === 'edit' && MK.name ? MK.name : '🐶 Make your dog'; if (step === 'edit') { mkCalc(); mkSlot(MK.g); mkAll(); } mkSub();
       }
       function mkSub() { $('mkWhat').textContent = MK.step === 'edit' ? mkNm(MK.base) : MK.step === 'start' ? 'Then chase Cotton together' : ''; }
-      const mkSet = (o) => { Object.assign(MK.over, o); MK.dirty = true; mkCalc(); mkSlot(MK.g); MK.hop = 0; ensureAudio(); sfx.plop(); };
+      const mkSet = (o, tag) => { const same = tag && MK.hTag === tag && performance.now() - MK.hAt < 1500; mkNote(tag); Object.assign(MK.over, o); MK.dirty = true; mkCalc(); mkSlot(MK.g); if (same) return; MK.hop = 0; ensureAudio(); sfx.plop(); };
 
       // ---- the photo ----
       function mkFile(e) {
@@ -5426,7 +5419,13 @@
       const mkHead = (box, t, sub) => { const h = wrEl('div', 'mk-h'); h.append(wrEl('b', '', t)); if (sub) h.append(wrEl('span', '', sub)); box.append(h); return h; };
       const mkSoft = (s) => s.replace('Affenp', 'Affen\u00adp').replace('foundland', 'found\u00adland').replace('zcu', 'z\u00adcu').replace('Weimar', 'Weima\u00adr').replace('Leonb', 'Leon\u00adb');   // where a long name may break on a small card
       const mkCard = (box, label, on, draw, fn, cls) => { const b = wrEl('button', 'wr-card btn-pop ' + (cls || '') + (on ? ' on' : '')), cv = wrEl('canvas'); cv.width = 168; cv.height = 140; b.append(cv, wrEl('span', 'wr-nm', mkSoft(label))); b.setAttribute('aria-pressed', on ? 'true' : 'false'); mkLater(() => draw(cv)); b.addEventListener('click', () => { [...b.parentElement.children].forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fn(); }); box.append(b); return b; };
-      function mkUse(key) { MK.base = key; MK.fixed = null; ['ears', 'tail', 'snout', 'L', 'D', 'll', 'th', 'hs', 'size', 'fluff'].forEach((k) => delete MK.over[k]); MK.dirty = true; mkCalc(); mkSlot(MK.g); mkPoof(14); mkBark(); mkSub(); }
+      const MK_KEEP = () => ({ over: Object.assign({}, MK.over), base: MK.base, fixed: MK.fixed && Object.assign({}, MK.fixed), seed: MK.seed });
+      function mkNote(tag) {                                                   // remember how it looked before this change; one drag of a slider or the color wheel counts as one change
+        const t = performance.now(); if (tag && MK.hTag === tag && t - MK.hAt < 1500) { MK.hAt = t; return; }
+        MK.hist.push(MK_KEEP()); if (MK.hist.length > 60) MK.hist.shift(); MK.hTag = tag || ''; MK.hAt = t; $('mkUndo').classList.remove('hidden-ui');
+      }
+      function mkUndo() { const h = MK.hist.pop(); if (!h) return; Object.assign(MK, h); MK.hTag = ''; MK.dirty = true; mkCalc(); mkSlot(MK.g); MK.hop = 0; ensureAudio(); sfx.whoosh(); const y = $('mkBody').scrollTop; mkAll(); $('mkBody').scrollTop = y; $('mkUndo').classList.toggle('hidden-ui', !MK.hist.length); }
+      function mkUse(key) { mkNote(); MK.base = key; MK.fixed = null; ['ears', 'tail', 'snout', 'L', 'D', 'll', 'th', 'hs', 'size', 'fluff'].forEach((k) => delete MK.over[k]); MK.dirty = true; mkCalc(); mkSlot(MK.g); mkPoof(14); mkBark(); mkSub(); }
       function mkBreed(box) {
         if (MK.read) { const a = /^[aeiou]/i.test(mkNm(MK.read.list[0])) ? 'an' : 'a'; mkHead(box, MK.read.list[0] === 'mixed' ? 'One of a kind! A mix, by the look of it.' : MK.read.sure > 0.55 ? `Looks like ${a} ${mkNm(MK.read.list[0])}!` : `Maybe ${a} ${mkNm(MK.read.list[0])}?`, 'Not quite? Tap a better match. The fur colors stay.'); const row = wrEl('div', 'mk-row mk-guess'); MK.read.list.filter((k) => k !== 'mixed').slice(0, 4).concat('mixed').forEach((k) => mkCard(row, mkNm(k), MK.base === k, (cv) => mkPic(cv, mkPaint(k, MK.read.fur), null, 'r|' + k), () => { mkUse(k); mkMarkAll(); })); box.append(row); }
         const top = mkHead(box, MK.read ? 'All breeds' : 'Pick the closest breed', MK.read ? '' : 'You can change everything about them after.'); if (!MK.read || !MK.photo) { const p = wrEl('button', 'btn-pop wr-btn wr-soft', '📷 Use a photo'); p.addEventListener('click', () => $('mkFile').click()); top.append(p); } else { const p = wrEl('button', 'btn-pop wr-btn wr-soft', '📷 New photo'); p.addEventListener('click', () => $('mkFile').click()); top.append(p); }
@@ -5435,27 +5434,38 @@
         s.addEventListener('input', () => { const q = s.value.trim().toLowerCase(); let n = 0; [...g.children].forEach((b) => { const hit = !q || mkNm(b.dataset.breed).toLowerCase().includes(q); b.style.display = hit ? '' : 'none'; n += hit; }); g.dataset.none = n ? '' : 'No match. Try “Mixed breed” and shape them yourself.'; }); s.addEventListener('keydown', (e) => e.stopPropagation());
       }
       const mkMarkAll = () => { $('mkBody').querySelectorAll('[data-breed]').forEach((b) => { const on = b.dataset.breed === MK.base; b.classList.toggle('on', on); }); const G = $('mkBody').querySelector('.mk-guess'); if (G) [...G.children].forEach((b) => b.classList.toggle('on', b.lastChild.textContent === mkSoft(mkNm(MK.base)))); };
-      function mkParts() { const g = MK.g, P = [['c1', 'Coat'], ['ear', 'Ears'], ['muz', 'Muzzle'], ['leg', 'Legs'], ['paw', 'Paws'], ['tip', 'Tail tip']]; ({ bicolor: [['c2', 'Chest']], tux: [['c2', 'Chest']], husky: [['c2', 'Light parts']], saddle: [['c3', 'Saddle'], ['c2', 'Belly']], tri: [['c2', 'Chest'], ['c3', 'Eyebrows']], patches: [['c2', 'Patches']], spots: [['c2', 'Spots']], merle: [['c2', 'Patches'], ['c3', 'Flecks']], brindle: [['c3', 'Stripes']] }[g.pat] || []).forEach((x) => P.splice(1, 0, x)); if (g.mask) P.push(['mask', 'Mask']); if (g.eyep) P.push(['eyep', 'Eye patch']); P.push(['iris', 'Eyes'], ['nose', 'Nose']); return P; }
+      function mkParts() { const g = MK.g, P = [['c1', 'Coat'], ['ear', 'Ears'], ['muz', 'Muzzle'], ['leg', 'Legs'], ['paw', 'Paws'], ['tip', 'Tail tip']]; ({ bicolor: [['c2', 'Chest']], tux: [['c2', 'Chest']], husky: [['c2', 'Light parts']], saddle: [['c3', 'Saddle'], ['c2', 'Belly']], tri: [['c2', 'Chest'], ['c3', 'Eyebrows']], patches: [['c2', 'Patches']], spots: [['c2', 'Spots']], merle: [['c2', 'Patches'], ['c3', 'Flecks']], brindle: [['c3', 'Stripes']] }[g.pat] || []).forEach((x) => P.splice(1, 0, x)); if (g.mask) P.push(['mask', 'Mask']); if (g.eyep) P.push(['eyep', 'Eye patch']); P.push(['iris', 'Eyes'], ['nose', 'Nose']); return g.tail === 'stub' ? P.filter((q) => q[0] !== 'tip') : P; }
+      const mkMarkParts = () => mkParts().filter((q) => ['c2', 'c3', 'mask', 'eyep'].includes(q[0]));
+      // the colors for one part: match another part, pick from the palette, or any color at all
+      function mkPal(box, part, done) {
+        const eye = part === 'iris', nose = part === 'nose', fur = !eye && !nose, put = (hex, tag) => { mkSet({ [part]: hex }, tag); mark(); if (done) done(); }, all = [];
+        const sw = (h, cls, label, wrap, txt) => { const b = wrEl('button', cls + ' btn-pop'); b.type = 'button'; if (txt) { const d = wrEl('i'); d.style.background = h; b.append(d, wrEl('span', '', txt)); } else b.style.background = h; b.dataset.c = h; b.setAttribute('aria-label', label); b.addEventListener('click', () => put(b.dataset.c)); wrap.append(b); all.push(b); return b; };
+        if (fur) { const M = wrEl('div', 'mk-match'), seen = new Set(); M.append(wrEl('b', '', 'Match')); mkParts().filter((q) => q[0] !== part && q[0] !== 'iris' && q[0] !== 'nose').forEach(([k, n]) => { const c = mkNow(k); if (seen.has(c) || (c === mkNow(part) && k !== 'c1')) return; seen.add(c); sw(c, 'mk-as', `Same as ${n.toLowerCase()}`, M, n).dataset.as = k; }); box.append(M); }
+        const note = wrEl('p', 'mk-blend'); note.setAttribute('role', 'status'); box.append(note); const W = wrEl('div', 'mk-sws'), L = wrEl('label', 'mk-any btn-pop'), inp = wrEl('input'); W.append(L); const list = eye ? MK_EYE : nose ? MK_NOSE : [...new Set((MK.read && MK.read.fur.length ? MK.read.fur.slice(0, 5).map((f) => mkTidy(f.c)) : []).concat(MK_COL))]; list.forEach((h) => sw(h, 'mk-sw', 'Color ' + h, W));
+        L.title = 'Any color'; inp.type = 'color'; inp.setAttribute('aria-label', 'Any color'); inp.value = mkNow(part); inp.addEventListener('input', () => put(inp.value, 'any' + part)); L.append(inp); box.append(W);
+        if (part === 'c1') { const b = wrEl('button', 'mk-same btn-pop', 'Use this color all over'); b.addEventListener('click', () => { const c = mkNow('c1'), o = {}; mkParts().forEach(([k]) => { if (k !== 'iris' && k !== 'nose') o[k] = c; }); mkSet(o); mark(); if (done) done(); }); box.append(b); }
+        const mark = () => { const now = mkNow(part); let hit = false; all.forEach((b) => { if (b.dataset.as) { b.dataset.c = mkNow(b.dataset.as); b.firstChild.style.background = b.dataset.c; } const on = b.dataset.c === now; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); hit = hit || (on && !b.dataset.as); }); L.classList.toggle('on', !hit); const mk = mkMarkParts().find((q) => q[0] === part); note.textContent = mk && mkDist(mkLab(now), mkLab(MK.g.c1)) < 6 ? 'Same as the coat, so it blends right in.' : ''; }; mark();
+      }
       const mkNow = (k) => MK.g[k] || (k === 'paw' ? MK.g.leg || MK.g.c1 : k === 'muz' ? kitShade(MK.g.c1, 0.35) : k === 'iris' ? MK_EYE[0] : k === 'nose' ? MK_NOSE[0] : MK.g.c1);
       function mkColor(box) {
-        const P = mkParts(); if (!P.some((p) => p[0] === MK.part)) MK.part = 'c1'; const row = wrEl('div', 'mk-chips'); P.forEach(([k, n]) => { const b = wrEl('button', 'mk-chip btn-pop' + (MK.part === k ? ' on' : '')), d = wrEl('i'); d.style.background = mkNow(k); b.append(d, wrEl('span', '', n)); b.dataset.part = k; b.addEventListener('click', () => { MK.part = k; mkAll(); }); row.append(b); }); mkHead(box, 'Pick a part, then a color'); box.append(row);
-        const put = (hex) => { const o = {}; o[MK.part] = hex; mkSet(o); [...row.children].forEach((b) => { b.firstChild.style.background = mkNow(b.dataset.part); }); [...box.querySelectorAll('.mk-sw')].forEach((x) => x.classList.toggle('on', x.dataset.c === mkNow(MK.part))); }, link = ['ear', 'muz', 'leg', 'paw', 'tip'].includes(MK.part), eye = MK.part === 'iris', nose = MK.part === 'nose', sw = (list, wrap) => list.forEach((h) => { const b = wrEl('button', 'mk-sw btn-pop' + (mkNow(MK.part) === h ? ' on' : '')); b.style.background = h; b.dataset.c = h; b.setAttribute('aria-label', 'Color ' + h); b.addEventListener('click', () => put(h)); wrap.append(b); });
-        if (MK.photo && !eye && !nose) { mkHead(box, 'Copy it from your photo', 'Tap the fur in the picture.'); const c = wrEl('canvas', 'mk-photo'), k = Math.min(1, 700 / Math.max(MK.photo.width, MK.photo.height)); c.id = 'mkPhoto'; c.width = Math.round(MK.photo.width * k); c.height = Math.round(MK.photo.height * k); const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(MK.photo, 0, 0, c.width, c.height); c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(), f = Math.min(r.width / c.width, r.height / c.height), x = Math.round((e.clientX - r.left - (r.width - c.width * f) / 2) / f), y = Math.round((e.clientY - r.top - (r.height - c.height * f) / 2) / f); if (x < 0 || y < 0 || x >= c.width || y >= c.height) return; q.drawImage(MK.photo, 0, 0, c.width, c.height); const R = 4, d = q.getImageData(Math.max(0, x - R), Math.max(0, y - R), R * 2 + 1, R * 2 + 1).data, m = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; n++; } if (!n) return; put('#' + ((1 << 24) | (Math.round(m[0] / n) << 16) | (Math.round(m[1] / n) << 8) | Math.round(m[2] / n)).toString(16).slice(1)); q.lineWidth = 6; q.strokeStyle = '#0f172a'; q.beginPath(); q.arc(x, y, 15, 0, 7); q.stroke(); q.lineWidth = 3; q.strokeStyle = '#fde047'; q.stroke(); }); box.append(c); }
-        const W = wrEl('div', 'mk-sws'); if (MK.read && MK.read.fur.length && !eye && !nose) sw([...new Set(MK.read.fur.slice(0, 5).map((f) => mkTidy(f.c)))], W); sw((eye ? MK_EYE : nose ? MK_NOSE : MK_COL).filter((h) => ![...W.children].some((x) => x.dataset.c === h)), W);
-        if (link) { const b = wrEl('button', 'mk-same btn-pop', 'Same as coat'); b.addEventListener('click', () => put(MK.part === 'muz' ? mkShade(MK.g.c1, mkLum(MK.g.c1) < 34 ? 8 : 10) : MK.g.c1)); W.append(b); } const L2 = wrEl('label', 'mk-any btn-pop', '🎨'), inp = wrEl('input'); L2.title = 'Any color'; inp.type = 'color'; inp.value = mkNow(MK.part); inp.addEventListener('input', () => put(inp.value)); L2.append(inp); W.append(L2); box.append(W);
+        const P = mkParts(); if (!P.some((p) => p[0] === MK.part)) MK.part = 'c1'; const row = wrEl('div', 'mk-chips'); P.forEach(([k, n]) => { const b = wrEl('button', 'mk-chip btn-pop' + (MK.part === k ? ' on' : '')), d = wrEl('i'); d.style.background = mkNow(k); b.append(d, wrEl('span', '', n)); b.dataset.part = k; b.addEventListener('click', () => { MK.part = k; mkAll(); }); row.append(b); }); mkHead(box, 'Tap your dog, or pick a part'); row.id = 'mkParts'; box.append(row); { const on = row.querySelector('.on'); if (on) row.scrollLeft = on.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2; }
+        const link = () => [...row.children].forEach((b) => { b.firstChild.style.background = mkNow(b.dataset.part); }), fur = MK.part !== 'iris' && MK.part !== 'nose', pal = wrEl('div');
+        if (MK.photo && fur) { mkHead(box, 'Copy it from your photo', 'Tap the fur in the picture.'); const c = wrEl('canvas', 'mk-photo'), k = Math.min(1, 700 / Math.max(MK.photo.width, MK.photo.height)); c.id = 'mkPhoto'; c.width = Math.round(MK.photo.width * k); c.height = Math.round(MK.photo.height * k); const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(MK.photo, 0, 0, c.width, c.height); c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(), f = Math.min(r.width / c.width, r.height / c.height), x = Math.round((e.clientX - r.left - (r.width - c.width * f) / 2) / f), y = Math.round((e.clientY - r.top - (r.height - c.height * f) / 2) / f); if (x < 0 || y < 0 || x >= c.width || y >= c.height) return; q.drawImage(MK.photo, 0, 0, c.width, c.height); const R = 4, d = q.getImageData(Math.max(0, x - R), Math.max(0, y - R), R * 2 + 1, R * 2 + 1).data, m = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { m[0] += d[i]; m[1] += d[i + 1]; m[2] += d[i + 2]; n++; } if (!n) return; mkSet({ [MK.part]: '#' + ((1 << 24) | (Math.round(m[0] / n) << 16) | (Math.round(m[1] / n) << 8) | Math.round(m[2] / n)).toString(16).slice(1) }); link(); pal.textContent = ''; mkPal(pal, MK.part, link); q.lineWidth = 6; q.strokeStyle = '#0f172a'; q.beginPath(); q.arc(x, y, 15, 0, 7); q.stroke(); q.lineWidth = 3; q.strokeStyle = '#fde047'; q.stroke(); }); box.append(c); }
+        mkPal(pal, MK.part, link); box.append(pal);
       }
       function mkMarks(box) {
-        const g = MK.g, now = !g.pat ? 'none' : g.pat === 'bicolor' || g.pat === 'tux' ? (g.blaze === false ? 'bib' : 'blaze') : g.pat === 'tri' ? (g.blaze === false ? 'brows' : 'tri') : g.pat, grid = wrEl('div', 'mk-grid'), trial = (o) => { const keep = MK.over, G0 = MK.g; MK.over = Object.assign({}, keep, o); const x = mkCalc(); MK.over = keep; MK.g = G0; return x; };
-        mkHead(box, 'Markings', 'Change their colors in the Colors tab.'); MK_PATS.forEach(([id, n, o]) => { const full = Object.assign({ pat: '', blaze: undefined }, o); mkCard(grid, n, now === id, (cv) => mkPic(cv, trial(full)), () => { mkSet(full); mkExtra(); }); }); box.append(grid); const ex = wrEl('div', 'mk-chips'); ex.id = 'mkExtra'; box.append(ex); mkExtra();
+        const g = MK.g, now = !g.pat ? 'none' : g.pat === 'bicolor' || g.pat === 'tux' ? (g.blaze === false ? 'bib' : 'blaze') : g.pat === 'tri' ? (g.blaze === false ? 'brows' : 'tri') : g.pat, grid = wrEl('div', 'mk-grid'), trial = (o) => { const keep = MK.over, G0 = MK.g; MK.over = Object.assign(mkUnhide(keep), o); const x = mkCalc(); MK.over = keep; MK.g = G0; return x; };
+        mkHead(box, 'Markings'); MK_PATS.forEach(([id, n, o]) => { const full = Object.assign({ pat: '', blaze: undefined }, o); mkCard(grid, n, now === id, (cv) => mkPic(cv, trial(full)), () => { MK.hTag = ''; mkNote('pat'); MK.over = mkUnhide(MK.over); if (MK.fixed) MK.fixed = mkUnhide(MK.fixed); mkSet(full, 'pat'); sfx.plop(); mkExtra(); }); }); box.append(grid); const ex = wrEl('div', 'mk-chips'); ex.id = 'mkExtra'; box.append(ex); const col = wrEl('div'); col.id = 'mkMarkCol'; box.append(col); mkExtra();
       }
       function mkExtra() {
         const ex = $('mkExtra'); if (!ex) return; ex.textContent = ''; const g = MK.g, tog = (n, on, fn) => { const b = wrEl('button', 'mk-chip btn-pop' + (on ? ' on' : ''), (on ? '✓ ' : '＋ ') + n); b.addEventListener('click', () => { fn(); mkExtra(); }); ex.append(b); }, p = mkLum(g.c1);
         tog('Dark muzzle', !!g.mask, () => mkSet(g.mask ? { mask: '', muz: mkShade(MK.g.c1, 10) } : { mask: MK_DK, muz: '#3a2f28' })); tog('Eye patch', !!g.eyep, () => mkSet({ eyep: g.eyep ? '' : g.pat === 'patches' && g.c2 ? g.c2 : p > 60 ? '#5a3520' : W_ }));
-        tog('White paws', !!g.paw && mkLum(g.paw) > 88 && p < 80, () => mkSet({ paw: g.paw && mkLum(g.paw) > 88 ? g.leg || g.c1 : W_ })); if (g.pat === 'spots' || g.pat === 'merle' || g.pat === 'brindle') tog('Shuffle', false, () => { MK.seed = 3 + Math.floor(Math.random() * 90000); mkSet({}); });
+        tog('White paws', !!g.paw && mkLum(g.paw) > 88 && p < 80, () => mkSet({ paw: g.paw && mkLum(g.paw) > 88 ? g.leg || g.c1 : W_ })); if (g.pat === 'spots' || g.pat === 'merle' || g.pat === 'brindle') tog('Shuffle', false, () => { MK.hTag = ''; mkNote('mix'); MK.seed = 3 + Math.floor(Math.random() * 90000); mkSet({}, 'mix'); });
+        const col = $('mkMarkCol'), P = mkMarkParts(); col.textContent = ''; P.forEach(([k, n]) => { mkHead(col, `${n} color`); mkPal(col, k); });
       }
       function mkEars(box) { mkHead(box, 'Ears'); const a = wrEl('div', 'mk-grid'); MK_EARS.forEach(([k, n]) => mkCard(a, n, (MK.g.ears || 'flop') === k, (cv) => mkPic(cv, Object.assign({}, MK.g, { ears: k }), 'head'), () => mkSet({ ears: k }))); box.append(a); mkHead(box, 'Tail'); const b = wrEl('div', 'mk-grid'); MK_TAILS.forEach(([k, n]) => mkCard(b, n, (MK.g.tail || 'plume') === k, (cv) => mkPic(cv, Object.assign({}, MK.g, { tail: k }), 'tail'), () => mkSet({ tail: k }))); box.append(b); }
       function mkShape(box) {
-        const w = wrEl('div', 'mk-sls'); MK_SL.forEach(([k, n, lo, hi, a, b, d]) => { const r = wrEl('label', 'mk-sl'), i = wrEl('input'); i.type = 'range'; i.min = 0; i.max = 100; i.value = Math.round((Math.max(a, Math.min(b, MK.g[k] == null ? d : MK.g[k])) - a) / (b - a) * 100); i.setAttribute('aria-label', `${n}: ${lo} to ${hi}`); i.dataset.k = k; i.addEventListener('input', () => { const v = a + (b - a) * i.value / 100, o = { [k]: v }; if (k === 'D') o.th = Math.max(9, Math.min(17, 13 + (v - 1) * 15)); Object.assign(MK.over, o); MK.dirty = true; mkCalc(); mkSlot(MK.g); }); r.append(wrEl('b', '', n), wrEl('span', '', lo), i, wrEl('span', '', hi)); w.append(r); }); box.append(w);
+        const w = wrEl('div', 'mk-sls'); MK_SL.forEach(([k, n, lo, hi, a, b, d]) => { const r = wrEl('label', 'mk-sl'), i = wrEl('input'); i.type = 'range'; i.min = 0; i.max = 100; i.value = Math.round((Math.max(a, Math.min(b, MK.g[k] == null ? d : MK.g[k])) - a) / (b - a) * 100); i.setAttribute('aria-label', `${n}: ${lo} to ${hi}`); i.dataset.k = k; i.addEventListener('input', () => { const v = a + (b - a) * i.value / 100, o = { [k]: v }; if (k === 'D') o.th = Math.max(9, Math.min(17, 13 + (v - 1) * 15)); mkNote('sl' + k); Object.assign(MK.over, o); MK.dirty = true; mkCalc(); mkSlot(MK.g); }); r.append(wrEl('b', '', n), wrEl('span', '', lo), i, wrEl('span', '', hi)); w.append(r); }); box.append(w);
         mkHead(box, 'Snout'); const g = wrEl('div', 'mk-grid'); MK_NOSES.forEach(([k, n]) => mkCard(g, n, (MK.g.snout || 'mid') === k, (cv) => mkPic(cv, Object.assign({}, MK.g, { snout: k }), 'head'), () => mkSet({ snout: k }))); box.append(g);
       }
       function mkName(box) {
@@ -5502,8 +5512,10 @@
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); try { await navigator.clipboard.writeText(text); } catch (e) {} b.textContent = '✅ Picture saved'; setTimeout(() => { b.textContent = '📤 Share the picture'; }, 2200);
       }
-      $('mkClose').addEventListener('click', mkLeave); $('mkLater').addEventListener('click', () => mkClose()); $('mkCam').addEventListener('click', () => { ensureAudio(); $('mkFile').click(); }); $('mkFile').addEventListener('change', mkFile); $('mkScratch').addEventListener('click', () => { hide($('mkOops')); MK.base = 'mixed'; MK.read = null; MK.over = {}; MK.fixed = null; MK.tab = 'breed'; mkGo('edit'); mkPoof(14); });
-      $('mkNext').addEventListener('click', mkNext); $('mkRun').addEventListener('click', () => { MK.run = !MK.run; $('mkRun').textContent = MK.run ? '🪑 Sit' : '🏃 Run'; }); $('mkCv').addEventListener('click', () => { if (MK.step === 'edit') { mkPoof(10); mkBark(); } }); $('mkStay').addEventListener('click', () => hide($('mkSure'))); $('mkGoAway').addEventListener('click', () => mkClose());
+      $('mkClose').addEventListener('click', mkLeave); $('mkLater').addEventListener('click', () => mkClose()); $('mkCam').addEventListener('click', () => { ensureAudio(); $('mkFile').click(); }); $('mkFile').addEventListener('change', mkFile); $('mkScratch').addEventListener('click', () => { hide($('mkOops')); MK.base = 'mixed'; MK.read = null; MK.over = {}; MK.fixed = null; MK.hist = []; MK.tab = 'breed'; mkGo('edit'); mkPoof(14); });
+      $('mkNext').addEventListener('click', mkNext); $('mkRun').addEventListener('click', () => { MK.run = !MK.run; $('mkRun').textContent = MK.run ? '🪑 Sit' : '🏃 Run'; }); $('mkUndo').addEventListener('click', mkUndo); $('mkCv').addEventListener('click', (e) => {
+        if (MK.step !== 'edit') return; const q = (MK.tab === 'color' || MK.tab === 'marks') && mkHit(e.clientX, e.clientY); if (!q) { mkPoof(10); mkBark(); return; }
+        MK.part = q; MK.tab = 'color'; mkAll(); MK.hop = 0.25; ensureAudio(); sfx.plop(); }); $('mkStay').addEventListener('click', () => hide($('mkSure'))); $('mkGoAway').addEventListener('click', () => mkClose());
       $('mkShare').addEventListener('click', mkShare); $('mkWith').addEventListener('change', mkPicture); $('mkFin').addEventListener('click', () => mkClose()); $('mkPip').addEventListener('click', () => { MK.tab = 'color'; mkAll(); });
       $('mkPlay').addEventListener('click', () => { if (MK.sub) { mkClose(); if (game.mode === 'title') $('yardBtn').click(); return; } const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
       window.addEventListener('keydown', (e) => { if (!MK.on || e.key !== 'Escape') return; e.stopImmediatePropagation(); if (!$('mkSure').classList.contains('hidden-ui')) hide($('mkSure')); else mkLeave(); }, true);
@@ -8135,9 +8147,10 @@
       function nuClose() { NU.on = window.dcNurseOn = false; NU.q.length = 0; NU.gen++; cancelAnimationFrame(NU.raf); hide($('nurseryModal')); delete DOGS.__pup; refreshPupBadge(); }
       window.addEventListener('keydown', (e) => { if (NU.on && e.key === 'Escape') { e.stopImmediatePropagation(); nuClose(); } }, true);
       window.__nu = () => NU; window.__kidOf = kidOf; window.__rollPup = rollPup; window.dcLetGo = letGo; window.__pupsGrow = pupsGrow;
+      const HOUSE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M5.5 10.6 12 5.2l6.5 5.4v8.1a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M3.2 12 12 4.6l8.8 7.4M5.5 10.2v8.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.5"/><path d="M9.8 19.5v-4.2a2.2 2.2 0 0 1 4.4 0v4.2"/></svg>`;
       function refreshPupBadge() {
         const ready = pupReady(), b = $('yardBtn'), n = $('yardBreed');
-        if (b) { $('yardBtnIcon').textContent = ready ? '🐣' : '🏡'; $('yardBtnLabel').textContent = ready ? 'Your puppy is here!' : 'Backyard'; $('yardBtnSub').textContent = ready ? 'Come meet them in the Backyard' : 'Mini games, pups & decor'; }
+        if (b) { $('yardBtnIcon').innerHTML = ready ? '🐣' : HOUSE; $('yardBtnLabel').textContent = ready ? 'Puppy’s here!' : 'Backyard'; $('yardBtnSub').textContent = ready ? 'Come meet them' : 'Mini games & pups'; }
         if (n) n.textContent = ready ? '🐣 Puppy!' : '🍼 Puppies';
         if (n) n.classList.toggle('crate-ready', ready);
         if (b) b.classList.toggle('crate-ready', ready);
@@ -8810,7 +8823,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-25-hold';
+      const BUILD = '2026-12-25-home';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8856,7 +8869,7 @@
       }
       function refreshStartBtn() {
         const b = $('startChaseBtn'); if (!b) return;
-        b.textContent = window.dcTodayResult() ? '✅ SEE TODAY’S RESULT' : getRun(dayKey()) ? `▶ CONTINUE CHASE #${window.chaseNo()}` : `▶ PLAY CHASE #${window.chaseNo()}`;
+        b.dataset.s = window.dcTodayResult() ? 'done' : 'play'; b.textContent = window.dcTodayResult() ? 'See today’s result' : getRun(dayKey()) ? `Continue chase #${window.chaseNo()}` : `Play chase #${window.chaseNo()}`;
         const pb = $('pastBtn'); if (pb) pb.classList.toggle('hidden-ui', !window.dcTodayResult());   // today first: past chases only once it's done
       }
       function onStart() {
@@ -10569,7 +10582,7 @@
       $('lbArchiveBtn').addEventListener('click', archOpen); $('pastBtn').addEventListener('click', archOpen);
 
       refreshStartBtn();
-      if (window.dcFools) { const tg = $('tagline'); if (tg) tg.textContent = '🤡 April Fools! Cotton is chasing the pups today. Answer fast to help her catch them!'; }
+      document.documentElement.classList.toggle('fools', !!window.dcFools); if (window.dcFools) { const tg = $('tagline'); if (tg) tg.textContent = '🤡 April Fools! Cotton is chasing the pups today. Answer fast to help her catch them!'; }
       if (HOLIDAY) { game.weather = 'snow'; game.weatherActive = true; window.curWeather = 'snow'; const tg = $('tagline'); if (tg) tg.textContent = (NEWYEAR ? '🎉 Happy New Year!' : '🎄 Happy Howlidays!') + ' Answer 10 questions fast to help the pups catch Cotton!'; }
 
       // ==================== MASTER 60FPS LOOP ====================
@@ -10673,7 +10686,7 @@
         let top = 0, bottom = ch, cx = 600, want = 820, foot = 590, head = 380;
         const c0 = canvas.getBoundingClientRect().top;   // page positions → canvas positions (the canvas isn't always at the very top of the screen)
         if (game.mode === 'title') {
-          const info = $('dailyInfo'), panel = $('titlePanel');
+          const info = $('infoCard'), panel = $('titlePanel');
           if (info) top = (info.getBoundingClientRect().bottom - c0) * k + 6 * k;
           if (panel) bottom = (panel.getBoundingClientRect().top - c0) * k - 4 * k;
         } else {
@@ -11204,31 +11217,31 @@
       function renderTitleInfo() {
         const el = $('dailyInfo'); if (!el) return;
         el.textContent = '';
-        const pill = (txt, cls) => { const s = document.createElement('span'); s.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow-sm ' + cls; s.textContent = txt; el.appendChild(s); };
-        if (store.get('dcPlaytest')) { pill('🧪 Play-test mode · tap to exit', 'bg-fuchsia-600/95 text-white cursor-pointer'); el.lastChild.addEventListener('click', () => { location.href = location.pathname + '?playtest=off'; }); }
+        const pill = (txt, cls) => { const s = document.createElement('span'); s.className = cls || ''; s.textContent = txt; el.appendChild(s); };
+        if (store.get('dcPlaytest')) { pill('🧪 Play-test mode · tap to exit', 'act'); el.lastChild.addEventListener('click', () => { location.href = location.pathname + '?playtest=off'; }); }
         const mine = window.dcTodayResult && window.dcTodayResult(), fresh = document.documentElement.classList.contains('newbie');
         document.documentElement.classList.toggle('dc-done', !!mine);
+        const spc = window.dcSpecial && window.dcSpecial();
+        const st = window.dailyStreakInfo && window.dailyStreakInfo();
+        pill(`Chase #${window.chaseNo ? window.chaseNo() : 1}` + (window.dailyWxIcon ? ' ' + window.dailyWxIcon().split(' ')[0] : '') + (st && st.count > 0 ? ` · 🔥 ${st.count}‑day streak${st.doneToday ? '' : ', play to keep it'}` : !fresh && !spc && window.dcHoliday ? (window.dcSeason === 'ny' ? ' · Happy New Year! 🎉' : ' · Happy Howlidays! 🎄') : ''), 'hd');
+        if (spc) pill(`${spc.title}: ${String(spc.sub).replace(/^A Christmas special: /, '')}`);
+        const tk = window.dcTrick && window.dcTrick();
+        if (tk && tk.name && !mine && !fresh) pill(`${tk.icon} Today's trick: ${{ shortcut: 'under 5s takes 2s off', zoomies: '3 in a row takes 3s off', sleepy: '25s for each question', ice: 'a wrong answer costs 3s' }[tk.id] || tk.short}`);
+        const vs = window.dcVs && window.dcVs();
+        if (vs) pill(mine ? (window.dcVsResult(mine) || '') : `🎯 Beat ${vs.n}: ${vs.c}/10 · ${fmt(window.dcScore({ time: vs.t, correct: vs.c }))}`, 'hd');
+        if (mine) pill(`✅ ${caught(mine) ? 'Caught in ' + fmt(score(mine)) : mine.correct + '/10 · ' + fmt(score(mine))} · next in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`, 'hd');
+        const ch = ranked(yday(today()))[0];
+        if (ch && !fresh) pill(`👑 Yesterday’s best: ${ch.name || 'Player'}, ${fmt(score(ch))}`);
+        if (L.sb && !verified()) {
+          pill(fresh ? 'Played before? Sign in' : mine ? 'Sign in to post today’s score' : 'Sign in to save your scores', 'act');
+          const s = el.lastChild; s.setAttribute('role', 'button'); s.addEventListener('click', () => openAuth());
+        }
         const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
         const installed = window.navigator.standalone || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
         if (ios && !fresh && !installed && !window.claude && !store.get('dcHideInstall')) {
-          pill('📲 Add to Home Screen', 'bg-sky-500/95 text-white cursor-pointer');
-          const s = el.lastChild; s.addEventListener('click', () => { s.textContent = 'Tap Share ⬆️ then “Add to Home Screen” · got it ✕'; store.set('dcHideInstall', '1'); }, { once: true });
+          pill('Add to Home Screen', 'act');
+          const s = el.lastChild; s.addEventListener('click', () => { s.textContent = 'Tap Share, then “Add to Home Screen”. Got it ✕'; store.set('dcHideInstall', '1'); }, { once: true });
         }
-        const spc = window.dcSpecial && window.dcSpecial();
-        if (spc) pill(`${spc.title} · ${spc.sub}`, 'bg-indigo-600/95 text-white');
-        const st = window.dailyStreakInfo && window.dailyStreakInfo();
-        pill(`📅 Chase #${window.chaseNo ? window.chaseNo() : 1}` + (window.dailyWxIcon ? ' ' + window.dailyWxIcon().split(' ')[0] : '') + (st && st.count > 0 ? ` · 🔥 ${st.count}-day streak${st.doneToday ? '' : ', play to keep it!'}` : ''), 'bg-white/90 text-slate-800');
-        const tk = window.dcTrick && window.dcTrick();
-        if (tk && tk.name && !mine && !fresh) pill(`${tk.icon} Today's trick: ${tk.name} · ${tk.short}`, 'bg-sky-600/95 text-white');
-        const vs = window.dcVs && window.dcVs();
-        if (vs) pill(mine ? (window.dcVsResult(mine) || '') : `🎯 Beat ${vs.n}: ${vs.c}/10 · ${fmt(window.dcScore({ time: vs.t, correct: vs.c }))}`, 'bg-fuchsia-600/95 text-white');
-        if (mine) pill(`✅ ${caught(mine) ? 'Caught in ' + fmt(score(mine)) : mine.correct + '/10 · ' + fmt(score(mine))} · next in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`, 'bg-emerald-500/95 text-white');
-        if (L.sb && !verified()) {
-          pill(fresh ? 'Played before? Sign in' : mine ? '✉️ Sign in to post today’s score' : '✉️ Sign in to save scores', fresh ? 'bg-white/90 text-slate-800 cursor-pointer' : 'bg-rose-500/95 text-white cursor-pointer');
-          const s = el.lastChild; s.setAttribute('role', 'button'); s.addEventListener('click', () => openAuth());
-        }
-        const ch = ranked(yday(today()))[0];
-        if (ch && !fresh) pill(`👑 Yesterday: ${ch.name || 'Player'} · ${fmt(score(ch))}`, 'bg-amber-300/95 text-slate-900');
       }
       window.dcRenderTitleInfo = renderTitleInfo;
       window.dcDayRows = (day) => L.rows.filter((r) => r.day === day && r.id !== L.uid);
