@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-25-pass" />
+  <meta name="dc-build" content="2026-12-25-agil" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -1774,7 +1774,7 @@
         entities.floatTexts.push({ x, y, text, color, bg, life: 1.05, maxLife: 1.05 });
       }
 
-      function burstGrass(x, y, count = 6, color = '#22c55e') {
+      function burstGrass(x, y, count = 6, color = snowOn() ? '#e2e8f0' : '#22c55e') {
         for (let i = 0; i < count; i++) {
           addParticle(x + (Math.random() - 0.5) * 26, y, -80 + (Math.random() - 0.5) * 140, -60 - Math.random() * 90, 4 + Math.random() * 2.5, color, 0.45 + Math.random() * 0.25, 'tuft', 380);
         }
@@ -2122,7 +2122,7 @@
           e.preventDefault(); onStart(); return;
         }
         if (game.mode === 'quiz') { const n = parseInt(e.key, 10); if (n >= 1 && n <= 4) { e.preventDefault(); answerQuiz(n - 1); } return; }
-        if (game.mode === 'yard' && Y_fzTap && (e.code === 'Space' || e.code === 'Enter') && Y_fzTap()) { e.preventDefault(); return; }
+        if (game.mode === 'yard' && Y_fzTap && (e.code === 'Space' || e.code === 'Enter') && Y_fzTap(e.repeat)) { e.preventDefault(); return; }
         if (game.mode === 'yard') { if (e.code === 'Escape' && !document.querySelector('#dogModal:not(.hidden-ui), #nameModal:not(.hidden-ui), #pupsModal:not(.hidden-ui), #nurseryModal:not(.hidden-ui)')) $('yardBack').click(); return; }
         if (game.mode === 'intro_cutscene' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
           e.preventDefault(); beginQuiz(false); return;
@@ -4376,6 +4376,11 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 17, date: 'Dec 25', title: 'Fairer Agility', items: [
+          'Weave poles are fixed. Tap as your pup’s face reaches each one, right when the ring closes. Before, that tap could land on the wrong pole or not count.',
+          '“PERFECT!” now means perfect: the full speed boost. Anything else tells you if you were early or late.',
+          'Your best is now your best on this week’s course, since the course changes every Monday.',
+          'Your result shows how many moves were perfect. All perfect is as fast as your pup can go!'] },
         { id: 16, date: 'Dec 25', title: 'A whole winter of chases', items: [
           'The snow stays until spring. The Christmas lights come down after New Year, and January brings sunny, foggy, windy and golden days in the snow.',
           'The pups swap their Santa hats for party hats on New Year’s Eve and New Year’s Day.',
@@ -7224,14 +7229,14 @@
       const YG = {
         frisbee: { icon: '🥏', name: 'Frisbee', steps: [['👆', 'Swipe up to throw at the moving target'], ['⭕', 'Tap when the rings meet to leap and catch'], ['💔', 'Three drops and it’s over']], unit: 'pts', line: 'Throw, leap, catch!', love: [30, 80, 160] },
         bop: { icon: '🐰', name: 'Burrow Bop', steps: [['👆', 'Tap Cotton the moment she pops up'], ['✨', 'Gold pays most. Pots take two taps'], ['🧙', 'Never tap a gnome!']], unit: 'pts', line: 'Bop Cotton, not gnomes!', love: [1200, 2400, 3800] },
-        agility: { icon: '🏁', name: 'Agility', steps: [['👆', 'Tap to jump. Mid-leap over the bar is perfect'], ['✋', 'Hold all the way through tunnels'], ['🎋', 'Tap as you reach each weave pole']], unit: 's', line: 'New course every week', love: [58, 48, 41] }
+        agility: { icon: '🏁', name: 'Agility', steps: [['👆', 'Tap to jump. Mid-leap over the bar is perfect'], ['✋', 'Hold all the way through tunnels'], ['🎋', 'Weave poles: tap as the ring closes']], unit: 's', line: 'New course every week', love: [58, 48, 41] }
       };
       const ygBetter = (g, a, b) => b == null || (g === 'agility' ? a < b : a > b);
       const ygFmt = (g, v) => (v == null ? '—' : g === 'agility' ? (v >= 60 ? `${Math.floor(v / 60)}:${(v % 60).toFixed(2).padStart(5, '0')}` : v.toFixed(2) + 's') : Math.round(v).toLocaleString('en-US'));
       const ygWeek = () => { const d = new Date(dayKey() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };   // Monday, Eastern
       const ygBests = () => load('dcYardBest', {}) || {};
       function ygSaveBest(g, v, extra) {
-        const all = ygBests(), b = all[g] || {}, wk = ygWeek(), out = { ever: ygBetter(g, v, b.ever), week: b.wk !== wk || ygBetter(g, v, b.week), prevEver: b.ever };
+        const all = ygBests(), b = all[g] || {}, wk = ygWeek(), out = { ever: ygBetter(g, v, b.ever), week: b.wk !== wk || ygBetter(g, v, b.week), prevEver: b.ever, prevWeek: b.wk === wk ? b.week : null };
         if (out.week) { b.week = v; b.wk = wk; if (extra) Object.assign(b, extra); }
         if (out.ever) b.ever = v;
         all[g] = b; store('dcYardBest', all); if (window.dcSyncPush) window.dcSyncPush(); return out;
@@ -7409,14 +7414,15 @@
         G.phase = 'over'; G.over = 0; G.score = score;
         const id = G.id, c = YG[id], r = ygSaveBest(id, score, id === 'agility' ? { sp: G.splits } : null);
         const tier = ygTier(id, score), L = tier ? addLove(G.dog, tier) : null, paid = score > 0 ? ydPay(id, 1 + tier) : 0; ygBadge();
-        if (r.ever) { sfx.winFanfare(); if (!calm() && window.gameCelebrate) window.gameCelebrate(); } else tone('triangle', 520, 780, 0.2, 0.12);
+        const ag = id === 'agility', top = ag ? r.week : r.ever, prev = ag ? r.prevWeek : r.prevEver, mine = ag ? ygBests()[id].week : ygBests()[id].ever;
+        if (top) { sfx.winFanfare(); if (!calm() && window.gameCelebrate) window.gameCelebrate(); } else tone('triangle', 520, 780, 0.2, 0.12);
         setTimeout(() => {
           if (Y.g !== G || G.phase !== 'over') return;
           hide($('ygCardIcon')); hide($('ygSteps')); ygGoals(id, tier, true); for (let i = 0; i < tier; i++) tone('triangle', [659, 784, 1047][i], [659, 784, 1047][i], 0.16, 0.13, 0.2 + i * 0.18);
           $('ygPay').textContent = paid ? `+${paid} 🦴 earned!` : ''; $('ygPay').classList.toggle('hidden-ui', !paid);
-          $('ygCardTitle').textContent = r.ever ? (r.prevEver == null ? 'First score on the books!' : 'New personal best!') : r.week ? 'Best of the week!' : tier >= 3 ? 'Amazing!' : tier >= 2 ? 'Great run!' : tier ? 'Nice one!' : 'Good try!';
+          $('ygCardTitle').textContent = top ? (prev == null ? (ag && r.prevEver != null ? 'First time on this course!' : 'First score on the books!') : ag ? 'New best on this course!' : 'New personal best!') : r.week ? 'Best of the week!' : tier >= 3 ? 'Amazing!' : tier >= 2 ? 'Great run!' : tier ? 'Nice one!' : 'Good try!';
           $('ygCardBig').textContent = ygFmt(id, score) + (id === 'agility' ? '' : ' pts'); show($('ygCardBig'));
-          $('ygCardText').textContent = (r.ever && r.prevEver != null ? `Your old best was ${ygFmt(id, r.prevEver)}.` : r.ever ? '' : `Your best: ${ygFmt(id, ygBests()[id].ever)}.`) + (id === 'agility' ? ` Clean obstacles: ${G.clean}/${G.course.length}.` : ` Longest streak: ${G.maxCombo}.`) + (L && L.got ? ` +${L.got} 💕 for ${DOGS[G.dog].name}.` : '');
+          $('ygCardText').textContent = (top && prev != null ? `Your old best was ${ygFmt(id, prev)}.` : top ? '' : `Your best${ag ? ' this week' : ''}: ${ygFmt(id, mine)}.`) + (id === 'agility' ? ` Clean: ${G.clean}/${G.course.length}. Perfect: ${G.perf}/${G.course.filter((q) => q.k !== 'tunnel').length}.` : ` Longest streak: ${G.maxCombo}.`) + (L && L.got ? ` +${L.got} 💕 for ${DOGS[G.dog].name}.` : '');
           $('ygNext').textContent = tier < 3 ? `${id === 'agility' ? `${Math.max(0.1, score - c.love[tier]).toFixed(1)}s faster` : `${(c.love[tier] - score).toLocaleString('en-US')} more`} for ${tier ? 'the next star' : 'your first star'}!` : ''; $('ygNext').classList.toggle('hidden-ui', tier > 2);
           $('ygGo').textContent = '↻ Play again'; $('ygDone').textContent = 'Done'; show($('ygRanks')); show($('ygCard'));
           gPost(id, score, r.week);
@@ -7460,7 +7466,7 @@
         return (Y.cam = c);
       }
       const gPt = (kind, p, id) => { if (G.phase === 'count' && G.res && G.id === 'agility') { G.hold = kind !== 'up'; return; } if (G.phase !== 'play') return; const f = { frisbee: fbPt, bop: bpPt, agility: agPt }[G.id]; f(kind, p, id); };
-      Y_fzTap = () => { if (!gOn() || G.phase !== 'play') return false; if (G.id === 'agility') agPt('down'); else if (G.id === 'frisbee' && G.disc) fbCatch(); return true; };
+      Y_fzTap = (held) => { if (!gOn() || G.phase !== 'play') return false; if (held) return true; if (G.id === 'agility') agPt('down'); else if (G.id === 'frisbee' && G.disc) fbCatch(); return true; };
       window.addEventListener('keyup', (e) => { if (gOn() && G.id === 'agility' && (e.code === 'Space' || e.code === 'Enter')) agPt('up'); });
       const gFit = () => { const g = (DOGS[G.dog] && DOGS[G.dog].g) || {}, e = (g.size || 1) * (0.5 + 0.35 * (g.ll || 1) + 0.15 * (g.hs || 1)); return Math.max(0.66, Math.min(1.06, e)) / e; };
       const gDog = (x, y, sc, o) => { HQ = true; try { drawDog(G.dog, x, y, Object.assign({ scale: sc * gFit(), t: game.time, eyes: 'normal', flipX: 1, tailSpeed: 12 }, o)); } finally { HQ = false; } };
@@ -7619,7 +7625,7 @@
       }
       window.dcCourse = agCourse;
       function agInit() {
-        const c = agCourse(ygWeek()), b = ygBests().agility; Object.assign(G, { course: c.map((o) => Object.assign({ st: 0, poles: [] }, o)), end: c.end, x: 0, v: 0, flow: 0, air: -1, dur: 0.62, hold: false, stun: 0, ph: 0, oi: 0, clean: 0, splits: [], ref: b && b.wk === ygWeek() && Array.isArray(b.sp) ? b.sp : null, px: AG_X, py: AGY, pose: 0, duck: 0 });
+        const c = agCourse(ygWeek()), b = ygBests().agility; Object.assign(G, { course: c.map((o) => Object.assign({ st: 0, poles: Array(6).fill(null) }, o)), end: c.end, x: 0, v: 0, flow: 0, air: -1, dur: 0.62, hold: false, stun: 0, ph: 0, oi: 0, clean: 0, perf: 0, splits: [], ref: b && b.wk === ygWeek() && Array.isArray(b.sp) ? b.sp : null, px: AG_X, py: AGY, pose: 0, duck: 0 });
         gHint('0.00', '24 obstacles');
       }
       const agCur = () => G.course[G.oi];
@@ -7628,14 +7634,26 @@
         if (kind === 'up') { G.hold = false; return; } if (kind !== 'down') return;
         G.hold = true; const o = agCur();
         if (o && o.k === 'tunnel' && o.x - G.x < 210 && G.x < o.x + o.len + 20) { G.duckAt = G.x; return; }                    // near a tunnel, a press means duck
-        if (o && o.k === 'weave' && G.x > o.x - 60) { agWeave(o); return; }
+        if (o && o.k === 'weave' && G.x > o.x - agFace() - 170) { agWeave(o); return; }      // no accidental jump into the poles
         if (G.air < 0 && G.stun <= 0) { G.air = 0; G.dur = 0.6; sfx.hurdle(); }
       }
+      // The spot that has to meet the pole is the pup's face, not its middle. Poles count in order: a tap goes to the next one not yet done, so it can't land on the wrong pole.
+      const agFace = () => { const g = DOGS[G.dog].g || {}; return 68 * Math.max(0.6, Math.min(1.3, (g.L || 1) * (g.size || 1) * gFit())); };
+      window.__agFace = agFace;
+      const agPoleAt = (o, k) => G.x + agFace() - o.x - k * 100;                // below 0 = not there yet
+      const AG_EARLY = 46, AG_LATE = 54, AG_SPOT = 16;
       function agWeave(o) {
-        const w = has('nimble') ? 1.25 : 1; let i = Math.round((G.x - o.x) / 100); if (i < 0 || i > 5 || o.poles[i] != null) { const j = o.poles.findIndex((p, q) => p == null && Math.abs(G.x - o.x - q * 100) < 52 * w); i = j >= 0 ? j : i; }
-        const e = Math.abs(G.x - o.x - i * 100); if (i < 0 || i > 5 || o.poles[i] != null) return;
-        if (e <= 48 * w) { const p = e <= 16 * w; o.poles[i] = p ? 2 : 1; tone('triangle', 440 * Math.pow(1.122, i * 2), 470 * Math.pow(1.122, i * 2), 0.09, 0.12); if (p) gBurst(AG_X, AGY - 60, 3, ['#fde047', '#ffffff']); }
+        const w = has('nimble') ? 1.25 : 1, k = o.poles.findIndex((p) => p == null); if (k < 0) return;
+        const e = agPoleAt(o, k) - G.v * 0.025;                                // you tap what you see, and the screen is a blink behind
+        if (e < -AG_EARLY * w) return;                                         // far too soon: nothing lost, tap again
+        const p = Math.abs(e) <= AG_SPOT * w; o.poles[k] = p ? 2 : 1; tone('triangle', 440 * Math.pow(1.122, k * 2), 470 * Math.pow(1.122, k * 2), 0.09, p ? 0.13 : 0.07); if (p) gBurst(AG_X + agFace(), AGY - 110, 4, ['#fde047', '#ffffff']);
       }
+      function agPoles(o) {                                                    // a pole that has gone by is missed for good, so the next tap is always for the next pole
+        const w = has('nimble') ? 1.25 : 1; for (let k = 0; k < 6; k++) if (o.poles[k] == null && agPoleAt(o, k) - G.v * 0.025 > AG_LATE * w) { o.poles[k] = 0; tone('sine', 190, 130, 0.09, 0.07); }
+      }
+      // how good a leap was, from how far the bar was from the very top of it (0 = dead centre). q is the share of the speed boost it earns; 1 = all of it = PERFECT.
+      function agRate(off, full, edge) { const d = Math.abs(off), q = Math.max(0, Math.min(1, 1 - (d - full) / (edge - full))); return { q, tier: d <= full ? 2 : d <= full + 0.08 ? 1 : 0, early: off > 0 }; }
+      function agLeap(r) { if (r.tier === 2) { G.perf++; agGood(true, 'PERFECT!', 1); return; } agGood(false, null, r.q); gPop(AG_X, AGY - 170, r.tier ? `Great! A hair ${r.early ? 'early' : 'late'}` : `Good! Jump ${r.early ? 'later' : 'sooner'}`, r.tier ? '#7dd3fc' : '#e2e8f0'); tone('triangle', r.tier ? 560 : 470, r.tier ? 700 : 520, 0.08, 0.08); }
       function agGood(perf, txt, q) { G.clean++; gComboUp(); G.flow = Math.min(20, G.flow + (q == null ? (perf ? 2.4 : 0.8) : 0.3 + 2.7 * q * q)); if (perf) { gPop(AG_X, AGY - 170, txt || 'PERFECT!', '#fde047'); gBurst(AG_X, AGY - 70, 8, ['#fde047', '#ffffff', '#7dd3fc']); tone('triangle', 660, 990, 0.1, 0.11); } }
       function agBad(txt) { if (gSlip()) return; G.combo = 0; G.flow = Math.floor(G.flow * 0.45); G.stun = 0.42; G.v = Math.min(G.v, 130); G.shake = 1; gPop(AG_X, AGY - 160, txt, '#fda4af'); sfx.thwump(); if (Math.random() < 0.5) yBark(G.dog); }
       function agNext() { G.oi++; G.splits.push(Math.round(G.t * 100) / 100); const r = G.ref && G.ref[G.oi - 1]; if (r != null) { const d = G.t - r; G.delta = { v: d, t: 1.6 }; } }
@@ -7649,13 +7667,15 @@
         const x0 = G.x; G.x += G.v * dt; G.ph += dt * G.v / 27; if (G.air >= 0) { G.air += dt; if (G.air >= G.dur) { G.air = -1; burstGrass(AG_X, AGY, 3); } }
         const inT = o && o.k === 'tunnel' && G.x > o.x - 60 && G.x < o.x + o.len; G.duck += ((inT && G.hold ? 1 : 0) - G.duck) * Math.min(1, dt * 16);
         if (o) {
-          if (o.k === 'jump' && x0 < o.x && G.x >= o.x) { const p = G.air >= 0 ? G.air / G.dur : -1, lim = has('spring') ? 0.13 : 0.085; if (p >= 0.18 && p <= 0.82) { o.st = 1; agGood(Math.abs(p - 0.5) <= lim, null, Math.max(0, 1 - Math.max(0, Math.abs(p - 0.5) - lim * 0.25) / 0.32)); } else { o.st = 2; agBad('Knocked it!'); } agNext(); }
-          else if (o.k === 'wide') { [0, 1].forEach((j) => { const bx = o.x + j * o.len; if (!o['h' + j] && x0 < bx && G.x >= bx) { const p = G.air >= 0 ? G.air / G.dur : -1; o['h' + j] = p >= 0.13 && p <= 0.87 ? 1 : 2; o['p' + j] = p; if (j) { if (o.h0 === 1 && o.h1 === 1) { o.st = 1; { const w = has('spring') ? 0.11 : 0.075, z = Math.abs((o.p0 + o.p1) / 2 - 0.5); agGood(z <= w, null, Math.max(0, 1 - Math.max(0, z - w * 0.25) / 0.24)); }; } else { o.st = 2; agBad('Knocked it!'); } agNext(); } } }); }
+          if (o.k === 'weave') agPoles(o);
+          const airAt = (bx) => (G.air >= 0 ? Math.max(0, G.air - dt * (G.x - bx) / Math.max(0.01, G.x - x0)) / G.dur : -1);   // where the leap was at the bar itself, not at the next screen refresh
+          if (o.k === 'jump' && x0 < o.x && G.x >= o.x) { const p = airAt(o.x); if (p >= 0.18 && p <= 0.82) { o.st = 1; agLeap(agRate(p - 0.5, has('spring') ? 0.06 : 0.04, 0.345)); } else { o.st = 2; agBad('Knocked it!'); } agNext(); }
+          else if (o.k === 'wide') { [0, 1].forEach((j) => { const bx = o.x + j * o.len; if (!o['h' + j] && x0 < bx && G.x >= bx) { const p = airAt(bx); o['h' + j] = p >= 0.13 && p <= 0.87 ? 1 : 2; o['p' + j] = p; if (j) { if (o.h0 === 1 && o.h1 === 1) { o.st = 1; agLeap(agRate((o.p0 + o.p1) / 2 - 0.5, has('spring') ? 0.06 : 0.04, 0.265)); } else { o.st = 2; agBad('Knocked it!'); } agNext(); } } }); }
           else if (o.k === 'tunnel') {
             if (!o.in && x0 < o.x + 6 && G.x >= o.x + 6) { o.in = true; if (!G.hold || G.air >= 0) { o.bonk = true; agBad('Bonk! Hold to duck'); } }
             if (o.in && !o.bonk && !G.hold && G.x < o.x + o.len - 40) { o.bonk = true; agBad('Bonk! Keep holding'); }
             if (G.x >= o.x + o.len) { o.st = o.bonk ? 2 : 1; if (!o.bonk) agGood(true, 'WHOOSH!', 0.7); agNext(); }
-          } else if (o.k === 'weave' && G.x >= o.x + 552) { const n = o.poles.filter((q) => q).length, pf = o.poles.filter((q) => q === 2).length; o.st = n >= 5 ? 1 : 2; if (n === 6) agGood(pf >= 4, pf === 6 ? 'FLAWLESS WEAVE!' : 'PERFECT!', 0.35 + pf * 0.11); else if (n >= 4) { G.clean += n === 5 ? 1 : 0; gPop(AG_X, AGY - 160, `${n}/6 poles`, '#bae6fd'); } else agBad(`${n}/6 poles`); agNext(); }
+          } else if (o.k === 'weave' && G.x >= o.x + 552) { const n = o.poles.filter((q) => q).length, pf = o.poles.filter((q) => q === 2).length; o.st = n >= 5 ? 1 : 2; if (n === 6) { agGood(pf === 6, 'PERFECT WEAVE!', Math.min(1, 0.35 + pf * 0.11)); if (pf === 6) G.perf++; else gPop(AG_X, AGY - 160, `All 6 poles! ${pf} perfect`, '#7dd3fc'); } else if (n >= 4) { G.clean += n === 5 ? 1 : 0; gPop(AG_X, AGY - 160, `${n}/6 poles`, '#bae6fd'); } else agBad(`${n}/6 poles`); agNext(); }
         }
         gHint(G.t.toFixed(2), G.delta ? (G.delta.v <= 0 ? '🟢 −' : '🔴 +') + Math.abs(G.delta.v).toFixed(2) : `${Math.min(24, G.oi)}/24` + (G.flow >= 6 ? ' · 💨'.concat(G.flow >= 12 ? '💨' : '') : ''));
         if (G.x >= G.end) { const s = Math.round(G.t * 100) / 100; gHint(s.toFixed(2), '🏁'); gBurst(AG_X, AGY - 90, 26, ['#fde047', '#f472b6', '#38bdf8', '#ffffff']); gOver(s); }
@@ -7676,12 +7696,15 @@
           if (o.k === 'jump') back.push(() => bar(x, o.st)); else if (o.k === 'wide') back.push(() => { bar(x, o.h0); bar(x + o.len, o.h1); });
           else if (o.k === 'tunnel') { const w = o.len; back.push(() => { const bg = ctx.createLinearGradient(0, AGY - 100, 0, AGY + 16); bg.addColorStop(0, '#6d28d9'); bg.addColorStop(1, '#3b1a86'); ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(x, AGY - 90); for (let q = 12; q < w; q += 12) ctx.lineTo(x + q, AGY - 90 - tubeHump(x + q, x, w)); ctx.lineTo(x + w, AGY - 90); ctx.ellipse(x + w, AGY - 38, 22, 52, 0, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x, AGY + 14); ctx.ellipse(x, AGY - 38, 22, 52, 0, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#2e1065'; ctx.beginPath(); ctx.ellipse(x, AGY - 38, 22, 52, 0, 0, 7); ctx.fill(); });
             front.push(() => { const hump = (px) => tubeHump(px, x, w), gr = ctx.createLinearGradient(0, AGY - 92, 0, AGY + 16); gr.addColorStop(0, '#a78bfa'); gr.addColorStop(0.5, '#7c3aed'); gr.addColorStop(1, '#4c1d95'); ctx.save(); ctx.globalAlpha = 0.24; ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(x, AGY - 90); for (let q = 12; q < w; q += 12) ctx.lineTo(x + q, AGY - 90 - hump(x + q)); ctx.lineTo(x + w, AGY - 90); ctx.ellipse(x + w, AGY - 38, 22, 52, 0, -Math.PI / 2, Math.PI / 2); ctx.lineTo(x, AGY + 14); ctx.ellipse(x, AGY - 38, 22, 52, 0, Math.PI / 2, -Math.PI / 2, true); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; for (let k = 40; k < w; k += 48) { const u = hump(x + k) / 2; ctx.beginPath(); ctx.ellipse(x + k, AGY - 38 - u, 20, 52 + u, 0, -Math.PI / 2, Math.PI / 2); ctx.stroke(); } ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, AGY - 38, 22, 52, 0, 0, 7); ctx.stroke(); ctx.restore(); if (o === agCur() && !o.in) agTip(x, 'HOLD', G.hold); }); }
-          else if (o.k === 'weave') { for (let k = 0; k < 6; k++) { const px = x + k * 100, on = o.poles[k], c = on === 2 ? '#fde047' : on ? '#4ade80' : at(o.x + k * 100) < AG_X - 50 ? '#94a3b8' : ['#f43f5e', '#8b5cf6'][k % 2]; (k % 2 ? front : back).push(() => { const by = AGY + (k % 2 ? 16 : -14); ctx.fillStyle = 'rgba(15,23,42,0.2)'; ctx.beginPath(); ctx.ellipse(px, by + 2, 15, 5, 0, 0, 7); ctx.fill(); pole(px, by, 96, c, 10); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineCap = 'butt'; ctx.lineWidth = 10; [26, 62].forEach((q) => { ctx.beginPath(); ctx.moveTo(px, by - q); ctx.lineTo(px, by - q - 11); ctx.stroke(); }); if (o === agCur() && on == null && Math.abs(px - AG_X) < 300) { ctx.save(); const near = Math.max(0, 1 - Math.abs(px - AG_X) / 300); const hot = Math.abs(px - AG_X) <= 48, rr = 10 + Math.abs(px - AG_X) * 0.09; ctx.globalAlpha = 0.45 + near * 0.55; ctx.beginPath(); ctx.arc(px, AGY - 122, 8, 0, 7); ctx.fillStyle = hot ? '#4ade80' : '#ffffff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#0f172a'; ctx.stroke(); ctx.beginPath(); ctx.arc(px, AGY - 122, rr, 0, 7); ctx.lineWidth = 7; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = hot ? '#4ade80' : '#fbbf24'; ctx.stroke(); ctx.restore(); } }); if (k === 0 && o === agCur() && !G.wv && !(G.pops || []).some((q) => q.t < 0.8) && G.x < o.x - 40) front.push(() => agTip(px, 'TAP EACH POLE', false, 34)); } }
+          else if (o.k === 'weave') { for (let k = 0; k < 6; k++) { const px = x + k * 100, on = o.poles[k], c = on === 2 ? '#fde047' : on ? '#4ade80' : on === 0 ? '#94a3b8' : ['#f43f5e', '#8b5cf6'][k % 2]; (k % 2 ? front : back).push(() => { const by = AGY + (k % 2 ? 16 : -14); ctx.fillStyle = 'rgba(15,23,42,0.2)'; ctx.beginPath(); ctx.ellipse(px, by + 2, 15, 5, 0, 0, 7); ctx.fill(); pole(px, by, 96, c, 10); ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineCap = 'butt'; ctx.lineWidth = 10; [26, 62].forEach((q) => { ctx.beginPath(); ctx.moveTo(px, by - q); ctx.lineTo(px, by - q - 11); ctx.stroke(); }); const cy = AGY - 122; if (o === agCur() && on == null && px - AG_X < 420) {
+              const d = agPoleAt(o, k), next = o.poles.findIndex((p) => p == null) === k, hot = next && Math.abs(d) <= AG_SPOT * (has('nimble') ? 1.25 : 1); ctx.save(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.globalAlpha = next ? 1 : 0.4; ctx.beginPath(); ctx.arc(px, cy, next ? 9 : 6, 0, 7); ctx.fillStyle = hot ? '#4ade80' : '#ffffff'; ctx.fill(); ctx.stroke();
+              if (next) { const rr = 13 + Math.min(46, Math.abs(d) * 0.34); ctx.beginPath(); ctx.arc(px, cy, rr, 0, 7); ctx.lineWidth = 8; ctx.stroke(); ctx.lineWidth = 4.5; ctx.strokeStyle = hot ? '#4ade80' : d > 0 ? '#fb7185' : '#fbbf24'; ctx.stroke(); } ctx.restore();
+            } else if (on != null) { ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; const mark = () => { ctx.beginPath(); if (on === 0) { ctx.moveTo(px - 7, cy - 7); ctx.lineTo(px + 7, cy + 7); ctx.moveTo(px + 7, cy - 7); ctx.lineTo(px - 7, cy + 7); } else { ctx.moveTo(px - 9, cy); ctx.lineTo(px - 2, cy + 7); ctx.lineTo(px + 10, cy - 8); } ctx.stroke(); }; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 10; mark(); ctx.strokeStyle = on === 2 ? '#fde047' : on ? '#4ade80' : '#fda4af'; ctx.lineWidth = 5; mark(); ctx.restore(); } }); if (k === 0 && o === agCur() && !G.wv && !(G.pops || []).some((q) => q.t < 0.8) && G.x < o.x - 40) front.push(() => agTip(px, 'TAP AS THE RING CLOSES', false, 58)); } }
           if (i < 2 && o.k === 'jump' && !o.st) front.push(() => agTip(x, 'TAP', false)); });
         const fx = at(G.end); if (fx < L1) back.push(() => { pole(fx, AGY - 20, 190, '#f8fafc', 10); front.push(() => { pole(fx + 26, AGY + 18, 206, '#f8fafc', 11); }); for (let a = 0; a < 6; a++) for (let b = 0; b < 3; b++) { ctx.fillStyle = (a + b) % 2 ? '#0f172a' : '#ffffff'; ctx.fillRect(fx + a * 4.5, AGY - 208 + b * 13 + a * 1.4, 5, 13); } });
         if (G.phase === 'ready' || (G.phase === 'count' && !G.res)) back.push(() => { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.fillRect(at(40), AGY - 24, 8, 44); ctx.globalAlpha = 1; });
         ctx.save(); back.forEach((f) => f()); ctx.restore();
-        const p = G.air >= 0 ? G.air / G.dur : 0, jy = G.air >= 0 ? -Math.sin(p * Math.PI) * 92 : 0, o = agCur(), wv = o && o.k === 'weave' && G.x > o.x - 30 && G.x < o.x + 540 ? Math.sin((G.x - o.x) / 100 * Math.PI) * 13 : 0;
+        const p = G.air >= 0 ? G.air / G.dur : 0, jy = G.air >= 0 ? -Math.sin(p * Math.PI) * 92 : 0, o = agCur(), wv = o && o.k === 'weave' && G.x > o.x - 30 && G.x < o.x + 540 ? Math.cos((G.x - o.x + 22) / 100 * Math.PI) * 13 * Math.min(1, (G.x - o.x + 30) / 60, (o.x + 540 - G.x) / 60) : 0;
         ctx.save(); const crawl = G.phase === 'ready' ? null : agCrawl(); if (G.stun > 0) { ctx.translate(AG_X, AGY); ctx.rotate(Math.sin(G.stun * 30) * 0.12); ctx.translate(-AG_X, -AGY); }
         const run = G.phase !== 'ready' && G.v > 12; if (!calm() && G.flow >= 6 && run && !(crawl && crawl.hips > 0.3)) { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; for (let k = 0; k < 5; k++) { const yy = AGY - 24 - k * 17, xx = AG_X - 70 - ((G.x * 1.3 + k * 71) % 120); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx - 46, yy); ctx.stroke(); } }
         gDog(AG_X, AGY + wv, 0.86, { pose: run ? 'run' : 'sit', stride: G.ph, speedRatio: Math.min(1, G.v / 520), jumpY: jy, duck: crawl, eyes: G.stun > 0 ? 'wow' : crawl && crawl.shoulders > 0.5 ? 'normal' : G.flow >= 6 || G.phase === 'over' ? 'happy' : 'normal', tailSpeed: 18, idle: !run }); ctx.restore();
@@ -8781,7 +8804,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-25-pass';
+      const BUILD = '2026-12-25-agil';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
