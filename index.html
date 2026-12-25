@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-22-past" />
+  <meta name="dc-build" content="2026-12-25-start" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, and collect, dress up and breed 30 dog breeds." />
-  <link rel="stylesheet" href="styles.css?v=c4a39df8" />
+  <link rel="stylesheet" href="styles.css?v=524382f6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -89,7 +89,7 @@
     /* Phones held upright: keep the menus compact so the pups stay visible */
     html.narrow #titleOverlay .inline-flex { display: none; }
     #tagline { text-shadow: 0 0 3px #fff, 0 0 8px rgba(255, 255, 255, 0.85), 0 0 14px rgba(255, 255, 255, 0.6); }
-    html.narrow #tagline { font-size: 11px; margin-top: 2px; }
+    html.narrow #tagline { font-size: 11px; margin-top: 2px; } html.dc-done #tagline { display: none; }
     html.narrow #dailyInfo { gap: 4px; margin-top: 4px; }
     html.narrow #dailyInfo span { font-size: 10px !important; padding: 2px 8px !important; }
     html.narrow #titlePanel { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 5px !important; padding: 8px !important; }
@@ -200,6 +200,26 @@
     .qd-now { background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
     .qd-G { background: #22c55e; } .qd-F { background: #facc15; } .qd-Y { background: #fb923c; } .qd-R { background: #ef4444; }
     @media (hover: none) and (pointer: coarse) { .qkey { display: none; } }
+    /* computers and wide tablets: the question card goes wide and low (four answers across), so the yard gets the screen */
+    html.wide #quizPanel > div { max-width: 1060px; padding: 12px 20px 12px; }
+    html.wide #chaseMeter { margin-bottom: 8px; } html.wide #cmTrack { height: 28px; }
+    html.wide #quizPanel .h-2\.5 { height: 8px; margin-bottom: 10px; }
+    html.wide #qText { text-align: center; margin-bottom: 12px; }
+    html.wide #qOpts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    /* ...and so does the results card: the story on the left, the buttons on the right */
+    html.wide #endCardOverlay { max-width: 1060px; }
+    html.wide #endCardOverlay .slide-up-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 26px; }
+    html.wide #endCardOverlay .slide-up-card > .flex-col { display: contents; }
+    html.wide #endCardOverlay #endBtns { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+    html.wide #endCardOverlay .slide-up-card > .grid { grid-column: 1; grid-row: 2; align-self: end; grid-template-columns: 1fr 1fr 1fr 1.6fr; }
+    html.short #endCardOverlay .slide-up-card > .grid { grid-template-columns: 1fr 1fr 1fr 1.55fr; }
+    html.wide #endBreak, html.wide #endCardSub, html.wide #endFact { font-size: 0.82rem; margin-top: 0.3rem; }
+    /* the menu's three ways to play line up as one row */
+    html.wide #titlePanel #startChaseBtn, html.wide #titlePanel #yardBtn, html.wide #titlePanel #partyBtn { width: auto; max-width: none; margin: 0; min-height: 64px; border-radius: 1rem; }
+    html.wide #titlePanel #startChaseBtn { flex: 1.4 1 36%; } html.wide #titlePanel #yardBtn, html.wide #titlePanel #partyBtn { flex: 1 1 27%; order: -1; padding: 0.5rem 0.8rem; gap: 0.65rem; }
+    html.wide.newbie #titlePanel #startChaseBtn { flex: 0 1 560px; }
+    html.wide #partyBtn .party-ic { font-size: 1.5rem; } html.wide #partyBtn .party-tx { text-align: left; line-height: 1.25; } html.wide #partyBtn .party-lb { display: block; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.125rem; }
+    html.wide #partyBtn .party-sub { display: block; font-size: 11px; font-weight: 800; opacity: 0.8; }
     html.short #quizPanel > div { padding: 10px 12px; border-radius: 18px; }
     html.short #qText { font-size: 15px; margin-bottom: 6px; }
     /* phones held upright: a compact question card so the chase gets the screen */
@@ -1560,6 +1580,7 @@
         const effW = rot ? vh : vw, effH = rot ? vw : vh;
         de.classList.toggle('short', effH < 500 && effW / effH > 1.3);
         de.classList.toggle('narrow', !rot && effW / effH < 0.8 && effW < 640);
+        de.classList.toggle('wide', effW >= 1000 && effH >= 500 && effW / effH >= 1.25);
       }
       function resizeCanvas() {
         layoutMode();
@@ -1862,6 +1883,7 @@
         else { sfx.loseTrombone(); setTimeout(() => sfx.whimper(true), 900); setTimeout(() => sfx.pant(), 2100); }
         { const R = game.quizRun ? QZ.final : null; game.fxOnce = {};
           game.loseV = window.dcFools || !R ? 'fence' : endVariant('lose', R, () => pickVariant('lose', ['fence', 'hole', 'hedge', 'wave', 'skid', 'party']));
+          if (game.loseV === 'fence' && !window.dcFools && innerHeight < 780 && document.documentElement.classList.contains('wide')) game.loseV = 'wave';   // Cotton on the fence needs a taller screen to be seen above the card
           game.endLine = R && !window.dcFools ? endLine(R, game.loseV) : null; game.dogLine = window.dcFools ? null : sayLine('dogLose'); }
         if (!quiet) burstGrass(460, 495, 12, '#86efac');
         if (quiet) showEndCard(false);
@@ -4225,9 +4247,13 @@
       $('outfitTabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-ot]'); if (b) { otTarget = b.dataset.ot; renderOutfits(); } });
       setWallet(wallet);
       if (firstVisit && !document.documentElement.classList.contains('newbie')) setTimeout(() => toast('🎁 Welcome gift: 250 🦴 to spend in the 🛍️ Shop!'), 1200);
-      // ---- How to play (opens by itself on a first visit) + What's new ----
+      // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 10, date: 'Dec 25', title: 'A smoother start', items: [
+          'First time here? You now go straight into the game, with a short tip under your first few questions. The full rules are always on ❓.',
+          'On computers, you can see the whole yard while you answer, and the results sit neatly under the pups.',
+          'Your results explain your time in plain words.'] },
         { id: 9, date: 'Dec 22', title: 'A brand new view', items: [
           'The whole yard has been rebuilt: real trees, flowers, clouds, mountains and a proper little house.',
           'December has its own snowy version, with lights on the trees, a snowman and glowing windows.',
@@ -4337,7 +4363,6 @@
       $('helpBtn').addEventListener('click', () => openHelp(newsUnseen() ? 'news' : 'play'));   // an unread update opens on What's new
       $('helpClose').addEventListener('click', () => hide($('helpModal')));
       $('helpGo').addEventListener('click', () => hide($('helpModal')));
-      setTimeout(() => { try { if (!localStorage.getItem('dcSeenHelp') && !(window.dcTodayResult && window.dcTodayResult()) && game.mode === 'title') openHelp(); } catch (e) {} }, 900);
 
       let pack = { lead: 'teddy', rear: 'annie' };
       try { const s = JSON.parse(localStorage.getItem('catchPack')); if (s && DOGS[s.lead] && DOGS[s.rear] && s.lead !== s.rear) pack = { lead: s.lead, rear: s.rear }; } catch (e) {}
@@ -8036,7 +8061,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-22-past';
+      const BUILD = '2026-12-25-start';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8227,7 +8252,8 @@
         $('qText').textContent = q.q;
         ['qText', 'qOpts', 'qCat'].forEach((id) => { const el = $(id); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'qIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both'; });
         $('qhNum').textContent = `Q ${QZ.i + 1}/${QZ.list.length}`;
-        $('qNote').textContent = QZ.noteNext || (QZ.i === 0 && QZ.trick ? `${QZ.trick.icon} Today's trick · ${QZ.trick.desc}` : ''); QZ.noteNext = '';
+        const isNew = QZ.mode === 'official' && document.documentElement.classList.contains('newbie'), trickAt = isNew ? 2 : 0;   // brand new: the basics first, today's trick on question 3
+        $('qNote').textContent = QZ.noteNext || (isNew && QZ.i === 0 ? '👆 Pick the right answer to help the pups catch up!' : isNew && QZ.i === 1 ? '⚡ Be quick! Under 5 seconds is the biggest leap.' : QZ.i === trickAt && QZ.trick ? `${QZ.trick.icon} Today's trick · ${QZ.trick.desc}` : ''); QZ.noteNext = '';
         const box = $('qOpts'); box.textContent = '';
         q.opts.forEach((o, k) => {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'qopt btn-pop';
@@ -8388,7 +8414,7 @@
           }
           if (window.dcFools) burstGrass(300, LANE_Y[1], 8, puffColor());
           sfx.whimper(); buzz('wrong');
-          $('qNote').textContent = icy ? `Whoa, ice! The pups skid out. Time cut in half and ${stunT}s to recover.` : 'Oops! The pups tripped. Time cut in half!';
+          $('qNote').textContent = icy ? `Whoa, ice! The pups skid out. Time cut in half and ${stunT}s to recover.` : 'Oops, the pups tripped! Half the time left. Pick again!';
         }
       }
       function timeoutQ() {
@@ -9270,7 +9296,7 @@
         const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
         const panel = ((qp && qp.offsetHeight) || 0) * k, hud = 46 * k;
         const avail = Math.max(70 * k, ch - panel - hud);
-        const s = Math.max(cw / W, Math.min(cw / 858, avail / 300));
+        const s = Math.max(cw / W, Math.min(cw / 858, avail / (view.fit ? 300 : 430)));
         const left = Math.min(100, AN.rx - pupBounds(pack.rear).back - 14);
         return { s, ox: Math.max(cw - W * s, -left * s), oy: (ch - panel - 4 * k) - 560 * s };
       }
@@ -9648,8 +9674,7 @@
         ui.endRankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider ' + (r.caught ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-300' : 'bg-rose-500/25 border border-rose-400/50 text-rose-300');
         ui.endCardTitle.textContent = r.caught ? window.dcF2(`Caught Cotton in ${fmtT(dcScore(r))}!`, `Cotton caught the pups in ${fmtT(dcScore(r))}!`) : `${window.dcF2('Cotton escaped', 'The pups escaped')} · ${r.correct}/10 correct`;
         { const miss = 10 - r.correct, eb = $('endBreak');
-          const bon = r.bonus ? ` (incl. −${r.bonus}s ${(TRICKS[r.trick] || {}).icon || ''} bonus)` : '';
-          eb.textContent = r.caught && !miss ? `Perfect 10/10 · no penalties${bon}${r.wrongs ? '' : ' · not a single wrong tap!'}` : `Play time ${fmtT(r.time)}${bon} · +${fmtT(miss * MISS_PEN)} penalties (${miss} missed × ${MISS_PEN}s) = ${fmtT(dcScore(r))}`;
+          eb.textContent = r.caught && !miss ? `Perfect 10/10${r.wrongs ? '' : ', not a single wrong pick!'}` + (r.bonus ? ` · ${(TRICKS[r.trick] || {}).icon || ''} saved you ${r.bonus}s` : '') : `${fmtT(r.time)} on the clock + ${fmtT(miss * MISS_PEN)} for ${miss} miss${miss > 1 ? 'es' : ''}` + (r.bonus ? ` · ${(TRICKS[r.trick] || {}).icon || ''} saved you ${r.bonus}s` : '');
           // tell a near-miss exactly what would have flipped it (only when the rules back it up)
           const misses = r.grid.split('').map((c, i) => (c === 'R' ? i + 1 : 0)).filter(Boolean), notes = [];
           const gap = r.gap != null ? r.gap : chaseGap(r.grid, r.splits);
@@ -9767,6 +9792,7 @@
       }
       function cinemaCam() {
         const m = game.mode; let z = 1, fx = W / 2, fy = H / 2;
+        if (view.fit && m === 'intro_cutscene') return;                       // phones have their own framing (introCam)
         if (m === 'title') { const t = game.time; z = 1.06; fx += Math.sin(t * 0.3) * 45; fy += Math.cos(t * 0.22) * 14; }
         else if (m === 'intro_cutscene') { const p = Math.min(1, game.introTime / 3.85); z = 1 + 0.12 * p * p; fx += 70 * p; fy += 24 * p; }
         else if (m === 'win_cutscene') { const ct = game.cutsceneTime, inn = cinEase(ct / 0.35), p = cinEase(Math.max(0, ct - 0.35) / 2.85); z = 1 + 0.16 * inn - 0.16 * p; fy += 20 * (inn - p); }
@@ -9776,17 +9802,23 @@
         fx = Math.max(W / 2 - mx, Math.min(W / 2 + mx, fx)); fy = Math.max(H / 2 - my, Math.min(H / 2 + my, fy));
         ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-fx, -fy);
       }
-      function cinemaFX() {
+      function wideTitleY() {                                                // computers: lift the yard just enough that nobody runs behind the menu panel
+        const p = $('titlePanel'); if (!p || !p.offsetHeight) return view.oy;
+        const k = canvas.width / Math.max(1, canvas.parentElement.clientWidth);
+        return Math.min(view.oy, canvas.height - (p.offsetHeight + 26) * k - 572 * view.s);
+      }
+      function cinemaFX(cam) {
+        const X0 = -cam.ox / cam.s, Y0 = -cam.oy / cam.s, VW = canvas.width / cam.s, VH = canvas.height / cam.s, CX = X0 + VW / 2, Y1 = Y0 + VH;   // the part of the yard that's on screen
         HL.last = HL.now; HL.now = [];
-        const m = game.mode; if (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'yard') return;
+        const m = game.mode; if (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'yard' || m === 'party') return;
         const t = game.time, lose = m === 'lose_cutscene';
-        const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95);
-        vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(2,6,23,${lose ? 0.6 : 0.36})`);
-        ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+        const vr = Math.hypot(VW, VH) / 2, vg = ctx.createRadialGradient(CX, Y0 + VH / 2, vr * 0.45, CX, Y0 + VH / 2, vr);
+        vg.addColorStop(0, 'rgba(2,6,23,0)'); vg.addColorStop(1, `rgba(2,6,23,${lose ? 0.55 : m === 'title' ? 0.12 : 0.26})`);
+        ctx.fillStyle = vg; ctx.fillRect(X0, Y0, VW, VH);
         if (m === 'title') {
           ctx.save(); ctx.globalCompositeOperation = 'lighter';
           for (let i = 0; i < 4; i++) {
-            ctx.fillStyle = `rgba(255,244,190,${0.05 + 0.03 * Math.sin(t * 0.6 + i * 1.7)})`;
+            const sb = ctx.createLinearGradient(0, 0, 0, 470); sb.addColorStop(0, `rgba(255,244,190,${0.07 + 0.03 * Math.sin(t * 0.6 + i * 1.7)})`); sb.addColorStop(1, 'rgba(255,244,190,0)'); ctx.fillStyle = sb;
             const x0 = 80 + i * 150; ctx.beginPath(); ctx.moveTo(x0, -10); ctx.lineTo(x0 + 90, -10); ctx.lineTo(x0 + 520 + i * 60, H); ctx.lineTo(x0 + 330 + i * 60, H); ctx.closePath(); ctx.fill();
           }
           ctx.restore();
@@ -9797,34 +9829,39 @@
           return;
         }
         const intro = m === 'intro_cutscene', ct = intro ? game.introTime : game.cutsceneTime;
-        let bar = 58 * cinEase(ct / 0.6); if (intro) bar *= 1 - cinEase((ct - 3.4) / 0.45);
+        let bar = 36 * cinEase(ct / 0.6); if (intro) bar *= 1 - cinEase((ct - 3.4) / 0.45);
         else if (ct > 1.9) bar *= 1 - cinEase((ct - 1.9) / 0.5);   // the movie bars slide away once the results card is up
-        if (lose) { ctx.fillStyle = `rgba(30,41,59,${Math.min(0.28, ct * 0.35)})`; ctx.fillRect(0, 0, W, H); }
-        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, bar); ctx.fillRect(0, H - bar, W, bar);
+        if (lose) { ctx.fillStyle = `rgba(30,41,59,${Math.min(0.28, ct * 0.35)})`; ctx.fillRect(X0, Y0, VW, VH); }
+        ctx.fillStyle = '#000'; ctx.fillRect(X0, Y0, VW, bar); ctx.fillRect(X0, Y1 - bar, VW, bar);
         if (intro) {
-          if (ct < 0.9) { ctx.fillStyle = `rgba(0,0,0,${1 - ct / 0.9})`; ctx.fillRect(0, 0, W, H); }
-          if (ct > 0.3 && ct < 2.3) cinText(WEATHER[game.weather || 'sunny'].caption, W / 2, H - 100, 34, Math.min(cinEase((ct - 0.3) / 0.5), 1 - cinEase((ct - 1.9) / 0.4)), 1, '#fef9c3');
-          if (ct > 2.4 && ct < 3.4) cinText('…UNTIL COTTON SHOWS UP!', W / 2, H - 100, 34, Math.min(cinEase((ct - 2.4) / 0.4), 1 - cinEase((ct - 3.0) / 0.4)), 1, '#fda4af');
-          if (ct > 3.45) { const p = (ct - 3.45) / 0.4; cinText('GO!', W / 2, H / 2, 150, 1 - p * 0.4, 1 + p * 0.6, '#4ade80'); ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 0.5 - p)})`; ctx.fillRect(0, 0, W, H); }
+          if (ct < 0.9) { ctx.fillStyle = `rgba(0,0,0,${1 - ct / 0.9})`; ctx.fillRect(X0, Y0, VW, VH); }
+          if (ct > 0.3 && ct < 2.3) cinText(WEATHER[game.weather || 'sunny'].caption, CX, Y1 - 60, 34, Math.min(cinEase((ct - 0.3) / 0.5), 1 - cinEase((ct - 1.9) / 0.4)), 1, '#fef9c3');
+          if (ct > 2.4 && ct < 3.4) cinText('…UNTIL COTTON SHOWS UP!', CX, Y1 - 60, 34, Math.min(cinEase((ct - 2.4) / 0.4), 1 - cinEase((ct - 3.0) / 0.4)), 1, '#fda4af');
+          if (ct > 3.45) { const p = (ct - 3.45) / 0.4; cinText('GO!', CX, Y0 + VH / 2, 150, 1 - p * 0.4, 1 + p * 0.6, '#4ade80'); ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 0.5 - p)})`; ctx.fillRect(X0, Y0, VW, VH); }
         } else if (!lose) {
-          if (ct < 0.35 && !calm()) { ctx.fillStyle = `rgba(255,250,225,${0.32 * (1 - ct / 0.35)})`; ctx.fillRect(0, 0, W, H); }
+          const TY = Math.max(150, Y0 + 104);                                // never under the bar
+          if (ct < 0.35 && !calm()) { ctx.fillStyle = `rgba(255,250,225,${0.32 * (1 - ct / 0.35)})`; ctx.fillRect(X0, Y0, VW, VH); }
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(W / 2, H * 0.55); ctx.rotate(t * 0.25);
           for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillStyle = `rgba(253,224,71,${0.16 * Math.max(0, 1 - ct / 2.4)})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-40, -W); ctx.lineTo(40, -W); ctx.closePath(); ctx.fill(); }
           ctx.restore();
           if (ct > 0.45) {
             const p = (ct - 0.45) / 0.35, a = Math.min(1, p * 3) * (1 - cinEase((ct - 3.0) / 0.5));
-            cinText(game.winV === 'perfect' ? 'PERFECT!' : game.comeback ? 'COMEBACK!' : 'CAUGHT!', W / 2, 150, game.comeback ? 96 : 112, a, 1 + 1.2 * (1 - cinEase(p)), game.comeback ? '#fdba74' : '#fde047');
-            if (game.winV !== 'perfect') cinText(game.quizRun && QZ.final ? fmtT(dcScore(QZ.final)) : `${game.elapsed.toFixed(2)}s`, W / 2, 232, 48, a * Math.min(1, Math.max(0, (ct - 0.9) * 3)), 1, '#ffffff');
+            cinText(game.winV === 'perfect' ? 'PERFECT!' : game.comeback ? 'COMEBACK!' : 'CAUGHT!', W / 2, TY, game.comeback ? 96 : 112, a, 1 + 1.2 * (1 - cinEase(p)), game.comeback ? '#fdba74' : '#fde047');
+            if (game.winV !== 'perfect') cinText(game.quizRun && QZ.final ? fmtT(dcScore(QZ.final)) : `${game.elapsed.toFixed(2)}s`, W / 2, TY + 82, 48, a * Math.min(1, Math.max(0, (ct - 0.9) * 3)), 1, '#ffffff');
           }
         } else if (ct > 1.1) {
-          const a = cinEase((ct - 1.1) / 0.4);
-          cinText('ESCAPED!', W / 2, 150 - 10 * (1 - a), 104, a, 1, '#fda4af');
-          if (ct > 1.5) cinText(game.quizRun && QZ.final ? `${QZ.final.correct}/10 correct` : `Closest: ${game.closestGap.toFixed(1)} ft`, W / 2 - 120, 226, 40, Math.min(1, (ct - 1.5) * 2), 1, '#e2e8f0');
+          const a = cinEase((ct - 1.1) / 0.4) * (sideways() ? 1 : 1 - cinEase((ct - 2.7) / 0.5)), LY = sideways() ? 150 : Math.max(150, Y0 + 104);
+          cinText('ESCAPED!', W / 2, LY - 10 * (1 - a), 104, a, 1, '#fda4af');
+          if (ct > 1.5) cinText(game.quizRun && QZ.final ? `${QZ.final.correct}/10 correct` : `Closest: ${game.closestGap.toFixed(1)} ft`, W / 2 - 120, LY + 76, 40, Math.min(a, (ct - 1.5) * 2), 1, '#e2e8f0');
         }
       }
 
       // phones held upright: zoom in on the action and keep it in the gap between the top text and the bottom panel
       const pcam = { s: 0, ox: 0, oy: 0 };
+      function introCam() {
+        const cw = canvas.width, ch = canvas.height, p = cinEase((game.introTime - 2.7) / 1.05), mix = (a, b) => a + (b - a) * p, s = cw / mix(710, 858);
+        return { s, ox: -mix(145, 100) * s, oy: ch * mix(0.6, 0.42) - 530 * s };
+      }
       function portraitCam(base) {
         const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth);
         const vis = (el) => el && !el.classList.contains('hidden-ui') && el.offsetParent !== null;
@@ -10008,9 +10045,10 @@
 
         ctx.save();
         const scene = game.mode === 'intro_cutscene' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene';
-        const vy = (game.mode === 'title' && view.oyTitle != null) ? view.oyTitle : (scene && view.oyScene !== null ? view.oyScene : view.oy);
+        const vy = (game.mode === 'title' && view.oyTitle != null) ? view.oyTitle : (scene && view.oyScene !== null ? view.oyScene : game.mode === 'title' && !view.fit ? wideTitleY() : view.oy);
         let cam = game.mode === 'party' ? partyCam() : game.mode === 'quiz' ? quizCam() : game.mode === 'yard' ? yardCam() : { s: view.s, ox: view.ox, oy: vy };
-        if (view.fit && (game.mode === 'title' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) cam = portraitCam(cam);
+        if (view.fit && game.mode === 'intro_cutscene') cam = introCam();
+        else if (view.fit && (game.mode === 'title' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) cam = portraitCam(cam);
         else if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && window.dcSideways && window.dcSideways()) cam = sideCam($('endCardOverlay'), 190, 560, game.mode === 'win_cutscene' ? 600 : 680, 760, true);
         else if (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') {
           // tablets / computers held wide: once the results card is up, lift the yard so the pups and Cotton sit just above it
@@ -10018,7 +10056,7 @@
           let want = cam.oy;
           if (card && !card.classList.contains('hidden-ui')) {
             const cardTop = (card.getBoundingClientRect().top - canvas.getBoundingClientRect().top) * k;
-            want = Math.min(cam.oy, cardTop - 8 * k - 490 * cam.s);
+            want = Math.min(cam.oy, cardTop - 8 * k - (game.mode === 'lose_cutscene' && (!game.loseV || game.loseV === 'fence') ? 585 : 490) * cam.s);
           }
           if (cutOy == null || game.cutsceneTime < 0.05) cutOy = cam.oy;
           cutOy += (want - cutOy) * 0.12;
@@ -10044,7 +10082,7 @@
           if (bot < canvas.height && canvas.height - bot > 3000 * cam.s) ctx.drawImage(canvas, 0, bot - 3, cw, 1, 0, bot - 2, cw, canvas.height - bot + 2);
           ctx.restore();
         }
-        if (!view.fit) cinemaFX();
+        if (!view.fit) cinemaFX(cam);
         ctx.restore();
       }
 
@@ -10362,9 +10400,11 @@
         el.textContent = '';
         const pill = (txt, cls) => { const s = document.createElement('span'); s.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold shadow-sm ' + cls; s.textContent = txt; el.appendChild(s); };
         if (store.get('dcPlaytest')) { pill('🧪 Play-test mode · tap to exit', 'bg-fuchsia-600/95 text-white cursor-pointer'); el.lastChild.addEventListener('click', () => { location.href = location.pathname + '?playtest=off'; }); }
+        const mine = window.dcTodayResult && window.dcTodayResult(), fresh = document.documentElement.classList.contains('newbie');
+        document.documentElement.classList.toggle('dc-done', !!mine);
         const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
         const installed = window.navigator.standalone || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
-        if (ios && !installed && !window.claude && !store.get('dcHideInstall')) {
+        if (ios && !fresh && !installed && !window.claude && !store.get('dcHideInstall')) {
           pill('📲 Add to Home Screen', 'bg-sky-500/95 text-white cursor-pointer');
           const s = el.lastChild; s.addEventListener('click', () => { s.textContent = 'Tap Share ⬆️ then “Add to Home Screen” · got it ✕'; store.set('dcHideInstall', '1'); }, { once: true });
         }
@@ -10373,17 +10413,16 @@
         const st = window.dailyStreakInfo && window.dailyStreakInfo();
         pill(`📅 Chase #${window.chaseNo ? window.chaseNo() : 1}` + (window.dailyWxIcon ? ' ' + window.dailyWxIcon().split(' ')[0] : '') + (st && st.count > 0 ? ` · 🔥 ${st.count}-day streak${st.doneToday ? '' : ', play to keep it!'}` : ''), 'bg-white/90 text-slate-800');
         const tk = window.dcTrick && window.dcTrick();
-        if (tk && tk.name) pill(`${tk.icon} Today's trick: ${tk.name} · ${tk.short}`, 'bg-sky-600/95 text-white');
-        const mine = window.dcTodayResult && window.dcTodayResult();
+        if (tk && tk.name && !mine && !fresh) pill(`${tk.icon} Today's trick: ${tk.name} · ${tk.short}`, 'bg-sky-600/95 text-white');
         const vs = window.dcVs && window.dcVs();
         if (vs) pill(mine ? (window.dcVsResult(mine) || '') : `🎯 Beat ${vs.n}: ${vs.c}/10 · ${fmt(window.dcScore({ time: vs.t, correct: vs.c }))}`, 'bg-fuchsia-600/95 text-white');
         if (mine) pill(`✅ ${caught(mine) ? 'Caught in ' + fmt(score(mine)) : mine.correct + '/10 · ' + fmt(score(mine))} · next in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`, 'bg-emerald-500/95 text-white');
         if (L.sb && !verified()) {
-          pill(mine ? '✉️ Sign in to post today’s score' : '✉️ Sign in to save scores', 'bg-rose-500/95 text-white cursor-pointer');
+          pill(fresh ? 'Played before? Sign in' : mine ? '✉️ Sign in to post today’s score' : '✉️ Sign in to save scores', fresh ? 'bg-white/90 text-slate-800 cursor-pointer' : 'bg-rose-500/95 text-white cursor-pointer');
           const s = el.lastChild; s.setAttribute('role', 'button'); s.addEventListener('click', () => openAuth());
         }
         const ch = ranked(yday(today()))[0];
-        if (ch) pill(`👑 Yesterday: ${ch.name || 'Player'} · ${fmt(score(ch))}`, 'bg-amber-300/95 text-slate-900');
+        if (ch && !fresh) pill(`👑 Yesterday: ${ch.name || 'Player'} · ${fmt(score(ch))}`, 'bg-amber-300/95 text-slate-900');
       }
       window.dcRenderTitleInfo = renderTitleInfo;
       window.dcDayRows = (day) => L.rows.filter((r) => r.day === day && r.id !== L.uid);
@@ -10527,16 +10566,17 @@
         return { k: better + 1, n: others.length + 1, posted: !!mine, fresh: Date.now() - L.loadedAt < FRESH_MS };
       }
       L.cardMsg = ''; L.posting = false;
+      const ofN = (n) => (n >= 10 ? ` of ${n}` : '');                    // the size of the field only once there is a field
       // the results card's placement line + its button, always drawn together from the same snapshot
       function renderCard() {
         const sub = $('endCardSub'), pb = $('postBtn'), r = window.dcTodayResult && window.dcTodayResult();
         if (!sub || !pb || !L.sb || !r || r.day !== today() || window.dcCardDay !== today()) return;
         const pl = boardPlace(r);
         let mid = '', btn = null;
-        if (pl && pl.posted) mid = pl.fresh ? `You’re #${pl.k} of ${pl.n} on today’s board${pl.k === 1 ? ' 👑' : ''}` : 'On today’s board ✓';
+        if (pl && pl.posted) mid = pl.fresh ? `You’re #${pl.k}${ofN(pl.n)} on today’s board${pl.k === 1 ? ' 👑' : ''}` : 'On today’s board ✓';
         else if (verified()) { mid = L.posting ? 'Posting to the board…' : L.cardMsg; if (L.pending && !L.posting) btn = '🔁 Try posting again'; }
         else if (!r.verified) mid = 'This run wasn’t checked by the server, so it can’t go on the board';
-        else if (pl && pl.fresh && pl.n > 1) { L.projK = pl.k; mid = `You’d be #${pl.k} of ${pl.n} on today’s board right now. Sign in to save your score and keep your pups`; btn = `🏆 Save my score · #${pl.k} right now`; }
+        else if (pl && pl.fresh && pl.n > 1) { L.projK = pl.k; mid = `You’d be #${pl.k}${ofN(pl.n)} on today’s board right now. Sign in to save your score and keep your pups`; btn = `🏆 Save my score · #${pl.k} right now`; }
         else if (pl && pl.fresh) { mid = 'No one’s on today’s board yet. Sign in to be first and keep your pups'; btn = '🏆 Save my score'; }
         else { mid = 'Sign in to save your score to today’s board and keep your pups'; btn = '💾 Save my score'; }   // placement unknown: promise nothing
         sub.textContent = [`Daily Chase #${chaseOf(r.day)}`, mid, `Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`].filter(Boolean).join(' · ');
@@ -10887,7 +10927,7 @@
         const r = L.pending || (window.dcTodayResult && window.dcTodayResult());
         if (verified() && r) { L.pending = null; post(r); return; }
         const pos = boardPlace(r);
-        openAuth((pos && pos.fresh && pos.n > 1 ? `You’d be #${pos.k} of ${pos.n} on today’s board right now. ` : '') + 'Sign in with your email to lock in your spot on the leaderboard and keep your pups, bones and streak on every device. No password: we email you a 6-digit code.');
+        openAuth((pos && pos.fresh && pos.n > 1 ? `You’d be #${pos.k}${ofN(pos.n)} on today’s board right now. ` : '') + 'Sign in with your email to lock in your spot on the leaderboard and keep your pups, bones and streak on every device. No password: we email you a 6-digit code.');
       });
       $('authSend').addEventListener('click', sendCode);
       $('authVerify').addEventListener('click', verifyCode);
