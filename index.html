@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-25-light" />
+  <meta name="dc-build" content="2026-12-25-pals" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=a3c37df2" />
+  <link rel="stylesheet" href="styles.css?v=825052b4" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -505,7 +505,7 @@
             </svg>
           </h1>
           <div id="titleTools" class="hm-glass pointer-events-auto"><span id="walletPill" title="Bones: earn them by playing, spend them in the Shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M8.200 13.200 13.200 8.200a2.600 2.600 0 1 1 4.500-2.200 2.600 2.600 0 1 1-1.300 4.700l-5.200 5.200a2.600 2.600 0 1 1-4.700 1.300 2.600 2.600 0 1 1 1.700-4z"/><path d="M8.200 13.200 13.200 8.200a2.600 2.600 0 1 1 4.500-2.200 2.600 2.600 0 1 1-1.300 4.700l-5.200 5.200a2.600 2.600 0 1 1-4.700 1.300 2.600 2.600 0 1 1 1.700-4z"/></svg><b>0</b></span><claude-share></claude-share>
-            <button id="friendsBtn" type="button" class="btn-pop" title="Friends" aria-label="Friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="9" cy="8.600" r="3.200"/><circle cx="9" cy="8.600" r="3.200"/><path d="M3 19.200c.4-3.500 2.800-5.200 6-5.200s5.600 1.700 6 5.200M15.600 5.700a3.100 3.100 0 0 1 0 5.800M17.400 14.400c2.100.6 3.300 2.200 3.600 4.800"/></svg><span id="friendsBadge" class="hidden-ui absolute px-1 rounded-full font-black leading-none flex items-center justify-center"></span></button>
+            <button id="friendsBtn" type="button" class="btn-pop" title="Your profile and friends" aria-label="Your profile and friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="9" cy="8.600" r="3.200"/><circle cx="9" cy="8.600" r="3.200"/><path d="M3 19.200c.4-3.500 2.800-5.200 6-5.200s5.600 1.700 6 5.200M15.600 5.700a3.100 3.100 0 0 1 0 5.800M17.400 14.400c2.100.6 3.300 2.200 3.600 4.800"/></svg><span id="friendsBadge" class="hidden-ui absolute px-1 rounded-full font-black leading-none flex items-center justify-center"></span></button>
             <button id="helpBtn" type="button" class="btn-pop" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.300a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400" stroke-width="2.200"/><circle cx="12" cy="17.800" r=".7" class="s"/></svg></button>
             <button id="titleGearBtn" type="button" class="btn-pop" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="6.200"/><circle cx="12" cy="12" r="6.200"/><circle cx="12" cy="12" r="2.300"/><circle cx="12" cy="12" r="8.300" stroke-width="2.600" stroke-linecap="butt" stroke-dasharray="3.100 3.419" stroke-dashoffset="1.550"/></svg></button></div>
         </div>
@@ -986,7 +986,7 @@
     <div id="profileModal" class="hidden-ui absolute inset-0 z-[57] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-md max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-2">
-          <h2 id="profTitle" class="font-display text-2xl font-bold">👤 Profile</h2>
+          <div class="flex items-center gap-2 min-w-0"><button id="profBack" type="button" class="hidden-ui btn-pop shrink-0 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xl font-black leading-none" title="Back to your profile" aria-label="Back to your profile">‹</button><h2 id="profTitle" class="font-display text-2xl font-bold truncate">👤 Profile</h2></div>
           <button id="profClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close" aria-label="Close">✕</button>
         </div>
         <div id="profBody" class="flex-1 overflow-y-auto min-h-[160px]"></div>
@@ -4347,6 +4347,10 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 19, date: 'Dec 25', title: 'Your friends, on your profile', items: [
+          'Tap 👥 on the home screen to open your profile: your friends and how they did today, right above your trophies and stats.',
+          'Accept requests, add a friend or share your link without leaving the page. Tap a friend to see their profile or visit their yard.',
+          'The Friends board and Weekly Cup are one tap away.'] },
         { id: 18, date: 'Dec 25', title: 'A calmer home screen, better dog colors', items: [
           'The home screen has a fresh, quieter look: one main button, simple icons, and everything about today in one little card.',
           'Dog colors now stay exactly how you pick them. Spots and other markings can match the coat, or any other part, with one tap.',
@@ -8823,7 +8827,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-25-light';
+      const BUILD = '2026-12-25-pals';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -11026,7 +11030,7 @@
         if ((F.outgoing || []).some((x) => x.id === uid)) return 'sent'; return 'none'; };
       window.dcFriendStatus = frStatus;
       window.dcVerified = () => verified();
-      function frTab() { const t = $('friendsBadge'); if (!t) return; const n = L.fr && L.fr.incoming ? L.fr.incoming.length : 0; t.textContent = n > 9 ? '9+' : String(n); t.classList.toggle('hidden-ui', !n); $('friendsBtn').title = n ? `Friends · ${n} request${n > 1 ? 's' : ''} waiting` : 'Friends'; }
+      function frTab() { const t = $('friendsBadge'); if (!t) return; const n = L.fr && L.fr.incoming ? L.fr.incoming.length : 0; t.textContent = n > 9 ? '9+' : String(n); t.classList.toggle('hidden-ui', !n); $('friendsBtn').title = n ? `Your profile and friends · ${n} request${n > 1 ? 's' : ''} waiting` : 'Your profile and friends'; }
       // a new request: say so once per person
       function frHello() {
         const inc = (L.fr && L.fr.incoming) || []; if (!inc.length) return;
@@ -11038,7 +11042,7 @@
       // one place for every friend action; refreshes the list and whatever is on screen
       async function frAct(name, args, okMsg) {
         try { const d = await packRpc(name, args); await loadFriends(true);
-          if (okMsg) msg(okMsg(d || {}));
+          if (okMsg) { const t = okMsg(d || {}); msg(t); window.dcProfileNote && window.dcProfileNote(t); }
           if (L.mode === 'packs' && !$('lbModal').classList.contains('hidden-ui')) renderPacks();
           if (window.dcProfileRefresh) window.dcProfileRefresh();
           return d; }
@@ -11056,7 +11060,7 @@
       async function shareFriend() {
         const c = L.fr && L.fr.code; if (!c) return;
         const text = `Add me as a friend on Daily Chase! 🐾 My friend code is ${c}.`, url = friendLink(c);
-        try { if (navigator.share && !window.claude) { await navigator.share({ text, url }); return; } await navigator.clipboard.writeText(text + ' ' + url); msg('Friend link copied! Paste it to your friends.'); }
+        try { if (navigator.share && !window.claude) { await navigator.share({ text, url }); return; } await navigator.clipboard.writeText(text + ' ' + url); msg('Friend link copied! Paste it to your friends.'); window.dcProfileNote('Friend link copied! Paste it to your friends.'); }
         catch (e) { if (!(e && e.name === 'AbortError')) msg('Your friend code is ' + c); }
       }
       async function renderPacks() {
@@ -11464,7 +11468,8 @@
         const body = $('profBody'); body.textContent = '';
         const me = uid && uid === L.uid;
         $('profTitle').textContent = me ? '👤 Your profile' : '👤 Profile';
-        if (!d) { body.appendChild(profEl('p', 'text-center text-slate-300 text-sm font-bold py-10', me ? 'Finish a chase while signed in and it’ll start your profile here.' : 'This player hasn’t got a profile yet.')); return; }
+        const pals = me && verified() ? profEl('div', 'rounded-2xl bg-slate-800/60 border border-white/10 p-2.5 mb-3 space-y-1.5') : null; if (pals) pals.id = 'profPals';
+        if (!d) { if (pals) { body.append(pals); profPals(pals); } body.appendChild(profEl('p', 'text-center text-slate-300 text-sm font-bold ' + (pals ? 'py-3' : 'py-10'), me ? 'Finish a chase while signed in and your trophies and stats will show up here.' : 'This player hasn’t got a profile yet.')); return; }
         // header: favourite pup + name
         const head = profEl('div', 'flex items-center gap-3 mb-3');
         const cv = profEl('canvas', 'w-20 h-20 shrink-0 rounded-2xl bg-slate-800/80 border border-white/10'); cv.width = 104; cv.height = 104;   // previewDog caps its zoom, so a smaller canvas = a bigger pup
@@ -11475,7 +11480,7 @@
                    profEl('div', 'text-[11px] font-bold text-slate-300', [d.joined ? `Playing since ${monthName(d.joined)}` : '', `${d.chases} chase${d.chases === 1 ? '' : 's'} on the board`].filter(Boolean).join(' · ')));
         const favName = window.dcLooksName ? window.dcLooksName(d.looks || {}, favId) : 'Teddy';
         who.appendChild(profEl('div', 'text-[11px] font-bold text-amber-200 truncate', `🐾 Favorite pup: ${favName}` + (d.fav && d.fav.n ? ` (led ${d.fav.n} chase${d.fav.n === 1 ? '' : 's'})` : '')));
-        head.append(cv, who); body.appendChild(head);
+        head.append(cv, who); body.appendChild(head); if (pals) { body.append(pals); profPals(pals); }
         if (!me) { const fb = profEl('div', 'flex flex-wrap items-center gap-2 mb-3'); fb.id = 'profFriend'; body.appendChild(fb); friendButton(fb, uid, d.name); }
         // trophy case
         const T = d.trophies || {}, tc = profEl('div', 'rounded-2xl bg-gradient-to-b from-amber-400/15 to-slate-800/60 border border-amber-300/30 p-2.5 mb-3');
@@ -11538,12 +11543,48 @@
         else if (st === 'received') box.append(btn('bg-emerald-400 text-slate-950', '✓ Accept friend request', () => A.accept(uid, name)), btn('bg-slate-800 text-slate-300', 'Decline', () => A.decline(uid)));
         else box.append(btn('bg-sky-400 text-slate-950', '➕ Add friend', () => A.add(uid)));
       }
+      // your friends, on your own profile: requests first, then everyone with today's result, then ways to add more
+      let palSeq = 0, palAll = false, palAdd = false; const PAL_FEW = 5;
+      async function profPals(box) {
+        const seq = ++palSeq, live = () => seq === palSeq && box.isConnected, btn = (cls, txt, fn) => { const b = profEl('button', 'btn-pop ' + cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+        if (!L.fr) { box.textContent = ''; box.append(profEl('div', 'text-xs font-bold text-slate-400 py-1', '👥 Loading your friends…')); await loadFriends(); if (!live()) return; }
+        const F = L.fr; if (!F) { box.textContent = ''; box.append(profEl('div', 'text-xs font-bold text-slate-300 py-1', 'Your friends couldn’t load. Check your connection and open this again.')); return; }
+        const pals = F.friends || [], inc = F.incoming || [], out = F.outgoing || [], A = window.dcFriendAct;
+        let rows = pals.map((x) => ({ id: x.id, name: x.name, looks: null, wait: true }));
+        const draw = () => {
+          const typed = $('palCode') ? $('palCode').value : ''; box.textContent = ''; const hd = profEl('div', 'flex items-baseline justify-between gap-2'); hd.append(profEl('div', 'font-display text-lg font-bold', '👥 Friends'), profEl('div', 'text-xs font-bold text-slate-400', pals.length ? `${pals.length}` : '')); box.append(hd);
+          inc.forEach((x) => { const r = profEl('div', 'pal-req flex items-center gap-2 rounded-xl bg-amber-400/10 border border-amber-300/40 px-2.5 py-2'), nm = btn('flex-1 min-w-0 text-left text-sm leading-tight', '', () => openProfile(x.id, x.name)); nm.append(profEl('b', 'block truncate', x.name || 'Player'), profEl('span', 'block text-[11px] text-amber-100', 'wants to be friends')); r.append(nm, btn('shrink-0 px-3 py-2 rounded-xl text-xs font-black bg-emerald-400 text-slate-950', 'Accept', () => A.accept(x.id, x.name)), btn('shrink-0 px-2 py-2 rounded-xl text-xs font-bold text-slate-300', 'Decline', () => A.decline(x.id))); box.append(r); });
+          (palAll ? rows : rows.slice(0, PAL_FEW)).forEach((x) => { const r = btn('pal w-full flex items-center gap-2 rounded-xl bg-slate-900/50 hover:bg-slate-900/80 pl-1.5 pr-3 py-1 text-left text-sm', '', () => openProfile(x.id, x.name)), cv = profEl('canvas', 'w-9 h-9 shrink-0'); cv.width = 80; cv.height = 80; if (x.looks && window.dcDrawLooks) try { window.dcDrawLooks(cv, x.looks, 'lead'); } catch (e) {}
+            r.setAttribute('aria-label', `${x.name || 'Player'}’s profile`); r.append(cv, profEl('span', 'flex-1 min-w-0 truncate font-bold', x.name || 'Player'), profEl('span', 'shrink-0 text-xs tabular-nums ' + (x.played ? 'font-black text-sky-300' : 'font-semibold text-slate-400'), x.wait ? '' : x.played ? resText(x) : 'not played yet'), profEl('span', 'shrink-0 text-slate-500 font-black', '›')); box.append(r); });
+          if (rows.length > PAL_FEW) box.append(btn('w-full py-1.5 text-xs font-bold text-sky-300', palAll ? 'Show fewer' : `Show all ${rows.length}`, () => { palAll = !palAll; draw(); }));
+          if (!pals.length && !inc.length) box.append(profEl('p', 'text-xs text-slate-300 leading-snug', 'No friends yet. Send someone your link, or tap a name on the Board and add them.'));
+          out.forEach((x) => { const r = profEl('div', 'pal-out flex items-center gap-2 px-2 text-xs text-slate-400'); r.append(profEl('span', 'flex-1 min-w-0 truncate', `Waiting for ${x.name || 'them'} to accept`), btn('px-2 py-1 font-bold underline', 'Cancel', () => A.cancel(x.id))); box.append(r); });
+          const act = profEl('div', 'flex gap-2 pt-0.5'), half = 'flex-1 min-w-0 px-2 py-2 rounded-xl text-xs font-black '; const add = btn(half + 'bg-sky-400 text-slate-950', '＋ Add a friend', () => { palAdd = !palAdd; draw(); if (palAdd && !(matchMedia && matchMedia('(pointer: coarse)').matches)) $('palCode').focus(); }); add.setAttribute('aria-expanded', palAdd ? 'true' : 'false'); act.append(add);
+          if (pals.length) act.append(btn(half + 'bg-white/10 border border-white/15 text-white', '🏆 Friends board', () => { $('profileModal').classList.add('hidden-ui'); open('packs'); })); box.append(act);
+          if (palAdd) { const p = profEl('div', 'space-y-2 pt-1'), row = profEl('div', 'flex gap-2'), code = profEl('input', 'flex-1 min-w-0 rounded-xl bg-slate-900 border border-slate-600 px-3 py-2 text-base text-white placeholder-slate-500 uppercase'); p.id = 'palAdd'; code.id = 'palCode'; code.maxLength = 10; code.placeholder = 'Friend code'; code.value = typed; code.setAttribute('aria-label', 'Friend code'); code.autocomplete = 'off'; const send = () => { const c = code.value.trim(); if (c) { code.value = ''; A.code(c); } }; code.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); });
+            row.append(code, btn('px-4 py-2 rounded-xl text-sm font-black bg-sky-400 text-slate-950', 'Send', send)); p.append(row, btn('w-full px-3 py-2 rounded-xl text-sm font-bold bg-white/10 border border-white/15 text-white', '📨 Share my friend link', shareFriend), profEl('div', 'text-xs text-slate-400 text-center', `Your friend code: ${F.code || '…'}`)); box.append(p); }
+          const note = profEl('p', 'text-xs font-bold text-emerald-200 empty:hidden'); note.id = 'palNote'; note.setAttribute('role', 'status'); if (palNote && Date.now() - palNote.at < 6000) { note.textContent = palNote.t; if (palNote.bad) note.className = 'text-xs font-bold text-rose-200'; } box.append(note);
+        };
+        draw(); if (!pals.length) return;
+        try { const d = await boardFor('friends', today()); if (!live()) return; const by = {}; ((d && d.rows) || []).forEach((r) => { by[r.id] = Object.assign({}, r, { time: Number(r.time) }); }); rows = rows.map((x) => Object.assign({ id: x.id, name: x.name, looks: {} }, by[x.id] || {})); rows.sort((a, b) => (b.played ? 1 : 0) - (a.played ? 1 : 0) || (a.played ? byChase(a, b) : String(a.name).localeCompare(String(b.name)))); } catch (e) { if (!live()) return; rows.forEach((x) => { x.looks = {}; }); }
+        draw();
+      }
+      let palNote = null; const palsBox = () => { const b = $('profPals'); return b && !$('profileModal').classList.contains('hidden-ui') ? b : null; };
+      window.dcProfileNote = (t, bad) => { if (!palsBox()) return false; palNote = { t, bad: !!bad, at: Date.now() }; const n = $('palNote'); if (n) { n.textContent = t; n.className = 'text-xs font-bold ' + (bad ? 'text-rose-200' : 'text-emerald-200'); } return true; };
+      // 👥 on the home screen: your profile, friends and all
+      function openMine() {
+        if (!L.sb) { open('packs'); return; }
+        if (verified()) { openProfile(L.uid, L.name); return; }
+        profOpen = null; ++profSeq; $('profBack').classList.add('hidden-ui'); $('profTitle').textContent = '👤 Your profile'; const b = $('profBody'); b.textContent = '';
+        const go = profEl('button', 'btn-pop w-full mt-4 px-3 py-3 rounded-2xl text-sm font-black bg-sky-400 text-slate-950', 'Sign in with your email'); go.type = 'button'; go.addEventListener('click', () => { $('profileModal').classList.add('hidden-ui'); openAuth('Sign in to start your profile and add friends. No password: we email you a 6-digit code.'); });
+        b.append(profEl('div', 'text-center text-4xl pt-4', '👥'), profEl('div', 'text-center font-display text-xl font-bold mt-1', 'Your profile and your friends'), profEl('p', 'text-center text-sm text-slate-300 leading-snug mt-1 px-2', 'Keep your trophies, stats and pups in one place, add friends, and see how they did on today’s chase.'), go); $('profileModal').classList.remove('hidden-ui');
+      }
       let profOpen = null;
-      window.dcProfileRefresh = () => { const fb = $('profFriend'); if (fb && profOpen && !$('profileModal').classList.contains('hidden-ui')) friendButton(fb, profOpen.uid, profOpen.name); };
-      window.dcProfileMsg = (t) => { const fb = $('profFriend'); if (fb && !$('profileModal').classList.contains('hidden-ui')) { const m = profEl('div', 'w-full text-[11px] font-bold text-rose-200', t); fb.appendChild(m); } };
+      window.dcProfileRefresh = () => { const pb = palsBox(); if (pb) profPals(pb); const fb = $('profFriend'); if (fb && profOpen && !$('profileModal').classList.contains('hidden-ui')) friendButton(fb, profOpen.uid, profOpen.name); };
+      window.dcProfileMsg = (t) => { if (window.dcProfileNote(t, true)) return; const fb = $('profFriend'); if (fb && !$('profileModal').classList.contains('hidden-ui')) { const m = profEl('div', 'w-full text-[11px] font-bold text-rose-200', t); fb.appendChild(m); } };
       async function openProfile(uid, hint) {
-        profOpen = { uid, name: hint };
-        if (!uid) return;
+        const was = profOpen && !$('profileModal').classList.contains('hidden-ui') ? profOpen : null; if (!uid) { profOpen = null; return; }
+        const back = uid !== L.uid && !!was && (was.uid === L.uid || was.back); profOpen = { uid, name: hint, back }; $('profBack').classList.toggle('hidden-ui', !back); $('profBody').scrollTop = 0; if (uid !== L.uid || !was) { palAdd = palAll = false; }
         const seq = ++profSeq; $('profTitle').textContent = '👤 Profile';
         $('profBody').textContent = ''; $('profBody').appendChild(profEl('p', 'text-center text-slate-400 text-sm font-bold py-10', `Loading ${hint ? String(hint).slice(0, 16) + '’s' : 'the'} profile…`));
         $('profileModal').classList.remove('hidden-ui');
@@ -11555,7 +11596,7 @@
         renderProfile(d, uid);
       }
       window.dcOpenProfile = openProfile;
-      $('profClose').addEventListener('click', () => $('profileModal').classList.add('hidden-ui'));
+      $('profClose').addEventListener('click', () => $('profileModal').classList.add('hidden-ui')); $('profBack').addEventListener('click', () => openProfile(L.uid, L.name));
       // a trophy you won yesterday: say so once
       function trophyHello() {
         if (!L.uid) return;
@@ -11779,7 +11820,7 @@
       }
 
       $('lbTitleBtn').addEventListener('click', () => open('today'));
-      $('friendsBtn').addEventListener('click', () => open('packs'));
+      $('friendsBtn').addEventListener('click', openMine);
       $('lbEndBtn').addEventListener('click', () => open('today'));
       $('lbClose').addEventListener('click', close);
       $('lbSave').addEventListener('click', saveName);
