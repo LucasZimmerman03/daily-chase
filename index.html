@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-26-safe" />
+  <meta name="dc-build" content="2026-12-26-badge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -159,6 +159,11 @@
     .qopt.q-right { background: #059669; border-color: #6ee7b7; }
     .qopt.q-wrong { background: rgba(127, 29, 29, 0.9); border-color: #f87171; opacity: 0.85; }
     .qopt.q-reveal { border-color: #6ee7b7; box-shadow: inset 0 0 0 2px #6ee7b7; }
+    .bd-bar { display: block; height: 0.36rem; border-radius: 1rem; background: rgba(148, 163, 184, 0.25); overflow: hidden; } .bd-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #34d399); } .bd-bar.big { height: 0.5rem; margin-bottom: 0.8rem; } .bd-bar.big i { background: linear-gradient(90deg, #fbbf24, #fde047); }
+    .bd-next { margin-bottom: 0.9rem; padding: 0.6rem 0.6rem 0.2rem; border-radius: 1.1rem; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(125, 211, 252, 0.35); } .bd-hd { margin: 0 0.2rem 0.45rem; font-size: 0.82rem; font-weight: 800; color: #bae6fd; } .bd-sec { display: flex; justify-content: space-between; align-items: baseline; margin: 0.9rem 0.2rem 0.4rem; font-family: Fredoka, Inter, sans-serif; font-size: 1.05rem; font-weight: 700; } .bd-sec:first-child { margin-top: 0; } .bd-ct { font-family: Inter, sans-serif; font-size: 0.78rem; font-weight: 800; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+    .bd-row { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.38rem; padding: 0.45rem 0.6rem 0.45rem 0.5rem; border-radius: 0.95rem; background: rgba(30, 41, 59, 0.85); border: 1px solid transparent; } .bd-row.on { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.38); } .bd-row.new { border-color: #fde047; } .bd-tx { flex: 1 1 0; min-width: 0; } .bd-nm { font-size: 0.88rem; font-weight: 700; line-height: 1.2; } .bd-new { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.4rem; border-radius: 0.6rem; background: #fde047; color: #0f172a; font-size: 0.66rem; font-weight: 800; vertical-align: 0.08rem; } .bd-ds { margin-top: 0.1rem; font-size: 0.74rem; line-height: 1.3; color: #cbd5e1; }
+    .bd-pr { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.32rem; } .bd-pr .bd-bar { flex: 1 1 0; min-width: 2rem; } .bd-n { font-size: 0.7rem; font-weight: 700; color: #e2e8f0; white-space: nowrap; font-variant-numeric: tabular-nums; } .bd-rw { flex: none; padding: 0.22rem 0.5rem; border-radius: 0.7rem; background: rgba(251, 191, 36, 0.16); color: #fde68a; font-size: 0.74rem; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; } .bd-rw.dog { background: rgba(244, 114, 182, 0.18); color: #fbcfe8; } .bd-row.on .bd-rw { background: transparent; color: #a7f3d0; padding-right: 0.1rem; }
+    .bd-md { position: relative; flex: none; width: 2.55rem; height: 2.76rem; } .bd-md svg { width: 100%; height: 100%; display: block; } .bd-md b { position: absolute; left: 0; right: 0; top: 44%; text-align: center; font-size: 0.98rem; line-height: 1; font-weight: 400; } .bd-row:not(.on) .bd-md { filter: grayscale(1); opacity: 0.5; } .bd-md .rb { fill: #38bdf8; } .bd-md .rb2 { fill: #0284c7; } .bd-b .rim { fill: #b46a35; } .bd-b .face { fill: #f0b98a; } .bd-s .rim { fill: #8796ab; } .bd-s .face { fill: #e8eef6; } .bd-g .rim { fill: #d4940f; } .bd-g .face { fill: #fde68a; } .bd-d .rim { fill: #6366f1; } .bd-d .face { fill: #cffafe; } .bd-d .rb { fill: #c084fc; } .bd-d .rb2 { fill: #7e22ce; }
     #qhPen { position: absolute; top: calc(100% + 0.3rem); right: 0; padding: 0.15rem 0.6rem; border-radius: 0.8rem; background: #e11d48; color: #fff; font-family: Fredoka, Inter, sans-serif; font-size: 1.15rem; line-height: 1.3; white-space: nowrap; opacity: 0; pointer-events: none; } #qhPen.hit { animation: qhPen 1.5s ease-out both; } #qhClock.hit { animation: qhClock 1.5s ease-out; }
     @keyframes qhPen { 0% { opacity: 0; transform: translateY(0.5rem) scale(0.7); } 14% { opacity: 1; transform: none; } 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-0.7rem) scale(0.9); } } @keyframes qhClock { 0%, 60% { color: #fda4af; border-color: #fb7185; } }
     @media (prefers-reduced-motion: reduce) { @keyframes qhPen { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } } html.nopen .pen-on, html:not(.nopen) .pen-off { display: none !important; }
@@ -681,10 +686,11 @@
       <div class="w-full max-w-md max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-display text-2xl font-bold">🏅 Badges <span id="badgeCount" class="text-base text-amber-300"></span></h2>
-          <button id="badgeClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
+          <button id="badgeClose" type="button" aria-label="Close" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
         </div>
+        <div id="badgeTop"></div>
         <div id="statsBox" class="hidden-ui mb-3 space-y-2"></div>
-        <ol id="badgeList" class="space-y-1.5"></ol>
+        <ol id="badgeList"></ol>
       </div>
     </div>
 
@@ -3578,15 +3584,60 @@
 
       // ==================== BADGES (unlock extra dogs) ====================
       const BADGES = [
-        { id: 'first', name: 'First Catch', desc: 'Catch Cotton in a Daily Chase', dog: 'biscuit' },
-        { id: 'perfect', name: 'Perfect Pack', desc: 'Catch Cotton 10/10 without a single wrong answer', dog: 'maple' },
-        { id: 'speedy', name: 'Speed Demon', desc: 'Catch Cotton in under 60 seconds', dog: 'snowball' },
-        { id: 'zoomies', name: 'Zoomies', desc: '6 lightning-fast answers in a row', dog: 'pepper' },
-        { id: 'streak3', name: 'On a Roll', desc: 'Play the Daily Chase 3 days in a row' },
-        { id: 'streak7', name: 'Week of Zoomies', desc: 'Play the Daily Chase 7 days in a row', dog: 'mocha' },
-        { id: 'streak30', name: 'Legendary Good Dog', desc: 'Play the Daily Chase 30 days in a row' },
-        { id: 'allwx', name: 'All-Weather Pack', desc: 'Catch Cotton in 4 different weathers' }
+        // cat: section · t: medal (b bronze, s silver, g gold, d diamond) · n: goal · v: which count (see badgeStats) · low: smaller is better · dog or pay: the reward
+        { id: 'first', cat: 'hunt', t: 'b', icon: '🐰', name: 'First Catch', desc: 'Catch Cotton in a Daily Chase', n: 1, v: 'catches', dog: 'biscuit' },
+        { id: 'c10', cat: 'hunt', t: 's', icon: '🐾', name: 'Bunny Tracker', desc: 'Catch Cotton 10 times', n: 10, v: 'catches', pay: 100 },
+        { id: 'c50', cat: 'hunt', t: 'g', icon: '🎯', name: 'Seasoned Hunter', desc: 'Catch Cotton 50 times', n: 50, v: 'catches', pay: 400 },
+        { id: 'c150', cat: 'hunt', t: 'd', icon: '🏹', name: 'Cotton’s Nemesis', desc: 'Catch Cotton 150 times', n: 150, v: 'catches', pay: 1500 },
+        { id: 'row5', cat: 'hunt', t: 's', icon: '🪤', name: 'No Escape', desc: 'Catch Cotton 5 chases in a row', n: 5, v: 'row', pay: 150 },
+        { id: 'row15', cat: 'hunt', t: 'g', icon: '🔒', name: 'Unshakeable', desc: 'Catch Cotton 15 chases in a row', n: 15, v: 'row', pay: 600 },
+        { id: 'row40', cat: 'hunt', t: 'd', icon: '😱', name: 'Cotton’s Worst Nightmare', desc: 'Catch Cotton 40 chases in a row', n: 40, v: 'row', pay: 2000 },
+        { id: 'comeback', cat: 'hunt', t: 's', icon: '💪', name: 'Never Give Up', desc: 'Catch Cotton after missing 2 questions', n: 1, v: 'comeback', pay: 200 },
+        { id: 'allwx', cat: 'hunt', t: 's', icon: '⛅', name: 'All-Weather Pack', desc: 'Catch Cotton in 4 different weathers', n: 4, v: 'wx', pay: 100 },
+        { id: 'wx8', cat: 'hunt', t: 'g', icon: '🌪️', name: 'Storm Chaser', desc: 'Catch Cotton in 8 different weathers', n: 8, v: 'wx', pay: 500 },
+        { id: 'speedy', cat: 'speed', t: 's', icon: '💨', name: 'Speed Demon', desc: 'Catch Cotton in under 60 seconds', n: 60, v: 'best', low: true, dog: 'snowball' },
+        { id: 'sub40', cat: 'speed', t: 's', icon: '🛼', name: 'Greased Lightning', desc: 'Catch Cotton in under 40 seconds', n: 40, v: 'best', low: true, pay: 250 },
+        { id: 'sub30', cat: 'speed', t: 'g', icon: '🚀', name: 'Faster Than Cotton', desc: 'Catch Cotton in under 30 seconds', n: 30, v: 'best', low: true, pay: 600 },
+        { id: 'sub20', cat: 'speed', t: 'd', icon: '☄️', name: 'Did You Even Blink?', desc: 'Catch Cotton in under 20 seconds', n: 20, v: 'best', low: true, pay: 1500 },
+        { id: 'zoomies', cat: 'speed', t: 's', icon: '🌀', name: 'Zoomies', desc: '6 lightning-fast answers in a row', n: 6, v: 'zoom', dog: 'pepper' },
+        { id: 'bolt10', cat: 'speed', t: 'g', icon: '⚡', name: 'Lightning Round', desc: 'All 10 answers lightning-fast in one chase', n: 10, v: 'zoom', pay: 500 },
+        { id: 'bolts250', cat: 'speed', t: 's', icon: '🔋', name: 'Quick Paws', desc: '250 lightning-fast answers', n: 250, v: 'bolts', pay: 250 },
+        { id: 'bolts1500', cat: 'speed', t: 'd', icon: '🌩️', name: 'Thunder Paws', desc: '1,500 lightning-fast answers', n: 1500, v: 'bolts', pay: 1500 },
+        { id: 'perfect', cat: 'brain', t: 's', icon: '💯', name: 'Perfect Pack', desc: 'Catch Cotton 10/10 without a single wrong answer', n: 1, v: 'perf', dog: 'maple' },
+        { id: 'perf5', cat: 'brain', t: 's', icon: '👃', name: 'Sharp Nose', desc: '5 perfect chases', n: 5, v: 'perf', pay: 250 },
+        { id: 'perf25', cat: 'brain', t: 'g', icon: '🤓', name: 'Know-It-Paw', desc: '25 perfect chases', n: 25, v: 'perf', pay: 1000 },
+        { id: 'perf100', cat: 'brain', t: 'd', icon: '🎓', name: 'Professor Pup', desc: '100 perfect chases', n: 100, v: 'perf', pay: 3000 },
+        { id: 'perfrow3', cat: 'brain', t: 'g', icon: '✨', name: 'Flawless', desc: '3 perfect chases in a row', n: 3, v: 'perfrow', pay: 500 },
+        { id: 'perfrow7', cat: 'brain', t: 'd', icon: '🛡️', name: 'Untouchable', desc: '7 perfect chases in a row', n: 7, v: 'perfrow', pay: 2000 },
+        { id: 'right300', cat: 'brain', t: 's', icon: '🐕', name: 'Trivia Hound', desc: '300 right answers', n: 300, v: 'right', pay: 150 },
+        { id: 'right1500', cat: 'brain', t: 'g', icon: '📚', name: 'Walking Encyclopedia', desc: '1,500 right answers', n: 1500, v: 'right', pay: 800 },
+        { id: 'streak3', cat: 'days', t: 'b', icon: '🔥', name: 'On a Roll', desc: 'Play the Daily Chase 3 days in a row', n: 3, v: 'streak', pay: 50 },
+        { id: 'streak7', cat: 'days', t: 's', icon: '📅', name: 'Week of Zoomies', desc: 'Play the Daily Chase 7 days in a row', n: 7, v: 'streak', dog: 'mocha' },
+        { id: 'streak14', cat: 'days', t: 's', icon: '🐶', name: 'Two-Week Tail Wag', desc: 'Play the Daily Chase 14 days in a row', n: 14, v: 'streak', pay: 150 },
+        { id: 'streak30', cat: 'days', t: 'g', icon: '🌟', name: 'Legendary Good Dog', desc: 'Play the Daily Chase 30 days in a row', n: 30, v: 'streak', pay: 500 },
+        { id: 'streak100', cat: 'days', t: 'd', icon: '💎', name: 'Hundred-Day Hound', desc: 'Play the Daily Chase 100 days in a row', n: 100, v: 'streak', pay: 2000 },
+        { id: 'streak365', cat: 'days', t: 'd', icon: '👑', name: 'Cotton’s Best Friend', desc: 'Play the Daily Chase 365 days in a row', n: 365, v: 'streak', pay: 5000 },
+        { id: 'friend1', cat: 'rivals', t: 'b', icon: '👋', name: 'Pack Mentality', desc: 'Add a friend', n: 1, v: 'friends', pay: 50 },
+        { id: 'duel1', cat: 'rivals', t: 'b', icon: '🆚', name: 'Top Dog', desc: 'Beat someone in a challenge', n: 1, v: 'duel', pay: 100 },
+        { id: 'duel10', cat: 'rivals', t: 'g', icon: '🥊', name: 'Undisputed', desc: 'Win 10 challenges', n: 10, v: 'duel', pay: 600 },
+        { id: 'party1', cat: 'rivals', t: 'b', icon: '🎉', name: 'Party Animal', desc: 'Win a Party Chase', n: 1, v: 'party', pay: 100 },
+        { id: 'party25', cat: 'rivals', t: 'g', icon: '🪩', name: 'Life of the Party', desc: 'Win 25 Party Chases', n: 25, v: 'party', pay: 1000 },
+        { id: 'podium', cat: 'rivals', t: 's', icon: '🥉', name: 'On the Podium', desc: 'Finish a day in the top 3 on the board', n: 1, v: 'podium', pay: 100 },
+        { id: 'gold1', cat: 'rivals', t: 's', icon: '🥇', name: 'Best in Show', desc: 'Finish a day at #1 on the board', n: 1, v: 'gold', pay: 250 },
+        { id: 'gold10', cat: 'rivals', t: 'd', icon: '🏆', name: 'Dynasty', desc: 'Finish 10 days at #1 on the board', n: 10, v: 'gold', pay: 1500 },
+        { id: 'mydog', cat: 'yard', t: 'b', icon: '📷', name: 'That’s My Dog!', desc: 'Make your own dog in Customize', n: 1, v: 'mine', pay: 50 },
+        { id: 'pup1', cat: 'yard', t: 'b', icon: '🍼', name: 'New Arrival', desc: 'Bring home a puppy', n: 1, v: 'pups', pay: 50 },
+        { id: 'pup8', cat: 'yard', t: 'g', icon: '🧺', name: 'Full House', desc: 'Bring home 8 puppies', n: 8, v: 'pups', pay: 500 },
+        { id: 'rarepup', cat: 'yard', t: 'g', icon: '🦄', name: 'One in a Million', desc: 'Bring home a shiny or legendary puppy', n: 1, v: 'rare', pay: 400 },
+        { id: 'star9', cat: 'yard', t: 'g', icon: '⭐', name: 'Backyard Champion', desc: 'Earn all 3 stars in all 3 backyard games', n: 9, v: 'stars', pay: 500 },
+        { id: 'ag37', cat: 'yard', t: 'd', icon: '🎗️', name: 'Blue Ribbon', desc: 'Finish Agility in under 37 seconds', n: 37, v: 'agility', low: true, pay: 1000 },
+        { id: 'yardwin', cat: 'yard', t: 'g', icon: '🏡', name: 'King of the Yard', desc: 'Finish a week at #1 in a backyard game', n: 1, v: 'yardgold', pay: 400 },
+        { id: 'own20', cat: 'yard', t: 's', icon: '👗', name: 'Best Dressed', desc: 'Own 20 shop items', n: 20, v: 'owned', pay: 300 },
+        { id: 'gild10', cat: 'yard', t: 'g', icon: '🪙', name: 'Midas Paws', desc: 'Own 10 gilded items', n: 10, v: 'gilded', pay: 750 },
+        { id: 'dreamyard', cat: 'yard', t: 'g', icon: '⛲', name: 'Dream Yard', desc: 'Buy every backyard decoration', n: 14, v: 'deco', pay: 800 }
       ];
+      const BADGE_CATS = [['hunt', '🐰 The hunt'], ['speed', '⚡ Speed'], ['brain', '🧠 Brains'], ['days', '🔥 Showing up'], ['rivals', '👊 Rivals'], ['yard', '🏡 Backyard & closet']];
+      const DOG_BADGE_PAY = 20;                                              // the ones that unlock a dog also pay a little, as they always have
       const badgeSet = new Set();
       try { (JSON.parse(localStorage.getItem('catchBadges')) || []).forEach((id) => badgeSet.add(id)); } catch (e) {}
       const hasBadge = (id) => badgeSet.has(id);
@@ -3604,7 +3655,8 @@
       window.dcToast = toast;
       function badgeToast(got) {                                             // several badges at once share one message
         const dogs = got.filter((b) => b.dog).map((b) => DOGS[b.dog].name), and = (l) => (l.length < 2 ? l[0] : l.slice(0, -1).join(', ') + ' & ' + l[l.length - 1]);
-        toast(`🏅 ${got.length > 1 ? got.length + ' badges: ' : ''}${and(got.map((b) => b.name))}! +${20 * got.length} 🦴` + (dogs.length ? ` · Unlocked ${and(dogs)}` : ''));
+        const paid = got.reduce((n, b) => n + (b.pay || DOG_BADGE_PAY), 0).toLocaleString('en-US');
+        toast((got.length > 3 ? `🏅 ${got.length} new badges!` : `🏅 ${got.length > 1 ? got.length + ' badges: ' : ''}${and(got.map((b) => b.name))}!`) + ` +${paid} 🦴` + (dogs.length ? ` · Unlocked ${and(dogs)}` : ''));
       }
       // ---- Daily streak: consecutive days you've caught Cotton in the Daily Challenge ----
       function streakData() { try { return JSON.parse(localStorage.getItem('catchDailyStreak')) || { last: null, count: 0, best: 0 }; } catch (e) { return { last: null, count: 0, best: 0 }; } }
@@ -3648,6 +3700,45 @@
         BADGES.forEach((b) => { if (ok[b.id] && !hasBadge(b.id)) { badgeSet.add(b.id); got.push(b); } });
         if (got.length) { saveBadges(); setWallet(wallet + 20 * got.length); badgeToast(got); }
       }
+      // Everything a badge can ask for, counted from what's already saved, so chases played before a badge existed count too.
+      function badgeStats() {
+        const m = { catches: 0, row: 0, perf: 0, perfrow: 0, right: 0, bolts: 0, zoom: 0, comeback: 0, best: Infinity }, net = load('dcBdgNet', {}) || {}, tal = load('dcTally', {}) || {}, sum = (o) => Object.values(o || {}).reduce((a, n) => a + (Number(n) || 0), 0); let row = 0, pr = 0;
+        myRuns().forEach((r) => {
+          const g = r.grid, k = chaseCaught(r);
+          if (k) { m.catches++; m.row = Math.max(m.row, ++row); m.best = Math.min(m.best, dcScore(r)); if (g.split('R').length > 2) m.comeback = 1; } else row = 0;
+          if (k && /^[FG]{10}$/.test(g)) { m.perf++; m.perfrow = Math.max(m.perfrow, ++pr); } else pr = 0;
+          m.right += g.replace(/R/g, '').length; (g.match(/F+/g) || []).forEach((x) => { m.bolts += x.length; m.zoom = Math.max(m.zoom, x.length); });
+        });
+        m.now = { row, perfrow: pr, streak: (window.dailyStreakInfo() || {}).count || 0 };   // for "in a row" goals the bar shows the run you're on, not your best ever
+        const st = streakData(), yb = ygBests(), pups = (load('dcKennel', []) || []).filter((k) => k && !k.mine && !/^k_pt_/.test(k.id || '')), gone = (load('dcGone', []) || []).filter((x) => typeof x === 'string' && !/^k_(my|pt_)/.test(x));
+        m.streak = Math.max(Number(st.best) || 0, Number(st.count) || 0); m.wx = new Set(load('catchWx', []) || []).size;
+        m.friends = Number(net.friends) || 0; m.podium = Number(net.podium) || 0; m.gold = Number(net.gold) || 0; m.yardgold = Number(net.yardgold) || 0; m.duel = sum(tal.duel); m.party = Math.max(sum(tal.party), Number(net.party) || 0);
+        m.mine = mkMine().length; m.pups = pups.length + gone.length; m.rare = pups.some((k) => k.shiny || (BREEDS[k.breed] || {}).rar === 'L') ? 1 : 0;
+        m.stars = Object.keys(YG).reduce((n, g) => n + ygTier(g, (yb[g] || {}).ever), 0); m.agility = typeof (yb.agility || {}).ever === 'number' ? yb.agility.ever : Infinity;
+        m.owned = owned.size; m.gilded = gilded.size; m.deco = decoBought().length; return m;
+      }
+      const badgeMet = (b, m) => (b.low ? m[b.v] < b.n : m[b.v] >= b.n);
+      const badgeAt = (b, m) => (m.now[b.v] != null ? m.now[b.v] : m[b.v]);
+      const badgePct = (b, m) => Math.max(0, Math.min(1, b.low ? (isFinite(m[b.v]) ? b.n / m[b.v] : 0) : badgeAt(b, m) / b.n));
+      // one ledger line per badge: the same badge earned on two devices is still paid once
+      function badgePay(b, n) { const k = 'b:' + b.id, had = Array.isArray(bones[k]) ? Number(bones[k][0]) || 0 : 0; if (n <= had) return; bones[k] = [n, 0]; wallet = bonesTotal(bones); setWallet(wallet); }
+      function awardBadges(ok) {                                             // ok: badges this chase earned directly (the rest are counted)
+        const m = badgeStats(), got = [];
+        if (load('dcBdgSeen', null) === null) store('dcBdgSeen', [...badgeSet]);   // only badges won from now on show as new
+        BADGES.forEach((b) => {
+          if (hasBadge(b.id)) { if (b.pay && !bones['b:' + b.id]) badgePay(b, b.pay - DOG_BADGE_PAY); return; }   // won before badges paid properly: top it up
+          if ((ok && ok[b.id]) || badgeMet(b, m)) { badgeSet.add(b.id); badgePay(b, b.pay || DOG_BADGE_PAY); got.push(b); }
+        });
+        if (got.length) { saveBadges(); badgeToast(got); if (window.dcSyncPush) window.dcSyncPush(); }
+        badgeDot(); return got;
+      }
+      const badgeNew = () => { const seen = load('dcBdgSeen', null); return Array.isArray(seen) ? BADGES.filter((b) => hasBadge(b.id) && !seen.includes(b.id)).map((b) => b.id) : []; };
+      function badgeDot() { const n = badgeNew().length, b = $('badgesBtn'); b.classList.toggle('hm-new', n > 0); b.title = n ? `Badges · ${n} new` : 'Badges'; }
+      let badgeT = 0;
+      const badgeSoon = window.dcBadgeSoon = (ms) => { clearTimeout(badgeT); badgeT = setTimeout(() => { if (document.documentElement.classList.contains('newbie')) return; if (game.mode === 'quiz') { badgeSoon(4000); return; } awardBadges(); }, ms || 900); };
+      window.dcBadgeNet = (o) => { const a = load('dcBdgNet', {}) || {}; let up = false; Object.keys(o).forEach((k) => { const v = Number(o[k]) || 0; if (v > (Number(a[k]) || 0)) { a[k] = v; up = true; } }); if (up) store('dcBdgNet', a); if (up) badgeSoon(); };   // what the server knows: friends, places on the board
+      const tally = window.dcTally = (k, n) => { const t = load('dcTally', {}) || {}, a = (t[k] = t[k] || {}); a[BONES_DEV] = (Number(a[BONES_DEV]) || 0) + (n || 1); store('dcTally', t); badgeSoon(1500); };   // wins, counted per device so they add up when synced
+      setTimeout(() => badgeSoon(), 4200);
       // ---- your stats, chase style and year recap (preview) ----
       function myRuns(year) {
         const out = [];
@@ -3711,19 +3802,21 @@
       window.dcRecapText = (y) => recapText(y, statsOf(myRuns(y)));
       function renderBadges() {
         renderStats();
-        const list = $('badgeList'); list.textContent = '';
-        BADGES.forEach((b) => {
-          const on = hasBadge(b.id), li = document.createElement('li');
-          li.className = 'flex items-center gap-3 px-3 py-2 rounded-xl ' + (on ? 'bg-emerald-500/20 border border-emerald-400/40' : 'bg-slate-800/80');
-          const ic = document.createElement('span'); ic.className = 'text-xl'; ic.textContent = on ? '🏅' : '🔒';
-          const tx = document.createElement('div'); tx.className = 'flex-1';
-          const n = document.createElement('div'); n.className = 'font-bold text-sm'; n.textContent = b.name;
-          const ds = document.createElement('div'); ds.className = 'text-[11px] text-slate-400'; ds.textContent = b.desc + (b.dog ? ` · Unlocks ${DOGS[b.dog].name}` : '');
-          tx.append(n, ds); li.append(ic, tx); list.appendChild(li);
-        });
-        $('badgeCount').textContent = `${BADGES.filter((b) => hasBadge(b.id)).length}/${BADGES.length}`;
+        const list = $('badgeList'), m = badgeStats(), fresh = badgeNew(), E2 = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }, num = (v) => Number(v).toLocaleString('en-US'); list.textContent = '';
+        const have = BADGES.filter((b) => hasBadge(b.id)), secs = (v) => `${(Math.ceil(v * 10 - 1e-6) / 10).toFixed(1)}s`;
+        const prog = (b) => { const w = E2('div', 'bd-pr'), bar = E2('span', 'bd-bar'), f = E2('i'); f.style.width = `${Math.round(badgePct(b, m) * 100)}%`; bar.append(f); w.append(bar, E2('span', 'bd-n', b.low ? (isFinite(m[b.v]) ? `Best ${secs(m[b.v])}` : 'No time yet') : `${num(Math.min(b.n, badgeAt(b, m)))} / ${num(b.n)}`)); return w; };
+        const row = (b, tag) => {
+          const on = hasBadge(b.id), li = E2(tag || 'li', 'bd-row' + (on ? ' on' : '') + (fresh.includes(b.id) ? ' new' : '')), md = E2('span', 'bd-md bd-' + b.t), tx = E2('div', 'bd-tx'), nm = E2('div', 'bd-nm', b.name);
+          md.innerHTML = '<svg viewBox="0 0 48 52" aria-hidden="true"><path class="rb" d="M10 1h11l5 14-9 5z"/><path class="rb2" d="M38 1H27l-5 14 9 5z"/><circle class="rim" cx="24" cy="32" r="18"/><circle class="face" cx="24" cy="32" r="13.500"/></svg>'; md.append(E2('b', '', b.icon)); md.setAttribute('aria-hidden', 'true');
+          if (fresh.includes(b.id)) nm.append(E2('span', 'bd-new', 'New')); tx.append(nm, E2('div', 'bd-ds', b.desc)); if (!on && (b.n > 1 || b.low)) tx.append(prog(b));
+          const rw = E2('span', 'bd-rw' + (b.dog ? ' dog' : ''), (on ? '✓ ' : '') + (b.dog ? `🐶 ${DOGS[b.dog].name}` : `${num(b.pay)} 🦴`)); rw.setAttribute('aria-label', (on ? 'Earned. ' : 'Reward: ') + (b.dog ? `unlocks ${DOGS[b.dog].name}` : `${num(b.pay)} bones`)); li.append(md, tx, rw); return li; };
+        const top = $('badgeTop'); top.textContent = ''; const bar = E2('span', 'bd-bar big'), fl = E2('i'); fl.style.width = `${Math.round(have.length / BADGES.length * 100)}%`; bar.append(fl); top.append(bar);
+        const open = BADGES.filter((b) => !hasBadge(b.id)), next = open.filter((b, q) => open.findIndex((o) => o.v === b.v) === q).map((b) => [badgePct(b, m), b]).filter((x) => x[0] >= (x[1].low ? 0.7 : 0.4) && x[0] < 1).sort((a, b) => b[0] - a[0]).slice(0, 3);
+        if (next.length) { const c = E2('div', 'bd-next'); c.append(E2('div', 'bd-hd', '👀 Almost there')); next.forEach((x) => c.append(row(x[1], 'div'))); top.append(c); }
+        BADGE_CATS.forEach(([k, t]) => { const all = BADGES.filter((b) => b.cat === k), h = E2('li', 'bd-sec'); h.append(E2('span', '', t), E2('span', 'bd-ct', `${all.filter((b) => hasBadge(b.id)).length}/${all.length}`)); list.append(h); all.forEach((b) => list.append(row(b))); });
+        $('badgeCount').textContent = `${have.length}/${BADGES.length}`; store('dcBdgSeen', [...badgeSet]); badgeDot();
       }
-      $('badgesBtn').addEventListener('click', () => { renderBadges(); $('badgeModal').classList.remove('hidden-ui'); });
+      $('badgesBtn').addEventListener('click', () => { awardBadges(); renderBadges(); setTimeout(() => { $('badgeModal').firstElementChild.scrollTop = 0; }); $('badgeModal').classList.remove('hidden-ui'); });
       $('badgeClose').addEventListener('click', () => $('badgeModal').classList.add('hidden-ui'));
 
       // ==================== GHOST OF YOUR BEST RUN ====================
@@ -4253,7 +4346,7 @@
         if (window.dcSyncPush) window.dcSyncPush();
         track('shop', it.id + (cur.gold ? ':gold' : ''));
         ensureAudio(); if (cur.gold || it.rar === 'L' || it.rar === 'E') { sfx.winFanfare(); if (window.gameCelebrate && (cur.gold || it.rar === 'L')) window.gameCelebrate(); } else sfx.hurdle();
-        toast(`${it.icon} ${cur.gold ? 'Gilded ' : ''}${it.name} is yours!`); return true;
+        toast(`${it.icon} ${cur.gold ? 'Gilded ' : ''}${it.name} is yours!`); badgeSoon(); return true;
       }
       function shopCard(o, big) {
         const { it, gold } = o, R = RARITY[it.rar], col = gold ? '#facc15' : R.color;
@@ -4373,6 +4466,10 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 22, date: 'Dec 26', title: '50 badges to chase', items: [
+          'There are now 50 badges instead of 8, from your first catch to a 365-day streak. Many of them are hard.',
+          'Every badge that doesn’t unlock a dog now pays bones, from 50 up to 5,000 🦴.',
+          'Progress bars show how close you are, and chases you’ve already played count. If you earned some before today, they’ve been paid too.'] },
         { id: 21, date: 'Dec 26', title: 'Block and report', items: [
           'Tap a name on the board, then “Report or block”. Blocking hides their name and stops friend requests, invites and alerts between you. We don’t tell them.',
           'Signing in or turning on reminders now asks when you were born, once. Your answer stays on your device.',
@@ -5520,7 +5617,7 @@
       }
       function mkSave(nm) {
         const ken = load('dcKennel', []) || [], g = mkPack(MK.g), was = MK.id && ken.find((k) => k && k.id === MK.id); if (!was && mkFull()) return; const k = was || { id: 'k_my' + (Date.now() % 1e9).toString(36) + Math.floor(Math.random() * 1296).toString(36), born: dayKey(), mine: 1, rar: 'C' };
-        Object.assign(k, { seed: MK.seed, mix: g, base: MK.base, mixName: MK.base === 'mixed' ? 'Mixed breed' : mkNm(MK.base), mixOf: [], tal: MK.tal, ed: Date.now() }); if (!was) ken.push(k); store('dcKennel', ken);
+        Object.assign(k, { seed: MK.seed, mix: g, base: MK.base, mixName: MK.base === 'mixed' ? 'Mixed breed' : mkNm(MK.base), mixOf: [], tal: MK.tal, ed: Date.now() }); if (!was) ken.push(k); store('dcKennel', ken); badgeSoon(2500);
         const names = load('dcDogNames', {}) || {}; names[k.id] = nm; store('dcDogNames', names); DOGS[k.id] = { name: nm, orig: k.mixName, base: 'kit', g: kennelGene(k), t: null, kennel: true, rar: 'C', shiny: false, mine: true }; Object.keys(PUPB).forEach((x) => { if (x.startsWith(k.id + '|')) delete PUPB[x]; }); delete WR.B[k.id];
         const fresh = !was; if (fresh) { if (pack.rear === k.id) pack.rear = pack.lead; pack.lead = k.id; savePack(); const y = load('dcYardDogs', null); if (Array.isArray(y) && y.length && !y.includes(k.id)) { if (y.length >= YARD_MAX) y.pop(); y.unshift(k.id); store('dcYardDogs', y); } if (window.dcTrack) window.dcTrack('dog_made', { info: { k: MK.read ? 'photo' : 'scratch', l: MK.link ? 1 : 0 } }); }
         store('dcMakeAsked', true); if (window.dcSyncPush) window.dcSyncPush(); MK.id = k.id; MK.name = nm; MK.dirty = false; if (game.mode === 'yard') { const b = MK.back; MK.back = null; enterYard(); MK.back = b; }
@@ -7299,7 +7396,7 @@
         const all = ygBests(), b = all[g] || {}, wk = ygWeek(), out = { ever: ygBetter(g, v, b.ever), week: b.wk !== wk || ygBetter(g, v, b.week), prevEver: b.ever, prevWeek: b.wk === wk ? b.week : null };
         if (out.week) { b.week = v; b.wk = wk; if (extra) Object.assign(b, extra); }
         if (out.ever) b.ever = v;
-        all[g] = b; store('dcYardBest', all); if (window.dcSyncPush) window.dcSyncPush(); return out;
+        all[g] = b; store('dcYardBest', all); if (out.ever) badgeSoon(2500); if (window.dcSyncPush) window.dcSyncPush(); return out;
       }
       const ygWeekBest = (g) => { const b = ygBests()[g]; return b && b.wk === ygWeek() ? b.week : null; };
 
@@ -7926,7 +8023,7 @@
           if (D.earn) { Y.edit.sure = null; decoPaint(`Catch Cotton ${D.earn === 1 ? 'once' : D.earn + ' times'} in the daily chase to earn the ${D.name.toLowerCase()}.`); return; }
           if (wallet < D.price) { Y.edit.sure = null; decoPaint(`You need ${D.price - wallet} more 🦴 for the ${D.name.toLowerCase()}.`); sfx.whimper(); return; }
           if (Y.edit.sure !== D.id) { Y.edit.sure = D.id; decoPaint(`Tap again to buy the ${D.name.toLowerCase()}.`); return; }
-          setWallet(wallet - D.price); store('dcYardOwn', [...decoBought(), D.id]); Y.edit.sure = null; if (window.dcTrack) window.dcTrack('yard_deco', { info: { k: D.id } }); decoPlace(D); sfx.winFanfare(); decoPaint(`${D.icon} It’s yours! Drag it where you like.`); decoSave(); if (window.dcSyncPush) window.dcSyncPush(); return;
+          setWallet(wallet - D.price); store('dcYardOwn', [...decoBought(), D.id]); badgeSoon(1500); Y.edit.sure = null; if (window.dcTrack) window.dcTrack('yard_deco', { info: { k: D.id } }); decoPlace(D); sfx.winFanfare(); decoPaint(`${D.icon} It’s yours! Drag it where you like.`); decoSave(); if (window.dcSyncPush) window.dcSyncPush(); return;
         }
         Y.edit.sure = null; if (Y.deco.some((q) => q.i === D.id)) { Y.deco = Y.deco.filter((q) => q.i !== D.id); sfx.plop(); decoSave(); decoPaint(`${D.icon} Put away.`); } else { decoPlace(D); decoSave(); decoPaint(`${D.icon} Drag it where you like.`); }
       }
@@ -8177,7 +8274,7 @@
       }
       function nuHome(v) {
         const l = litter(), nm = String(v || '').replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14); if (!l || !l.pup) { renderNursery(); return; } const bad = nm ? dcBadPup(nm) : 'Give your puppy a name first.'; if (bad) { $('nuBad').textContent = bad; $('nuName').focus(); return; }
-        const pup = l.pup, ken = load('dcKennel', []) || []; if (!ken.some((k) => k && k.id === pup.id)) { ken.push(Object.assign({ born: dayKey(), parents: [l.a, l.b] }, pup, { gr: pupGr(pup.gr == null ? { gr: 0 } : pup) })); store('dcKennel', ken); } const k = ken.find((x) => x && x.id === pup.id), names = load('dcDogNames', {}) || {}; names[k.id] = nm; store('dcDogNames', names); store('dcLitter', null); delete DOGS.__pup;
+        const pup = l.pup, ken = load('dcKennel', []) || []; if (!ken.some((k) => k && k.id === pup.id)) { ken.push(Object.assign({ born: dayKey(), parents: [l.a, l.b] }, pup, { gr: pupGr(pup.gr == null ? { gr: 0 } : pup) })); store('dcKennel', ken); badgeSoon(2500); } const k = ken.find((x) => x && x.id === pup.id), names = load('dcDogNames', {}) || {}; names[k.id] = nm; store('dcDogNames', names); store('dcLitter', null); delete DOGS.__pup;
         DOGS[k.id] = { name: nm, orig: kennelName(k), base: 'kit', g: kennelGene(k), t: null, kennel: true, rar: k.mix ? k.rar : (BREEDS[k.breed] || {}).rar || 'C', breed: k.breed, shiny: !!k.shiny }; delete WR.B[k.id]; const seen = load('dcPupSeen', {}) || {}; seen[k.id] = pupGr(k); store('dcPupSeen', seen);
         const yd = load('dcYardDogs', null) || Y.dogs.filter((d) => !/^__/.test(d.id)).map((d) => d.id); if (!yd.includes(k.id)) { if (yd.length >= YARD_MAX) { const keep = (x) => x === pack.lead || x === pack.rear || (DOGS[x] && DOGS[x].mine); let i = yd.length - 1; while (i > 0 && keep(yd[i])) i--; yd.splice(i, 1); } yd.splice(Math.floor(yd.length / 2), 0, k.id); store('dcYardDogs', yd); } if (window.dcTrack) window.dcTrack('pup_home'); if (window.dcSyncPush) window.dcSyncPush(); refreshPupBadge(); const par = [l.a, l.b].filter((x) => DOGS[x]).map((x) => DOGS[x].name); nuClose();
         const back = () => { if (game.mode !== 'yard') return; enterYard(); const d = Y.dogs.find((q) => q.id === k.id); if (d) { Y.sel = Y.dogs.indexOf(d); say(d, 'Hi! I’m new here! 💕', 2.6); yardUI(); } }; mkPresent({ id: k.id, name: nm, sub: par.length === 2 ? `${par[0]} & ${par[1]}’s puppy` : 'the puppy', title: `Welcome home, ${nm}!`, line: `${nm} is tiny now and grows every time you finish a daily chase.`, back });
@@ -8870,7 +8967,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-26-safe';
+      const BUILD = '2026-12-26-badge';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -10363,6 +10460,7 @@
       const btScore = (k, c, t) => (k ? 'Caught in ' : `${c}/10 · `) + fmtT(dcScore({ time: t, correct: c }));
       const btGap = (x) => fmtT(Math.abs(dcScore({ time: x.t, correct: x.c }) - dcScore({ time: x.mt, correct: x.mc })));
       function beatShow() {
+        { const old = load('dcDuelSeen', []) || [], w = BT.rows.filter((y) => y.won === false && !old.includes(y.id)); if (w.length) { store('dcDuelSeen', [...old, ...w.map((y) => y.id)].slice(-80)); tally('duel', w.length); } }
         const L = BT.rows, x = L[0], nm = x.name.slice(0, 16), today = x.day === dayKey(), done = !!window.dcTodayResult(), won = x.won; if (!x) return;
         $('btTitle').textContent = won === true ? `😼 ${nm} beat you!` : won === false ? `🏆 You beat ${nm}!` : `🤝 You and ${nm} tied!`;
         $('btThem').textContent = nm; $('btThemS').textContent = btScore(x.k, x.c, x.t); $('btMeS').textContent = btScore(x.mk, x.mc, x.mt); btPup($('btPupA'), x.looks, won === true); btPup($('btPupB'), vsMine(), won === false, true);
@@ -10500,8 +10598,7 @@
         let best = 0, cur = 0; for (const c of r.grid) { cur = c === 'F' ? cur + 1 : 0; best = Math.max(best, cur); }
         const ok = { first: r.caught, perfect: r.caught && r.correct === 10 && r.wrongs === 0, speedy: r.caught && dcScore(r) < 60, zoomies: best >= 6, streak3: streakN >= 3, streak7: streakN >= 7, streak30: streakN >= 30 };
         if (r.caught) { try { const ws = new Set(JSON.parse(localStorage.getItem('catchWx')) || []); ws.add(r.weather); localStorage.setItem('catchWx', JSON.stringify([...ws])); ok.allwx = ws.size >= 4; } catch (e) {} }
-        const got = []; BADGES.forEach((b) => { if (ok[b.id] && !hasBadge(b.id)) { badgeSet.add(b.id); got.push(b); } });
-        if (got.length) { saveBadges(); setWallet(wallet + 20 * got.length); badgeToast(got); }
+        awardBadges(ok);
       }
       // one memorable fact: pick from questions that have an explanation (x)
       function pickFact(r, qs) {
@@ -10551,7 +10648,7 @@
           if (r.caught && misses.length) notes.push(`${misses.length === 1 ? 'A miss' : misses.length + ' misses'}, but your quick answers caught ${window.dcF2('Cotton', 'the pups')} anyway! 💪`);
           else if (!r.caught && misses.length && gap - (CH.miss + CH.base) <= 0) notes.push(`So close! Answer Q${misses[0]} in time and ${window.dcF2("you'd have caught Cotton", "Cotton would have caught the pups")}.`);
           else if (!r.caught && misses.length <= 2) notes.push(`${window.dcF2('Cotton', 'The pups')} got away by ${Math.max(1, Math.round(gap))} ft. Faster answers close the gap quicker ⚡`);
-          const vs = vsVerdict(r); if (vs) notes.unshift(vs);
+          const vs = vsVerdict(r); if (vs) notes.unshift(vs); if (vs && vs.endsWith('👊') && QZ.mode === 'official' && QZ.fresh) tally('duel');   // only the winning lines carry the fist
           if (QZ.mode === 'practice') { if (QZ.archNote) notes.push(QZ.archNote); if (!window.dcTodayResult()) notes.push(`Today’s Chase #${window.chaseNo()} is still waiting for you!`); }
           const en = $('endNote'); en.textContent = notes.join(' '); en.classList.toggle('hidden-ui', !notes.length); }
         $('reviewBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' && !QZ.list.length);
@@ -11081,7 +11178,7 @@
         if (!L.sb || !verified()) { L.fr = null; return null; }
         if (L.fr && !force) return L.fr;
         const seq = ++L.frSeq;
-        try { const d = await packRpc('friend_list'); if (seq === L.frSeq) { L.fr = d || { code: '', friends: [], incoming: [], outgoing: [] }; frTab(); frHello(); } if (L.bl === undefined) loadBlocked(); return L.fr; }
+        try { const d = await packRpc('friend_list'); if (seq === L.frSeq) { L.fr = d || { code: '', friends: [], incoming: [], outgoing: [] }; frTab(); frHello(); if (window.dcBadgeNet) window.dcBadgeNet({ friends: (L.fr.friends || []).length }); } if (L.bl === undefined) loadBlocked(); return L.fr; }
         catch (e) { return null; }
       }
       window.dcFriends = (force) => loadFriends(force);
@@ -11344,7 +11441,7 @@
       }
 
       // ---- progress that follows you: streak, bones, unlocks, outfits, today's result ----
-      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcBones', 'dcOwned', 'dcGilded', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcGone', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcYardBest', 'dcYardDay', 'dcYardOwn', 'dcYardDeco', 'dcBestCorrect', 'dcArch', 'dcArchT'];
+      const SYNC_KEYS = ['dcSitter', 'catchBadges', 'catchDailyStreak', 'catchPack', 'dcWallet', 'dcBones', 'dcOwned', 'dcGilded', 'dcOutfit', 'catchWx', 'catchName', 'dcCrateDay', 'dcDogNames', 'dcLove', 'dcTreats', 'dcYardDogs', 'dcKennel', 'dcGone', 'dcLitter', 'dcLoveDay', 'dcLoveV2', 'dcFrisbeeBest', 'dcYardBest', 'dcYardDay', 'dcYardOwn', 'dcYardDeco', 'dcBestCorrect', 'dcArch', 'dcArchT', 'dcTally'];
       const SYNC_RX = /^(dcDaily_|dcRun_)\d{4}-\d{2}-\d{2}$/;
       function gather() {
         const o = {};
@@ -11369,6 +11466,7 @@
           const a = J(store.get('catchDailyStreak'), null), b = J(R.catchDailyStreak, null);
           if (b && (!a || (b.last || '') > (a.last || '') || (b.last === a.last && (b.count || 0) > (a.count || 0)))) { if (a) b.best = Math.max(a.best || 0, b.best || 0); store.set('catchDailyStreak', JSON.stringify(b)); }
         }
+        if (R.dcTally != null) { const a = J(store.get('dcTally'), {}), b = J(R.dcTally, {}); Object.keys(b).forEach((k) => { const x = (a[k] = a[k] || {}), y = b[k] || {}; Object.keys(y).forEach((d) => { x[d] = Math.max(Number(x[d]) || 0, Number(y[d]) || 0); }); }); store.set('dcTally', JSON.stringify(a)); }
         if (R.dcCrateDay != null && J(R.dcCrateDay, '') > J(store.get('dcCrateDay'), '')) store.set('dcCrateDay', R.dcCrateDay);
         if (R.dcSitter != null) { const a = J(store.get('dcSitter'), {}), b = J(R.dcSitter, {});
           store.set('dcSitter', JSON.stringify({ bought: Math.max(Number(a.bought) || 0, Number(b.bought) || 0), used: [...new Set([...(a.used || []), ...(b.used || [])])].sort() })); }
@@ -11698,6 +11796,9 @@
         const pl = placeOf(all, k); try { localStorage.setItem('dcTrophySeen', yd); } catch (e) {}
         if (pl <= 3 && window.dcToast) window.dcToast(`${['', '🥇', '🥈', '🥉'][pl]} You finished ${PLACE_NAME[pl]} in yesterday’s chase! A trophy was added to your profile.`);
       }
+      const tellBadges = (d) => { const T = (d && d.trophies) || {}, y = (d && d.yard) || {}, n = (x) => Number(x) || 0; if (d && window.dcBadgeNet) window.dcBadgeNet({ gold: n(T.gold), podium: n(T.gold) + n(T.silver) + n(T.bronze), yardgold: n(y.gold), party: n((d && d.party || {}).wins) }); };
+      let bdgAsk = false;
+      async function badgeAsk() { if (bdgAsk || !L.sb || !verified() || store.get('dcBdgDay') === L.uid + today()) return; bdgAsk = true; if (!L.fr) loadFriends(); try { const { data, error } = await L.sb.rpc('chase_profile', { p_user: L.uid }); if (!error) { store.set('dcBdgDay', L.uid + today()); tellBadges(data); } } catch (e) {} }
       async function sbLoad() {
         if (!L.sb) return false;
         const seq = ++L.loadSeq;
@@ -11709,7 +11810,7 @@
           if (error) { msg('Couldn’t load the leaderboard. (' + [error.code, error.message].filter(Boolean).join(' ').slice(0, 140) + ')'); renderCard(); return false; }
           L.rows = (data || []).map((r) => ({ id: r.user_id, day: String(r.day).slice(0, 10), name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null, caught: r.caught })); maskRows();
           L.loadedAt = Date.now();
-          render(); renderTitleInfo(); renderCard(); trophyHello();
+          render(); renderTitleInfo(); renderCard(); trophyHello(); setTimeout(badgeAsk, 3000);
           return true;
         } catch (e) { if (seq === L.loadSeq) renderCard(); return false; }
       }
@@ -12395,6 +12496,7 @@
         const st = P.st, ps = standings();
         const me = ps.find((p) => p.me);
         const final = st.status === 'done';
+        if (final && me && me._place === 1 && ps.length > 1) { const key = st.code + '|' + st.round; try { if (localStorage.getItem('dcPartyLast') !== key) { localStorage.setItem('dcPartyLast', key); if (window.dcTally) window.dcTally('party'); } } catch (e) {} }
         $('pResHead').textContent = !me ? 'Round over' : me._place === 1 ? '🥇 You won the party!' : `You finished ${['', '1st', '2nd', '3rd'][me._place] || me._place + 'th'} of ${ps.length}`;
         const pod = $('pPodium'); pod.textContent = '';
         [1, 0, 2].forEach((i) => {
