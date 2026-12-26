@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-26-tap" />
+  <meta name="dc-build" content="2026-12-26-safe" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=caa64caa" />
+  <link rel="stylesheet" href="styles.css?v=647469e1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -617,7 +617,7 @@
 
     <!-- ==================== SETTINGS / PAUSE MODAL ==================== -->
     <div id="settingsModal" class="hidden-ui absolute inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl text-white">
+      <div class="w-full max-w-sm max-h-full overflow-y-auto bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl text-white">
         <div class="flex items-center justify-between mb-4">
           <h2 id="settingsTitle" class="font-display text-2xl font-bold">Settings</h2>
           <button id="closeSettingsBtn" aria-label="Close" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm font-bold">✕</button>
@@ -663,7 +663,8 @@
           </div>
         </div>
 
-        <div class="mt-4 flex gap-2">
+        <p id="setLinks" class="mt-3 text-center text-xs text-slate-400"><a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy</a> · <a href="mailto:hello@playdailychase.com?subject=Daily%20Chase" class="underline hover:text-slate-200">Contact us</a></p>
+        <div class="mt-3 flex gap-2">
           <button id="resumeSettingsBtn" type="button" class="btn-pop flex-1 py-2.5 rounded-2xl font-display text-base font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950">
             Resume
           </button>
@@ -972,7 +973,7 @@
             <ol id="helpNews" class="space-y-3"></ol>
           </section>
         </div>
-        <p class="mt-2 text-center text-[11px] text-slate-400"><a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy</a> · No ads, no selling your data.</p>
+        <p class="mt-2 text-center text-[11px] text-slate-400"><a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy</a> · <a href="mailto:hello@playdailychase.com?subject=Daily%20Chase" class="underline hover:text-slate-200">Contact us</a> · No ads, no selling your data.</p>
         <button id="helpGo" type="button" class="btn-pop mt-2 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 text-slate-950 shadow-xl">Got it, let's chase! 🐾</button>
       </div>
     </div>
@@ -1008,6 +1009,25 @@
       </div>
     </div>
 
+    <!-- ==================== AGE QUESTION (before an email or a phone's notification address) ==================== -->
+    <div id="ageModal" role="dialog" aria-modal="true" aria-labelledby="ageTitle" class="hidden-ui absolute inset-0 z-[62] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-5 text-white shadow-2xl">
+        <div class="flex items-start justify-between gap-2 mb-1">
+          <h2 id="ageTitle" class="font-display text-2xl font-bold leading-tight">When were you born?</h2>
+          <button id="ageClose" type="button" class="btn-pop shrink-0 w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close" aria-label="Close">✕</button>
+        </div>
+        <p id="ageWhy" class="text-sm text-slate-300 leading-snug"></p>
+        <div id="ageAsk">
+          <div class="mt-3 flex gap-2">
+            <select id="ageMonth" aria-label="Month you were born" class="flex-1 min-w-0 rounded-xl bg-slate-800 border border-slate-600 px-3 py-3 text-base text-white"></select>
+            <select id="ageYear" aria-label="Year you were born" class="flex-1 min-w-0 rounded-xl bg-slate-800 border border-slate-600 px-3 py-3 text-base text-white"></select>
+          </div>
+          <p id="ageMsg" role="status" class="mt-2 text-xs font-bold text-amber-200 empty:hidden"></p>
+        </div>
+        <button id="ageGo" type="button" class="btn-pop mt-3 w-full px-4 py-3 rounded-xl text-sm font-black bg-emerald-400 hover:bg-emerald-300 text-slate-950">Continue</button>
+      </div>
+    </div>
+
     <!-- ==================== EMAIL SIGN-IN (6-digit code) ==================== -->
     <div id="authModal" class="hidden-ui absolute inset-0 z-[60] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-sm max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-5 text-white shadow-2xl">
@@ -1033,7 +1053,8 @@
           </div>
         </div>
         <div id="authMsg" class="hidden-ui mt-3 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/40 text-amber-100 text-xs font-bold"></div>
-        <p class="mt-3 text-[11px] text-slate-500">You can still play without signing in, but your score won't be on the leaderboard. We only use your email to sign you in. <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-300">Privacy</a></p>
+        <p class="mt-3 text-[11px] text-slate-500">You can still play without signing in, but your score won't be on the leaderboard. We use your email to sign you in, and for streak emails if you turn them on.</p>
+        <p id="authTerms" class="mt-1.5 text-[11px] text-slate-400">By signing in, you agree to the <a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy page</a>.</p>
       </div>
     </div>
 
@@ -2095,7 +2116,7 @@
 
       window.addEventListener('keydown', (e) => {
         const k = e.key.toLowerCase();
-        if (game.mode === 'title' && (e.code === 'Space' || e.code === 'Enter') && !document.querySelector('#beatModal:not(.hidden-ui), #dogModal:not(.hidden-ui), #lbModal:not(.hidden-ui), #authModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #badgeModal:not(.hidden-ui), #crateModal:not(.hidden-ui)')) {
+        if (game.mode === 'title' && (e.code === 'Space' || e.code === 'Enter') && !document.querySelector('#beatModal:not(.hidden-ui), #dogModal:not(.hidden-ui), #lbModal:not(.hidden-ui), #authModal:not(.hidden-ui), #ageModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #badgeModal:not(.hidden-ui), #crateModal:not(.hidden-ui)')) {
           e.preventDefault(); onStart(); return;
         }
         if (game.mode === 'quiz') { const n = parseInt(e.key, 10); if (n >= 1 && n <= 4) { e.preventDefault(); answerQuiz(n - 1); } return; }
@@ -4352,6 +4373,10 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 21, date: 'Dec 26', title: 'Block and report', items: [
+          'Tap a name on the board, then “Report or block”. Blocking hides their name and stops friend requests, invites and alerts between you. We don’t tell them.',
+          'Signing in or turning on reminders now asks when you were born, once. Your answer stays on your device.',
+          'New Terms page, a clearer Privacy page, and a way to email us. All three links are in Settings.'] },
         { id: 20, date: 'Dec 26', title: 'Wrong taps cost 5 seconds', items: [
           'Every wrong tap now adds 5 seconds to your time. Knowing the answer beats tapping fast and hoping.',
           '~Today’s chase still has the old rule, so today’s board stays fair. It starts with tomorrow’s.',
@@ -5538,7 +5563,7 @@
       // came from a shared dog picture or playdailychase.com/dog: straight to making theirs (unless they already have one)
       setTimeout(() => { if (window.dcDogLink && game.mode === 'title' && !MK.on && !mkMine().length && !window.dcVsFresh) { window.dcDogLink = false; mkOpen({ link: true }); } }, 300);
       // offered once, on the way home from a finished chase
-      window.dcMakeAsk = () => { if (load('dcMakeAsked', false) || mkMine().length || !(window.dcTodayResult && window.dcTodayResult())) return false; store('dcMakeAsked', true); setTimeout(() => { if (game.mode === 'title' && !MK.on && !WR.on && !document.querySelector('#lbModal:not(.hidden-ui), #crateModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #authModal:not(.hidden-ui)')) mkOpen(); }, 650); return true; };
+      window.dcMakeAsk = () => { if (load('dcMakeAsked', false) || mkMine().length || !(window.dcTodayResult && window.dcTodayResult())) return false; store('dcMakeAsked', true); setTimeout(() => { if (game.mode === 'title' && !MK.on && !WR.on && !document.querySelector('#lbModal:not(.hidden-ui), #crateModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #authModal:not(.hidden-ui), #ageModal:not(.hidden-ui)')) mkOpen(); }, 650); return true; };
       window.__mk = () => MK; window.__mkSniff = mkSniff; window.__mkCalc = mkCalc;
       window.__mkRead = mkRead; window.__mkPaint = mkPaint; window.__mkAll = MK_ALL; window.__mkPic = (cv, g) => mkPic(cv, g);
 
@@ -7805,7 +7830,7 @@
         else if (!d.rows.length) list.append(ygEl('li', 'text-center text-sm font-bold text-slate-300 py-8', ygBack ? 'Nobody played this one last week.' : ygFr ? 'No friends’ scores yet this week.' : `No scores yet this week. #1 is wide open!`));
         else d.rows.forEach((x) => { const li = ygEl('li', 'flex items-center gap-2 rounded-xl px-2 py-1 ' + (x.me ? 'bg-emerald-500/25 border border-emerald-400/40' : 'bg-slate-800/70')), cv = ygEl('canvas', 'w-10 h-9 shrink-0'); cv.width = 80; cv.height = 72;
           try { const p = (vsClean({ d: dayKey(), c: 0, t: 1, g: '', p: x.looks }) || {}).p; window.dcDrawLooks(cv, vsLooks({ p }), 'lead'); } catch (e) {}
-          const nm = ygEl(x.me ? 'span' : 'button', 'flex-1 min-w-0 truncate text-left text-sm font-black', x.name + (x.me ? ' (you)' : '')); if (!x.me && window.dcOpenProfile) nm.addEventListener('click', () => window.dcOpenProfile(x.id, x.name));
+          const nm = ygEl(x.me ? 'span' : 'button', 'flex-1 min-w-0 truncate text-left text-sm font-black', (window.dcShownName ? window.dcShownName(x.id, x.name) : x.name) + (x.me ? ' (you)' : '')); if (!x.me && window.dcOpenProfile) nm.addEventListener('click', () => window.dcOpenProfile(x.id, x.name));
           li.append(ygEl('span', 'w-8 text-center font-black text-sm', x.place <= 3 ? ['', '🥇', '🥈', '🥉'][x.place] : `#${x.place}`), cv, nm, ygEl('span', 'font-black tabular-nums text-amber-200 text-sm', ygFmt(ygTab, Number(x.score)))); list.append(li); });
         if (!(window.dcVerified && window.dcVerified())) { const b = ygEl('button', 'btn-pop mt-2 w-full py-2.5 rounded-2xl text-sm font-black bg-sky-400 text-slate-950', '✉️ Sign in to get on the board'); b.addEventListener('click', () => { hide($('ygamesModal')); if (window.dcSignIn) window.dcSignIn(); }); box.append(b); }
         box.append(ygEl('p', 'mt-2 text-center text-[11px] font-bold text-slate-400', ygBack ? 'Final results. Trophies are on the winners’ profiles.' : ygResetIn()));
@@ -8845,9 +8870,9 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-26-tap';
+      const BUILD = '2026-12-26-safe';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
-      const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
+      const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
       const devClass = () => { try { const w = Math.min(screen.width, screen.height), touch = matchMedia('(pointer: coarse)').matches, app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
         return (touch ? (w < 600 ? 'phone' : 'tablet') : 'desktop') + (app ? '-app' : ''); } catch (e) { return 'unknown'; } };
@@ -10231,7 +10256,9 @@
       window.dcRemindSync = rmSync;
       const rmMsg = (t, bad) => { const m = $('rmMsg'); m.textContent = t || ''; m.className = 'mt-2 min-h-[1rem] text-xs font-bold ' + (bad ? 'text-rose-300' : 'text-emerald-300'); };
       async function rmEnable() {
-        if (RM.busy) return; RM.busy = true; rmMsg('');
+        if (RM.busy) return;
+        if (!rmSigned() && window.dcAgeState && window.dcAgeState() !== 'ok' && !(await window.dcAgeOk('Before you turn on reminders,'))) return;
+        RM.busy = true; rmMsg('');
         try {
           const p = await Notification.requestPermission();                  // must come first: phones only allow it straight from a tap
           if (p !== 'granted') { rmMsg(p === 'denied' ? 'Notifications are blocked for this site. You can allow them in your browser or phone settings.' : 'No problem. You can turn them on here any time.', p === 'denied'); return; }
@@ -10292,7 +10319,7 @@
       $('endTitleBtn').addEventListener('click', () => {
         try {
           if (window.dcMakeAsk && window.dcMakeAsk()) return;                    // one question at a time
-          if (load('dcRemindAsked', false) || !RM.info || rmOn() || !window.dcTodayResult() || document.querySelector('#lbModal:not(.hidden-ui)')) return;
+          if (load('dcRemindAsked', false) || !RM.info || rmOn() || (window.dcAgeState && window.dcAgeState() === 'no') || !window.dcTodayResult() || document.querySelector('#lbModal:not(.hidden-ui)')) return;
           if (Object.keys(localStorage).filter((k) => /^dcDaily_/.test(k)).length < 2) return;
           if (rmIos() && !rmApp() ? false : !rmCan() || Notification.permission === 'denied') return;
           store('dcRemindAsked', true); setTimeout(() => { if (game.mode === 'title') rmOpen(); }, 500);
@@ -10352,7 +10379,7 @@
       $('btClose').addEventListener('click', () => hide($('beatModal')));
       // the moment you've sent a challenge is the moment you want to know who wins
       function beatAsk() {
-        if (!RM.info || !RM.info.beats || rmOn() || (load('dcBeatAsked', 0) || 0) >= 2 || !(rmIos() && !rmApp() ? true : rmCan() && Notification.permission !== 'denied')) return;
+        if (!RM.info || !RM.info.beats || rmOn() || (window.dcAgeState && window.dcAgeState() === 'no') || (load('dcBeatAsked', 0) || 0) >= 2 || !(rmIos() && !rmApp() ? true : rmCan() && Notification.permission !== 'denied')) return;
         store('dcBeatAsked', (load('dcBeatAsked', 0) || 0) + 1); store('dcRemindAsked', true); setTimeout(() => { if (btClear()) { BT.why = 'beat'; rmOpen(); } }, 700);
       }
       setTimeout(() => { chalOpen(); chalDone(true); beatLoad(); }, 3400);
@@ -11033,6 +11060,18 @@
       }
       // ---------- friends: requests both people agree to; you + your friends get a daily board ----------
       L.fr = null; L.frSeq = 0;
+      L.bl = undefined;                                                     // who you blocked: undefined = not asked yet, null = the server doesn't do this yet, else a list
+      const isBlocked = (id) => !!id && Array.isArray(L.bl) && L.bl.some((x) => x.id === id), BLOCKED = 'Blocked player';
+      window.dcShownName = (id, name) => (isBlocked(id) ? BLOCKED : name);
+      function maskRows() { L.rows.forEach((r) => { if (r.nm == null) r.nm = r.name; r.name = isBlocked(r.id) ? BLOCKED : r.nm; }); }
+      async function loadBlocked(force) {
+        if (!L.sb || !verified()) { L.bl = undefined; return null; }
+        if (L.bl !== undefined && !force) return L.bl;
+        try { L.bl = (await packRpc('player_blocked')) || []; } catch (e) { if (/function|does not exist|schema cache/i.test(String((e && e.message) || e))) L.bl = null; }
+        maskRows(); if (!$('lbModal').classList.contains('hidden-ui')) render(); return L.bl;
+      }
+      window.dcBlocked = loadBlocked;
+      async function setBlock(uid, on) { const d = await packRpc('player_block', { p_user: uid, p_on: on }); await loadBlocked(true); await loadFriends(true); return d; }
       const frErr = (e) => { const m = String((e && (e.message || e.code)) || e || '');
         return /no_code/.test(m) ? 'That friend code doesn’t match anyone. Check the letters and try again.' : /too_many_requests/.test(m) ? 'You have a lot of requests waiting. Cancel some first.'
           : /too_many_friends/.test(m) ? 'You’ve reached the most friends allowed (200).' : /sign_in/.test(m) ? 'Sign in first.' : /no_user/.test(m) ? 'That player can’t be found.'
@@ -11042,7 +11081,7 @@
         if (!L.sb || !verified()) { L.fr = null; return null; }
         if (L.fr && !force) return L.fr;
         const seq = ++L.frSeq;
-        try { const d = await packRpc('friend_list'); if (seq === L.frSeq) { L.fr = d || { code: '', friends: [], incoming: [], outgoing: [] }; frTab(); frHello(); } return L.fr; }
+        try { const d = await packRpc('friend_list'); if (seq === L.frSeq) { L.fr = d || { code: '', friends: [], incoming: [], outgoing: [] }; frTab(); frHello(); } if (L.bl === undefined) loadBlocked(); return L.fr; }
         catch (e) { return null; }
       }
       window.dcFriends = (force) => loadFriends(force);
@@ -11269,7 +11308,7 @@
         }
       }
       window.dcRenderTitleInfo = renderTitleInfo;
-      window.dcDayRows = (day) => L.rows.filter((r) => r.day === day && r.id !== L.uid);
+      window.dcDayRows = (day) => L.rows.filter((r) => r.day === day && r.id !== L.uid && !isBlocked(r.id));
 
       function renderAcct() {
         const a = $('lbAcct'); if (!a) return;
@@ -11488,6 +11527,7 @@
       function renderProfile(d, uid) {
         const body = $('profBody'); body.textContent = '';
         const me = uid && uid === L.uid;
+        if (d && isBlocked(uid)) d = Object.assign({}, d, { name: BLOCKED, looks: Object.assign({}, d.looks, { names: null }) });
         $('profTitle').textContent = me ? '👤 Your profile' : '👤 Profile';
         const pals = me && verified() ? profEl('div', 'rounded-2xl bg-slate-800/60 border border-white/10 p-2.5 mb-3 space-y-1.5') : null; if (pals) pals.id = 'profPals';
         if (!d) { if (pals) { body.append(pals); profPals(pals); } body.appendChild(profEl('p', 'text-center text-slate-300 text-sm font-bold ' + (pals ? 'py-3' : 'py-10'), me ? 'Finish a chase while signed in and your trophies and stats will show up here.' : 'This player hasn’t got a profile yet.')); return; }
@@ -11555,14 +11595,45 @@
       async function friendButton(box, uid, name) {
         const btn = (cls, txt, fn) => { const b = profEl('button', 'btn-pop px-3 py-1.5 rounded-xl text-xs font-black ' + cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
         box.textContent = '';
-        if (!verified()) { box.appendChild(btn('bg-slate-800 text-slate-200', '✉️ Sign in to add friends', () => openAuth('Sign in to add friends. No password: we email you a 6-digit code.'))); return; }
+        const safe = () => { const b = btn('safe-open ml-auto bg-transparent text-slate-300 underline font-bold', isBlocked(uid) ? 'Report' : 'Report or block', () => { const o = $('profSafe'); if (o) { o.remove(); b.setAttribute('aria-expanded', 'false'); } else { box.after(safeBox(uid, name)); b.setAttribute('aria-expanded', 'true'); } }); b.setAttribute('aria-expanded', $('profSafe') ? 'true' : 'false'); box.append(b); };
+        if (!verified()) { box.appendChild(btn('bg-slate-800 text-slate-200', '✉️ Sign in to add friends', () => openAuth('Sign in to add friends. No password: we email you a 6-digit code.'))); safe(); return; }
         if (!L.fr) { box.appendChild(profEl('span', 'text-[11px] text-slate-400', '…')); await loadFriends(); if (!L.fr) { box.textContent = ''; return; } box.textContent = ''; }
+        if (L.bl === undefined) { await loadBlocked(); if (!box.isConnected || box.childElementCount) return; }
+        if (isBlocked(uid)) { box.append(profEl('span', 'px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 text-slate-300', '🚫 You blocked this player'), btn('bg-sky-400 text-slate-950', 'Unblock', async (e) => { const b = e.currentTarget; b.disabled = true; try { await setBlock(uid, false); openProfile(uid, name); } catch (x) { b.disabled = false; b.textContent = 'Didn’t work. Try again'; } })); safe(); return; }
         const st = frStatus(uid), A = window.dcFriendAct;
         if (st === 'friends') { box.append(profEl('span', 'px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/25 border border-emerald-400/50 text-emerald-200', '✓ Friends'), btn('bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950', '🏡 Visit yard', () => window.dcVisitYard(uid)));
           const rm = btn('bg-transparent text-slate-400 underline font-bold', 'Remove friend', () => { if (!rm.dataset.armed) { rm.dataset.armed = '1'; rm.textContent = 'Tap again to remove'; return; } A.remove(uid, name); }); box.append(rm); }
         else if (st === 'sent') box.append(profEl('span', 'px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 text-slate-300', '⏳ Request sent'), btn('bg-transparent text-slate-400 underline font-bold', 'Cancel', () => A.cancel(uid)));
         else if (st === 'received') box.append(btn('bg-emerald-400 text-slate-950', '✓ Accept friend request', () => A.accept(uid, name)), btn('bg-slate-800 text-slate-300', 'Decline', () => A.decline(uid)));
         else box.append(btn('bg-sky-400 text-slate-950', '➕ Add friend', () => A.add(uid)));
+        safe();
+      }
+      // report (a reason, one tap) and block, on someone else's profile
+      const MAILTO = (n) => `mailto:hello@playdailychase.com?subject=${encodeURIComponent('Daily Chase: a problem with ' + (n || 'a player'))}`;
+      function safeBox(uid, name) {
+        const w = profEl('div', 'rounded-2xl bg-slate-800/80 border border-white/15 p-3 mb-3 space-y-2.5'), nm = String(name || 'this player').slice(0, 16); w.id = 'profSafe';
+        const btn = (cls, txt, fn) => { const b = profEl('button', 'btn-pop rounded-xl text-xs font-black ' + cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+        const mail = (t) => { const p = profEl('p', 'text-xs text-slate-300 leading-snug', t + ' '), a = profEl('a', 'inline-block underline font-bold text-sky-300', 'hello@playdailychase.com'); a.href = MAILTO(name); p.append(a); return p; };
+        if (!verified() || !Array.isArray(L.bl)) { w.append(profEl('div', 'text-sm font-black', 'Is something wrong?'), mail(verified() ? 'Tell us what happened:' : 'Sign in to report or block players here, or email us:')); return w; }
+        const rep = profEl('div', 'space-y-1.5'), note = profEl('p', 'text-xs font-bold text-rose-200 empty:hidden'); note.setAttribute('role', 'status');
+        rep.append(profEl('div', 'text-sm font-black', '🚩 What’s wrong?')); const g = profEl('div', 'grid grid-cols-2 gap-1.5');
+        [['name', 'Rude or unsafe name'], ['cheat', 'Cheating'], ['pretend', 'Pretending to be someone'], ['other', 'Something else']].forEach(([k, t]) => g.append(btn('px-2 py-2.5 bg-slate-900 border border-white/10 text-slate-100 leading-tight', t, async () => {
+          [...g.children].forEach((b) => { b.disabled = true; }); note.textContent = '';
+          try { await packRpc('player_report', { p_user: uid, p_reason: k }); rep.textContent = ''; const ok = profEl('p', 'text-sm font-black text-emerald-200', '✓ Thanks for telling us. We’ll take a look.'); ok.setAttribute('role', 'status'); rep.append(ok); }
+          catch (e) { [...g.children].forEach((b) => { b.disabled = false; }); note.textContent = /too_many/.test(String(e && e.message)) ? 'That’s a lot of reports for one day. Email us instead.' : 'That didn’t send. Check your connection and try again.'; }
+        }))); rep.append(g, note); w.append(rep);
+        if (!isBlocked(uid)) {
+          const bn = profEl('p', 'text-xs font-bold text-rose-200 empty:hidden'), bl = profEl('div', 'pt-2.5 border-t border-white/10 space-y-1.5');
+          bl.append(btn('w-full px-3 py-2.5 bg-rose-500/20 border border-rose-400/50 text-rose-100', `🚫 Block ${nm}`, async (e) => { const b = e.currentTarget; b.disabled = true; bn.textContent = ''; try { await setBlock(uid, true); openProfile(uid, name); } catch (x) { b.disabled = false; bn.textContent = 'That didn’t work. Check your connection and try again.'; } }),
+            profEl('p', 'text-xs text-slate-300 leading-snug', 'You won’t see their name, and they can’t add you, invite you or send you alerts. We don’t tell them.'), bn); w.append(bl);
+        }
+        w.append(mail('Need to say more?')); return w;
+      }
+      let blOpen = false;                                                   // the people you blocked, on your own profile
+      function blockedList(btn, redraw) {
+        const w = profEl('div', 'pt-1'), n = L.bl.length, t = btn('w-full py-1.5 text-xs font-bold text-slate-300 underline', `Blocked players (${n})`, () => { blOpen = !blOpen; redraw(); }); w.id = 'palBlocked'; t.setAttribute('aria-expanded', blOpen ? 'true' : 'false'); w.append(t);
+        if (blOpen) L.bl.forEach((x) => { const r = profEl('div', 'flex items-center gap-2 px-2 py-1 text-sm'); r.append(profEl('span', 'flex-1 min-w-0 truncate text-slate-200', x.name || 'Player'), btn('shrink-0 px-3 py-1.5 rounded-xl text-xs font-black bg-white/10 border border-white/15 text-white', 'Unblock', async (e) => { const b = e.currentTarget; b.disabled = true; try { await setBlock(x.id, false); } catch (y) { b.disabled = false; } if (window.dcProfileRefresh) window.dcProfileRefresh(); })); w.append(r); });
+        return w;
       }
       // your friends, on your own profile: requests first, then everyone with today's result, then ways to add more
       let palSeq = 0, palAll = false, palAdd = false; const PAL_FEW = 5;
@@ -11584,7 +11655,7 @@
           if (pals.length) act.append(btn(half + 'bg-white/10 border border-white/15 text-white', '🏆 Friends board', () => { $('profileModal').classList.add('hidden-ui'); open('packs'); })); box.append(act);
           if (palAdd) { const p = profEl('div', 'space-y-2 pt-1'), row = profEl('div', 'flex gap-2'), code = profEl('input', 'flex-1 min-w-0 rounded-xl bg-slate-900 border border-slate-600 px-3 py-2 text-base text-white placeholder-slate-500 uppercase'); p.id = 'palAdd'; code.id = 'palCode'; code.maxLength = 10; code.placeholder = 'Friend code'; code.value = typed; code.setAttribute('aria-label', 'Friend code'); code.autocomplete = 'off'; const send = () => { const c = code.value.trim(); if (c) { code.value = ''; A.code(c); } }; code.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') send(); });
             row.append(code, btn('px-4 py-2 rounded-xl text-sm font-black bg-sky-400 text-slate-950', 'Send', send)); p.append(row, btn('w-full px-3 py-2 rounded-xl text-sm font-bold bg-white/10 border border-white/15 text-white', '📨 Share my friend link', shareFriend), profEl('div', 'text-xs text-slate-400 text-center', `Your friend code: ${F.code || '…'}`)); box.append(p); }
-          const note = profEl('p', 'text-xs font-bold text-emerald-200 empty:hidden'); note.id = 'palNote'; note.setAttribute('role', 'status'); if (palNote && Date.now() - palNote.at < 6000) { note.textContent = palNote.t; if (palNote.bad) note.className = 'text-xs font-bold text-rose-200'; } box.append(note);
+          const note = profEl('p', 'text-xs font-bold text-emerald-200 empty:hidden'); note.id = 'palNote'; note.setAttribute('role', 'status'); if (palNote && Date.now() - palNote.at < 6000) { note.textContent = palNote.t; if (palNote.bad) note.className = 'text-xs font-bold text-rose-200'; } box.append(note); if (Array.isArray(L.bl) && L.bl.length) box.append(blockedList(btn, draw));
         };
         draw(); if (!pals.length) return;
         try { const d = await boardFor('friends', today()); if (!live()) return; const by = {}; ((d && d.rows) || []).forEach((r) => { by[r.id] = Object.assign({}, r, { time: Number(r.time) }); }); rows = rows.map((x) => Object.assign({ id: x.id, name: x.name, looks: {} }, by[x.id] || {})); rows.sort((a, b) => (b.played ? 1 : 0) - (a.played ? 1 : 0) || (a.played ? byChase(a, b) : String(a.name).localeCompare(String(b.name)))); } catch (e) { if (!live()) return; rows.forEach((x) => { x.looks = {}; }); }
@@ -11636,7 +11707,7 @@
           if (error && /splits/.test(String(error.message))) ({ data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught').in('day', [t, yday(t)]).limit(5000));
           if (seq !== L.loadSeq) return false;                         // an older answer arriving late: a newer request owns the board now
           if (error) { msg('Couldn’t load the leaderboard. (' + [error.code, error.message].filter(Boolean).join(' ').slice(0, 140) + ')'); renderCard(); return false; }
-          L.rows = (data || []).map((r) => ({ id: r.user_id, day: String(r.day).slice(0, 10), name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null, caught: r.caught }));
+          L.rows = (data || []).map((r) => ({ id: r.user_id, day: String(r.day).slice(0, 10), name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null, caught: r.caught })); maskRows();
           L.loadedAt = Date.now();
           render(); renderTitleInfo(); renderCard(); trophyHello();
           return true;
@@ -11745,14 +11816,44 @@
       // Home-screen app: iPhones give it its own storage, separate from Safari. Once, offer to sign in so progress comes across.
       setTimeout(() => {
         try {
-          if (!document.documentElement.classList.contains('hsapp') || verified() || localStorage.getItem('dcHsPrompted')) return;
+          if (!document.documentElement.classList.contains('hsapp') || verified() || ageState() === 'no' || localStorage.getItem('dcHsPrompted')) return;
           const to = document.getElementById('titleOverlay'); if (!to || to.classList.contains('hidden-ui')) return;   // only on the home screen, never mid-chase
           localStorage.setItem('dcHsPrompted', '1');
           openAuth('📱 The home-screen app keeps its own progress, separate from Safari. Sign in with the same email you used in Safari to bring over your pups, bones and streak. (Never signed in there? Sign in on both and they stay in sync from now on.)');
         } catch (e) {}
       }, 3500);
-      function openAuth(why) {
+      // Once per device: month and year. We keep only "ok", or the month they turn 13. It isn't synced or sent anywhere.
+      const ymNow = () => today().slice(0, 7), MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const ageState = () => { const v = store.get('dcAge') || ''; return v === 'ok' ? 'ok' : /^\d{4}-\d{2}$/.test(v) ? (ymNow() > v ? 'ok' : 'no') : ''; };
+      let ageDone = null;
+      function ageEnd(yes) { $('ageModal').classList.add('hidden-ui'); const f = ageDone; ageDone = null; if (f) f(!!yes); }
+      function agePaint(why) {
+        const no = ageState() === 'no'; $('ageAsk').classList.toggle('hidden-ui', no); $('ageMsg').textContent = '';
+        $('ageTitle').textContent = no ? 'Thanks for telling us' : 'When were you born?';
+        $('ageWhy').textContent = no ? 'You can keep playing every chase, making your dog and playing in the Backyard. Accounts and reminders aren’t open to you yet. 🐾' : `${why} we ask everyone this. Your answer stays on this device.`;
+        $('ageGo').textContent = no ? 'Back to the game' : 'Continue';
+      }
+      function ageOk(why) {                                                 // resolves true when they can go on
+        if (verified() || ageState() === 'ok') return Promise.resolve(true);
+        if (ageDone) ageEnd(false);
+        const m = $('ageMonth'), y = $('ageYear'), opt = (s, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; s.appendChild(o); };
+        if (!m.options.length) { opt(m, '', 'Month'); MONTHS.forEach((n, i) => opt(m, String(i + 1), n)); opt(y, '', 'Year'); for (let k = Number(ymNow().slice(0, 4)); k >= 1910; k--) opt(y, String(k), String(k)); }
+        m.value = ''; y.value = ''; agePaint(why || 'Before you sign in,'); $('ageModal').classList.remove('hidden-ui');
+        return new Promise((ok) => { ageDone = ok; });
+      }
+      $('ageGo').addEventListener('click', () => {
+        if (ageState() === 'no') { ageEnd(false); return; }
+        const m = Number($('ageMonth').value), y = Number($('ageYear').value); if (!m || !y) { $('ageMsg').textContent = 'Pick a month and a year.'; return; }
+        const t = `${y + 13}-${String(m).padStart(2, '0')}`; if (`${y}-${String(m).padStart(2, '0')}` > ymNow()) { $('ageMsg').textContent = 'That date hasn’t happened yet. Check the month and year.'; return; }
+        store.set('dcAge', ymNow() > t ? 'ok' : t); if (ageState() === 'ok') ageEnd(true); else agePaint();
+      });
+      $('ageClose').addEventListener('click', () => ageEnd(false));
+      window.addEventListener('keydown', (e) => { if ($('ageModal').classList.contains('hidden-ui')) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); ageEnd(false); } }, true);
+      window.dcAgeOk = ageOk; window.dcAgeState = ageState;
+      const TERMS_ON = '2026-12-26';                                        // the version people agree to when they sign in
+      async function openAuth(why) {
         if (!L.sb) return;
+        if (!(await ageOk('Before you sign in,'))) return;
         $('authTitle').textContent = why && why.startsWith('📱') ? '📲 Bring over your pups' : '✉️ Save your score';
         $('authWhy').textContent = why || 'Sign in with your email to get on the leaderboard and keep your scores. No password: we email you a 6-digit code.';
         $('authName').value = L.name || ''; if (A.email) $('authEmail').value = A.email;
@@ -11781,7 +11882,7 @@
         L.name = n; store.set('catchName', n); $('lbName').value = n;
         const btn = $('authSend'); busy(btn, true, 'Sending…'); amsg('');
         try {
-          const { error } = await L.sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, data: { name: n } } });
+          const { error } = await L.sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, data: { name: n, terms: TERMS_ON } } });
           if (error) throw error;
           A.email = em; $('authSentTo').textContent = em; $('authCode').value = '';
           authStep('code'); setTimeout(() => { try { $('authCode').focus(); } catch (e) {} }, 50);
@@ -11796,7 +11897,7 @@
           const { data, error } = await L.sb.auth.verifyOtp({ email: A.email, token: code, type: 'email' });
           if (error) throw error;
           L.user = data.user || (data.session && data.session.user); L.uid = L.user ? L.user.id : null;
-          try { await L.sb.auth.updateUser({ data: { name: L.name } }); } catch (e) {}
+          try { await L.sb.auth.updateUser({ data: { name: L.name, terms: TERMS_ON } }); } catch (e) {}
           $('authModal').classList.add('hidden-ui'); $('postBtn').classList.add('hidden-ui');
           renderAcct(); trophyHello(); setTimeout(() => loadFriends(true), 400);
           const r = L.pending || (window.dcTodayResult && window.dcTodayResult());
@@ -11864,9 +11965,9 @@
               };
               const { data: { session } } = await L.sb.auth.getSession();
               setUser(session);
-              L.sb.auth.onAuthStateChange((_ev, s) => { setUser(s); renderAcct(); renderTitleInfo(); trophyHello(); if (verified()) setTimeout(() => loadFriends(true), 400); else { L.fr = null; frTab(); } if (verified()) { setTimeout(syncPull, 0); if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 300); } L.packs = null; if (L.mode === 'packs' && !$('lbModal').classList.contains('hidden-ui')) render(); });
+              L.sb.auth.onAuthStateChange((_ev, s) => { setUser(s); renderAcct(); renderTitleInfo(); trophyHello(); if (verified()) setTimeout(() => loadFriends(true), 400); else { L.fr = null; L.bl = undefined; maskRows(); frTab(); } if (verified()) { setTimeout(syncPull, 0); if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 300); } L.packs = null; if (L.mode === 'packs' && !$('lbModal').classList.contains('hidden-ui')) render(); });
               renderAcct(); renderTitleInfo();
-              if (verified()) syncPull();
+              if (verified()) { syncPull(); loadBlocked(); }
               if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 1200);
               await sbLoad();
               setInterval(sbLoad, 20000);
