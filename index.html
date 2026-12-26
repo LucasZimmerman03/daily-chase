@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-25-pals" />
+  <meta name="dc-build" content="2026-12-26-tap" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=825052b4" />
+  <link rel="stylesheet" href="styles.css?v=caa64caa" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -159,6 +159,9 @@
     .qopt.q-right { background: #059669; border-color: #6ee7b7; }
     .qopt.q-wrong { background: rgba(127, 29, 29, 0.9); border-color: #f87171; opacity: 0.85; }
     .qopt.q-reveal { border-color: #6ee7b7; box-shadow: inset 0 0 0 2px #6ee7b7; }
+    #qhPen { position: absolute; top: calc(100% + 0.3rem); right: 0; padding: 0.15rem 0.6rem; border-radius: 0.8rem; background: #e11d48; color: #fff; font-family: Fredoka, Inter, sans-serif; font-size: 1.15rem; line-height: 1.3; white-space: nowrap; opacity: 0; pointer-events: none; } #qhPen.hit { animation: qhPen 1.5s ease-out both; } #qhClock.hit { animation: qhClock 1.5s ease-out; }
+    @keyframes qhPen { 0% { opacity: 0; transform: translateY(0.5rem) scale(0.7); } 14% { opacity: 1; transform: none; } 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-0.7rem) scale(0.9); } } @keyframes qhClock { 0%, 60% { color: #fda4af; border-color: #fb7185; } }
+    @media (prefers-reduced-motion: reduce) { @keyframes qhPen { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } } html.nopen .pen-on, html:not(.nopen) .pen-off { display: none !important; }
     #quizPanel.q-stunned .qopt:not(:disabled) { opacity: 0.5; filter: grayscale(0.4); }
     .qdot { width: 9px; height: 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); }
     .qd-now { background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
@@ -192,7 +195,7 @@
     #mkTools { position: absolute; right: 0.6rem; bottom: 0.6rem; display: flex; flex-direction: column; align-items: stretch; gap: 0.35rem; } #mkRun, #mkUndo { height: 1.95rem; padding: 0 0.7rem; border-radius: 0.75rem; background: rgba(15,23,42,0.85); border: 1px solid rgba(255,255,255,0.14); font-size: 0.72rem; font-weight: 900; } #mkPip { position: absolute; left: 0.6rem; bottom: 0.6rem; width: 5rem; height: 5rem; border-radius: 0.9rem; border: 3px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.4); cursor: pointer; background: #334155; }
     #mkSide { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; } #mkStart { flex: 1; min-height: 0; overflow-y: auto; padding: 0.9rem 1rem 0.7rem; text-align: center; } #mkStart h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.7rem; } #mkOops { margin-bottom: 0.6rem; padding: 0.5rem 0.75rem; border-radius: 0.9rem; background: rgba(251,113,133,0.18); border: 1px solid rgba(251,113,133,0.45); font-size: 0.8rem; font-weight: 700; }
     #mkCam, #mkScratch { width: 100%; display: flex; align-items: center; gap: 0.8rem; padding: 0.75rem 1rem; border-radius: 1.15rem; text-align: left; } #mkCam { background: linear-gradient(90deg, #38bdf8, #34d399); color: #0f172a; box-shadow: 0 10px 20px -6px rgba(56,189,248,0.45); } #mkScratch { margin-top: 0.55rem; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14); } #mkCam i, #mkScratch i { font-style: normal; font-size: 1.8rem; line-height: 1; } #mkCam b { display: block; font-family: Fredoka, Inter, sans-serif; font-size: 1.2rem; line-height: 1.2; } #mkScratch b { display: block; font-size: 0.95rem; } #mkCam small, #mkScratch small { display: block; line-height: 1.25; font-size: 0.74rem; font-weight: 700; opacity: 0.8; }
-    .mk-tip { margin-top: 0.65rem; font-size: 0.72rem; font-weight: 600; color: #cbd5e1; line-height: 1.35; } #mkLater { margin-top: 0.3rem; padding: 0.4rem 1rem; font-size: 0.8rem; font-weight: 800; color: #94a3b8; }
+    #mkHi { margin: -0.3rem auto 0.7rem; max-width: 22rem; font-size: 0.82rem; font-weight: 600; line-height: 1.35; color: #e2e8f0; } .mk-tip { margin-top: 0.65rem; font-size: 0.72rem; font-weight: 600; color: #cbd5e1; line-height: 1.35; } #mkLater { margin-top: 0.3rem; padding: 0.4rem 1rem; font-size: 0.8rem; font-weight: 800; color: #94a3b8; }
     #mkBusy { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem; padding: 1rem; text-align: center; } #mkBusy.hidden-ui, #mkEdit.hidden-ui, #mkDone.hidden-ui { display: none; } #mkSay1 { font-size: 1.45rem; font-weight: 700; } #mkSay2 { font-size: 0.78rem; font-weight: 600; color: #94a3b8; min-height: 2.2em; } #mkBar { width: 78%; height: 0.7rem; border-radius: 99px; background: #1e293b; overflow: hidden; } #mkLoad { display: block; height: 100%; width: 6%; border-radius: 99px; background: linear-gradient(90deg, #38bdf8, #34d399); transition: width 0.35s ease; }
     .mk-scan { animation: mkScan 1.1s ease-in-out infinite alternate; } @keyframes mkScan { from { filter: brightness(0.82); } to { filter: brightness(1.12); } } @media (prefers-reduced-motion: reduce) { .mk-scan { animation: none; } }
     #mkEdit { flex: 1; min-height: 0; display: flex; flex-direction: column; } #mkTabs { flex: none; display: flex; gap: 0.25rem; padding: 0.5rem 0.5rem 0; } #mkTabs .wr-tab { font-size: 0.6rem; } #mkBody { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0.35rem 0.7rem 0.8rem; } #mkFoot { flex: none; padding: 0.5rem 0.7rem 0.65rem; border-top: 1px solid rgba(255,255,255,0.08); } #mkNext { width: 100%; padding: 0.7rem 0; border-radius: 1rem; background: linear-gradient(90deg, #34d399, #2dd4bf); color: #022c22; font-family: Fredoka, Inter, sans-serif; font-size: 1.1rem; font-weight: 700; } #mkNext.mk-dull { background: #334155; color: #cbd5e1; }
@@ -736,6 +739,7 @@
         <div id="mkSide">
           <div id="mkStart" data-step="start">
             <h2 class="font-display">Put your dog in the chase</h2>
+            <p id="mkHi" class="hidden-ui">Daily Chase is a free daily game. You answer 10 questions, and your dog chases a very fast bunny.</p>
             <p id="mkOops" class="hidden-ui" role="status"></p>
             <button id="mkCam" type="button" class="btn-pop"><i>📷</i><span><b>Use a photo of my dog</b><small>We’ll spot the breed and match the fur</small></span></button>
             <button id="mkScratch" type="button" class="btn-pop"><i>🎨</i><span><b>Build from scratch</b><small>Pick every detail yourself</small></span></button>
@@ -917,7 +921,7 @@
             <div class="grid grid-cols-2 gap-2">
               <div class="rounded-2xl p-2.5 bg-emerald-500/15 border border-emerald-400/40"><div class="text-xl leading-none mb-1">✅</div><div class="font-black text-emerald-300">Right answer</div><div class="text-xs text-slate-200">The pups leap closer. Faster = bigger leap.</div></div>
               <div class="rounded-2xl p-2.5 bg-amber-400/15 border border-amber-300/40"><div class="text-xl leading-none mb-1">⚡</div><div class="font-black text-amber-300">Under 5 seconds</div><div class="text-xs text-slate-200">Lightning fast! The biggest leaps of all.</div></div>
-              <div class="rounded-2xl p-2.5 bg-rose-500/15 border border-rose-400/40"><div class="text-xl leading-none mb-1">❌</div><div class="font-black text-rose-300">Wrong answer</div><div class="text-xs text-slate-200">The pups trip: a short wait and your time left is cut in half. Try again!</div></div>
+              <div class="rounded-2xl p-2.5 bg-rose-500/15 border border-rose-400/40"><div class="text-xl leading-none mb-1">❌</div><div class="font-black text-rose-300">Wrong answer</div><div class="text-xs text-slate-200">The pups trip: a short wait and your time left is cut in half.<span class="pen-on"> <b class="text-white">5 seconds</b> go on your time.</span> Try again!</div></div>
               <div class="rounded-2xl p-2.5 bg-sky-500/15 border border-sky-400/40"><div class="text-xl leading-none mb-1">🐰💨</div><div class="font-black text-sky-300">Time runs out</div><div class="text-xs text-slate-200">Cotton hops further ahead.</div></div>
             </div>
             <div class="flex items-start gap-2 rounded-2xl bg-slate-800/80 border border-white/10 p-3 text-xs text-slate-200"><span class="text-xl leading-none">⏱️</span><div><b class="text-white">20 seconds per question.</b> All 10 right always catches Cotton. Miss one or two and quick answers can still get her.</div></div>
@@ -929,10 +933,11 @@
               <div class="flex items-stretch gap-1.5 text-center text-xs font-bold">
                 <div class="flex-1 rounded-xl bg-slate-950/70 p-2"><div class="text-lg">⏱️</div>your answer time</div>
                 <div class="self-center text-lg font-black text-slate-400">+</div>
-                <div class="flex-1 rounded-xl bg-slate-950/70 p-2"><div class="text-lg">🐰💨</div>30s per question Cotton got away on</div>
-                <div class="self-center text-lg font-black text-slate-400">=</div>
-                <div class="flex-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 p-2"><div class="text-lg">🏁</div>final time</div>
+                <div class="pen-on flex-1 rounded-xl bg-slate-950/70 p-2"><div class="text-lg">❌</div>5s per wrong tap</div>
+                <div class="pen-on self-center text-lg font-black text-slate-400">+</div>
+                <div class="flex-1 rounded-xl bg-slate-950/70 p-2"><div class="text-lg">🐰💨</div>30s per missed question</div>
               </div>
+              <div class="mt-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 p-2 text-center text-xs font-bold">= 🏁 final time</div>
               <div class="mt-2 text-xs text-slate-300">Everyone who catches Cotton ranks first, fastest final time on top.</div>
             </div>
             <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3">
@@ -1039,7 +1044,7 @@
         <span class="text-slate-500">·</span><span id="qhNum" class="tabular-nums">Q 1/10</span>
         <span id="qhDots" class="flex items-center gap-1"></span>
       </div>
-      <div class="bg-slate-900/80 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-1.5 text-sky-300 text-xs font-extrabold shadow-lg tabular-nums">⏱ <span id="qhTime">0.0s</span></div>
+      <div id="qhClock" class="relative shrink-0 whitespace-nowrap bg-slate-900/80 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-1.5 text-sky-300 text-xs font-extrabold shadow-lg tabular-nums">⏱ <span id="qhTime">0.0s</span><b id="qhPen" aria-hidden="true"></b></div>
     </div>
     <div id="quizPanel" class="hidden-ui absolute left-0 right-0 bottom-0 z-20 px-2.5 pb-2.5 sm:px-5 sm:pb-5">
       <div class="mx-auto max-w-3xl bg-slate-900/95 backdrop-blur-md border border-white/15 rounded-3xl p-4 sm:p-5 shadow-2xl text-white">
@@ -1055,7 +1060,7 @@
           </div>
         </div>
         <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
-          <span id="qCat" class="text-sky-300"></span><span id="qLeft" class="tabular-nums text-amber-300"></span>
+          <span id="qCat" class="text-sky-300"></span><span id="qLeft" class="tabular-nums normal-case text-amber-300"></span>
         </div>
         <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden mb-3"><div id="qBar" class="h-full rounded-full" style="width: 100%"></div></div>
         <h2 id="qText" class="font-display text-lg sm:text-2xl font-bold leading-snug mb-3"></h2>
@@ -1153,7 +1158,7 @@
   </script>
   <script>
     // brand-new players see just the Play button; everything else unlocks after their first chase
-    (function () { try { const ks = Object.keys(localStorage); if (!localStorage.getItem('dcPlaytest') && !ks.some((k) => /^dcDaily_/.test(k)) && !localStorage.getItem('catchDailyStreak') && !localStorage.getItem('dcKennel')) document.documentElement.classList.add('newbie'); } catch (e) {} })();
+    (function () { try { const ks = Object.keys(localStorage); if (!localStorage.getItem('dcPlaytest') && !ks.some((k) => /^dcDaily_/.test(k)) && !localStorage.getItem('catchDailyStreak') && !JSON.parse(localStorage.getItem('dcKennel') || '[]').some((k) => k && !k.mine)) document.documentElement.classList.add('newbie'); } catch (e) {} })();
   </script>
   <script>
     // ---- updates for apps left open: reload into a newer release, only when resting on the title screen ----
@@ -4347,6 +4352,11 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 20, date: 'Dec 26', title: 'Wrong taps cost 5 seconds', items: [
+          'Every wrong tap now adds 5 seconds to your time. Knowing the answer beats tapping fast and hoping.',
+          '~Today’s chase still has the old rule, so today’s board stays fair. It starts with tomorrow’s.',
+          'It only counts on the clock. How close the pups get to Cotton works the same as before.',
+          'Dog pictures you share now have their own link. Friends who tap it can put their own dog in the chase right away.'] },
         { id: 19, date: 'Dec 25', title: 'Your friends, on your profile', items: [
           'Tap 👥 on the home screen to open your profile: your friends and how they did today, right above your trophies and stats.',
           'Accept requests, add a friend or share your link without leaving the page. Tap a friend to see their profile or visit their yard.',
@@ -4467,7 +4477,7 @@
           const tt = document.createElement('b'); tt.className = 'font-display text-base'; tt.textContent = n.title;
           h.append(dt, tt); li.appendChild(h);
           const ul = document.createElement('ul'); ul.className = 'space-y-1 text-xs text-slate-200';
-          n.items.forEach((t) => { const it = document.createElement('li'); it.className = 'flex gap-1.5'; const b = document.createElement('span'); b.className = 'text-emerald-300'; b.textContent = '•'; const s = document.createElement('span'); s.textContent = t; it.append(b, s); ul.appendChild(it); });
+          n.items.forEach((t) => { const it = document.createElement('li'); const soon = t[0] === '~'; it.className = 'flex gap-1.5' + (soon ? ' pen-off' : ''); if (soon) t = t.slice(1); const b = document.createElement('span'); b.className = 'text-emerald-300'; b.textContent = '•'; const s = document.createElement('span'); s.textContent = t; it.append(b, s); ul.appendChild(it); });
           if (k > 2) {                                                          // older ones fold up to a title
             ul.classList.add('hidden-ui'); h.classList.remove('mb-1.5'); tt.classList.add('flex-1', 'text-left'); const ar = document.createElement('span'); ar.className = 'text-slate-300 text-xs font-black'; ar.textContent = '▼'; h.appendChild(ar);
             const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'news-more block w-full cursor-pointer'; bt.setAttribute('aria-expanded', 'false'); bt.appendChild(h); li.appendChild(bt);
@@ -5383,7 +5393,8 @@
       // ---- opening, closing, moving between steps ----
       function mkOpen(o) {
         o = o || {}; const k = o.id && mkMine().find((x) => x.id === o.id); if (!k && mkFull()) { toast(`You’ve made ${MK_LIMIT} dogs, that’s the most for now. You can edit them any time!`); return; }
-        Object.assign(MK, { on: true, sub: null, id: k ? k.id : null, base: (k && MK_ALL[k.base] && k.base) || 'mixed', fixed: k ? Object.assign({}, k.mix) : null, over: {}, seed: k ? k.seed : 3 + Math.floor(Math.random() * 90000), name: k ? DOGS[k.id].name : '', tal: (k && k.tal) || 'steady', photo: null, read: null, part: 'c1', run: false, hop: 0, parts: [], q: [], bg: null, now: 0, back: o.back || null, tab: 'breed', shot: null, dirty: false, ex: null, show: 9, hist: [], hTag: '', hAt: 0 }); $('mkUndo').classList.add('hidden-ui');
+        MK.link = !!o.link; Object.assign(MK, { on: true, sub: null, id: k ? k.id : null, base: (k && MK_ALL[k.base] && k.base) || 'mixed', fixed: k ? Object.assign({}, k.mix) : null, over: {}, seed: k ? k.seed : 3 + Math.floor(Math.random() * 90000), name: k ? DOGS[k.id].name : '', tal: (k && k.tal) || 'steady', photo: null, read: null, part: 'c1', run: false, hop: 0, parts: [], q: [], bg: null, now: 0, back: o.back || null, tab: 'breed', shot: null, dirty: false, ex: null, show: 9, hist: [], hTag: '', hAt: 0 }); $('mkUndo').classList.add('hidden-ui');
+        $('mkHi').classList.toggle('hidden-ui', !MK.link || !document.documentElement.classList.contains('newbie')); $('mkLater').textContent = MK.link ? 'Skip, take me to the game' : 'Maybe later';
         window.dcMakeOn = true; show($('makeModal')); mkGo(k ? 'edit' : 'start'); cancelAnimationFrame(MK.raf); MK.raf = requestAnimationFrame(mkFrame);
       }
       function mkClose(quiet) { MK.on = window.dcMakeOn = false; MK.q.length = 0; MK.gen++; MK.photo = MK.read = MK.shot = null; mkSleep(); cancelAnimationFrame(MK.raf); hide($('makeModal')); hide($('mkSure')); delete DOGS.__mk; const b = MK.back; MK.back = null; if (b && !quiet) b(); }
@@ -5486,7 +5497,7 @@
         const ken = load('dcKennel', []) || [], g = mkPack(MK.g), was = MK.id && ken.find((k) => k && k.id === MK.id); if (!was && mkFull()) return; const k = was || { id: 'k_my' + (Date.now() % 1e9).toString(36) + Math.floor(Math.random() * 1296).toString(36), born: dayKey(), mine: 1, rar: 'C' };
         Object.assign(k, { seed: MK.seed, mix: g, base: MK.base, mixName: MK.base === 'mixed' ? 'Mixed breed' : mkNm(MK.base), mixOf: [], tal: MK.tal, ed: Date.now() }); if (!was) ken.push(k); store('dcKennel', ken);
         const names = load('dcDogNames', {}) || {}; names[k.id] = nm; store('dcDogNames', names); DOGS[k.id] = { name: nm, orig: k.mixName, base: 'kit', g: kennelGene(k), t: null, kennel: true, rar: 'C', shiny: false, mine: true }; Object.keys(PUPB).forEach((x) => { if (x.startsWith(k.id + '|')) delete PUPB[x]; }); delete WR.B[k.id];
-        const fresh = !was; if (fresh) { if (pack.rear === k.id) pack.rear = pack.lead; pack.lead = k.id; savePack(); const y = load('dcYardDogs', null); if (Array.isArray(y) && y.length && !y.includes(k.id)) { if (y.length >= YARD_MAX) y.pop(); y.unshift(k.id); store('dcYardDogs', y); } if (window.dcTrack) window.dcTrack('dog_made', { info: { k: MK.read ? 'photo' : 'scratch' } }); }
+        const fresh = !was; if (fresh) { if (pack.rear === k.id) pack.rear = pack.lead; pack.lead = k.id; savePack(); const y = load('dcYardDogs', null); if (Array.isArray(y) && y.length && !y.includes(k.id)) { if (y.length >= YARD_MAX) y.pop(); y.unshift(k.id); store('dcYardDogs', y); } if (window.dcTrack) window.dcTrack('dog_made', { info: { k: MK.read ? 'photo' : 'scratch', l: MK.link ? 1 : 0 } }); }
         store('dcMakeAsked', true); if (window.dcSyncPush) window.dcSyncPush(); MK.id = k.id; MK.name = nm; MK.dirty = false; if (game.mode === 'yard') { const b = MK.back; MK.back = null; enterYard(); MK.back = b; }
         if (!fresh) { toast(`💾 ${nm} looks great!`); mkClose(); return; } ensureAudio(); sfx.winFanfare(); if (window.gameCelebrate) window.gameCelebrate(); mkReveal();
       }
@@ -5508,11 +5519,11 @@
           drawCotton(ph ? 975 : 930, ph ? 905 : 940, { scale: ph ? 2.0 : 2.6, t: 0.4, standUp: true, mood: 'wow', alert: true, flipX: -1 });
           BARE = !!ph; const k = MK.id, B = wrBounds(k), top = ph ? 0 : 34, S = Math.min((ph ? 560 : 640) / (B.top + top), (ph ? 500 : 700) / (B.x1 - B.x0)); BARE = !!ph; drawDog(k, (ph ? 640 : 470) - (B.x0 + B.x1) / 2 * S, fy, { scale: S, pose: 'sit', eyes: 'happy', t: 0 }); BARE = false;
           if (ph) { const s = MK.photo, b = (MK.read && MK.read.box) || [0, 0, 1, 1], bw = Math.max((b[2] - b[0]) * s.width, (b[3] - b[1]) * s.height * 0.86) * 1.12, zw = Math.min(s.width, s.height * 0.86, bw), zh = zw / 0.86, x = Math.max(0, Math.min(s.width - zw, (b[0] + b[2]) / 2 * s.width - zw / 2)), y = Math.max(0, Math.min(s.height - zh, (b[1] + b[3]) / 2 * s.height - zh / 2)); c.save(); c.translate(256, 640); c.rotate(-0.07); c.shadowColor = 'rgba(15,23,42,0.45)'; c.shadowBlur = 30; c.shadowOffsetY = 12; c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(-206, -240, 412, 510, 14); c.fill(); c.shadowColor = 'transparent'; c.drawImage(s, x, y, zw, zh, -184, -218, 368, 428); c.restore(); }
-          c.fillStyle = 'rgba(15,23,42,0.88)'; c.beginPath(); c.roundRect(110, 1202, 860, 112, 56); c.fill(); txt('Can your dog catch Cotton?', W2 / 2, 1236, 42, '#ffffff', 0.01); txt('playdailychase.com', W2 / 2, 1282, 40, '#7dd3fc', 0.01);
+          c.fillStyle = 'rgba(15,23,42,0.88)'; c.beginPath(); c.roundRect(110, 1202, 860, 112, 56); c.fill(); txt('Can your dog catch Cotton?', W2 / 2, 1236, 42, '#ffffff', 0.01); txt(MK.sub ? 'playdailychase.com' : 'playdailychase.com/dog', W2 / 2, 1282, 40, '#7dd3fc', 0.01);
         }); go(); if (!bg.ready) setTimeout(() => { if (MK.on && MK.step === 'done' && artFor(WINTER) > 0) mkPicture(); }, 700);
       }
       async function mkShare() {
-        const b = $('mkShare'), text = MK.sub ? `Meet ${MK.name}, ${MK.sub} 🍼 Raise your own in Daily Chase: https://playdailychase.com/?src=mypup` : `I put ${MK.name} in Daily Chase 🐾 Can your dog catch Cotton? https://playdailychase.com/?src=mydog`; if (window.dcTrack) window.dcTrack('dog_share'); const blob = await new Promise((r) => $('mkCard').toBlob(r, 'image/jpeg', 0.92)); if (!blob) return; const file = new File([blob], `${MK.name.replace(/[^\w-]+/g, '') || 'my-dog'}-daily-chase.jpg`, { type: 'image/jpeg' });
+        const b = $('mkShare'), text = MK.sub ? `Meet ${MK.name}, ${MK.sub} 🍼 Raise your own in Daily Chase: https://playdailychase.com/?src=mypup` : `I put ${MK.name} in Daily Chase 🐾 Can your dog catch Cotton? https://playdailychase.com/dog?src=mydog`; if (window.dcTrack) window.dcTrack('dog_share'); const blob = await new Promise((r) => $('mkCard').toBlob(r, 'image/jpeg', 0.92)); if (!blob) return; const file = new File([blob], `${MK.name.replace(/[^\w-]+/g, '') || 'my-dog'}-daily-chase.jpg`, { type: 'image/jpeg' });
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); try { await navigator.clipboard.writeText(text); } catch (e) {} b.textContent = '✅ Picture saved'; setTimeout(() => { b.textContent = '📤 Share the picture'; }, 2200);
       }
@@ -5524,6 +5535,8 @@
       $('mkPlay').addEventListener('click', () => { if (MK.sub) { mkClose(); if (game.mode === 'title') $('yardBtn').click(); return; } const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
       window.addEventListener('keydown', (e) => { if (!MK.on || e.key !== 'Escape') return; e.stopImmediatePropagation(); if (!$('mkSure').classList.contains('hidden-ui')) hide($('mkSure')); else mkLeave(); }, true);
       window.dcMakeDog = mkOpen;
+      // came from a shared dog picture or playdailychase.com/dog: straight to making theirs (unless they already have one)
+      setTimeout(() => { if (window.dcDogLink && game.mode === 'title' && !MK.on && !mkMine().length && !window.dcVsFresh) { window.dcDogLink = false; mkOpen({ link: true }); } }, 300);
       // offered once, on the way home from a finished chase
       window.dcMakeAsk = () => { if (load('dcMakeAsked', false) || mkMine().length || !(window.dcTodayResult && window.dcTodayResult())) return false; store('dcMakeAsked', true); setTimeout(() => { if (game.mode === 'title' && !MK.on && !WR.on && !document.querySelector('#lbModal:not(.hidden-ui), #crateModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #authModal:not(.hidden-ui)')) mkOpen(); }, 650); return true; };
       window.__mk = () => MK; window.__mkSniff = mkSniff; window.__mkCalc = mkCalc;
@@ -8699,7 +8712,7 @@
       }
       window.dcTrick = (day) => trickFor(day || dayKey());
       // where this player first came from (?src=tiktok etc.), kept for their first visit's count
-      (() => { try { const v = new URLSearchParams(location.search).get('src'); if (v && !localStorage.getItem('dcSrc')) localStorage.setItem('dcSrc', v.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24)); } catch (e) {} })();
+      (() => { try { const v = new URLSearchParams(location.search).get('src'); if (v === 'mydog' || new URLSearchParams(location.search).has('dog')) window.dcDogLink = true; if (v && !localStorage.getItem('dcSrc')) localStorage.setItem('dcSrc', v.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24)); } catch (e) {} })();
       // a friend's "beat my chase" link: remembered until that day is over
       (() => {
         try {
@@ -8716,7 +8729,7 @@
             }
             history.replaceState(null, '', location.pathname);
           }
-          if (!v && /[?&]src=/.test(location.search)) history.replaceState(null, '', location.pathname);
+          if (!v && /[?&](src|dog)=/.test(location.search)) history.replaceState(null, '', location.pathname);
         } catch (e) {}
       })();
       window.dcVs = () => { try { const o = JSON.parse(localStorage.getItem('dcVs')); return o && o.d === dayKey() ? o : null; } catch (e) { return null; } };
@@ -8745,7 +8758,11 @@
       const chaseCaught = window.dcCaught = (r) => (r && r.grid && Array.isArray(r.splits) && r.splits.length >= r.grid.length ? chaseGap(r.grid, r.splits) <= 0 : r ? (r.caught != null ? !!r.caught : r.correct === 10) : false);
       window.dcChaseRule = CH;
       const QZ = { list: [], i: 0, left: QTIME, stun: 0, pause: 0, spent: 0, total: 0, results: [], wrongs: 0, wrongThis: 0, streak: 0, maxStreak: 0,
-        gap: 100, gapVis: 100, anim: null, locked: true, mode: 'official', day: '', final: null, fresh: false, beat: 0 };
+        gap: 100, gapVis: 100, anim: null, locked: true, mode: 'official', day: '', final: null, fresh: false, beat: 0, penP: 0, penT: 0, back: null, tapped: [] };
+      // penP: seconds each wrong tap adds that day (sent by the server, 0 = none). penT: added on the questions already done. Kept apart from the
+      // questions' own times, so the chase itself (how close the pups get) never feels it.
+      const qPen = () => QZ.penT + (QZ.locked ? 0 : QZ.penP * QZ.wrongThis);
+      const penBit = (r) => { const p = Number(r.pen) || 0, n = p && r.pp ? Math.round(p / r.pp) : 0; return p ? `${fmtT(p)} for ${n ? `${n} ` : ''}wrong tap${n === 1 ? '' : 's'}` : ''; };
       window.dcChaseOf = (k) => dayIndex(k) - dayIndex(LAUNCH_DAY) + 1;
       const resultKey = (day) => 'dcDaily_' + day;
       window.dcTodayResult = () => load(resultKey(dayKey()), null);
@@ -8785,7 +8802,7 @@
       const streakOf = (g) => { let s = 0, mx = 0; for (const c of String(g || '')) { s = c === 'F' || c === 'G' ? s + 1 : 0; mx = Math.max(mx, s); } return mx; };
       function saveFinished(data) {                                       // it finished but this phone never saved it
         const sr = data.result, g = String(sr.grid || '');
-        const r = { day: sr.day, correct: sr.correct, time: Number(sr.time), grid: g, splits: sr.splits || [], bonus: Number(sr.bonus) || 0, verified: true,
+        const r = { day: sr.day, correct: sr.correct, time: Number(sr.time), grid: g, splits: sr.splits || [], bonus: Number(sr.bonus) || 0, pen: Number(sr.pen) || 0, pp: Number(data.wrong_pen) || 0, verified: true,
           wrongs: (g.match(/Y/g) || []).length, maxStreak: streakOf(g), weather: game.weather, picks: [], trick: data.trick || null,
           run: { run: data.run, token: data.token }, lead: String(pack.lead || '').slice(0, 40) };
         r.gap = chaseGap(r.grid, r.splits); r.caught = r.gap <= 0;
@@ -8816,7 +8833,8 @@
       const toList = (qs, withAns) => (qs || []).map((x) => ({ q: x.q, cat: x.c, opts: x.o, ans: withAns ? x.a : null,
         ex: withAns && typeof x.x === 'string' ? x.x.trim().slice(0, 200) : '', pick: !!(withAns && x.pick) }));
       const trickObj = (id) => (TRICKS[id] ? Object.assign({ id }, TRICKS[id]) : null);
-      async function loadInfo() { try { NET.info = await rpc('chase_info', {}, 2); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); } catch (e) {} }
+      const penRule = () => document.documentElement.classList.toggle('nopen', !(Number(NET.info && NET.info.wrong_pen) > 0));   // the help page only mentions the rule on days that have it
+      async function loadInfo() { try { NET.info = await rpc('chase_info', {}, 2); penRule(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); } catch (e) {} }
       window.addEventListener('dc-sb', loadInfo);
       // anonymous counts: a random id for this device, one event per kind per day (no names, no emails)
       const NEW_DEVICE = (() => { try { return !localStorage.getItem('dcDevice'); } catch (e) { return false; } })();
@@ -8827,7 +8845,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-25-pals';
+      const BUILD = '2026-12-26-tap';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1'; } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -8935,9 +8953,10 @@
         game.twist = null;
         Object.assign(QZ, { mode: official ? 'official' : 'practice', day, list: toList(data.questions, !official), i: 0, results: [], total: 0, wrongs: 0,
           streak: 0, maxStreak: 0, gap: 100, gapRaw: 100, gapVis: 100, anim: null, final: null, fresh: false, picks: [], bonus: 0, splits: [],
-          run: official ? { run: data.run, token: data.token } : null, waiting: false, serverResult: null, retryAt: 0 });
+          run: official ? { run: data.run, token: data.token } : null, waiting: false, serverResult: null, retryAt: 0, locked: true, wrongThis: 0, penP: Number(data.wrong_pen) || 0, penT: 0, back: null });
         QZ.trick = trickObj(data.trick); QZ.qtime = data.qtime || (QZ.trick && QZ.trick.qtime) || QTIME;
-        if (!NET.info && official) NET.info = { day, title: data.title, sub: data.sub, trick: data.trick };
+        if (!NET.info && official) NET.info = { day, title: data.title, sub: data.sub, trick: data.trick, wrong_pen: data.wrong_pen };
+        if (official) penRule();
         if (window.dcArchTitle) window.dcArchTitle(day, data.title);
         if (official) { track('start'); if (window.dcVs && window.dcVs()) track('ref_start'); }
         QZ.fr = 0; QZ.slowFr = 0; QZ.firstSent = {};
@@ -8953,7 +8972,8 @@
         if (back) {                                                        // picking up an interrupted run where the server left it
           const g = String(R.results || '');
           Object.assign(QZ, { i: Math.min(R.q, QZ.list.length - 1), results: g.split(''), splits: (R.splits || []).map(Number), bonus: Number(R.bonus) || 0,
-            streak: Number(R.streak) || 0, maxStreak: streakOf(g), wrongs: (g.match(/Y/g) || []).length + (Number(R.wrong_this) || 0) });
+            streak: Number(R.streak) || 0, maxStreak: streakOf(g), wrongs: (g.match(/Y/g) || []).length + (Number(R.wrong_this) || 0),
+            penT: Number(R.pen) || 0, back: R.shown && R.wrong_this ? { w: Number(R.wrong_this) || 0, k: Array.isArray(R.picked) ? R.picked.map(Number) : [] } : null });
           QZ.gapRaw = g ? chaseGap(g, QZ.splits) : 100; QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw)); QZ.gapVis = QZ.gap;
         }
         QZ.finalSaid = ''; qDone(); QZ.total = QZ.doneT; vsStart(day); if (VSR.o && official) track('vs_race');
@@ -8980,15 +9000,15 @@
       function qFreeze() { QZ.spent = qSpent(); QZ.frozen = QZ.spent; return QZ.spent; }
       function qDone() {                                                   // total of what's been recorded, exactly as scored
         let s = 0; for (let k = 0; k < QZ.results.length; k++) s += Number(QZ.splits[k]) || 0;
-        QZ.doneT = Math.max(0, Math.round((s - (QZ.bonus || 0)) * 10) / 10); return QZ.doneT;
+        QZ.doneT = Math.max(0, Math.round((s - (QZ.bonus || 0) + QZ.penT) * 10) / 10); return QZ.doneT;
       }
       function qTick() {                                                   // derive everything the HUD shows from the clock
         const s = qSpent(); QZ.spent = s; QZ.left = QZ.dl - s; QZ.stun = Math.max(0, QZ.stunEnd - s);
-        QZ.total = QZ.locked ? QZ.doneT : Math.max(0, QZ.doneT + s);
+        QZ.total = QZ.locked ? QZ.doneT : Math.max(0, QZ.doneT + s + QZ.penP * QZ.wrongThis);
       }
       function loadQuestion() {
-        const q = QZ.list[QZ.i];
-        Object.assign(QZ, { left: QZ.qtime || QTIME, stun: 0, pause: 0, spent: 0, wrongThis: 0, locked: false, waiting: false,
+        const q = QZ.list[QZ.i], bk = QZ.back; QZ.back = null;
+        Object.assign(QZ, { left: QZ.qtime || QTIME, stun: 0, pause: 0, spent: 0, wrongThis: bk ? bk.w : 0, tapped: bk ? bk.k : [], locked: false, waiting: false,
           qT0: nowS(), held: 0, holdFrom: null, frozen: null, dl: QZ.qtime || QTIME, stunEnd: 0 });
         qDone(); AN.sprintAge = 0;
         if (QZ.mode === 'official') track('q_shown', { q: QZ.i });
@@ -9026,7 +9046,7 @@
           const key = document.createElement('span'); key.className = 'qkey'; key.textContent = String(k + 1);
           const tx = document.createElement('span'); tx.textContent = o;
           b.append(key, tx);
-          b.addEventListener('pointerdown', (e) => { e.preventDefault(); answerQuiz(k); });
+          b.addEventListener('pointerdown', (e) => { e.preventDefault(); answerQuiz(k); }); if (QZ.tapped.includes(k)) { b.classList.add('q-wrong'); b.disabled = true; }
           box.appendChild(b);
         });
         renderDots(); renderMeter(); updateQuizHud(); finalMoment();
@@ -9112,7 +9132,7 @@
           if (game.mode !== 'quiz' || QZ.i !== qi) return;
           if (res.correct) { q.ans = res.answer; applyRight(k, res); }
           else if (res.mark === 'R') { q.ans = res.answer; applyTimeout(res); }        // too late: counts as Cotton getting away
-          else applyWrong(k);
+          else applyWrong(k, res);
           updateQuizHud();
         }).catch((e) => { QZ.waiting = false; qHold(false); btn.classList.remove('q-pending'); netTrouble(e); });
       }
@@ -9151,17 +9171,17 @@
             if (head) comboBanner(head.text, head.color, head.big, head.text === bonusLine ? '' : bonusLine, head.small);
           }
           $('qNote').textContent = fast ? '⚡ Lightning fast! The pups surge ahead!' : (QZ.wrongThis ? 'Got it! The pups are back on the trail.' : 'Correct! The pups close in!');
-          qDone(); QZ.total = QZ.doneT;
+          QZ.penT += QZ.penP * QZ.wrongThis; qDone(); QZ.total = QZ.doneT;
           if (QZ.mode === 'official') track('q_final', { q: QZ.i, info: { m: mark, t: QZ.splits[QZ.i] } });
           QZ.pause = 1.05; renderDots(); renderMeter('hit');
         }
       }
-      function applyWrong(k) {
+      function applyWrong(k, res) {
         const q = QZ.list[QZ.i], btn = $('qOpts').children[k];
         {
           btn.classList.add('q-wrong'); btn.disabled = true;
           if (QZ.mode === 'official' && !QZ.wrongThis && !QZ.firstSent[QZ.i]) { QZ.firstSent[QZ.i] = 1; track('q_first', { q: QZ.i, info: { ok: 0, t: Math.round(qSpent() * 10) / 10 } }); }
-          QZ.wrongThis++; QZ.wrongs++; QZ.streak = 0;
+          QZ.wrongThis++; QZ.wrongs++; QZ.streak = 0; if (res && res.wrong) QZ.wrongThis = Number(res.wrong) || QZ.wrongThis;
           const stunT = (QZ.trick && QZ.trick.stun) || STUN, icy = QZ.trick && QZ.trick.id === 'ice';
           (QZ.picks[QZ.i] = QZ.picks[QZ.i] || []).push(q.opts[k]);
           { const s = qSpent(); QZ.dl = s + Math.max(0, QZ.dl - s) / 2; QZ.stunEnd = s + stunT; qTick(); }
@@ -9180,7 +9200,8 @@
           }
           if (window.dcFools) burstGrass(300, LANE_Y[1], 8, puffColor());
           sfx.whimper(); buzz('wrong');
-          $('qNote').textContent = icy ? `Whoa, ice! The pups skid out. Time cut in half and ${stunT}s to recover.` : 'Oops, the pups tripped! Half the time left. Pick again!';
+          const pp = QZ.penP ? `+${QZ.penP}s` : ''; $('qNote').textContent = icy ? `Whoa, ice! ${pp ? `${pp}, half` : 'Half'} the time left and a ${stunT}s skid. Then pick again!` : `Oops, the pups tripped! ${pp ? `${pp} and half` : 'Half'} the time left. Pick again!`;
+          if (pp) { const e = $('qhPen'), c = $('qhClock'); e.textContent = pp; [e, c].forEach((x) => { x.classList.remove('hit'); void x.offsetWidth; x.classList.add('hit'); }); }
         }
       }
       function timeoutQ() {
@@ -9205,7 +9226,7 @@
         QFX.lv -= 160; QFX.tv += 0.8;
         sfx.giggle(); buzz('miss');
         $('qNote').textContent = window.dcF2('Too slow! Cotton dashed ahead 🐰💨', 'Too slow! The pups dashed ahead 🐶💨');
-        qDone(); QZ.total = QZ.doneT;
+        QZ.penT += QZ.penP * QZ.wrongThis; qDone(); QZ.total = QZ.doneT;
         if (QZ.mode === 'official') track('q_final', { q: QZ.i, info: { m: 'R', t: QZ.splits[QZ.i] } });
         QZ.pause = 1.9; renderDots(); renderMeter('miss'); updateQuizHud();
       }
@@ -9214,9 +9235,9 @@
         hide($('quizPanel')); hide($('quizHud'));
         const correct = QZ.results.filter((r) => r !== 'R').length;
         const r = { day: QZ.day, correct, time: qDone(), grid: QZ.results.join(''), caught: false,
-          wrongs: QZ.wrongs, maxStreak: QZ.maxStreak, weather: game.weather, bonus: QZ.bonus || 0, picks: QZ.picks || [], trick: QZ.trick ? QZ.trick.id : null, splits: QZ.splits || [] };
+          wrongs: QZ.wrongs, maxStreak: QZ.maxStreak, weather: game.weather, bonus: QZ.bonus || 0, picks: QZ.picks || [], trick: QZ.trick ? QZ.trick.id : null, splits: QZ.splits || [], pen: QZ.penT, pp: QZ.penP };
         const sr = QZ.mode === 'official' && QZ.serverResult;
-        if (sr) Object.assign(r, { correct: sr.correct, time: Number(sr.time), grid: sr.grid, caught: !!sr.caught, splits: sr.splits || r.splits, bonus: Number(sr.bonus) || 0, verified: true });
+        if (sr) Object.assign(r, { correct: sr.correct, time: Number(sr.time), grid: sr.grid, caught: !!sr.caught, splits: sr.splits || r.splits, bonus: Number(sr.bonus) || 0, pen: Number(sr.pen) || 0, verified: true });
         if (QZ.mode === 'official' && QZ.run) r.run = { run: QZ.run.run, token: QZ.run.token };
         if (QZ.mode === 'official') r.lead = String(pack.lead || '').slice(0, 40);
         r.gap = chaseGap(r.grid, r.splits); r.caught = r.gap <= 0;
@@ -9235,7 +9256,7 @@
         const frac = Math.max(0, QZ.left / (QZ.qtime || QTIME)), bar = $('qBar');
         bar.style.width = (frac * 100).toFixed(1) + '%';
         bar.style.background = frac > 0.5 ? '#34d399' : frac > 0.25 ? '#fbbf24' : '#f87171';
-        $('qLeft').textContent = QZ.stun > 0 ? '😵 stunned…' : `${Math.max(0, Math.ceil(QZ.left))}s`;
+        $('qLeft').textContent = QZ.stun > 0 ? (QZ.penP ? `😵 +${QZ.penP}s` : '😵 stunned…') : `${Math.max(0, Math.ceil(QZ.left))}s`;
         $('qhTime').textContent = `${QZ.total.toFixed(1)}s`;
         $('quizPanel').classList.toggle('q-stunned', QZ.stun > 0);
       }
@@ -10097,7 +10118,7 @@
         const o = vsStored(); Object.assign(VSR, { o: null, gap: 100, vis: 100, done: 0, jy: 0, jv: 0, def: null, ph: 0 });
         if (window.dcFools || !o || o.d !== day || !o.s) return;
         VSR.o = o; try { VSR.def = ptyDef(vsLooks(o)); } catch (e) { VSR.def = ptyDef({}); }
-        const st = vsAt(QZ.total + (QZ.bonus || 0)); VSR.done = st.n; VSR.gap = VSR.vis = st.gap;
+        const st = vsAt(QZ.total + (QZ.bonus || 0) - qPen()); VSR.done = st.n; VSR.gap = VSR.vis = st.gap;
       }
       function vsAt(t) {                                                    // how far along they were after t seconds of answering
         const o = VSR.o; let n = 0, sum = 0; while (n < 10 && sum + o.s[n] <= t + 0.001) sum += o.s[n++];
@@ -10105,7 +10126,7 @@
       }
       function vsStep(dt) {
         if (!VSR.o || game.mode !== 'quiz') return;
-        const st = vsAt(QZ.total + (QZ.bonus || 0));
+        const st = vsAt(QZ.total + (QZ.bonus || 0) - qPen());
         if (st.n > VSR.done) { if (VSR.o.g[st.n - 1] !== 'R') VSR.jv = -330; VSR.done = st.n; }
         VSR.gap = st.gap; VSR.vis += (VSR.gap - VSR.vis) * Math.min(1, dt * 3);
         if (VSR.jy < 0 || VSR.jv < 0) { VSR.jv += 1500 * dt; VSR.jy += VSR.jv * dt; if (VSR.jy >= 0) VSR.jy = VSR.jv = 0; }
@@ -10430,7 +10451,7 @@
           st.innerHTML = bits.map((b2) => `<span>${b2}</span>`).join('<span class="text-slate-600">·</span>');
           li.appendChild(st);
           const wrong = (r.picks && r.picks[i]) || [];
-          if (wrong.length) { const w = document.createElement('div'); w.className = 'text-rose-300 text-xs mt-0.5'; w.textContent = 'You tapped: ' + wrong.join(', '); li.appendChild(w); }
+          if (wrong.length) { const w = document.createElement('div'); w.className = 'text-rose-300 text-xs mt-0.5'; w.textContent = 'You tapped: ' + wrong.join(', ') + (r.pp && r.pen ? ` (+${fmtT(r.pp * wrong.length)})` : ''); li.appendChild(w); }
           li.appendChild(feedbackRow(r.day, i));
           list.appendChild(li);
         });
@@ -10496,7 +10517,7 @@
         ui.endRankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider ' + (r.caught ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-300' : 'bg-rose-500/25 border border-rose-400/50 text-rose-300');
         ui.endCardTitle.textContent = r.caught ? window.dcF2(`Caught Cotton in ${fmtT(dcScore(r))}!`, `Cotton caught the pups in ${fmtT(dcScore(r))}!`) : `${window.dcF2('Cotton escaped', 'The pups escaped')} · ${r.correct}/10 correct`;
         { const miss = 10 - r.correct, eb = $('endBreak');
-          eb.textContent = r.caught && !miss ? `Perfect 10/10${r.wrongs ? '' : ', not a single wrong pick!'}` + (r.bonus ? ` · ${(TRICKS[r.trick] || {}).icon || ''} saved you ${r.bonus}s` : '') : `${fmtT(r.time)} on the clock + ${fmtT(miss * MISS_PEN)} for ${miss} miss${miss > 1 ? 'es' : ''}` + (r.bonus ? ` · ${(TRICKS[r.trick] || {}).icon || ''} saved you ${r.bonus}s` : '');
+          const pb = penBit(r); eb.textContent = r.caught && !miss ? `Perfect 10/10${pb ? ` · ${pb} included` : r.wrongs ? '' : ', not a single wrong pick!'}` + (r.bonus ? ` · ${(TRICKS[r.trick] || {}).icon || ''} saved you ${r.bonus}s` : '') : `${fmtT(r.time - (Number(r.pen) || 0))} on the clock${pb ? ` + ${pb}` : ''} + ${fmtT(miss * MISS_PEN)} for ${miss} miss${miss > 1 ? 'es' : ''}` + (r.bonus ? ` · ${(TRICKS[r.trick] || {}).icon || ''} saved you ${r.bonus}s` : '');
           // tell a near-miss exactly what would have flipped it (only when the rules back it up)
           const misses = r.grid.split('').map((c, i) => (c === 'R' ? i + 1 : 0)).filter(Boolean), notes = [];
           const gap = r.gap != null ? r.gap : chaseGap(r.grid, r.splits);
@@ -11230,7 +11251,7 @@
         pill(`Chase #${window.chaseNo ? window.chaseNo() : 1}` + (window.dailyWxIcon ? ' ' + window.dailyWxIcon().split(' ')[0] : '') + (st && st.count > 0 ? ` · 🔥 ${st.count}‑day streak${st.doneToday ? '' : ', play to keep it'}` : !fresh && !spc && window.dcHoliday ? (window.dcSeason === 'ny' ? ' · Happy New Year! 🎉' : ' · Happy Howlidays! 🎄') : ''), 'hd');
         if (spc) pill(`${spc.title}: ${String(spc.sub).replace(/^A Christmas special: /, '')}`);
         const tk = window.dcTrick && window.dcTrick();
-        if (tk && tk.name && !mine && !fresh) pill(`${tk.icon} Today's trick: ${{ shortcut: 'under 5s takes 2s off', zoomies: '3 in a row takes 3s off', sleepy: '25s for each question', ice: 'a wrong answer costs 3s' }[tk.id] || tk.short}`);
+        if (tk && tk.name && !mine && !fresh) pill(`${tk.icon} Today's trick: ${{ shortcut: 'under 5s takes 2s off', zoomies: '3 in a row takes 3s off', sleepy: '25s for each question', ice: 'wrong answers mean a 3s skid' }[tk.id] || tk.short}`);
         const vs = window.dcVs && window.dcVs();
         if (vs) pill(mine ? (window.dcVsResult(mine) || '') : `🎯 Beat ${vs.n}: ${vs.c}/10 · ${fmt(window.dcScore({ time: vs.t, correct: vs.c }))}`, 'hd');
         if (mine) pill(`✅ ${caught(mine) ? 'Caught in ' + fmt(score(mine)) : mine.correct + '/10 · ' + fmt(score(mine))} · next in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`, 'hd');
@@ -12360,7 +12381,7 @@
   <noscript>
     <div style="max-width:640px;margin:24px auto;padding:16px;font-family:sans-serif;color:#0f172a;background:#fff;border-radius:16px">
       <h1>Daily Chase · A Daily Trivia Game with Dogs</h1>
-      <p>Daily Chase is a free daily trivia game. Every day there are 10 new multiple-choice questions. Answer fast to help Teddy and Annie catch Cotton the bunny: a wrong answer halves your time left, and a missed question adds 30 seconds to your final time.</p>
+      <p>Daily Chase is a free daily trivia game. Every day there are 10 new multiple-choice questions. Answer fast to help Teddy and Annie catch Cotton the bunny: a wrong answer halves your time left and adds 5 seconds, and a missed question adds 30 seconds to your final time.</p>
       <p>Share your result, compare times on the daily leaderboard, add friends and race them every day, shop for dog outfits that change every day, make your own dog from a photo, and raise puppies in the Backyard.</p>
       <p>Please turn on JavaScript to play.</p>
     </div>
