@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-26-badge" />
+  <meta name="dc-build" content="2026-12-27-grow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -34,7 +34,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <script src="vendor/supabase.js"></script>
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=647469e1" />
+  <link rel="stylesheet" href="styles.css?v=c2b33401" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -90,7 +90,9 @@
     html.narrow #endCardOverlay .flex-col { gap: 0.5rem; }
     html.narrow #endCardTitle { font-size: 1.15rem; }
     html.narrow #endCardOverlay button { padding: 0.45rem 0.7rem !important; font-size: 0.78rem !important; border-radius: 0.8rem !important; }
-    html.narrow #endCardOverlay #endBtns > .flex:first-child button { font-size: 0.95rem !important; padding: 0.6rem 0.5rem !important; }
+    #endPupLine { font-size: 0.82rem; font-weight: 700; line-height: 1.3; color: #fbcfe8; } #endPupBtn { line-height: 1.1; } #endPupBtn small { display: block; font-family: Inter, sans-serif; font-size: 0.72rem; font-weight: 700; opacity: 0.85; margin-top: 0.1rem; } html.short #endPupLine { font-size: 0.7rem; line-height: 1.25; } html.short #endPupBtn small { display: inline; font-size: 0.66rem; margin: 0 0 0 0.35rem; } html.short #endPupLine:not(.hidden-ui) ~ #endGamesBtn #endGamesSub { display: none; } #endShopTile { position: relative; } #endShopTile.on::after { content: ''; position: absolute; top: 0.35rem; right: 0.45rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #fbbf24; } html.narrow #endCardOverlay .end-five #playAgainBtn { font-size: 0.57rem !important; padding-left: 0 !important; padding-right: 0 !important; } @media (max-width: 760px) { html.short #endCardOverlay .end-five #playAgainBtn { font-size: 0.55rem !important; padding-left: 0 !important; padding-right: 0 !important; } } @media (max-width: 389px) { html.narrow #endCardOverlay .end-five #playAgainBtn { white-space: normal; line-height: 1.1; } }
+    .nu-ask { margin: 0 0 0.5rem; text-align: center; font-size: 0.86rem; font-weight: 600; line-height: 1.35; color: #f1f5f9; } .nu-row { display: flex; gap: 0.5rem; } .nu-row button { flex: 1 1 0; min-width: 0; } .nu-no { padding: 0.7rem 0.4rem; border-radius: 1rem; background: #334155; color: #f1f5f9; font-family: Fredoka, Inter, sans-serif; font-size: 1.05rem; font-weight: 600; cursor: pointer; } @media (max-height: 430px) and (min-aspect-ratio: 11/10) { .nu-ask { font-size: 0.74rem; margin-bottom: 0.3rem; } .nu-no { padding: 0.42rem 0; font-size: 0.9rem; } }
+    html.narrow #endCardOverlay #endBtns > .end-main button { font-size: 0.95rem !important; padding: 0.6rem 0.5rem !important; }
     html.narrow #endCardOverlay .end-tile { padding: 0.4rem 0.2rem !important; font-size: 0.7rem !important; }
     @media (max-width: 340px) and (max-height: 600px) { #endGamesSub { display: none !important; } #endCardOverlay #endGamesBtn { padding: 0.25rem 0.7rem !important; } #endGamesBtn > span:first-child { font-size: 1.1rem; } #endCardOverlay #endBtns > * + * { margin-top: 0.3rem; } #endCardOverlay .end-tile .end-ico { margin-bottom: 0; } }
     html.narrow #endCardOverlay .grid { margin-top: 0.5rem; padding-top: 0.5rem; gap: 0.35rem; }
@@ -319,7 +321,7 @@
     html.short #endFact { font-size: 10.5px; -webkit-line-clamp: 1 !important; margin-top: 2px; }
     html.short #endCardOverlay .flex-wrap.gap-2 { gap: 0.35rem; }
     html.short #endCardOverlay button { padding: 0.38rem 0.7rem !important; font-size: 0.72rem !important; border-radius: 0.8rem !important; }
-    html.short #endCardOverlay #endBtns > .flex:first-child button { font-size: 0.85rem !important; padding: 0.45rem 0.5rem !important; }
+    html.short #endCardOverlay #endBtns > .end-main button { font-size: 0.85rem !important; padding: 0.45rem 0.5rem !important; }
     html.short #decoList .btn-pop { padding: 4px; width: 5.6rem; } html.short #decoList .btn-pop span:nth-child(2) { min-height: 0; margin-top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } html.short #decoNote { display: none; }
     .rm-time { font-size: 16px; font-weight: 800; color: #fff; background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 3px 6px; color-scheme: dark; }
     html.short #helpModal h2 { font-size: 1.15rem; } html.short #helpModal > div { padding: 0.6rem 0.9rem; } html.short #helpTabs { margin-bottom: 0.4rem; } html.short #helpTabs button { padding-top: 0.3rem; padding-bottom: 0.3rem; }
@@ -343,25 +345,29 @@
     #titleOverlay h1.dc-logo { flex: 0 1 270px; min-width: 0; margin: 0; } #titleOverlay h1.dc-logo svg { width: 100%; height: auto; }
     #titleTools { flex: none; display: flex; align-items: center; padding: 0.2rem; border-radius: 99px; } #titleTools button { position: relative; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; } #titleTools button:hover { background: var(--tile2); } #walletPill { display: flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem 0 0.65rem; font-size: 0.88rem; white-space: nowrap; font-variant-numeric: tabular-nums; } #walletPill b { font-weight: 700; } #titleOverlay #walletPill svg { width: 1.25rem; height: 1.25rem; color: var(--hot); }
     #titleTools #helpBtnDot { top: 0.32rem; right: 0.28rem; width: 0.6rem; height: 0.6rem; border: 0; background: var(--hot); } #titleTools #friendsBadge, #partyBadge { top: -0.15rem; right: -0.15rem; min-width: 1.15rem; height: 1.15rem; border: 0; background: var(--hot); color: var(--hotink); font-size: 0.66rem; } #titleOverlay #partyBadge { position: absolute; top: -0.25rem; right: -0.2rem; }
-    #infoCard { width: fit-content; max-width: min(100%, 25rem); margin-top: 0.55rem; padding: 0.5rem 0.8rem 0.55rem; border-radius: 1.1rem; font-size: 0.78rem; line-height: 1.32; } #tagline { font-weight: 700; } html:not(.newbie):not(.fools) #tagline { display: none; } html.newbie #tagline, html.fools #tagline { margin-bottom: 0.25rem; }
+    #infoCard { width: fit-content; max-width: min(100%, 25rem); margin-top: 0.55rem; padding: 0.5rem 0.8rem 0.55rem; border-radius: 1.1rem; font-size: 0.78rem; line-height: 1.32; } #tagline { font-weight: 700; } html:not(.newbie):not(.early):not(.fools) #tagline { display: none; } html.newbie #tagline, html.early #tagline, html.fools #tagline { margin-bottom: 0.25rem; }
     #dailyInfo { display: flex; flex-direction: column; align-items: flex-start; gap: 0.16rem; } #dailyInfo > span { font-weight: 500; color: var(--sub); text-wrap: balance; } #dailyInfo > .hd { font-weight: 700; color: var(--ink); } #dailyInfo > .act { margin-top: 0.15rem; font-weight: 700; color: var(--hot); cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
     #titlePanel { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 0.5rem; width: 100%; max-width: 37rem; margin: 0 auto; padding: 0.6rem; border-radius: 1.75rem; }
     #startChaseBtn { order: -3; flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.5rem; padding: 0.4rem 1.2rem; border-radius: 1.25rem; background: var(--go); color: var(--goink); font-family: Fredoka, Inter, sans-serif; font-size: 1.3rem; font-weight: 600; line-height: 1.15; } #startChaseBtn:hover { filter: brightness(1.05); }
     #startChaseBtn::before { content: ''; flex: none; width: 0.85em; height: 0.95em; background: currentColor; clip-path: polygon(8% 0, 100% 50%, 8% 100%); } #startChaseBtn[data-s=done]::before { width: 1em; height: 1em; clip-path: polygon(8% 52%, 22% 38%, 40% 56%, 80% 14%, 94% 28%, 40% 84%); }
+    #myDogBtn { order: -3; flex: 1 1 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.65rem; padding: 0.3rem 1rem; border-radius: 1.1rem; background: var(--tile); border: 1.5px solid var(--hot); color: var(--ink); font-family: Fredoka, Inter, sans-serif; font-size: 1.02rem; font-weight: 600; line-height: 1.1; } #myDogBtn:hover { background: var(--tile2); } #titleOverlay #myDogBtn svg { flex: none; width: 1.55rem; height: 1.55rem; color: var(--hot); }
     .hm-tile { order: -2; flex: 1 1 calc(50% - 0.25rem); min-width: 0; position: relative; display: flex; align-items: center; gap: 0.7rem; padding: 0.7rem 0.85rem; border-radius: 1.25rem; background: var(--tile); color: var(--ink); text-align: left; } .hm-tile:hover { background: var(--tile2); } .hm-ic { flex: none; display: flex; font-size: 1.45rem; line-height: 1; } #yardBtn .hm-ic { color: var(--i1); } #partyBtn .hm-ic { color: var(--i2); } #titleOverlay .hm-tile svg { width: 1.75rem; height: 1.75rem; } .hm-tx { min-width: 0; } .hm-tx b { display: block; font-family: Fredoka, Inter, sans-serif; font-size: 1.08rem; font-weight: 600; line-height: 1.15; } .hm-tx small { display: block; margin-top: 0.12rem; font-size: 0.72rem; font-weight: 500; line-height: 1.25; color: var(--sub); }
     .hm-tab { position: relative; flex: 1 1 20%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.16rem; padding: 0.4rem 0.1rem 0.32rem; border-radius: 1rem; color: var(--ink); font-size: 0.72rem; font-weight: 600; line-height: 1.15; white-space: nowrap; } .hm-tab:hover { background: var(--tile); } .hm-tab svg { opacity: 0.88; } .hm-tab.hm-new { color: var(--hot); } .hm-tab.hm-new::after { content: ''; position: absolute; top: 0.32rem; left: calc(50% + 0.55rem); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--hot); }
     #pastBtn { order: 9; flex: 1 1 100%; padding: 0.1rem 0 0.25rem; font-size: 0.76rem; font-weight: 500; color: var(--sub); } #pastBtn span { font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
     html.newbie #yardBtn, html.newbie #cratesBtn, html.newbie #customizeBtn, html.newbie #badgesBtn, html.newbie #lbTitleBtn, html.newbie #walletPill, html.newbie #friendsBtn, html.newbie #partyBtn { display: none !important; } html.newbie #titlePanel { max-width: 30rem; }
     /* phones held upright */
     html.narrow #titleOverlay h1.dc-logo { flex-basis: 152px; } html.narrow #titleTools button { width: 2.35rem; height: 2.35rem; } html.narrow #titleTools svg { width: 1.35rem; height: 1.35rem; } html.narrow #walletPill { padding: 0 0.3rem 0 0.5rem; font-size: 0.82rem; } html.narrow #infoCard { max-width: 86%; font-size: 0.72rem; margin-top: 0.45rem; } html.newbie.narrow #infoCard { max-width: 88%; font-size: 0.8rem; }
-    html.narrow #titlePanel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; } html.narrow #startChaseBtn, html.narrow #pastBtn { grid-column: 1 / -1; } html.narrow .hm-tile { grid-column: span 2; flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 0.65rem 0.75rem 0.7rem; } html.narrow #titleOverlay .hm-tile svg { width: 1.6rem; height: 1.6rem; }
+    html.narrow #titlePanel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; } html.narrow #startChaseBtn, html.narrow #myDogBtn, html.narrow #pastBtn { grid-column: 1 / -1; } html.narrow .hm-tile { grid-column: span 2; flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 0.65rem 0.75rem 0.7rem; } html.narrow #titleOverlay .hm-tile svg { width: 1.6rem; height: 1.6rem; }
     @media (max-width: 345px) { html.narrow #infoCard { max-width: 92%; font-size: 0.68rem; } #titleTools #walletPill { font-size: 0.74rem; padding-left: 0.4rem; gap: 0.1rem; } html.narrow #titleTools button { width: 2.1rem; height: 2.1rem; } html.narrow .hm-tab { font-size: 0.66rem; } html.narrow .hm-tx b { font-size: 1rem; } html.narrow .hm-tx small { font-size: 0.68rem; } html.narrow .hm-tile { padding: 0.5rem 0.6rem 0.55rem; } html.narrow #startChaseBtn { min-height: 3.1rem; } }
     /* phones held sideways: one slim row */
     html.short #hmTop { align-items: flex-start; } html.short #titleOverlay h1.dc-logo { flex-basis: 140px; } html.short #infoCard { position: absolute; top: max(0.9rem, env(safe-area-inset-top)); left: calc(max(1rem, env(safe-area-inset-left)) + 150px); max-width: 42%; margin: 0; font-size: 0.7rem; padding: 0.4rem 0.7rem; }
-    html.short.newbie #tagline { display: block; } html.short #titlePanel { width: fit-content; min-width: min(100%, 46rem); max-width: 100%; flex-wrap: nowrap; align-items: center; gap: 0.3rem; padding: 0.4rem; border-radius: 1.3rem; } html.short #startChaseBtn { flex: 1 0 auto; min-height: 2.75rem; padding: 0.2rem 0.9rem; font-size: 1rem; border-radius: 0.95rem; white-space: nowrap; } html.short .hm-tile { flex: 0.6 0 auto; gap: 0.4rem; padding: 0.3rem 0.7rem; min-height: 2.75rem; border-radius: 0.95rem; } html.short #titleOverlay .hm-tile svg { width: 1.35rem; height: 1.35rem; } html.short .hm-tx b { font-size: 0.86rem; white-space: nowrap; } html.short .hm-tx small { display: none; } html.short .hm-tab { flex: 0 0 3.5rem; padding: 0.2rem 0; font-size: 0.62rem; } html.short .hm-tab svg { width: 1.25rem; height: 1.25rem; } html.short #pastBtn { order: 2; flex: 0 1 4.4rem; min-width: 3.4rem; font-size: 0.64rem; line-height: 1.2; padding: 0 0.2rem; } html.short #pastBtn i { display: none; } html.newbie.short #titlePanel { min-width: 20rem; }
+    html.short.newbie #tagline { display: block; } html.short #titlePanel { width: fit-content; min-width: min(100%, 46rem); max-width: 100%; flex-wrap: nowrap; align-items: center; gap: 0.3rem; padding: 0.4rem; border-radius: 1.3rem; } html.short #startChaseBtn { flex: 1 0 auto; min-height: 2.75rem; padding: 0.2rem 0.9rem; font-size: 1rem; border-radius: 0.95rem; white-space: nowrap; } html.short:not(.newbie) #myDogBtn { flex: 0 0 4rem; flex-direction: column; gap: 0.16rem; min-height: 0; padding: 0.2rem 0; border-color: transparent; background: none; font-family: inherit; font-size: 0.62rem; white-space: nowrap; } html.short:not(.newbie) #titleOverlay #myDogBtn svg { width: 1.25rem; height: 1.25rem; } html.short.newbie #myDogBtn { flex: 1 0 auto; min-height: 2.75rem; font-size: 0.95rem; white-space: nowrap; } html.short .hm-tile { flex: 0.6 0 auto; gap: 0.4rem; padding: 0.3rem 0.7rem; min-height: 2.75rem; border-radius: 0.95rem; } html.short #titleOverlay .hm-tile svg { width: 1.35rem; height: 1.35rem; } html.short .hm-tx b { font-size: 0.86rem; white-space: nowrap; } html.short .hm-tx small { display: none; } html.short .hm-tab { flex: 0 0 3.5rem; padding: 0.2rem 0; font-size: 0.62rem; } html.short .hm-tab svg { width: 1.25rem; height: 1.25rem; } html.short #pastBtn { order: 2; flex: 0 1 4.4rem; min-width: 3.4rem; font-size: 0.64rem; line-height: 1.2; padding: 0 0.2rem; } html.short #pastBtn i { display: none; } html.newbie.short #titlePanel { min-width: 20rem; }
     @media (max-width: 760px) { html.short #titlePanel { gap: 0.22rem; } html.short .hm-ic { display: none; } html.short #startChaseBtn { font-size: 0.9rem; padding: 0.2rem 0.7rem; gap: 0.4rem; } html.short .hm-tab { flex-basis: 3.05rem; font-size: 0.58rem; } html.short .hm-tx b { font-size: 0.82rem; } }
     /* computers: everything in one bar */
-    html.wide #titlePanel { max-width: 72rem; flex-wrap: nowrap; align-items: center; padding: 0.65rem; } html.wide #startChaseBtn { flex: 1.6 0 auto; min-height: 4.1rem; font-size: 1.4rem; white-space: nowrap; } html.wide .hm-tile { flex: 1 0 auto; min-height: 4.1rem; } html.wide .hm-tab { flex: 0 0 4.9rem; min-height: 4.1rem; font-size: 0.78rem; } html.wide #pastBtn { order: 2; flex: 0 0 6.8rem; padding: 0 0.3rem; font-size: 0.74rem; line-height: 1.35; } html.wide #pastBtn i { display: block; } @media (max-width: 1150px) { html.wide #startChaseBtn { font-size: 1.15rem; padding: 0.4rem 0.9rem; } html.wide .hm-tab { flex-basis: 4.2rem; font-size: 0.74rem; } html.wide #pastBtn { flex-basis: 6.3rem; font-size: 0.7rem; } } html.wide.newbie #titlePanel { max-width: 32rem; }
+    html.wide #titlePanel { max-width: 72rem; flex-wrap: nowrap; align-items: center; padding: 0.65rem; } html.wide #startChaseBtn { flex: 1.6 0 auto; min-height: 4.1rem; font-size: 1.4rem; white-space: nowrap; } html.wide #myDogBtn { flex: 0 0 auto; min-height: 4.1rem; padding: 0.3rem 0.95rem; white-space: nowrap; } html.wide:not(.newbie) #myDogBtn { flex-direction: column; gap: 0.12rem; font-size: 0.86rem; } html.wide .hm-tile { flex: 1 0 auto; min-height: 4.1rem; } html.wide .hm-tab { flex: 0 0 4.9rem; min-height: 4.1rem; font-size: 0.78rem; } html.wide #pastBtn { order: 2; flex: 0 0 6.8rem; padding: 0 0.3rem; font-size: 0.74rem; line-height: 1.35; } html.wide #pastBtn i { display: block; } @media (max-width: 1150px) { html.wide #startChaseBtn { font-size: 1.15rem; padding: 0.4rem 0.9rem; } html.wide .hm-tab { flex-basis: 4.2rem; font-size: 0.74rem; } html.wide #pastBtn { flex-basis: 6.3rem; font-size: 0.7rem; } } html.wide.newbie #titlePanel { max-width: 32rem; } html.wide:not(.newbie) #titlePanel { max-width: 76rem; } html.wide #titlePanel.done { gap: 0.35rem; } html.wide #titlePanel.done #pastBtn { flex-basis: 5.9rem; } html.wide #titlePanel.done #startChaseBtn { font-size: 1.25rem; padding: 0.4rem 0.9rem; }
+    @media (max-width: 1240px) { html.wide #titlePanel.done .hm-tile { padding-left: 0.6rem; padding-right: 0.6rem; gap: 0.45rem; } html.wide #titlePanel.done .hm-tab { flex-basis: 4.1rem; font-size: 0.72rem; } html.wide #titlePanel.done #startChaseBtn { font-size: 1.1rem; } } @media (max-width: 1150px) { html.wide #titlePanel.done .hm-tab { flex-basis: 3.75rem; font-size: 0.68rem; } html.wide #titlePanel.done #myDogBtn { padding: 0.3rem 0.6rem; font-size: 0.78rem; } html.wide #titlePanel.done #pastBtn { flex-basis: 5rem; } html.wide #titlePanel.done #startChaseBtn { font-size: 1rem; padding: 0.4rem 0.7rem; } html.wide #titlePanel.done .hm-tx small { display: none; } }
+    html.short.newbie #startChaseBtn { flex: 1.8 0 auto; font-size: 1.05rem; } html.short.newbie #myDogBtn { flex: 0 0 auto; font-size: 0.86rem; padding: 0.3rem 0.7rem; min-height: 2.5rem; align-self: center; } @media (max-width: 860px) { html.short #titlePanel.done .hm-ic { display: none; } }
+    @media (max-width: 700px) { html.short:not(.newbie) .hm-tab { flex-basis: 2.7rem; font-size: 0.54rem; } html.short:not(.newbie) #myDogBtn { flex-basis: 3.3rem; font-size: 0.54rem; } html.short #titlePanel.done #myDogBtn { display: none; } html.short:not(.newbie) .hm-tile { padding: 0.3rem 0.5rem; } html.short:not(.newbie) #infoCard { max-width: calc(100% - 150px - 15.5rem); } } @media (max-width: 600px) { html.short:not(.newbie) #myDogBtn { display: none; } html.short:not(.newbie) .hm-tx b { font-size: 0.72rem; } html.short:not(.newbie) #startChaseBtn { font-size: 0.8rem; padding: 0.2rem 0.5rem; } }
 
 
     @keyframes pulseRing {
@@ -517,18 +523,19 @@
             <button id="helpBtn" type="button" class="btn-pop" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.300a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400" stroke-width="2.200"/><circle cx="12" cy="17.800" r=".7" class="s"/></svg></button>
             <button id="titleGearBtn" type="button" class="btn-pop" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="12" r="6.200"/><circle cx="12" cy="12" r="6.200"/><circle cx="12" cy="12" r="2.300"/><circle cx="12" cy="12" r="8.300" stroke-width="2.600" stroke-linecap="butt" stroke-dasharray="3.100 3.419" stroke-dashoffset="1.550"/></svg></button></div>
         </div>
-        <div id="infoCard" class="hm-glass pointer-events-auto"><p id="tagline">Answer 10 questions fast to help the pups catch Cotton!</p><div id="dailyInfo"></div></div>
+        <div id="infoCard" class="hm-glass pointer-events-auto"><p id="tagline">Answer 10 trivia questions to help your dog catch Cotton.</p><div id="dailyInfo"></div></div>
       </div>
 
       <div id="titlePanel" class="hm-glass pointer-events-auto">
         <button id="yardBtn" type="button" class="btn-pop hm-tile"><span id="yardBtnIcon" class="hm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M5.5 10.6 12 5.2l6.5 5.4v8.1a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M3.2 12 12 4.6l8.8 7.4M5.5 10.2v8.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.5"/><path d="M9.8 19.5v-4.2a2.2 2.2 0 0 1 4.4 0v4.2"/></svg></span><span class="hm-tx"><b id="yardBtnLabel">Backyard</b><small id="yardBtnSub">Mini games &amp; pups</small></span></button>
-        <button id="partyBtn" type="button" class="btn-pop hm-tile" title="Party Chase: race other players live"><span class="hm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M6 5c4-2.2 7.4 2 12.5-.2v8.6C13.400 15.600 10 11.400 6 13.600z"/><path d="M6 20.500V4M6 5c4-2.200 7.400 2 12.500-.2v8.600C13.400 15.600 10 11.400 6 13.600"/></svg></span><span class="hm-tx"><b>Party Chase</b><small>Race players live</small></span><span id="partyBadge" class="hidden-ui absolute px-1 rounded-full font-black leading-none flex items-center justify-center"></span></button>
+        <button id="partyBtn" type="button" class="btn-pop hm-tile" title="Party Chase: race a full pack live"><span class="hm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M6 5c4-2.2 7.4 2 12.5-.2v8.6C13.400 15.600 10 11.400 6 13.600z"/><path d="M6 20.500V4M6 5c4-2.200 7.400 2 12.500-.2v8.600C13.400 15.600 10 11.400 6 13.600"/></svg></span><span class="hm-tx"><b>Party Chase</b><small>Race a full pack live</small></span><span id="partyBadge" class="hidden-ui absolute px-1 rounded-full font-black leading-none flex items-center justify-center"></span></button>
         <button id="cratesBtn" type="button" class="btn-pop hm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M5.600 8.500h12.800l-.9 10.200a1.300 1.300 0 0 1-1.300 1.200H7.800a1.300 1.300 0 0 1-1.300-1.200z"/><path d="M5.600 8.500h12.800l-.9 10.200a1.300 1.300 0 0 1-1.300 1.200H7.800a1.300 1.300 0 0 1-1.300-1.200zM8.900 11V7.200a3.100 3.100 0 0 1 6.200 0V11"/></svg><span class="hm-lb">Shop</span></button>
         <button id="customizeBtn" type="button" class="btn-pop hm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 11.800c-2.700 0-5.200 2.700-5.200 5 0 1.700 1.300 2.700 2.800 2.700 1 0 1.600-.4 2.400-.4s1.400.4 2.400.4c1.500 0 2.800-1 2.800-2.700 0-2.300-2.500-5-5.200-5z"/><path d="M12 11.800c-2.700 0-5.200 2.700-5.200 5 0 1.700 1.300 2.700 2.800 2.700 1 0 1.600-.4 2.400-.4s1.400.4 2.400.4c1.500 0 2.800-1 2.800-2.700 0-2.300-2.500-5-5.200-5z"/><ellipse cx="5" cy="10.600" rx="1.500" ry="2"/><ellipse cx="9.300" cy="6.400" rx="1.600" ry="2.200"/><ellipse cx="14.700" cy="6.400" rx="1.600" ry="2.200"/><ellipse cx="19" cy="10.600" rx="1.500" ry="2"/></svg><span class="hm-lb">Customize</span></button>
         <button id="badgesBtn" type="button" class="btn-pop hm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="f" cx="12" cy="14.800" r="5"/><path d="M9.300 10.400 6.400 4h4.200L12 7l1.400-3h4.200l-2.900 6.400"/><circle cx="12" cy="14.800" r="5"/><path d="m12 12.600.8 1.500 1.600.2-1.200 1.100.3 1.600-1.500-.8-1.500.8.3-1.600-1.200-1.100 1.600-.2z" stroke-width="1"/></svg><span class="hm-lb">Badges</span></button>
         <button id="lbTitleBtn" type="button" class="btn-pop hm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7.500 4.500h9V10a4.500 4.500 0 0 1-9 0z"/><path d="M7.500 4.500h9V10a4.500 4.500 0 0 1-9 0zM7.500 6H4.300c0 3 1.200 4.700 3.500 5M16.500 6h3.200c0 3-1.200 4.700-3.500 5M12 14.500v3M8.300 20h7.400M10 17.500h4l.7 2.500H9.300z"/></svg><span class="hm-lb">Board</span></button>
         <button id="pastBtn" type="button" class="hidden-ui btn-pop"><i class="not-italic">Missed a day? </i><span class="underline">Play past chases</span></button>
         <button id="startChaseBtn" type="button" class="btn-pop">Play today’s chase</button>
+        <button id="myDogBtn" type="button" class="btn-pop hidden-ui" title="Make your own dog from a photo, or build one by hand"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M7.600 8C8.700 6.500 10.200 5.700 12 5.700s3.300.8 4.400 2.300v5.900c0 2.900-1.900 4.900-4.400 4.900s-4.400-2-4.400-4.900z"/><path d="M7.600 8C8.700 6.500 10.200 5.700 12 5.700s3.300.8 4.400 2.300v5.900c0 2.900-1.900 4.900-4.400 4.900s-4.400-2-4.400-4.900z"/><path d="M7.600 8C5.700 6.700 3.900 7.700 3.500 10.200l-.7 4.400c-.3 1.700 2 2.500 3 1l1.800-3M16.400 8c1.900-1.300 3.700-.3 4.100 2.200l.7 4.400c.3 1.700-2 2.500-3 1l-1.800-3"/><circle cx="10.200" cy="11" r=".7" class="s"/><circle cx="13.800" cy="11" r=".7" class="s"/><path class="s" d="M10.800 14h2.400L12 15.500z"/><path d="M12 15.500v1"/></svg><span>Add my dog</span></button>
       </div>
     </div>
 
@@ -538,7 +545,7 @@
         <button id="yardBack" type="button" class="btn-pop whitespace-nowrap px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">← Back</button>
         <div class="px-3 py-1.5 rounded-2xl bg-slate-900/75 backdrop-blur border border-white/15 text-white text-center shadow">
           <div id="yardTitle" class="font-display text-base sm:text-lg font-bold leading-tight">🏡 Backyard</div>
-          <div id="yardHint" class="text-[11px] text-slate-300 font-semibold leading-tight">Tap a pup to pet · tap grass to throw</div>
+          <div id="yardHint" class="text-[11px] text-slate-300 font-semibold leading-tight">Tap a pup to pet · tap the ground to throw</div>
         </div>
         <div class="flex flex-col items-end gap-1.5">
           <button id="yardDress" type="button" class="btn-pop whitespace-nowrap px-3 py-2 rounded-2xl text-xs font-black bg-slate-900/80 hover:bg-slate-800 text-white border border-white/15 shadow cursor-pointer">🎀 Dress up</button>
@@ -783,7 +790,7 @@
         <div id="pBody" class="flex-1 min-h-0 overflow-y-auto px-4 pt-3 pb-4">
 
           <section id="pHome">
-            <p class="text-sm text-slate-300 font-semibold leading-snug mb-3">Race other players live. Everyone gets the same 10 questions with 15 seconds each, and fast right answers pull your pup closer to Cotton.</p>
+            <p class="text-sm text-slate-300 font-semibold leading-snug mb-3">Race a full pack live. Everyone gets the same 10 questions with 15 seconds each, and fast right answers pull your pup closer to Cotton.</p>
             <div id="pInvites" class="hidden-ui mb-3 space-y-1.5"></div>
             <label for="pName" class="block text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1">Your name</label>
             <input id="pName" type="text" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Your name" class="w-full px-3 py-2.5 rounded-xl bg-slate-800 border border-white/15 font-bold text-white placeholder:text-slate-500 mb-3 outline-none focus:border-violet-300">
@@ -803,7 +810,8 @@
             <div id="pQuickCard" class="hidden-ui rounded-2xl bg-gradient-to-br from-violet-500/30 via-fuchsia-500/15 to-transparent border border-violet-300/30 p-3 text-center mb-3">
               <div class="text-[11px] font-black uppercase tracking-wider text-violet-200">Finding racers…</div>
               <div id="pQuickCount" class="font-display text-4xl font-bold leading-tight"></div>
-              <div class="text-[11px] font-semibold text-violet-100/80">More players can join until the race starts</div>
+              <div id="pQuickNote" class="text-[11px] font-semibold text-violet-100/80">More players can join until the race starts</div>
+              <button id="pGo" type="button" class="hidden-ui btn-pop mt-2 w-full px-5 py-2.5 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">Start now</button>
             </div>
             <div id="pCodeCard" class="rounded-2xl bg-gradient-to-br from-violet-500/30 via-fuchsia-500/15 to-transparent border border-violet-300/30 p-3 text-center mb-3">
               <div class="text-[11px] font-black uppercase tracking-wider text-violet-200">Room code</div>
@@ -824,8 +832,10 @@
           <section id="pResults" class="hidden-ui">
             <div id="pResHead" class="text-center font-display text-xl font-bold mb-2"></div>
             <div id="pPodium" class="flex items-end justify-center gap-2 mb-3"></div>
+            <p id="pWhy" class="mb-1.5 text-center text-xs font-bold text-violet-100 leading-snug empty:hidden"></p>
+            <p id="pRule" class="mb-2 text-center text-[11px] font-semibold text-slate-300 leading-snug"></p>
             <ol id="pRank" class="space-y-1 mb-3"></ol>
-            <button id="pRematch" type="button" class="btn-pop w-full px-5 py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-fuchsia-400 via-violet-400 to-indigo-400 hover:brightness-110 text-slate-950 shadow-lg shadow-violet-500/30">🔁 Rematch</button>
+            <button id="pRematch" type="button" class="sticky -bottom-2 z-10 btn-pop w-full px-5 py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-fuchsia-400 via-violet-400 to-indigo-400 hover:brightness-110 text-slate-950 shadow-lg shadow-violet-500/30">🔁 Rematch</button>
             <p id="pRematchWait" class="hidden-ui text-center text-sm font-bold text-slate-300 py-3"></p>
           </section>
 
@@ -865,11 +875,13 @@
       <div class="w-full max-w-sm max-h-full overflow-y-auto bg-slate-900 border border-fuchsia-300/40 rounded-3xl p-5 text-white text-center shadow-2xl">
         <canvas id="vsPup" width="150" height="140" class="mx-auto w-32 h-auto rounded-2xl bg-slate-800/80 border border-white/10"></canvas>
         <h2 id="vsTitle" class="mt-3 font-display text-2xl font-bold leading-tight break-words"></h2>
+        <div id="vsWhich" class="mt-1 text-xs font-bold text-slate-300"></div>
         <div id="vsScore" class="mt-1 font-black text-lg text-amber-300"></div>
         <p id="vsInfo" class="mt-2 text-sm text-slate-200 leading-snug"></p>
         <input id="vsName" type="text" maxlength="16" autocomplete="off" class="hidden-ui mt-3 w-full px-3 py-2.5 rounded-2xl bg-slate-800 border border-white/15 text-white text-center font-bold text-base outline-none focus:border-fuchsia-300" />
         <p id="vsBad" role="status" class="hidden-ui mt-1 text-xs font-bold text-rose-300"></p>
         <button id="vsGo" type="button" class="btn-pop mt-4 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-fuchsia-400 to-orange-300 text-slate-950 shadow-xl"></button>
+        <button id="vsAlt" type="button" class="hidden-ui btn-pop mt-2 w-full py-2.5 rounded-2xl font-display text-base font-bold bg-white/10 hover:bg-white/20 border border-white/20 text-white"></button>
         <button id="vsClose" type="button" class="btn-pop mt-2 w-full py-2 rounded-2xl text-sm font-bold text-slate-300">Not now</button>
       </div>
     </div>
@@ -955,7 +967,7 @@
             <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-3 space-y-1.5 text-xs text-slate-200">
               <div>📅 <b class="text-white">One official run a day.</b> Same 10 questions for everyone, new chase at <b class="text-white">midnight Eastern</b>.</div>
               <div>📱 App closed mid-chase? Open it again and tap <b class="text-white">Continue</b>: you pick up where you left off.</div>
-              <div>🗂️ Missed a day? Tap <b class="text-white">Past chases</b> to play any earlier one (just for fun, not ranked).</div>
+              <div>🗂️ Missed a day? Tap <b class="text-white">Past chases</b> to play any earlier one (just for fun, not ranked).<span class="pen-on"> Each keeps the rules it had that day, so wrong taps add no time on the oldest ones.</span></div>
             </div>
           </section>
 
@@ -966,7 +978,7 @@
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🏡</div><b class="text-white">Backyard</b><div class="text-slate-300">Play Frisbee, Burrow Bop and Agility for up to 120 🦴 a day and weekly trophies, decorate, and raise your pups’ 💕 love.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">📷</div><b class="text-white">Your own dog</b><div class="text-slate-300">Make your dog from a photo or from scratch, in 🐕 Customize. They’ll lead your pack.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🍼</div><b class="text-white">Puppies</b><div class="text-slate-300">Pick two parents in the Backyard for 150 🦴. The pup takes after both, arrives the next day, and grows with every chase you finish.</div></div>
-              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🎉</div><b class="text-white">Party Chase</b><div class="text-slate-300">Race live against other players with Quick Play, or make a private room for friends.</div></div>
+              <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🎉</div><b class="text-white">Party Chase</b><div class="text-slate-300">Race a full pack live with Quick Play, or make a private room for friends.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">👥</div><b class="text-white">Friends</b><div class="text-slate-300">Add friends for your own board, a Weekly Cup and head-to-heads.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">📤</div><b class="text-white">Share &amp; Review</b><div class="text-slate-300">Send a spoiler-free result, then see the answers and how fast everyone was.</div></div>
               <div class="col-span-2 rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">✉️</div><b class="text-white">Sign in</b><div class="text-slate-300">Just your email and a 6-digit code. Post scores and keep progress on any device.</div></div>
@@ -1007,10 +1019,10 @@
     <div id="reviewModal" class="hidden-ui absolute inset-0 z-[55] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-lg max-h-full flex flex-col bg-slate-900/95 border border-white/15 rounded-3xl p-4 sm:p-5 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="font-display text-2xl font-bold">🔍 Today's questions</h2>
+          <h2 id="reviewHead" class="font-display text-2xl font-bold leading-tight">🔍 Today's questions</h2>
           <button id="reviewClose" aria-label="Close" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black">✕</button>
         </div>
-        <p class="text-xs text-slate-400 mb-2">No spoilers in your share text, so this stays between you and Cotton.</p>
+        <p id="reviewSub" class="text-xs text-slate-300 mb-2"></p>
         <ol id="reviewList" class="flex-1 overflow-y-auto space-y-2 text-sm"></ol>
       </div>
     </div>
@@ -1113,8 +1125,10 @@
           </div>
 
           <div id="endBtns" class="space-y-2">
-            <div class="flex gap-2">
+            <p id="endPupLine" class="hidden-ui"></p>
+            <div class="end-main flex gap-2">
               <button id="shareBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer" title="Share your result and challenge a friend">👊 Challenge</button>
+              <button id="endPupBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-2 py-2 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer"></button>
               <button id="endCrateBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🛍️ Today’s shop</button>
               <button id="endYardBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🐾 Visit your pups</button>
             </div>
@@ -1124,6 +1138,7 @@
               <button id="playAgainBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">📅</span>Past chases</button>
               <button id="reviewBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🔍</span>Review</button>
               <button id="lbEndBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🏆</span>Board</button>
+              <button id="endShopTile" type="button" class="hidden-ui end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🛍️</span><span id="endShopLb">Shop</span></button>
               <button id="endTitleBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🏠</span>Home</button>
             </div>
           </div>
@@ -1957,7 +1972,7 @@
         ensureAudio();
         prepRunSeed(true);
         game.mode = 'intro_cutscene'; game.runN = (game.runN || 0) + 1;
-        game.introTime = 0;
+        game.introTime = document.documentElement.classList.contains('newbie') ? 0 : 1.5;
         game.introBarkPlayed = false;
         game.introGigglePlayed = false;
         entities.particles.length = 0;
@@ -2131,6 +2146,7 @@
         if (game.mode === 'intro_cutscene' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
           e.preventDefault(); beginQuiz(false); return;
         }
+        if (window.dcNurseOn || window.dcMakeOn) return;                   // something is open on top of the results
         if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && game.endCardShown && e.code === 'KeyR') { beginQuiz(true, QZ.mode === 'practice' ? QZ.day : null); return; }
         if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && game.endCardShown && e.code === 'Enter') {
           e.preventDefault(); goToTitle(); return;
@@ -4334,6 +4350,7 @@
         }
         if (e) { e.classList.toggle('hidden-ui', !fresh); e.textContent = '🛍️ Today’s shop'; }
         const y = $('endYardBtn'); if (y) { y.classList.toggle('hidden-ui', fresh); const nw = window.dcPupReady && window.dcPupReady(); y.textContent = nw ? '🍼 Meet your new pup' : '🐾 Visit your pups'; }
+        if (window.dcEndPup) window.dcEndPup(fresh);                       // the puppy offer takes that spot on today's card; the shop moves to a tile
       }
       window.dcRefreshCrates = refreshCrateBtns;
 
@@ -4432,7 +4449,7 @@
         $('shopGrid').dataset.day = shopDay();
       };
       $('cratesBtn').addEventListener('click', openCrateModal);
-      $('endCrateBtn').addEventListener('click', openCrateModal);
+      $('endCrateBtn').addEventListener('click', openCrateModal); $('endShopTile').addEventListener('click', openCrateModal);
       $('crateClose').addEventListener('click', () => { $('crateModal').classList.add('hidden-ui'); $('crateModal').style.zIndex = ''; clearInterval(shopTimerT); refreshCrateBtns(); if (window.dcWardRefresh) window.dcWardRefresh(); });
       setTimeout(refreshCrateBtns, 0);
 
@@ -4466,6 +4483,14 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 23, date: 'Dec 27', title: 'Your dog, clearer results, short links', items: [
+          'New here with a real dog? “Add my dog” is on the home screen now. Use a photo or build one yourself.',
+          'Your result shows how your time adds up: the clock, wrong taps and misses.',
+          'Finish today’s chase with 150 bones or more and you can pick parents for a puppy right from your result. It asks before spending anything.',
+          'Challenge links are short now. Open an old one and you can still race it for fun.',
+          'Quick Play: when “Start now” shows up, tap it to skip the rest of the countdown. The results show how far each pup ran, and why everyone placed where they did.',
+          'Past chases: Review and Board open for the chase you picked, and the list shows your official result and your best replay.',
+          'Backyard games now run at the same speed on every phone, slow or fast.'] },
         { id: 22, date: 'Dec 26', title: '50 badges to chase', items: [
           'There are now 50 badges instead of 8, from your first catch to a 365-day streak. Many of them are hard.',
           'Every badge that doesn’t unlock a dog now pays bones, from 50 up to 5,000 🦴.',
@@ -4562,7 +4587,7 @@
           'Already own an item? Its ✨ gilded gold version shows up in its place.',
           'Finishing the daily chase pays a 100 🦴 bonus.'] },
         { id: 3, date: 'Dec 19', title: 'Party Chase 🎉 and Friends 👥', items: [
-          'Party Chase: race other players live. Quick Play drops you into the next race (up to 12 players), or make a private room with a code.',
+          'Party Chase: race a full pack live. Quick Play drops you into the next race (up to 12 players), or make a private room with a code.',
           'A party question ends as soon as everyone has answered.',
           'Friends: add each other for your own board, a Weekly Cup and head-to-heads.',
           'Player profiles and top-3 trophies: tap a name on the board.',
@@ -4588,7 +4613,7 @@
         const b = $('helpBtn');
         const dot = document.createElement('span'); dot.id = 'helpBtnDot'; dot.className = 'hidden-ui absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white';
         b.appendChild(dot); refreshNewsDot();
-        if (newsUnseen()) setTimeout(() => { if (game.mode === 'title' && !document.documentElement.classList.contains('newbie')) toast('📰 New update! Tap ❓ to see what\u2019s new.'); }, 2600);
+        if (newsUnseen()) setTimeout(() => { if (game.mode === 'title' && !document.documentElement.classList.contains('newbie')) toast('📰 New update! It’s under ❓, on the New tab.'); }, 2600);
       })();
       function renderNews() {
         const ol = $('helpNews'); if (ol.childElementCount) return;
@@ -4638,7 +4663,7 @@
         try { localStorage.setItem('dcSeenHelp', '1'); } catch (e) {}
       }
       window.dcOpenNews = () => openHelp('news');
-      $('helpBtn').addEventListener('click', () => openHelp(newsUnseen() ? 'news' : 'play'));   // an unread update opens on What's new
+      $('helpBtn').addEventListener('click', () => openHelp('play'));   // unread updates keep their dot on the New tab
       $('helpClose').addEventListener('click', () => hide($('helpModal')));
       $('helpGo').addEventListener('click', () => hide($('helpModal')));
 
@@ -5480,7 +5505,7 @@
 
       // ---- the stage ----
       function mkFrame(now) {
-        if (!MK.on) return; MK.raf = requestAnimationFrame(mkFrame); if (game.mode !== 'title' && game.mode !== 'yard') { mkClose(true); return; } if (document.hidden) return;
+        if (!MK.on) return; MK.raf = requestAnimationFrame(mkFrame); if (game.mode !== 'title' && game.mode !== 'yard' && !(MK.sub && game.endCardShown && /_cutscene$/.test(game.mode))) { mkClose(true); return; } if (document.hidden) return;
         for (let i = 0; i < 3 && MK.q.length; i++) MK.q.shift()(); if (MK.step === 'done') return;
         const cv = $('mkCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); MK.bg = null; }
         const dt = Math.min(0.05, (now - (MK.now || now)) / 1000), still = calm(), t = still ? 0.6 : now / 1000, fy = h - Math.max(22, h * 0.13); MK.now = now; MK.hop += dt; if (!MK.bg || (!MK.bg.ready && artFor(WINTER) > 0)) MK.bg = wrScene(w, h, dpr, fy);
@@ -5519,7 +5544,7 @@
         $('mkHi').classList.toggle('hidden-ui', !MK.link || !document.documentElement.classList.contains('newbie')); $('mkLater').textContent = MK.link ? 'Skip, take me to the game' : 'Maybe later';
         window.dcMakeOn = true; show($('makeModal')); mkGo(k ? 'edit' : 'start'); cancelAnimationFrame(MK.raf); MK.raf = requestAnimationFrame(mkFrame);
       }
-      function mkClose(quiet) { MK.on = window.dcMakeOn = false; MK.q.length = 0; MK.gen++; MK.photo = MK.read = MK.shot = null; mkSleep(); cancelAnimationFrame(MK.raf); hide($('makeModal')); hide($('mkSure')); delete DOGS.__mk; const b = MK.back; MK.back = null; if (b && !quiet) b(); }
+      function mkClose(quiet) { MK.on = window.dcMakeOn = false; MK.q.length = 0; MK.gen++; MK.photo = MK.read = MK.shot = null; mkSleep(); cancelAnimationFrame(MK.raf); hide($('makeModal')); hide($('mkSure')); delete DOGS.__mk; mkHome(); const b = MK.back; MK.back = null; if (b && !quiet) b(); }
       function mkLeave() { if (MK.step === 'edit' && MK.dirty) { show($('mkSure')); return; } mkClose(); }
       function mkGo(step) {
         MK.step = step; const M = $('makeModal'); M.dataset.step = step; $('mkPip').classList.toggle('hidden-ui', step !== 'edit' || !MK.photo); [$('mkStart'), $('mkBusy'), $('mkEdit'), $('mkDone')].forEach((e) => e.classList.toggle('hidden-ui', e.dataset.step !== step)); $('mkShot').classList.toggle('hidden-ui', step !== 'busy'); $('mkRun').classList.toggle('hidden-ui', step !== 'edit');
@@ -5654,9 +5679,14 @@
         if (MK.step !== 'edit') return; const q = (MK.tab === 'color' || MK.tab === 'marks') && mkHit(e.clientX, e.clientY); if (!q) { mkPoof(10); mkBark(); return; }
         MK.part = q; MK.tab = 'color'; mkAll(); MK.hop = 0.25; ensureAudio(); sfx.plop(); }); $('mkStay').addEventListener('click', () => hide($('mkSure'))); $('mkGoAway').addEventListener('click', () => mkClose());
       $('mkShare').addEventListener('click', mkShare); $('mkWith').addEventListener('change', mkPicture); $('mkFin').addEventListener('click', () => mkClose()); $('mkPip').addEventListener('click', () => { MK.tab = 'color'; mkAll(); });
-      $('mkPlay').addEventListener('click', () => { if (MK.sub) { mkClose(); if (game.mode === 'title') $('yardBtn').click(); return; } const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
+      $('mkPlay').addEventListener('click', () => { if (MK.sub) { mkClose(); if (game.mode === 'title') $('yardBtn').click(); else if (game.mode !== 'yard') $('endYardBtn').click(); return; } const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
       window.addEventListener('keydown', (e) => { if (!MK.on || e.key !== 'Escape') return; e.stopImmediatePropagation(); if (!$('mkSure').classList.contains('hidden-ui')) hide($('mkSure')); else mkLeave(); }, true);
       window.dcMakeDog = mkOpen;
+      const mkHome = window.dcMkHome = () => {                                // on the home screen until they have a dog of their own; then Customize takes over
+        let n = 0; try { n = Object.keys(localStorage).filter((k) => /^dcDaily_/.test(k)).length; } catch (e) {}
+        $('myDogBtn').classList.toggle('hidden-ui', !!mkMine().length || !!window.dcFools); document.documentElement.classList.toggle('early', n > 0 && n < 3);
+      };
+      $('myDogBtn').addEventListener('click', () => { ensureAudio(); if (window.dcTrack) window.dcTrack('dog_open'); mkOpen({ link: document.documentElement.classList.contains('newbie') }); }); setTimeout(mkHome, 0);
       // came from a shared dog picture or playdailychase.com/dog: straight to making theirs (unless they already have one)
       setTimeout(() => { if (window.dcDogLink && game.mode === 'title' && !MK.on && !mkMine().length && !window.dcVsFresh) { window.dcDogLink = false; mkOpen({ link: true }); } }, 300);
       // offered once, on the way home from a finished chase
@@ -7139,8 +7169,8 @@
         o.z = 70 * (1 - p) + Math.sin(p * Math.PI) * 170; o.rot += dt * 11;
         if (p >= 1) { o.st = 'ground'; o.z = 0; sfx.plop(); burstGrass(o.x, o.y, 4, snowOn() ? '#e2e8f0' : '#22c55e'); }
       }
-      function updateYard(dt) {
-        if (Y.g) { gUpdate(dt); return; }
+      function updateYard(dt, raw) {
+        if (Y.g) { gFrame(raw == null ? dt : raw); return; }
         if (Y.surp && Y.surp.pop) Y.surp.pop += dt;
         game.time += dt;
         if (Y.toy && Y.toy.st === 'air') flyStep(Y.toy, dt);
@@ -7605,9 +7635,14 @@
       function gComboUp() { G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); }
       const gSlip = () => { if (!G.forgiven) { G.forgiven = true; gPop(G.px || 600, (G.py || 560) - 130, '🪨 Steady!', '#e2e8f0'); return true; } return false; };   // Steady pups get one mistake for free
       function gBurst(x, y, n, cols) { for (let k = 0; k < n; k++) addParticle(x + yRand(-10, 10), y + yRand(-10, 10), yRand(-190, 190), yRand(-300, -60), yRand(2.4, 4.4), cols[k % cols.length], yRand(0.5, 0.9), 'circle', 520); }
+      // The games run on real seconds. A slow screen gets several small steps per picture, not a slower game (before, anything under 20 pictures a second ran in slow motion).
+      // A quarter of a second at most, so one long hiccup can't throw you into an obstacle.
+      function gFrame(raw) { const t = Math.max(0, Math.min(0.25, raw)), n = Math.max(1, Math.ceil(t / 0.034)); for (let i = 0; i < n && Y.g && G.phase !== 'paused'; i++) gUpdate(t / n); }
+      // Agility: bring the run up to this very moment before a press counts, so a leap starts when you tapped, not at the last picture drawn
+      function gNow() { const n = performance.now(), d = (n - lastTime) / 1000; if (gOn() && G.phase === 'play' && d > 0.02 && d < 1) { gFrame(d); lastTime = n; } }
       function gUpdate(dt) {
         if (G.phase === 'paused') return;
-        game.time += dt; G.shake = Math.max(0, G.shake - dt * 3); G.go = Math.max(0, G.go - dt); G.fdt = dt;
+        game.time += dt; G.shake = Math.max(0, G.shake - dt * 3); G.go = Math.max(0, G.go - dt); G.fdt = (G.fdt || 0) + dt;
         if (G.phase === 'count') { const a = Math.ceil(G.cd / 0.4); G.cd -= dt; if (G.cd <= 0) { G.phase = 'play'; G.go = 0.5; tone('triangle', 1047, 1047, 0.2, 0.14); } else { if (Math.ceil(G.cd / 0.4) !== a) tone('triangle', 523, 523, 0.09, 0.12); if (G.res) return; } }
         if (G.phase === 'play') G.t += dt; else if (G.phase === 'over') G.over += dt;
         ({ frisbee: fbStep, bop: bpStep, agility: agStep })[G.id](dt);
@@ -7787,6 +7822,7 @@
       }
       const agCur = () => G.course[G.oi];
       function agPt(kind) {
+        if (kind === 'down' || kind === 'up') gNow();
         if (G.phase !== 'play') return;
         if (kind === 'up') { G.hold = false; return; } if (kind !== 'down') return;
         G.hold = true; const o = agCur();
@@ -7857,7 +7893,7 @@
               const d = agPoleAt(o, k), next = o.poles.findIndex((p) => p == null) === k, hot = next && Math.abs(d) <= AG_SPOT * (has('nimble') ? 1.25 : 1); ctx.save(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.globalAlpha = next ? 1 : 0.4; ctx.beginPath(); ctx.arc(px, cy, next ? 9 : 6, 0, 7); ctx.fillStyle = hot ? '#4ade80' : '#ffffff'; ctx.fill(); ctx.stroke();
               if (next) { const rr = 13 + Math.min(46, Math.abs(d) * 0.34); ctx.beginPath(); ctx.arc(px, cy, rr, 0, 7); ctx.lineWidth = 8; ctx.stroke(); ctx.lineWidth = 4.5; ctx.strokeStyle = hot ? '#4ade80' : d > 0 ? '#fb7185' : '#fbbf24'; ctx.stroke(); } ctx.restore();
             } else if (on != null) { ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; const mark = () => { ctx.beginPath(); if (on === 0) { ctx.moveTo(px - 7, cy - 7); ctx.lineTo(px + 7, cy + 7); ctx.moveTo(px + 7, cy - 7); ctx.lineTo(px - 7, cy + 7); } else { ctx.moveTo(px - 9, cy); ctx.lineTo(px - 2, cy + 7); ctx.lineTo(px + 10, cy - 8); } ctx.stroke(); }; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 10; mark(); ctx.strokeStyle = on === 2 ? '#fde047' : on ? '#4ade80' : '#fda4af'; ctx.lineWidth = 5; mark(); ctx.restore(); } }); if (k === 0 && o === agCur() && !G.wv && !(G.pops || []).some((q) => q.t < 0.8) && G.x < o.x - 40) front.push(() => agTip(px, 'TAP AS THE RING CLOSES', false, 58)); } }
-          if (i < 2 && o.k === 'jump' && !o.st) front.push(() => agTip(x, 'TAP', false)); });
+          if (i < 2 && o.k === 'jump' && !o.st) { const a = Math.min(1, (x - AG_X - 58) / 40, o === agCur() && G.air >= 0 ? 1 - G.air / 0.1 : 1); if (a > 0.02) front.push(() => agTip(x, 'TAP', false, 36, a)); } });
         const fx = at(G.end); if (fx < L1) back.push(() => { pole(fx, AGY - 20, 190, '#f8fafc', 10); front.push(() => { pole(fx + 26, AGY + 18, 206, '#f8fafc', 11); }); for (let a = 0; a < 6; a++) for (let b = 0; b < 3; b++) { ctx.fillStyle = (a + b) % 2 ? '#0f172a' : '#ffffff'; ctx.fillRect(fx + a * 4.5, AGY - 208 + b * 13 + a * 1.4, 5, 13); } });
         if (G.phase === 'ready' || (G.phase === 'count' && !G.res)) back.push(() => { ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.fillRect(at(40), AGY - 24, 8, 44); ctx.globalAlpha = 1; });
         ctx.save(); back.forEach((f) => f()); ctx.restore();
@@ -7868,7 +7904,7 @@
         ctx.save(); front.forEach((f) => f()); ctx.restore();
         agPad(); const c = Y.cam, w = canvas.width / c.s, vx = -c.ox / c.s, vy = (canvas.height - c.oy) / c.s - 26; ctx.fillStyle = 'rgba(15,23,42,0.6)'; ctx.beginPath(); ctx.roundRect(vx + 24, vy, w - 48, 9, 5); ctx.fill(); ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.roundRect(vx + 24, vy, (w - 48) * Math.min(1, G.x / G.end) + 1, 9, 5); ctx.fill();
       }
-      function agTip(x, txt, on, up) { ctx.save(); ctx.font = '700 24px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(txt).width / 2 + 14, y = AGY - 146 - (up || 0) + Math.sin(game.time * 7) * 4; ctx.fillStyle = on ? '#4ade80' : '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(x - w, y - 19, w * 2, 38, 19); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#0f172a'; ctx.fillText(txt, x, y + 1); ctx.restore(); }
+      function agTip(x, txt, on, up, a) { ctx.save(); if (a != null) ctx.globalAlpha = a; ctx.font = '700 24px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(txt).width / 2 + 14, y = AGY - 146 - (up || 0) + Math.sin(game.time * 7) * 4; ctx.fillStyle = on ? '#4ade80' : '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(x - w, y - 19, w * 2, 38, 19); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#0f172a'; ctx.fillText(txt, x, y + 1); ctx.restore(); }
 
       // ---------- the Games menu and weekly boards ----------
       let ygHubC = null, ygPick = null, ygTab = 'frisbee', ygBack = 0, ygFr = false;
@@ -8099,7 +8135,7 @@
       function bfDraw(t) { const B = Y.bf; if (!B || !B.on) return; const f = Math.abs(Math.sin(t * 13)); ctx.save(); ctx.fillStyle = 'rgba(5,46,22,0.18)'; ctx.beginPath(); ctx.ellipse(B.x, B.y, 8, 3, 0, 0, 7); ctx.fill(); ctx.translate(B.x, B.y - B.z); ctx.scale(1.25, 1.25); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.3; ctx.fillStyle = B.c; [-1, 1].forEach((s) => { ctx.beginPath(); ctx.ellipse(s * 7 * f, -4, 8 * f + 0.6, 9, s * 0.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(s * 5 * f, 6, 5 * f + 0.5, 6, -s * 0.4, 0, 7); ctx.fill(); ctx.stroke(); }); ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(0, 0, 1.9, 8, 0, 0, 7); ctx.fill(); ctx.restore(); }
 
       // ==================== VISIT A FRIEND'S YARD ====================
-      const YARD_HINT = 'Tap a pup to pet · tap grass to throw';
+      const YARD_HINT = 'Tap a pup to pet · tap the ground to throw';
       window.dcVisitYard = async (uid) => {
         let d; try { d = await window.dcRpc('yard_visit', { p_user: uid }, 2); } catch (e) { toast(/not_friends/.test(String(e.message)) ? 'You can visit once you’re friends.' : 'Couldn’t reach their yard. Try again in a moment.'); return false; }
         if (!d) { toast('Their yard isn’t set up yet.'); return false; }
@@ -8204,7 +8240,7 @@
         c.restore();
       }
       function nuFrame(now) {
-        if (!NU.on) return; NU.raf = requestAnimationFrame(nuFrame); if (game.mode !== 'yard' && game.mode !== 'title') { nuClose(); return; } if (document.hidden) return; for (let i = 0; i < 3 && NU.q.length; i++) NU.q.shift()();
+        if (!NU.on) return; NU.raf = requestAnimationFrame(nuFrame); if (game.mode !== 'yard' && game.mode !== 'title' && !cardUp()) { nuClose(); return; } if (document.hidden) return; for (let i = 0; i < 3 && NU.q.length; i++) NU.q.shift()();
         const cv = $('nuCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); NU.bg = null; }
         const dt = Math.min(0.05, (now - (NU.now || now)) / 1000), still = calm(), t = still ? 0.6 : now / 1000, fy = h - Math.max(20, h * 0.12); NU.now = now; NU.hop += dt; if (!NU.bg || (!NU.bg.ready && artFor(WINTER) > 0)) NU.bg = wrScene(w, h, dpr, fy);
         const c = cv.getContext('2d'), meet = NU.step === 'meet', mid = NU.step !== 'pick', dog = (id, x, y, tall, wide, f, o) => { const B = wrBounds(id), s = Math.min(tall / (B.top + 6), wide / (B.x1 - B.x0)); drawDog(id, x - f * (B.x0 + B.x1) / 2 * s, y, Object.assign({ scale: s, pose: 'sit', t: t + (f < 0 ? 1.3 : 0), flipX: f, eyes: 'happy', idle: !still, tailSpeed: 14 }, o)); };
@@ -8238,10 +8274,16 @@
       }
       function nuMark() {
         $('nurseryBody').querySelectorAll('[data-par]').forEach((b) => { const id = b.dataset.par, on = NU.a === id || NU.b === id, gr = pupGr(kenOf(id)), one = NU.a && !NU.b ? NU.a : NU.b && !NU.a ? NU.b : null, fam = !on && one && isFamily(one, id); b.classList.toggle('on', on); b.classList.toggle('wr-lock', gr < PUP_DAYS || !!fam); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = gr < PUP_DAYS ? '🍼 Too little' : on ? '✓ Parent' : fam ? '👪 Family' : `💕 Lv ${loveLv(id)}`; });
-        const ok = NU.a && NU.b, full = bredPups().length >= PUP_MAX, short = wallet < BREED_COST; nuFoot(full ? `Your home is full (${PUP_MAX} pups)` : !ok ? 'Pick two parents' : short ? `Need ${BREED_COST} 🦴 (${BREED_COST - wallet} to go)` : `💞 Have a puppy · ${BREED_COST} 🦴`, full || !ok || short ? 'mk-dull' : '', () => { if (full) toast('Find a home for one of your pups first, in 🐕 Customize.'); else if (!ok) toast('Tap two grown-up pups to pick the parents.'); else if (short) toast('Finish the daily chase or play in the Backyard to earn more 🦴.'); else nuStart(); });
+        const ok = NU.a && NU.b, full = bredPups().length >= PUP_MAX, short = wallet < BREED_COST; nuFoot(full ? `Your home is full (${PUP_MAX} pups)` : !ok ? 'Pick two parents' : short ? `Need ${BREED_COST} 🦴 (${BREED_COST - wallet} to go)` : `💞 Have a puppy · ${BREED_COST} 🦴`, full || !ok || short ? 'mk-dull' : '', () => { if (full) toast('Find a home for one of your pups first, in 🐕 Customize.'); else if (!ok) toast('Tap two grown-up pups to pick the parents.'); else if (short) toast('Finish the daily chase or play in the Backyard to earn more 🦴.'); else nuAsk(); });
+      }
+      function nuAsk() {                                                      // nothing is spent until "Yes"
+        const f = $('nuFoot'), { a, b } = NU, at = performance.now(); if (!a || !b || litter() || wallet < BREED_COST) { renderNursery(); return; } if (window.dcTrack) window.dcTrack('nur_pick');
+        f.textContent = ''; f.append(wrEl('p', 'nu-ask', `A puppy from ${DOGS[a].name} & ${DOGS[b].name} costs ${BREED_COST} 🦴 and arrives at midnight (Eastern). You’ll have ${(wallet - BREED_COST).toLocaleString('en-US')} 🦴 left.`));
+        const row = wrEl('div', 'nu-row'), no = wrEl('button', 'btn-pop nu-no', 'Not yet'), yes = wrEl('button', 'btn-pop nu-go', `Yes, spend ${BREED_COST} 🦴`); no.id = 'nuNo'; yes.id = 'nuYes'; no.type = yes.type = 'button'; row.append(no, yes); f.append(row);
+        no.addEventListener('click', nuMark); yes.addEventListener('click', () => { if (performance.now() - at < 450 || yes.disabled) return; yes.disabled = true; nuStart(); if (!litter()) renderNursery(); });   // the second half of a double tap doesn't count as a yes
       }
       function nuPick(id) {
-        ensureAudio(); if (!nuOk(id)) { toast(`🍼 ${DOGS[id].name} is too little. ${chasesLeft(pupGr(kenOf(id)))}.`); return; }
+        ensureAudio(); if (window.dcTrack) window.dcTrack('nur_pick'); if (!nuOk(id)) { toast(`🍼 ${DOGS[id].name} is too little. ${chasesLeft(pupGr(kenOf(id)))}.`); return; }
         if (NU.a === id) NU.a = null; else if (NU.b === id) NU.b = null; else {
           const keep = NU.a && NU.b ? NU.order[1] : NU.a || NU.b; if (keep && isFamily(keep, id)) { if (NU.a && NU.b) { NU.a = id; NU.b = null; NU.order = [id]; sfx.plop(); nuMaybe(); nuMark(); return; } toast('👪 They’re family! Pick someone else.'); return; }
           if (NU.a && NU.b) { if (NU.order[0] === NU.a) NU.a = null; else NU.b = null; } if (!NU.a) NU.a = id; else NU.b = id;
@@ -8280,10 +8322,11 @@
         const back = () => { if (game.mode !== 'yard') return; enterYard(); const d = Y.dogs.find((q) => q.id === k.id); if (d) { Y.sel = Y.dogs.indexOf(d); say(d, 'Hi! I’m new here! 💕', 2.6); yardUI(); } }; mkPresent({ id: k.id, name: nm, sub: par.length === 2 ? `${par[0]} & ${par[1]}’s puppy` : 'the puppy', title: `Welcome home, ${nm}!`, line: `${nm} is tiny now and grows every time you finish a daily chase.`, back });
       }
       function openNursery() {
-        NU.on = window.dcNurseOn = true; NU.bg = null; NU.now = 0; NU.parts = []; NU.hop = 9; const own = ownedDogs().filter(nuOk); if (!nuOk(NU.a) || !nuOk(NU.b)) { const L = [pack.lead, pack.rear, 'teddy', 'annie', ...own].filter((x, i, a) => nuOk(x) && a.indexOf(x) === i); NU.a = L[0] || null; NU.b = L.find((x) => x !== NU.a && !isFamily(NU.a, x)) || null; NU.order = [NU.a, NU.b].filter(Boolean); }
+        if (window.dcTrack) window.dcTrack('nur_open'); NU.on = window.dcNurseOn = true; NU.bg = null; NU.now = 0; NU.parts = []; NU.hop = 9; const own = ownedDogs().filter(nuOk); if (!nuOk(NU.a) || !nuOk(NU.b)) { const L = [pack.lead, pack.rear, 'teddy', 'annie', ...own].filter((x, i, a) => nuOk(x) && a.indexOf(x) === i); NU.a = L[0] || null; NU.b = L.find((x) => x !== NU.a && !isFamily(NU.a, x)) || null; NU.order = [NU.a, NU.b].filter(Boolean); }
         show($('nurseryModal')); renderNursery(); cancelAnimationFrame(NU.raf); NU.raf = requestAnimationFrame(nuFrame);
       }
-      function nuClose() { NU.on = window.dcNurseOn = false; NU.q.length = 0; NU.gen++; cancelAnimationFrame(NU.raf); hide($('nurseryModal')); delete DOGS.__pup; refreshPupBadge(); }
+      function nuClose() { NU.on = window.dcNurseOn = false; NU.q.length = 0; NU.gen++; cancelAnimationFrame(NU.raf); hide($('nurseryModal')); delete DOGS.__pup; refreshPupBadge(); if (cardUp() && window.dcRefreshCrates) window.dcRefreshCrates(); }
+      window.__pupState = pupState;
       window.addEventListener('keydown', (e) => { if (NU.on && e.key === 'Escape') { e.stopImmediatePropagation(); nuClose(); } }, true);
       window.__nu = () => NU; window.__kidOf = kidOf; window.__rollPup = rollPup; window.dcLetGo = letGo; window.__pupsGrow = pupsGrow;
       const HOUSE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M5.5 10.6 12 5.2l6.5 5.4v8.1a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M3.2 12 12 4.6l8.8 7.4M5.5 10.2v8.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-8.5"/><path d="M9.8 19.5v-4.2a2.2 2.2 0 0 1 4.4 0v4.2"/></svg>`;
@@ -8295,6 +8338,27 @@
         if (b) b.classList.toggle('crate-ready', ready);
       }
       $('yardBreed').addEventListener('click', openNursery);
+      // ---- today's results card: these bones could be tomorrow's puppy ----
+      const PUP_SPLIT = true;                                               // half of first-time finishers keep the original card that day, so the two can be compared (false: everyone gets the offer)
+      const cardUp = () => (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && !!game.endCardShown;
+      const litterNow = () => { const l = litter(); return l && l.pup && !kenOf(l.pup.id) && !(load('dcGone', []) || []).includes(l.pup.id) ? l : null; };
+      function pupState() {
+        const l = litterNow(); if (l) return l.day < dayKey() ? 'ready' : 'wait';
+        const ids = ownedDogs().filter(nuOk); if (bredPups().length >= PUP_MAX || !ids.some((a, i) => ids.slice(i + 1).some((b) => !isFamily(a, b)))) return 'off';
+        return wallet >= BREED_COST ? 'pick' : 'short';
+      }
+      window.dcPupFirst = (day) => { if (!load('dcPupArm', null)) store('dcPupArm', { d: day, a: hashStr((localStorage.getItem('dcDevice') || String(Math.random())) + '|pup') % 2 ? 'pup' : 'orig' }); };
+      window.dcEndPup = (shopNew) => {
+        const day = window.dcCardDay, t = day && PUP_SPLIT ? load('dcPupArm', null) : null, arm = t && t.d === day ? t.a : '', st = day && !window.dcFools ? pupState() : 'off', on = st !== 'off' && arm !== 'orig', btn = on && (st === 'pick' || st === 'ready');
+        const line = $('endPupLine'), go = $('endPupBtn'), left = ydLeft(), need = BREED_COST - wallet, E = window.dcEarned;
+        line.textContent = !on ? '' : st === 'ready' ? 'Your puppy is here!' : st === 'wait' ? `🍼 Your puppy arrives at midnight (Eastern), in about ${hoursToMidnight()}.` : st === 'pick' ? `You ${E && E.d === day ? `earned ${E.n.toLocaleString('en-US')}` : `have ${wallet.toLocaleString('en-US')}`} bones. Want a puppy tomorrow?`
+          : `🍼 ${need} more bones for a puppy. ` + (left >= need ? 'You can earn that in the Backyard games today.' : left ? `Earn up to ${left} in the Backyard games today, and more in tomorrow’s chase.` : 'Tomorrow’s chase will help.');
+        line.classList.toggle('hidden-ui', !on); go.classList.toggle('hidden-ui', !btn); $('endShopTile').classList.toggle('hidden-ui', !btn); $('endShopTile').classList.toggle('on', !!shopNew); $('endShopTile').parentElement.classList.toggle('end-five', btn);
+        if (btn) { go.textContent = st === 'ready' ? '🐣 Meet your puppy' : 'Choose parents'; if (st === 'pick') go.append(' ', wrEl('small', '', `${BREED_COST} bones`)); $('endCrateBtn').classList.add('hidden-ui'); $('endYardBtn').classList.add('hidden-ui'); }
+        if (st !== 'off' && window.dcTrack && !(load('dcPupLog', '') === day)) { store('dcPupLog', day); window.dcTrack('pup_prompt', { day, info: { a: arm || 'all', s: st, first: arm ? 1 : 0 } }); }
+      };
+      $('endPupBtn').addEventListener('click', () => { ensureAudio(); openNursery(); });
+      const pupTick = () => { if (!document.hidden && cardUp() && !NU.on && !MK.on && window.dcRefreshCrates) window.dcRefreshCrates(); }; setInterval(pupTick, 15000); document.addEventListener('visibilitychange', () => setTimeout(pupTick, 60));   // midnight can pass with the card open
       $('nurseryClose').addEventListener('click', nuClose);
       setTimeout(refreshPupBadge, 0);
       setTimeout(() => { if (pupReady()) toast('🐣 Your puppy has arrived! Meet it in the Backyard.'); }, 2600);
@@ -8836,23 +8900,26 @@
       // where this player first came from (?src=tiktok etc.), kept for their first visit's count
       (() => { try { const v = new URLSearchParams(location.search).get('src'); if (v === 'mydog' || new URLSearchParams(location.search).has('dog')) window.dcDogLink = true; if (v && !localStorage.getItem('dcSrc')) localStorage.setItem('dcSrc', v.toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24)); } catch (e) {} })();
       // a friend's "beat my chase" link: remembered until that day is over
+      window.dcVsTake = (o) => {                                            // null: not a real challenge. false: my own link. true: a friend's
+        if (!o || !/^\d{4}-\d{2}-\d{2}$/.test(o.d) || !(o.c >= 0 && o.c <= 10) || !(o.t > 0)) return null;
+        setTimeout(() => window.dcTrack && window.dcTrack('land', { info: { stale: o.d !== dayKey() ? 1 : 0 } }), 0);
+        const own = load('dcDaily_' + o.d, null), nm = localStorage.getItem('catchName') || '';
+        if (own && own.grid === o.g && Math.abs(own.time - o.t) < 0.06 && nm.slice(0, 16) === (o.n || '')) return false;
+        localStorage.setItem('dcVs', JSON.stringify(o)); window.dcVsFresh = o; return true;
+      };
       (() => {
         try {
           const v = new URLSearchParams(location.search).get('vs');
           if (v) {
             if (v.length > 4000) throw 0;
-            const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g, '+').replace(/_/g, '/'))))), ok = o && /^\d{4}-\d{2}-\d{2}$/.test(o.d) && o.c >= 0 && o.c <= 10 && o.t > 0;
-            if (ok) {
-              setTimeout(() => window.dcTrack && window.dcTrack('land', { info: { stale: o.d !== dayKey() ? 1 : 0 } }), 0);
-              const own = load('dcDaily_' + o.d, null), nm = localStorage.getItem('catchName') || '';
-              if (!(own && own.grid === o.g && Math.abs(own.time - o.t) < 0.05 && nm.slice(0, 16) === (o.n || ''))) {      // not my own link
-                localStorage.setItem('dcVs', JSON.stringify(o)); window.dcVsFresh = o;
-              }
-            }
+            const o = JSON.parse(decodeURIComponent(escape(atob(v.replace(/-/g, '+').replace(/_/g, '/')))));
+            if (window.dcVsTake(o) == null) window.dcLinkCode = '?';
             history.replaceState(null, '', location.pathname);
           }
-          if (!v && /[?&](src|dog)=/.test(location.search)) history.replaceState(null, '', location.pathname);
-        } catch (e) {}
+          const c = v ? null : new URLSearchParams(location.search).get('c');                                                // the short kind: the server has the details
+          if (c != null) { window.dcLinkCode = c.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 12) || '?'; if (!localStorage.getItem('dcSrc')) localStorage.setItem('dcSrc', 'share'); }
+          if (!v && /[?&](src|dog|c)=/.test(location.search)) history.replaceState(null, '', location.pathname);
+        } catch (e) { window.dcLinkCode = '?'; try { history.replaceState(null, '', location.pathname); } catch (e2) {} }
       })();
       window.dcVs = () => { try { const o = JSON.parse(localStorage.getItem('dcVs')); return o && o.d === dayKey() ? o : null; } catch (e) { return null; } };
       // leaderboard score: your time + a penalty for every question Cotton got away on
@@ -8884,7 +8951,23 @@
       // penP: seconds each wrong tap adds that day (sent by the server, 0 = none). penT: added on the questions already done. Kept apart from the
       // questions' own times, so the chase itself (how close the pups get) never feels it.
       const qPen = () => QZ.penT + (QZ.locked ? 0 : QZ.penP * QZ.wrongThis);
-      const penBit = (r) => { const p = Number(r.pen) || 0, n = p && r.pp ? Math.round(p / r.pp) : 0; return p ? `${fmtT(p)} for ${n ? `${n} ` : ''}wrong tap${n === 1 ? '' : 's'}` : ''; };
+      const missesOf = (r) => Math.max(0, 10 - (Number(r.correct) || 0));
+      const wrongsOf = window.dcWrongs = (r) => { const p = Number(r.pen) || 0; return p && r.pp ? Math.round(p / r.pp) : Math.max(Number(r.wrongs) || 0, (String(r.grid || '').match(/Y/g) || []).length); };
+      const cleanRun = window.dcClean = (r) => Number(r.correct) === 10 && wrongsOf(r) === 0 && !/Y/.test(String(r.grid || ''));   // all ten right on the first try
+      // every part of the final time, in the order it's added: the clock, today's trick, wrong taps, misses
+      const timeParts = window.dcTimeParts = (r) => {
+        const pen = Number(r.pen) || 0, bonus = Number(r.bonus) || 0, miss = missesOf(r), w = wrongsOf(r), r1 = (x) => Math.round(x * 10) / 10, sp = r.splits;
+        const clock = Array.isArray(sp) && sp.length === 10 && sp.every((x) => typeof x === 'number') ? r1(sp.reduce((a, x) => a + x, 0)) : r1(Number(r.time) - pen + bonus);
+        const T = TRICKS[r.trick] || {}, out = [{ k: 'clock', v: clock, t: `${fmtT(clock)} on the clock` }];
+        if (bonus) out.push({ k: 'trick', v: -bonus, t: `− ${fmtT(bonus)} ${T.icon ? T.icon + ' ' : ''}${T.name || 'bonus'}` });
+        if (pen) out.push({ k: 'pen', v: pen, t: `+ ${fmtT(pen)} for ${w ? `${w} ` : ''}wrong tap${w === 1 ? '' : 's'}` });
+        if (miss) out.push({ k: 'miss', v: miss * MISS_PEN, t: `+ ${fmtT(miss * MISS_PEN)} for ${miss} miss${miss > 1 ? 'es' : ''}` });
+        return out;
+      };
+      const timeLine = window.dcTimeLine = (r) => { const p = timeParts(r); return p.map((x) => x.t).join(' ') + (p.length > 1 ? ` = ${fmtT(dcScore(r))}` : ''); };
+      // chases from before wrong taps cost time keep the rule they were played with
+      const oldRule = window.dcOldRule = (r) => !(Number(r.pp) > 0) && Number(NET.info && NET.info.wrong_pen) > 0 && r.day !== NET.info.day;
+      const OLD_RULE = 'Older chase: wrong taps add no time here';
       window.dcChaseOf = (k) => dayIndex(k) - dayIndex(LAUNCH_DAY) + 1;
       const resultKey = (day) => 'dcDaily_' + day;
       window.dcTodayResult = () => load(resultKey(dayKey()), null);
@@ -8967,7 +9050,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-26-badge';
+      const BUILD = '2026-12-27-grow';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -9012,7 +9095,7 @@
           : '📶 Couldn’t reach today’s chase. Check your connection and try again.');
       }
       function refreshStartBtn() {
-        const b = $('startChaseBtn'); if (!b) return;
+        const b = $('startChaseBtn'); if (!b) return; if (window.dcMkHome) window.dcMkHome(); $('titlePanel').classList.toggle('done', !!window.dcTodayResult());
         b.dataset.s = window.dcTodayResult() ? 'done' : 'play'; b.textContent = window.dcTodayResult() ? 'See today’s result' : getRun(dayKey()) ? `Continue chase #${window.chaseNo()}` : `Play chase #${window.chaseNo()}`;
         const pb = $('pastBtn'); if (pb) pb.classList.toggle('hidden-ui', !window.dcTodayResult());   // today first: past chases only once it's done
       }
@@ -9099,6 +9182,7 @@
           QZ.gapRaw = g ? chaseGap(g, QZ.splits) : 100; QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw)); QZ.gapVis = QZ.gap;
         }
         QZ.finalSaid = ''; qDone(); QZ.total = QZ.doneT; vsStart(day); if (VSR.o && official) track('vs_race');
+        if (!official && oldRule({ pp: QZ.penP, day })) QZ.noteNext = `🗂️ ${OLD_RULE}.${QZ.trick ? ` ${QZ.trick.icon} ${QZ.trick.name}: ${QZ.trick.short}.` : ''}`;
         loadQuestion();
         if (back) {
           if (R.shown && R.left != null) { const l = Math.max(0, Math.min(QZ.dl, Number(R.left))); QZ.qT0 = nowS() - (QZ.dl - l); qTick(); updateQuizHud(); }
@@ -9191,8 +9275,8 @@
         const maxClose = CH.base + CH.speed, best = gap - maxClose * left, slow = gap - CH.base * left, worst = gap + CH.miss * left;
         const F = (a, b) => window.dcF2(a, b), her = F('her', 'them');
         let reach = best <= 0;
-        if (left === 0) { lab.textContent = gap <= 0 ? (got === n ? 'Perfect catch! 🎉' : 'Caught! 🎉') : `${got}/${n} right · ${F('Cotton got away', 'the pups got away')}`; lab.className = gap <= 0 ? 'text-emerald-300' : 'text-rose-300'; }
-        else if (worst <= 0) { lab.textContent = `${F("🐾 Cotton can't get away now!", "🐰 The pups can't get away now!")} · ${qs}`; lab.className = 'text-emerald-300'; }
+        if (left === 0) { lab.textContent = gap <= 0 ? (got === n && !QZ.results.includes('Y') ? 'Perfect catch! 🎉' : 'Caught! 🎉') : `${got}/${n} right · ${F('Cotton got away', 'the pups got away')}`; lab.className = gap <= 0 ? 'text-emerald-300' : 'text-rose-300'; }
+        else if (worst <= 0) { lab.textContent = `${got === QZ.results.length && !QZ.results.includes('Y') ? '🎯 Can you finish 10/10?' : F('🐾 Right on her tail!', '🐰 Right on their tails!')} · ${qs}`; lab.className = 'text-emerald-300'; }
         else if (gap <= 0) { lab.textContent = `${F('🐾 Right on her tail! Don\'t let her slip away', '🐰 Right on their tails! Don\'t let them slip away')} · ${qs}`; lab.className = 'text-emerald-300'; }
         else if (reach && left === 1) {
           // one question left: the requirement is exact, so say it
@@ -9292,7 +9376,9 @@
               : fast ? { text: '⚡ Lightning!', color: '#fde68a', small: true } : bonusLine ? { text: bonusLine, color: '#86efac', small: true } : null;
             if (head) comboBanner(head.text, head.color, head.big, head.text === bonusLine ? '' : bonusLine, head.small);
           }
-          $('qNote').textContent = fast ? '⚡ Lightning fast! The pups surge ahead!' : (QZ.wrongThis ? 'Got it! The pups are back on the trail.' : 'Correct! The pups close in!');
+          const last = QZ.i === QZ.list.length - 1, won = QZ.gapRaw <= 0;
+          $('qNote').textContent = last ? (won ? `${fast ? '⚡ Lightning fast' : 'Right'}, and ${window.dcF2('the pups caught Cotton!', 'Cotton caught the pups!')}` : `Right, but ${window.dcF2('Cotton was too far ahead this time.', 'the pups were too far ahead this time.')}`)
+            : fast ? '⚡ Lightning fast! The pups surge ahead!' : (QZ.wrongThis ? 'Got it! The pups are back on the trail.' : 'Correct! The pups close in!');
           QZ.penT += QZ.penP * QZ.wrongThis; qDone(); QZ.total = QZ.doneT;
           if (QZ.mode === 'official') track('q_final', { q: QZ.i, info: { m: mark, t: QZ.splits[QZ.i] } });
           QZ.pause = 1.05; renderDots(); renderMeter('hit');
@@ -9344,13 +9430,19 @@
         QZ.results.push('R'); QZ.streak = 0; QZ.splits[QZ.i] = res ? res.split : Math.round(QZ.spent * 10) / 10;
         QZ.gapRaw = chaseGap(QZ.results.join(''), QZ.splits); QZ.gap = Math.max(0, Math.min(115, QZ.gapRaw));
         if (res && res.done) QZ.serverResult = res.result;
-        QZ.anim = { type: 'escape', t: 1.6 }; AN.tauntTxt = sayLine('taunt'); AN.cb.act = ''; AN.cb.look = 0;
-        QFX.lv -= 160; QFX.tv += 0.8;
-        sfx.giggle(); buzz('miss');
-        $('qNote').textContent = window.dcF2('Too slow! Cotton dashed ahead 🐰💨', 'Too slow! The pups dashed ahead 🐶💨');
+        const last = QZ.i === QZ.list.length - 1, won = last && QZ.gapRaw <= 0;                    // out of time on the last one, but already close enough
+        if (won) {
+          QZ.anim = { type: 'surge', t: 1.0 }; if (window.dcFools) { QFX.lv += 400; QFX.tv -= 1.2; } else startLunge(false);
+          sfx.hurdle(); buzz('right');
+        } else {
+          QZ.anim = { type: 'escape', t: 1.6 }; AN.tauntTxt = sayLine('taunt'); AN.cb.act = ''; AN.cb.look = 0;
+          QFX.lv -= 160; QFX.tv += 0.8;
+          sfx.giggle(); buzz('miss');
+        }
+        $('qNote').textContent = won ? window.dcF2('Time’s up, but the pups caught Cotton! 🐶', 'Time’s up, but Cotton caught the pups! 🐰') : last ? window.dcF2('Time’s up, and Cotton got away 🐰💨', 'Time’s up, and the pups got away 🐶💨') : window.dcF2('Too slow! Cotton dashed ahead 🐰💨', 'Too slow! The pups dashed ahead 🐶💨');
         QZ.penT += QZ.penP * QZ.wrongThis; qDone(); QZ.total = QZ.doneT;
         if (QZ.mode === 'official') track('q_final', { q: QZ.i, info: { m: 'R', t: QZ.splits[QZ.i] } });
-        QZ.pause = 1.9; renderDots(); renderMeter('miss'); updateQuizHud();
+        QZ.pause = 1.9; renderDots(); renderMeter(won ? 'hit' : 'miss'); updateQuizHud();
       }
       function finishQuiz() {
         window.__clockLog = { live: Math.round(QZ.total * 10) / 10, splits: (QZ.splits || []).slice(), bonus: QZ.bonus };
@@ -10279,22 +10371,32 @@
       window.dcVsResult = vsVerdict;
       // arriving from a friend's link: who it is, what they did, and one button to race them
       function vsCard() {
-        const o = window.dcVsFresh; if (!o) return; window.dcVsFresh = null;
-        const t = dayKey(); if (o.d > t || o.d < LAUNCH_DAY) return;
+        const o = vsClean(window.dcVsFresh); if (!o) return; window.dcVsFresh = null;
+        const t = dayKey(); if (o.d > t || o.d < LAUNCH_DAY) { linkBad(); return; } const num = window.dcChaseOf(o.d);
         const mine = load(resultKey(o.d), null), late = o.d !== t; if (mine && !late && (localStorage.getItem('catchName') || '').trim()) setTimeout(chalDone, 900); const caught = o.s ? chaseGap(o.g, o.s) <= 0 : o.c === 10;
         $('vsTitle').textContent = `${o.n} challenged you!`;
         $('vsScore').textContent = `${caught ? 'Caught Cotton in' : `${o.c}/10 in`} ${fmtT(dcScore({ time: o.t, correct: o.c }))}`;
-        $('vsInfo').textContent = mine && !late ? vsVerdict(Object.assign({}, mine, { caught: chaseCaught(mine) })) : late ? `That was Chase #${window.dcChaseOf(o.d)}. You can still race it, just for fun, then play today’s brand-new one.`
+        $('vsWhich').textContent = late ? `An earlier chase: #${num}, ${window.dcDayLabel(o.d)}` : `Today’s chase, #${num}`;
+        const mv = mine ? vsVerdict(Object.assign({}, mine, { caught: chaseCaught(mine) })) : '', ms = mine ? ` You: ${chaseCaught(mine) ? 'caught her in' : `${mine.correct}/10 in`} ${fmtT(dcScore(mine))}.` : '';
+        $('vsInfo').textContent = mine && !late ? `${mv}${ms} Your first run is the one that counts.` : mine ? `${mv}${ms} You can race it again for fun. It won’t change your result.` : late ? `That chase is over, so a race now is just for fun and isn’t ranked. Today’s Chase #${window.chaseNo()} is new for everyone.`
           : o.s ? `Same 10 questions. ${o.n}’s pup runs beside yours at the pace they really played.${o.k ? ' They’ll hear who won.' : ''}` : 'Same 10 questions. Beat their time!';
         const ni = $('vsName'), nb = $('vsBad'), ask = !!o.k && !late && !(localStorage.getItem('catchName') || '').trim(); ni.classList.toggle('hidden-ui', !ask); hide(nb); ni.value = ''; ni.placeholder = `Your name, so ${o.n} knows it’s you`; ni.setAttribute('aria-label', ni.placeholder); ni.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { ni.blur(); $('vsGo').click(); } };
         const named = () => { if (!ask) return true; const v = window.dcName.clean(ni.value || ''); if (!v) return true; const bad = window.dcName.say(v); if (bad) { nb.textContent = bad; show(nb); ni.focus(); return false; } localStorage.setItem('catchName', v); return true; };
-        const go = $('vsGo'); go.textContent = mine && !late ? '👊 Challenge them back' : `🏁 Race ${o.n}`;
+        const go = $('vsGo'), alt = $('vsAlt'), td = !!window.dcTodayResult(); go.textContent = mine && !late ? '👊 Challenge them back' : late ? `🏁 Race ${o.n} for fun` : `🏁 Race ${o.n}`;
+        alt.classList.toggle('hidden-ui', !late); alt.textContent = td ? 'See today’s result' : `▶ Play today’s Chase #${window.chaseNo()}`; alt.onclick = () => { hide($('vsModal')); hide($('helpModal')); onStart(); };
         go.onclick = () => { if (!named()) return; if (mine && !late) chalDone(true); hide($('vsModal')); hide($('helpModal')); if (mine && !late) shareResult(); else if (late) beginQuiz(true, o.d); else onStart(); };
         try { window.dcDrawLooks($('vsPup'), vsLooks(o), 'lead'); } catch (e) {}
         show($('vsModal'));
       }
       $('vsClose').addEventListener('click', () => hide($('vsModal')));
       setTimeout(vsCard, 350);
+      function linkBad(net) { toast(net ? '📶 Couldn’t open that challenge. Check your connection and tap the link again.' : `That challenge link has expired or isn’t right. ${window.dcTodayResult() ? 'You’ve already played today’s chase.' : 'Here’s today’s chase!'}`); }
+      async function linkOpen(n) {                                          // playdailychase.com/?c=ABC2345
+        const c = window.dcLinkCode; if (!c) return; if (!window.dcSb && (n || 0) < 40) { setTimeout(() => linkOpen((n || 0) + 1), 150); return; } window.dcLinkCode = null; let o = null, net = false;
+        if (/^[2-9A-HJKMNP-Z]{7}$/.test(c)) { try { o = await rpc('link_open', { p_code: c }, 3); } catch (e) { net = true; } }
+        const got = o ? window.dcVsTake(o) : null; if (got == null) { linkBad(net); return; } if (got && game.mode === 'title') vsCard();
+      }
+      setTimeout(linkOpen, 60);
       // ---- vibration (Android): a light tap for right, a double buzz for wrong ----
       const canBuzz = typeof navigator.vibrate === 'function' && (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
       const BUZZ = { right: 25, fast: [20, 40, 20], wrong: [60, 50, 60], miss: 140, final: [30, 60, 30, 60, 60] };
@@ -10308,7 +10410,7 @@
       function finalMoment() {
         if (window.dcFools || QZ.i !== QZ.list.length - 1 || QZ.results.length !== QZ.i || QZ.finalSaid === QZ.day + QZ.mode) return;
         QZ.finalSaid = QZ.day + QZ.mode;
-        const g = QZ.gapRaw, sub = g + CH.miss <= 0 ? 'She’s cornered: finish it!' : g - CH.base <= 0 ? 'Get this right and you’ve got her!' : g - CH.base - CH.speed <= 0 ? 'Right AND fast catches her!' : 'Finish strong!';
+        const g = QZ.gapRaw, sub = g + CH.miss <= 0 ? (QZ.results.every((x) => x === 'F' || x === 'G') ? 'Can you finish 10/10?' : 'Right on her tail!') : g - CH.base <= 0 ? 'Get this right and you’ve got her!' : g - CH.base - CH.speed <= 0 ? 'Right AND fast catches her!' : 'Finish strong!';
         comboBanner('FINAL QUESTION', '#fde047', true, sub); buzz('final');
         [0, 0.28, 0.5].forEach((d, i) => tone('sine', 110 + i * 18, 58, 0.16, 0.15, d));
       }
@@ -10485,16 +10587,30 @@
       window.__bt = BT; window.__beatLoad = () => { BT.at = 0; return beatLoad(); };
       // ---- results, rewards, sharing ----
       const SHARE = { G: '🟩', F: '⚡', Y: '🟨', R: '🟥' };
-      function shareText(r) {
+      const LK = { sig: '', p: null, off: false };
+      const linkSig = (r) => JSON.stringify([r.day, (localStorage.getItem('catchName') || '').slice(0, 16), vsMine(), chalCode(r) || '']);
+      const linkHave = (r) => { const l = load('dcLink', null); return l && /^[2-9A-Z]{7}$/.test(l.code || '') && l.sig === linkSig(r) ? l.code : null; };
+      function linkPrep(r) {
+        if (!r || LK.off || !chalOfficial(r) || linkHave(r)) return null; const sig = linkSig(r); if (LK.p && LK.sig === sig) return LK.p; const p = proofFor(r.day); LK.sig = sig;
+        return (LK.p = rpc('link_make', { p_run: p.run || null, p_token: p.token || null, p_day: r.day, p_name: (localStorage.getItem('catchName') || '').slice(0, 16), p_looks: vsMine(), p_chal: chalCode(r) }, 1)
+          .then((d) => { if (d && d.code) store('dcLink', { day: r.day, sig, code: d.code }); }, (e) => { if (/find the function|does not exist|schema cache/i.test(String(e && e.message))) LK.off = true; }).finally(() => { LK.p = null; }));   // no short link: the long one still works
+      }
+      // true only if the text really is on the clipboard
+      async function copyText(t) {
+        try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+        const a = document.createElement('textarea'), was = document.activeElement; a.value = t; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px'; document.body.append(a);
+        let ok = false; try { a.focus({ preventScroll: true }); a.select(); a.setSelectionRange(0, t.length); ok = document.execCommand('copy'); } catch (e) {} a.remove(); try { if (was && was.focus) was.focus({ preventScroll: true }); } catch (e) {} return ok;
+      }
+      function shareText(r, short) {
         const n = window.dcChaseOf(r.day);
-        const head = r.caught ? `🐾 Daily Chase #${n} · ${window.dcF2('Cotton caught!', 'Pups caught! 🤡')}\n${r.correct === 10 ? 'Perfect 10/10' : r.correct + '/10'} in ${fmtT(dcScore(r))}` : `🐰 Daily Chase #${n} · ${window.dcF2('Cotton got away!', 'The pups got away! 🤡')}\n${r.correct}/10 correct · ${fmtT(dcScore(r))} final time`;
+        const head = r.caught ? `🐾 Daily Chase #${n} · ${window.dcF2('Cotton caught!', 'Pups caught! 🤡')}\n${cleanRun(r) ? 'Perfect 10/10' : r.correct + '/10'} in ${fmtT(dcScore(r))}` : `🐰 Daily Chase #${n} · ${window.dcF2('Cotton got away!', 'The pups got away! 🤡')}\n${r.correct}/10 correct · ${fmtT(dcScore(r))} final time`;
         const grid = r.grid.split('').map((c) => SHARE[c] || '⬜').join('');
         const fast = (r.grid.match(/F/g) || []).length, tk = TRICKS[r.trick];
         const extras = [fast ? `${fast}/10 lightning-fast` : '', tk ? `${tk.icon} ${tk.name} day` : ''].filter(Boolean).join(' · ');
         const ld = DOGS[pack.lead], br = ld && ld.breed && BREEDS[ld.breed] ? BREEDS[ld.breed].name : '';
         const lead = ld ? `🐶 Led by ${ld.name}${br && br !== ld.name ? ` the ${br}` : ''}${ld.shiny ? ' ✨' : ''}` : '';
         let link = location.origin + location.pathname;
-        try {
+        if (short) link += '?c=' + short; else try {
           const nm = (localStorage.getItem('catchName') || '').slice(0, 16);
           const code = btoa(unescape(encodeURIComponent(JSON.stringify({ n: nm, d: r.day, c: r.correct, t: r.time, g: r.grid, s: (r.splits || []).map((x) => Math.round(x * 10) / 10), p: vsMine(), k: chalCode(r) || undefined })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
           link += '?vs=' + code + (window.dcPreviewOn && window.dcPreviewOn('share') ? '&src=share' : '');
@@ -10503,12 +10619,13 @@
       }
       async function shareResult() {
         const r = window.dcTodayResult() || QZ.final; if (!r) return;
-        const text = shareText(r), btn = $('shareBtn');
+        const btn = $('shareBtn'), pre = linkHave(r) ? null : linkPrep(r); if (pre) await Promise.race([pre, new Promise((f) => setTimeout(f, 600))]);
+        const text = shareText(r, linkHave(r));
         track('share'); { const c = load('dcChal', null); if (c && c.day === r.day && !c.ok) { c.sent = 1; store('dcChal', c); chalOpen(); } }
         try {
           if (navigator.share && !window.claude) { await navigator.share({ text }); beatAsk(); return; }
-          await navigator.clipboard.writeText(text); btn.textContent = '✅ Copied!'; beatAsk();
-        } catch (e) { if (e && e.name === 'AbortError') return; btn.textContent = 'Couldn’t copy'; }
+        } catch (e) { if (e && e.name === 'AbortError') return; }              // no share sheet here (some in-app browsers): copy it instead
+        if (await copyText(text)) { btn.textContent = '✅ Copied!'; beatAsk(); } else btn.textContent = 'Couldn’t copy';
         setTimeout(() => { btn.textContent = '👊 Challenge'; }, 2000);
       }
       $('shareBtn').addEventListener('click', shareResult);
@@ -10543,6 +10660,9 @@
           catch (e) { toast(/finish_first/.test(String(e && e.message)) ? LOCKED_MSG : 'Couldn’t load the answers right now. Try again in a moment.'); return; }
         }
         qs = qs.map((x) => ({ q: x.q, cat: x.cat, opts: x.opts, ans: x.ans, ex: x.ex || '' }));
+        const past = r.day !== dayKey(), w = wrongsOf(r);
+        $('reviewHead').textContent = past ? `🔍 Chase #${window.dcChaseOf(r.day)}` : '🔍 Today’s questions';
+        $('reviewSub').textContent = `${past ? window.dcDayLabel(r.day) + (QZ.mode === 'practice' && QZ.final === r ? ' · your replay' : '') + ' · ' : ''}${r.correct}/10 · ${timeLine(r)}${w && oldRule(r) ? ` · ${OLD_RULE}` : ''}`;
         const list = $('reviewList'); list.textContent = '';
         const lab = { F: '⚡ Lightning fast', G: '✅ Correct', Y: '🟨 Right after a miss', R: '🟥 Time ran out' };
         qs.forEach((q, i) => {
@@ -10576,7 +10696,7 @@
           st.innerHTML = bits.map((b2) => `<span>${b2}</span>`).join('<span class="text-slate-600">·</span>');
           li.appendChild(st);
           const wrong = (r.picks && r.picks[i]) || [];
-          if (wrong.length) { const w = document.createElement('div'); w.className = 'text-rose-300 text-xs mt-0.5'; w.textContent = 'You tapped: ' + wrong.join(', ') + (r.pp && r.pen ? ` (+${fmtT(r.pp * wrong.length)})` : ''); li.appendChild(w); }
+          if (wrong.length) { const w = document.createElement('div'); w.className = 'text-rose-300 text-xs mt-0.5'; w.textContent = 'You tapped: ' + wrong.join(', ') + (r.pp && r.pen ? ` (+${fmtT(r.pp * wrong.length)})` : oldRule(r) ? ' (no time added on this chase)' : ''); li.appendChild(w); }
           li.appendChild(feedbackRow(r.day, i));
           list.appendChild(li);
         });
@@ -10587,6 +10707,7 @@
       function quizRewards(r) {
         game.dayAtStart = r.day;
         if (document.documentElement.classList.contains('newbie')) {      // first chase done: open up the rest of the game
+          if (window.dcPupFirst) window.dcPupFirst(r.day);
           document.documentElement.classList.remove('newbie');
           toast('🎉 Unlocked: 🏡 Backyard, 🛍️ Shop & 🐕 Customize! Plus 250 🦴 to spend.');
         }
@@ -10594,7 +10715,7 @@
         const earned = r.correct * 4 + (r.caught ? 20 : 0) + (r.wrongs === 0 ? 10 : 0);
         setWallet(wallet + earned);
         const bonus = window.dcDailyBonus ? window.dcDailyBonus(r.day) : 0;
-        $('endBones').textContent = `+${earned + bonus} 🦴` + (bonus ? ` (${bonus} bonus)` : '');
+        $('endBones').textContent = `+${earned + bonus} 🦴` + (bonus ? ` (${bonus} bonus)` : ''); window.dcEarned = { d: r.day, n: earned + bonus };
         let best = 0, cur = 0; for (const c of r.grid) { cur = c === 'F' ? cur + 1 : 0; best = Math.max(best, cur); }
         const ok = { first: r.caught, perfect: r.caught && r.correct === 10 && r.wrongs === 0, speedy: r.caught && dcScore(r) < 60, zoomies: best >= 6, streak3: streakN >= 3, streak7: streakN >= 7, streak30: streakN >= 30 };
         if (r.caught) { try { const ws = new Set(JSON.parse(localStorage.getItem('catchWx')) || []); ws.add(r.weather); localStorage.setItem('catchWx', JSON.stringify([...ws])); ok.allwx = ws.size >= 4; } catch (e) {} }
@@ -10637,11 +10758,12 @@
         game.endCardShown = true;
         const r = QZ.final; if (!r) return;
         const n = window.dcChaseOf(r.day);
-        ui.endRankBadge.textContent = r.caught ? (r.correct === 10 ? 'PERFECT CATCH' : window.dcPreviewOn('comeback') && !window.dcFools && r.grid.split('R').length - 1 >= 2 ? 'COMEBACK CATCH' : 'CAUGHT!') : 'ESCAPED';
+        ui.endRankBadge.textContent = r.caught ? (cleanRun(r) ? 'PERFECT CATCH' : r.correct === 10 ? 'ALL 10 RIGHT' : window.dcPreviewOn('comeback') && !window.dcFools && r.grid.split('R').length - 1 >= 2 ? 'COMEBACK CATCH' : 'CAUGHT!') : 'ESCAPED';
         ui.endRankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider ' + (r.caught ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-300' : 'bg-rose-500/25 border border-rose-400/50 text-rose-300');
         ui.endCardTitle.textContent = r.caught ? window.dcF2(`Caught Cotton in ${fmtT(dcScore(r))}!`, `Cotton caught the pups in ${fmtT(dcScore(r))}!`) : `${window.dcF2('Cotton escaped', 'The pups escaped')} · ${r.correct}/10 correct`;
-        { const miss = 10 - r.correct, eb = $('endBreak');
-          const pb = penBit(r); eb.textContent = r.caught && !miss ? `Perfect 10/10${pb ? ` · ${pb} included` : r.wrongs ? '' : ', not a single wrong pick!'}` + (r.bonus ? ` · ${(TRICKS[r.trick] || {}).icon || ''} saved you ${r.bonus}s` : '') : `${fmtT(r.time - (Number(r.pen) || 0))} on the clock${pb ? ` + ${pb}` : ''} + ${fmtT(miss * MISS_PEN)} for ${miss} miss${miss > 1 ? 'es' : ''}` + (r.bonus ? ` · ${(TRICKS[r.trick] || {}).icon || ''} saved you ${r.bonus}s` : '');
+        { const miss = missesOf(r), eb = $('endBreak');
+          const w = wrongsOf(r), clean = cleanRun(r), old = w && oldRule(r) ? ` · ${OLD_RULE}` : '';
+          eb.textContent = (miss ? '' : clean ? 'Perfect 10/10, not a single wrong pick! ' : `10/10, with ${w} wrong tap${w === 1 ? '' : 's'} put right. `) + timeLine(r) + old;
           // tell a near-miss exactly what would have flipped it (only when the rules back it up)
           const misses = r.grid.split('').map((c, i) => (c === 'R' ? i + 1 : 0)).filter(Boolean), notes = [];
           const gap = r.gap != null ? r.gap : chaseGap(r.grid, r.splits);
@@ -10666,11 +10788,11 @@
           if (window.triviaPost) window.triviaPost(r);
         }
         $('postBtn').classList.toggle('hidden-ui', !(QZ.mode !== 'practice' && window.dcNeedsPost && window.dcNeedsPost()));
-        window.dcCardDay = QZ.mode === 'practice' ? null : r.day;
+        window.dcCardDay = QZ.mode === 'practice' ? null : r.day; window.dcCardChase = r.day;
         $('shareBtn').classList.toggle('hidden-ui', QZ.mode === 'practice');
         if (window.dcRenderCard) window.dcRenderCard();                   // placement line + button from one board snapshot
         if (window.dcEndGames) window.dcEndGames(QZ.mode !== 'practice');
-        showFact(r);
+        showFact(r); if (QZ.mode !== 'practice') setTimeout(() => linkPrep(r), 900);
         if (QZ.mode === 'practice') archPlace(r);
         show(ui.endCardOverlay);
         refreshStartBtn(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); if (window.dcRefreshCrates) window.dcRefreshCrates();
@@ -10717,9 +10839,10 @@
           const right = document.createElement('span'); right.className = 'shrink-0 text-right text-[10px] font-bold leading-tight';
           const off = load(resultKey(d), null), best = A[d];
           const r1 = document.createElement('span'); r1.className = 'block ' + (off ? 'text-emerald-300' : 'text-slate-500');
-          r1.textContent = off ? `Played: ${chaseCaught(off) ? '🐶' : '🐰'} ${fmtT(dcScore(off))}` : 'Not played';
+          if (!off && best) r1.className = 'block text-sky-300';
+          r1.textContent = off ? `Official: ${chaseCaught(off) ? '🐶' : '🐰'} ${fmtT(dcScore(off))}` : best ? 'Played in archive' : 'Not played';
           right.appendChild(r1);
-          if (best) { const r2 = document.createElement('span'); r2.className = 'block text-amber-200'; r2.textContent = `Your best: ${best.k ? '🐶' : '🐰'} ${fmtT(best.s)}`; right.appendChild(r2); }
+          if (best) { const r2 = document.createElement('span'); r2.className = 'block text-amber-200'; r2.textContent = `${off ? 'Replay best' : 'Your best'}: ${best.k ? '🐶' : '🐰'} ${fmtT(best.s)}`; right.appendChild(r2); }
           b.append(num, mid, right);
           b.addEventListener('click', () => { hide($('archiveModal')); hide($('lbModal')); beginQuiz(true, d); });
           li.appendChild(b); list.appendChild(li);
@@ -10732,7 +10855,7 @@
 
       refreshStartBtn();
       document.documentElement.classList.toggle('fools', !!window.dcFools); if (window.dcFools) { const tg = $('tagline'); if (tg) tg.textContent = '🤡 April Fools! Cotton is chasing the pups today. Answer fast to help her catch them!'; }
-      if (HOLIDAY) { game.weather = 'snow'; game.weatherActive = true; window.curWeather = 'snow'; const tg = $('tagline'); if (tg) tg.textContent = (NEWYEAR ? '🎉 Happy New Year!' : '🎄 Happy Howlidays!') + ' Answer 10 questions fast to help the pups catch Cotton!'; }
+      if (HOLIDAY) { game.weather = 'snow'; game.weatherActive = true; window.curWeather = 'snow'; const tg = $('tagline'); if (tg) tg.textContent = (NEWYEAR ? '🎉 Happy New Year!' : '🎄 Happy Howlidays!') + ' Answer 10 trivia questions to help your dog catch Cotton.'; }
 
       // ==================== MASTER 60FPS LOOP ====================
       let lastTime = performance.now();
@@ -10992,7 +11115,7 @@
         requestAnimationFrame(frame);
       }
       function frameBody(now) {
-        const rawDt = (now - lastTime) / 1000, dt = Math.min(rawDt, 0.05);
+        const rawDt = Math.max(0, (now - lastTime) / 1000), dt = Math.min(rawDt, 0.05);
         lastTime = now;
         if (game.art >= 1 && !game.lowRes && !document.hidden && rawDt > 0 && rawDt < 0.3) { slowAvg += (rawDt - slowAvg) * 0.012; if (slowAvg > 0.05 && (window.devicePixelRatio || 1) > 1.25) { game.lowRes = true; resizeCanvas(); } }
         if (game.mode === 'quiz' && QZ.mode === 'official' && !document.hidden && rawDt < 2) { QZ.fr = (QZ.fr || 0) + 1; if (rawDt > 0.05) QZ.slowFr = (QZ.slowFr || 0) + 1; }
@@ -11001,7 +11124,7 @@
         else if (game.mode === 'intro_cutscene') updateIntro(dt);
         else if (game.mode === 'quiz') updateQuiz(dt);
         else if (game.mode === 'party') updateParty(dt);
-        else if (game.mode === 'yard') updateYard(dt);
+        else if (game.mode === 'yard') updateYard(dt, rawDt);
         else if (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') updateCutscene(dt);
 
         const tsc = animTS();
@@ -11078,7 +11201,8 @@
       const score = (r) => (window.dcScore ? window.dcScore(r) : Number(r.time) + 30 * (10 - r.correct));
       const caught = (r) => (window.dcCaught ? window.dcCaught(r) : r.correct === 10);
       const byChase = (a, b) => (caught(b) - caught(a)) || (score(a) - score(b)) || (b.correct - a.correct) || (a.time - b.time);
-      const ranked = (day) => L.rows.filter((r) => r.day === day).sort(byChase);
+      L.past = {};                                                         // boards of older chases, loaded when asked for (read-only)
+      const ranked = (day) => (L.past[day] || L.rows.filter((r) => r.day === day)).slice().sort(byChase);
       // exact ties share a place (two people on 1:13.7 with 9/10 are both #4)
       const placeOf = (sorted, i) => { let k = i; while (k > 0 && byChase(sorted[k - 1], sorted[i]) === 0) k--; return k + 1; };
       const placeMark = (k) => (k === 1 ? '🥇' : k === 2 ? '🥈' : k === 3 ? '🥉' : String(k));
@@ -11087,16 +11211,18 @@
       function render() {
         document.querySelectorAll('#lbModes button').forEach((b) => { b.className = tabCls(b.dataset.lbmode === L.mode); });
         if (L.mode === 'packs') { renderPacks(); return; }
-        const day = L.mode === 'today' ? today() : yday(today());
+        const day = L.mode === 'today' ? today() : L.mode === 'day' ? L.day : yday(today()), when = L.mode === 'today' ? 'Today' : L.mode === 'day' ? window.dcDayLabel(day) : 'Yesterday';
         const info = $('lbTwist');
-        info.textContent = `${L.mode === 'today' ? 'Today' : 'Yesterday'} · Daily Chase #${chaseOf(day)} · catchers first, then fastest time · +${window.dcMissPen || 30}s per missed question`;
+        info.textContent = `${when} · Daily Chase #${chaseOf(day)} · catchers first, then fastest time · +${window.dcMissPen || 30}s per missed question`;
         info.classList.remove('hidden-ui');
         const list = $('lbList'); list.textContent = '';
         const all = ranked(day), rows = all.slice(0, 100), ev = L.ev[day];
+        { const rp = day < today() ? ((() => { try { return JSON.parse(store.get('dcArch')) || {}; } catch (e) { return {}; } })())[day] : null; if (rp && Number(rp.s) > 0) { const c = document.createElement('li'); c.id = 'lbReplay'; c.className = 'list-none text-[11px] font-bold text-amber-200 text-center pb-1'; c.textContent = `🗂️ Your best replay: ${rp.k ? '🐶' : '🐰'} ${fmt(rp.s)}, not ranked`; list.appendChild(c); } }
+        if (L.mode === 'day' && !L.past[day]) { const c = document.createElement('li'); c.className = 'list-none text-slate-400 text-center py-8'; c.textContent = L.pastErr === day ? 'Couldn’t load that day’s board. Check your connection and try again.' : 'Loading that day’s board…'; list.appendChild(c); return; }
         const mineRes = day === today() && window.dcTodayResult ? window.dcTodayResult() : null, onBoard = all.some((x) => x.id === L.uid);
         if (ev && ev.players && ev.players >= all.length) {
           const c = document.createElement('li'); c.className = 'list-none text-[11px] font-bold text-slate-300 text-center pb-1';
-          c.textContent = `👥 ${ev.players} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : 'yesterday'}, guests included · ${all.length} posted to the board` ;   // counts only: the one placement shown is the board's
+          c.textContent = `👥 ${ev.players} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : L.mode === 'day' ? 'that day' : 'yesterday'}, guests included · ${all.length} posted to the board` ;   // counts only: the one placement shown is the board's
           list.appendChild(c);
         }
         { const tl = teamLine(day); if (tl) { const c = document.createElement('li'); c.className = 'list-none text-[11px] font-extrabold text-amber-200 text-center pb-1'; c.id = 'lbTeam'; c.textContent = tl; list.appendChild(c); } }
@@ -11115,7 +11241,7 @@
         if (!rows.length && ghostAt === 0) { list.appendChild(ghost()); return; }
         if (!rows.length) {
           const li = document.createElement('li'); li.className = 'text-slate-400 text-center py-8';
-          li.textContent = (L.db || L.sb) ? (L.mode === 'today' ? 'No one has finished today’s chase yet. Be the first!' : 'No results from yesterday.') : 'The shared leaderboard isn’t available here.';
+          li.textContent = (L.db || L.sb) ? (L.mode === 'today' ? 'No one has finished today’s chase yet. Be the first!' : L.mode === 'day' ? 'Nobody posted to that day’s board.' : 'No results from yesterday.') : 'The shared leaderboard isn’t available here.';
           list.appendChild(li); return;
         }
         rows.forEach((r, i) => {
@@ -11160,7 +11286,7 @@
       L.bl = undefined;                                                     // who you blocked: undefined = not asked yet, null = the server doesn't do this yet, else a list
       const isBlocked = (id) => !!id && Array.isArray(L.bl) && L.bl.some((x) => x.id === id), BLOCKED = 'Blocked player';
       window.dcShownName = (id, name) => (isBlocked(id) ? BLOCKED : name);
-      function maskRows() { L.rows.forEach((r) => { if (r.nm == null) r.nm = r.name; r.name = isBlocked(r.id) ? BLOCKED : r.nm; }); }
+      function maskRows() { L.rows.concat(...Object.values(L.past || {})).forEach((r) => { if (r.nm == null) r.nm = r.name; r.name = isBlocked(r.id) ? BLOCKED : r.nm; }); }
       async function loadBlocked(force) {
         if (!L.sb || !verified()) { L.bl = undefined; return null; }
         if (L.bl !== undefined && !force) return L.bl;
@@ -11534,6 +11660,18 @@
       function open(mode) { L.mode = mode || 'today';
         { const fv = L.mode === 'packs'; $('lbHead').textContent = fv ? '👥 Friends' : '🏆 Leaderboard'; $('lbModes').classList.toggle('hidden-ui', fv); $('lbNameRow').classList.toggle('hidden-ui', fv); }
         $('lbModal').classList.remove('hidden-ui'); render(); renderAcct(); if (L.sb) { sbLoad(); window.dcTeamLoad(); Promise.all([everyone(today()), everyone(yday(today()))]).then(() => { if (!$('lbModal').classList.contains('hidden-ui')) render(); }); } }
+      async function openDay(day) {                                        // the board of one particular chase
+        if (!day || day >= today()) { open('today'); return; }
+        if (day === yday(today())) { open('yday'); return; }
+        L.day = day; L.pastErr = ''; open('day'); if (L.past[day] || !L.sb) return;
+        try {
+          const { data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught,splits').eq('day', day).limit(5000); if (error) throw error;
+          L.past[day] = (data || []).map((r) => ({ id: r.user_id, day, name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null, caught: r.caught })); maskRows();
+        } catch (e) { L.pastErr = day; }
+        if (L.mode === 'day' && L.day === day && !$('lbModal').classList.contains('hidden-ui')) render();
+        everyone(day);
+      }
+      window.dcOpenBoard = openDay;
       function close() { $('lbModal').classList.add('hidden-ui'); msg(''); }
       function banner(txt) {
         const b = $('recordBanner'); b.textContent = txt; b.classList.remove('hidden-ui');
@@ -12044,7 +12182,7 @@
 
       $('lbTitleBtn').addEventListener('click', () => open('today'));
       $('friendsBtn').addEventListener('click', openMine);
-      $('lbEndBtn').addEventListener('click', () => open('today'));
+      $('lbEndBtn').addEventListener('click', () => { const d = window.dcCardChase; if (d && d < today()) openDay(d); else open('today'); });
       $('lbClose').addEventListener('click', close);
       $('lbSave').addEventListener('click', saveName);
       $('lbModes').addEventListener('click', (e) => { const b = e.target.closest('button[data-lbmode]'); if (b) { L.mode = b.dataset.lbmode; render(); } });
@@ -12167,7 +12305,7 @@
       function lost(why) { reset(); screen('home'); msg(MSG[why] || MSG.not_in_room); }
       async function enter(d) {
         P.code = d.code; P.token = d.token; sess.set({ code: P.code, token: P.token }); lsSet('dcPartyName', myName());
-        screen('lobby'); $('pLobbyCode').textContent = P.code; await poll(true);
+        screen('lobby'); $('pLobbyCode').textContent = P.code; await poll(true); if (P.st && P.st.public && window.dcTrack) window.dcTrack('qp_join');
       }
       async function create() {
         if (!myName()) { msg('Type a name first.'); $('pName').focus(); return; }
@@ -12212,7 +12350,7 @@
           const t2 = Date.now(), rtt = t2 - t1, est = Date.parse(st.now) - (t1 + t2) / 2;
           if (rtt <= P.rtt * 1.25 || P.rtt === 1e9) { P.off = P.rtt === 1e9 ? est : P.off * 0.5 + est * 0.5; P.rtt = Math.min(P.rtt, rtt); } else P.off = P.off * 0.95 + est * 0.05;
           P.rtt *= 1.01;
-          P.st = st; applyState();
+          P.st = st; P.stAt = Date.now(); applyState();
         } catch (e) {
           if (e.message === 'not_in_room') { P.inflight = false; lost('not_in_room'); return; }
         }
@@ -12257,7 +12395,7 @@
           if (!t) {
             t = E('div', 'relative flex flex-col items-center rounded-2xl bg-slate-800/80 border border-white/10 px-1 pt-1 pb-1.5 min-w-0');
             t.append(pupCanvas(p.looks, 80, 'w-14 h-14'), E('div', 'pn w-full text-center text-[11px] font-black truncate'), E('div', 'ph absolute -top-2 -right-1 text-base'));
-            P.tiles[p.id] = t;
+            P.tiles[p.id] = t; if (t.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) t.animate([{ transform: 'scale(0.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)' }], 320);
           }
           t.querySelector('.pn').textContent = p.name + (p.me ? ' (you)' : '');
           t.querySelector('.ph').textContent = p.host && !st.public ? '👑' : '';
@@ -12281,6 +12419,8 @@
       }
       function quickCount() {
         if (!P.st || !P.st.public || P.screen !== 'lobby') { clearInterval(P.lobbyTick); P.lobbyTick = 0; return; }
+        const e = P.st.early, solo = e != null && Date.now() - P.stAt >= e * 1000, was = !$('pGo').classList.contains('hidden-ui');   // the server says when; it checks again when you tap
+        if (solo !== was) { show($('pGo'), solo); $('pQuickNote').textContent = solo ? 'Don’t want to wait? You can start now.' : 'More players can join until the race starts'; }
         const left = Math.ceil((Date.parse(P.st.starts_at) - sNow()) / 1000);
         $('pQuickCount').textContent = left > 0 ? `Starting in ${left}…` : 'Here we go!';
         if (left <= 0 && Date.now() - (P.kick || 0) > 600) { P.kick = Date.now(); poll(true); }   // the first check-in after the countdown starts the race
@@ -12300,6 +12440,11 @@
           });
           row.append(E('span', 'flex-1 min-w-0 truncate text-sm font-bold', f.name || 'Friend'), b); box.appendChild(row);
         });
+      }
+      async function goNow() {                                               // Quick Play: start this race early (once)
+        const b = $('pGo'); if (b.disabled) return; b.disabled = true; b.textContent = 'Starting…';
+        try { const d = await rpc('party_go', args()); if (d && !d.ok && d.why === 'company') toast('Someone just joined, so the countdown keeps going.'); await poll(true); if (d && d.ok && P.st && P.st.status === 'lobby') { await new Promise((f) => setTimeout(f, 250)); await poll(true); } } catch (e) { toast(MSG[e.message] || MSG.offline); }
+        b.disabled = false; b.textContent = 'Start now';
       }
       async function start(btn) {
         btn.disabled = true;
@@ -12425,7 +12570,7 @@
           setBar(1, '');
           return;
         }
-        if (P.curK !== ph.k) { P.curK = ph.k; drawQ(); renderScene(); }
+        if (P.curK !== ph.k) { P.curK = ph.k; drawQ(); renderScene(); if (ph.k === 0 && st.public && window.dcTrack) window.dcTrack('qp_q1'); }
         if (ph.ph === 'open') {
           setBar(ph.left / st.open, `${Math.max(0, Math.ceil(ph.left))}s`);
           if (prevPh && prevPh.ph === 'open' && Math.ceil(prevPh.left) !== Math.ceil(ph.left) && ph.left < 5) { /* the daily's heartbeat is enough tension */ }
@@ -12492,6 +12637,15 @@
         paintOpts();
       }
       // ---------- results ----------
+      const ran = (p) => Math.round((100 - Number(p.gap)) * 10) / 10, ft = (p) => `${ran(p).toFixed(1).replace('-', '−')} ft`, rightOf = (p) => String(p.marks || '').replace(/[^FG]/g, '').length, sec = (p) => `${Number(p.time || 0).toFixed(1)}s`;
+      function whyPlace(ps, me) {                                            // one sentence, only when the order might look wrong
+        if (!me) return ''; const over = ps.filter((p) => ORD(p, me) < 0), tie = ps.find((p) => p !== me && ORD(p, me) === 0), near = ps.find((p) => p !== me && ran(p) === ran(me) && ORD(p, me) !== 0);
+        const few = over.filter((p) => rightOf(p) < rightOf(me)).pop(), nm = (p) => p.name;
+        if (tie) return `Dead heat with ${nm(tie)}: same distance, same time, same place.`;
+        if (few) return `${nm(few)} got ${rightOf(few)} right to your ${rightOf(me)}, but answered faster and ran ${(ran(few) - ran(me)).toFixed(1)} ft farther.`;
+        if (near) return `You and ${nm(near)} ran the same distance, so the quicker time went first.`;
+        const mine = ps.filter((p) => ORD(me, p) < 0 && rightOf(p) > rightOf(me))[0]; return mine ? `${nm(mine)} got more right, but your faster answers took you ${(ran(me) - ran(mine)).toFixed(1)} ft farther.` : '';
+      }
       function renderResults() {
         const st = P.st, ps = standings();
         const me = ps.find((p) => p.me);
@@ -12507,14 +12661,15 @@
           const ped = E('div', `w-full ${h} mt-1 rounded-t-xl flex items-start justify-center pt-1 text-2xl ` + (['bg-gradient-to-b from-amber-300 to-amber-500', 'bg-gradient-to-b from-slate-200 to-slate-400', 'bg-gradient-to-b from-orange-300 to-orange-600'][p._place - 1] || 'bg-slate-700'), ['🥇', '🥈', '🥉'][p._place - 1] || '');
           col.appendChild(ped); pod.appendChild(col);
         });
+        $('pWhy').textContent = final ? whyPlace(ps, me) : ''; $('pRule').textContent = 'Farthest run wins. Right answers go 10 to 16 ft (faster is farther), wrong or missed ones lose 4 ft. Same distance? The quicker time wins.';
         const ol = $('pRank'); ol.textContent = '';
         ps.forEach((p) => {
-          const right = String(p.marks || '').replace(/[^FG]/g, '').length;
+          const right = rightOf(p), who = E('span', 'flex-1 min-w-0 leading-tight'), top = E('span', 'block truncate font-bold', p.name + (p.me ? ' (you)' : ''));
+          who.append(top, E('span', 'block text-[11px] font-semibold text-slate-300 tabular-nums', `${right}/10 right in ${sec(p)}`));
           const li = E('li', 'flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs ' + (p.me ? 'bg-violet-400/20 ring-1 ring-violet-300/50' : 'bg-slate-800/70'));
           li.append(E('span', 'w-6 font-black text-center', ['🥇', '🥈', '🥉'][p._place - 1] || `#${p._place}`),
-                    E('span', 'flex-1 min-w-0 truncate font-bold', p.name + (p.me ? ' (you)' : '')),
-                    E('span', 'font-black ' + (Number(p.gap) <= 0 ? 'text-sky-300' : 'text-slate-300'), Number(p.gap) <= 0 ? '🐶 caught!' : `${right}/10`),
-                    E('span', 'w-14 text-right font-black tabular-nums text-slate-300', `${Number(p.time || 0).toFixed(1)}s`));
+                    who, E('span', 'text-right leading-tight'));
+          li.lastChild.append(E('span', 'block text-sm font-black tabular-nums text-white', ft(p)), E('span', 'block text-[11px] font-bold text-sky-300', Number(p.gap) <= 0 ? '🐶 caught!' : ''));
           ol.appendChild(li);
         });
         const host = st.players.find((p) => p.host);
@@ -12554,7 +12709,7 @@
       $('pJoin').addEventListener('click', () => join());
       $('pStart').addEventListener('click', (e) => start(e.currentTarget));
       $('pRematch').addEventListener('click', (e) => { if (P.st && P.st.public) quickAgain(); else start(e.currentTarget); });
-      $('pQuick').addEventListener('click', quick);
+      $('pQuick').addEventListener('click', quick); $('pGo').addEventListener('click', goNow);
       $('pShare').addEventListener('click', share);
       $('pJoinCode').addEventListener('input', (e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== e.target.value) e.target.value = v; });
       ['pName', 'pJoinCode'].forEach((id) => $(id).addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { if (id === 'pJoinCode' || $('pJoinCode').value) join(); else quick(); } }));
