@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-27-grow" />
+  <meta name="dc-build" content="2026-12-28-story" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -355,6 +355,17 @@
     .hm-tab { position: relative; flex: 1 1 20%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.16rem; padding: 0.4rem 0.1rem 0.32rem; border-radius: 1rem; color: var(--ink); font-size: 0.72rem; font-weight: 600; line-height: 1.15; white-space: nowrap; } .hm-tab:hover { background: var(--tile); } .hm-tab svg { opacity: 0.88; } .hm-tab.hm-new { color: var(--hot); } .hm-tab.hm-new::after { content: ''; position: absolute; top: 0.32rem; left: calc(50% + 0.55rem); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--hot); }
     #pastBtn { order: 9; flex: 1 1 100%; padding: 0.1rem 0 0.25rem; font-size: 0.76rem; font-weight: 500; color: var(--sub); } #pastBtn span { font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
     html.newbie #yardBtn, html.newbie #cratesBtn, html.newbie #customizeBtn, html.newbie #badgesBtn, html.newbie #lbTitleBtn, html.newbie #walletPill, html.newbie #friendsBtn, html.newbie #partyBtn { display: none !important; } html.newbie #titlePanel { max-width: 30rem; }
+    /* the story */
+    html.story #titleOverlay { visibility: hidden; } #storyUI { position: absolute; inset: 0; z-index: 35; overflow: hidden; } #storyUI.hidden-ui { display: none; }
+    .st-bar { position: absolute; left: 0; right: 0; height: max(10.5%, 3.4rem); background: #0b0a16; } #storyBarT { top: 0; } #storyBarB { bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 max(0.6rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.6rem, env(safe-area-inset-left)); }
+    .st-bar button { min-height: 2.75rem; padding: 0 0.8rem; border-radius: 0.8rem; color: rgba(255, 246, 224, 0.82); font-family: Fredoka, Inter, sans-serif; font-size: 1rem; font-weight: 500; cursor: pointer; transition: opacity 0.3s; } .st-bar button:hover { color: #fff6e0; } .st-bar button:focus-visible { outline: 3px solid #fde047; outline-offset: -2px; } #storySound.off { opacity: 0; pointer-events: none; }
+    #storyCap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #storyEnd { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; visibility: hidden; pointer-events: none; } #storyEnd.in { visibility: visible; } #storyEnd > div { width: min(74vw, 25rem); } #storyEnd > div svg { width: 100%; height: auto; } #storyEnd > p { font-family: Fredoka, Inter, sans-serif; font-weight: 500; font-size: clamp(1.35rem, 5.6vw, 1.9rem); color: #fff3d0; }
+    #storyEnd.in > div { animation: stDrop 0.75s cubic-bezier(0.3, 1.5, 0.5, 1) both; } #storyEnd.in > p { animation: stRise 0.5s ease-out 0.5s both; } @keyframes stDrop { from { transform: translateY(-60vh) rotate(-7deg); } to { transform: none; } } @keyframes stRise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    #storyIris { position: absolute; inset: 0; z-index: 34; pointer-events: none; display: none; } #storyIris.on { display: block; }
+    html.storyend #startChaseBtn { animation: stPlay 1.1s ease-in-out 1s 4; } @keyframes stPlay { 0%, 100% { transform: none; } 50% { transform: scale(1.035); } }
+    html.short .st-bar { height: 2.9rem; } html.short #storyEnd > div { width: min(40vw, 19rem); } html.short #storyEnd { gap: 0.3rem; } html.short #storyEnd > p { font-size: 1.2rem; }
+    @media (prefers-reduced-motion: reduce) { #storyEnd.in > div, #storyEnd.in > p, html.storyend #startChaseBtn { animation: none; } }
     /* phones held upright */
     html.narrow #titleOverlay h1.dc-logo { flex-basis: 152px; } html.narrow #titleTools button { width: 2.35rem; height: 2.35rem; } html.narrow #titleTools svg { width: 1.35rem; height: 1.35rem; } html.narrow #walletPill { padding: 0 0.3rem 0 0.5rem; font-size: 0.82rem; } html.narrow #infoCard { max-width: 86%; font-size: 0.72rem; margin-top: 0.45rem; } html.newbie.narrow #infoCard { max-width: 88%; font-size: 0.8rem; }
     html.narrow #titlePanel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.45rem; } html.narrow #startChaseBtn, html.narrow #myDogBtn, html.narrow #pastBtn { grid-column: 1 / -1; } html.narrow .hm-tile { grid-column: span 2; flex-direction: column; align-items: flex-start; gap: 0.3rem; padding: 0.65rem 0.75rem 0.7rem; } html.narrow #titleOverlay .hm-tile svg { width: 1.6rem; height: 1.6rem; }
@@ -418,6 +429,15 @@
     <button id="skipIntroBtn" type="button" class="hidden-ui btn-pop absolute top-4 right-4 z-30 px-4 py-2 rounded-full bg-slate-900/75 hover:bg-slate-800 backdrop-blur-md border border-white/20 text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-lg cursor-pointer">
       Skip &raquo;
     </button>
+
+    <!-- ==================== THE STORY (first visit) ==================== -->
+    <div id="storyIris" aria-hidden="true"></div>
+    <div id="storyUI" class="hidden-ui" role="region" aria-label="The story of Daily Chase">
+      <p id="storyCap" role="status"></p>
+      <div id="storyEnd" aria-hidden="true"><div></div><p>Can you catch her?</p></div>
+      <div id="storyBarT" class="st-bar"></div>
+      <div id="storyBarB" class="st-bar"><button id="storySound" type="button">Turn on sound</button><button id="storySkip" type="button">Skip</button></div>
+    </div>
 
     <!-- ==================== MINIMAL TOP HUD (PLAYING) ==================== -->
     <div id="topHud" class="hidden-ui absolute top-2.5 left-2.5 right-2.5 sm:top-3.5 sm:left-4 sm:right-4 z-20 flex items-center justify-between gap-2.5 pointer-events-none">
@@ -932,6 +952,7 @@
 
           <section data-pane="play" class="help-pane space-y-3">
             <p class="text-slate-200">Every day, <b>Cotton the bunny</b> makes a run for it. Answer <b>10 trivia questions</b> to help the pups catch her. Five cozy minutes with your coffee. ☕</p>
+            <button id="helpStory" type="button" class="btn-pop w-full py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-white/15 font-black text-sm">🎬 Watch the story</button>
             <div id="helpCast" class="grid grid-cols-4 gap-2 text-center text-[11px] font-extrabold"></div>
             <div class="rounded-2xl bg-gradient-to-r from-emerald-500/15 via-slate-800/80 to-rose-500/15 border border-white/10 p-3 text-center">
               <div class="flex items-center gap-2 text-2xl"><span>🐶</span><span class="help-gap flex-1 h-2.5 rounded-full bg-slate-700 overflow-hidden"><span class="block h-full w-2/3 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300"></span></span><span>🐰</span></div>
@@ -1201,6 +1222,9 @@
   <script>
     // brand-new players see just the Play button; everything else unlocks after their first chase
     (function () { try { const ks = Object.keys(localStorage); if (!localStorage.getItem('dcPlaytest') && !ks.some((k) => /^dcDaily_/.test(k)) && !localStorage.getItem('catchDailyStreak') && !JSON.parse(localStorage.getItem('dcKennel') || '[]').some((k) => k && !k.mine)) document.documentElement.classList.add('newbie'); } catch (e) {} })();
+    (function () { try { const h = document.documentElement, L = localStorage, q = new URLSearchParams(location.search); let ok = location.hash.length < 2 && q.get('src') !== 'mydog';
+      q.forEach((v, k) => { if (!/^(src|utm_[a-z]+|fbclid|ttclid|gclid|igshid|holiday|motion|internal|art|story)$/.test(k)) ok = false; });
+      if ((ok && h.classList.contains('newbie') && !L.getItem('dcStory') && !L.getItem('dcSeenHelp') && !L.getItem('dcVs') && !/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) || q.get('story') === '1') { h.classList.add('story'); setTimeout(() => { if (!window.__ST || !window.__ST.on) h.classList.remove('story'); }, 5000); } } catch (e) {} })();
   </script>
   <script>
     // ---- updates for apps left open: reload into a newer release, only when resting on the title screen ----
@@ -1610,7 +1634,7 @@
       function setMusicOn(on) { if (mus.gain) mus.gain.gain.setTargetAtTime(on ? songVol() : 0, audioCtx.currentTime, 0.2); }
       function musicMood() {
         const m = game.mode, w = game.weatherActive ? game.weather : 'sunny';
-        const song = (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'party') ? 'run' : 'menu';
+        const song = (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'party' || (m === 'story' && ST.fast)) ? 'run' : 'menu';
         if (song !== mus.song) {
           mus.song = song; mus.step = 0;
           if (audioCtx) mus.next = Math.min(mus.next, audioCtx.currentTime + 0.12);
@@ -1972,7 +1996,7 @@
         ensureAudio();
         prepRunSeed(true);
         game.mode = 'intro_cutscene'; game.runN = (game.runN || 0) + 1;
-        game.introTime = document.documentElement.classList.contains('newbie') ? 0 : 1.5;
+        game.introTime = document.documentElement.classList.contains('newbie') && !ST.seen ? 0 : 1.5;   // the story has just shown the nap
         game.introBarkPlayed = false;
         game.introGigglePlayed = false;
         entities.particles.length = 0;
@@ -2137,6 +2161,7 @@
 
       window.addEventListener('keydown', (e) => {
         const k = e.key.toLowerCase();
+        if (game.mode === 'story') { ST.kb = true; if (e.code === 'Escape') { e.preventDefault(); storyEnd(true); } return; }
         if (game.mode === 'title' && (e.code === 'Space' || e.code === 'Enter') && !document.querySelector('#beatModal:not(.hidden-ui), #dogModal:not(.hidden-ui), #lbModal:not(.hidden-ui), #authModal:not(.hidden-ui), #ageModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #badgeModal:not(.hidden-ui), #crateModal:not(.hidden-ui)')) {
           e.preventDefault(); onStart(); return;
         }
@@ -4483,6 +4508,11 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 25, date: 'Dec 28', title: 'The story of the chase', items: [
+          'New pups now get a short animated opening: how Teddy, Annie and Cotton’s daily chase began.',
+          'Want to see it? Tap ❓, then “Watch the story”.'] },
+        { id: 24, date: 'Dec 27', title: 'Result math that adds up', items: [
+          'When a trick takes off more time than you had, your result and Review now say how much of it counted. The clock can’t go below 0s. Your times and places are the same as before.'] },
         { id: 23, date: 'Dec 27', title: 'Your dog, clearer results, short links', items: [
           'New here with a real dog? “Add my dog” is on the home screen now. Use a photo or build one yourself.',
           'Your result shows how your time adds up: the clock, wrong taps and misses.',
@@ -8407,6 +8437,207 @@
       $('nameInput').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') saveName($('nameInput').value); if (e.key === 'Escape') $('nameModal').classList.add('hidden-ui'); });
 
 
+      // ==================== THE STORY: a short cartoon, once, for someone brand new. Watch it again from ❓ ====================
+      // dawn > face > boop > chase > fence > think > zoom > iris > title. No reading needed: the pups and Cotton act it out.
+      const ST = { on: false, ph: 'dawn', t: 0, all: 0, wait: 0, did: {}, x: 0, fast: false };
+      const ST_SHOTS = [['dawn', 3.5], ['face', 2.7], ['boop', 3.2], ['chase', 2.8], ['fence', 2.5], ['think', 3.0], ['zoom', 3.1], ['iris', 2.8]], ST_LEN = Object.fromEntries(ST_SHOTS);
+      const ST_SAY = { dawn: 'Teddy and Annie, two pups, are fast asleep in their backyard.', face: 'Behind them, two bunny ears pop out of a bush. It’s Cotton.', boop: 'Cotton tiptoes over, boops Teddy on the nose. Tag! She runs.', chase: 'The pups chase her around the yard, but she’s too quick.', fence: 'Cotton sits on the fence and holds up a sign: 2 plus 2 equals what?', think: 'The pups think hard. Four!', zoom: 'With the right answer they zoom after her, faster than ever.', iris: 'Can you catch her?' };   // for screen readers
+      const stOnce = (k) => (ST.did[k] ? false : (ST.did[k] = true)), stE = (a, b) => clamp01((ST.t - a) / (b - a)), stO = (p) => 1 - Math.pow(1 - p, 3), stIn = (p) => p * p * p, stI = (p) => p * p * (3 - 2 * p), stB = (p) => { const q = p - 1; return 1 + 2.7 * q * q * q + 1.7 * q * q; }, lerp1 = (a, b, p) => a + (b - a) * p, stMix = (a, b, p) => a.map((v, i) => lerp1(v, b[i], p));
+      const ST_BUSH = [566, 436, 0.72], ST_DOGS = [['annie', 498, 1.16], ['teddy', 522, 1.2]];
+      function storyStart() {
+        Object.assign(ST, { on: true, seen: false, kb: false, ph: 'dawn', t: 0, all: 0, wait: 0, did: {}, x: 0, fast: false, cb: null, pk: null }); game.mode = 'story'; game.scrollFar = game.scrollMid = game.scrollLawn = 0; game.runN = (game.runN || 0) + 1; gag.list.length = 0;
+        entities.particles.length = 0; entities.floatTexts.length = 0; hide(ui.titleOverlay); hide($('helpModal')); $('storyIris').className = ''; $('storyEnd').className = ''; show($('storyUI')); $('storyCap').textContent = ST_SAY.dawn;
+        if (!$('storyEnd').firstChild.firstChild) { const l = document.querySelector('#titleOverlay .dc-logo svg'); if (l) $('storyEnd').firstChild.innerHTML = l.outerHTML.replace(/dcSign/g, 'dcStSign'); }
+        ST.first = document.documentElement.classList.contains('story'); if (ST.first) track('story_start');
+      }
+      function storyEnd(skipped) {
+        if (!ST.on) return; ST.on = false; ST.fast = false; try { localStorage.setItem('dcStory', '1'); } catch (e) {}
+        if (ST.first) track(skipped ? 'story_skip' : 'story_done', { info: { s: Math.round(ST.all) } }); hide($('storyUI')); entities.particles.length = 0; entities.floatTexts.length = 0; game.scrollMid = game.scrollLawn = 0;
+        const h = document.documentElement; h.classList.remove('story'); h.classList.add('storyend'); setTimeout(() => h.classList.remove('storyend'), 6000); goToTitle(); if (!skipped) { ST.seen = true; stIrisOpen(); }
+        if (ST.kb) try { $('startChaseBtn').focus({ preventScroll: true }); } catch (e) {}
+      }
+      function stIrisOpen() {                                                // the round black iris opens onto the title
+        const e = $('storyIris'); if (calm()) return; const t0 = performance.now(), far = Math.hypot(innerWidth, innerHeight) / 2 + 4, go = (now) => { const p = clamp01((now - t0) / 750); if (p >= 1 || ST.on) { e.className = ''; e.style.background = ''; return; } const r = far * stI(p); e.style.background = `radial-gradient(circle at 50% 50%, transparent ${r.toFixed(1)}px, #0b0a16 ${(r + 1.5).toFixed(1)}px)`; requestAnimationFrame(go); };
+        e.style.background = '#0b0a16'; e.className = 'on'; requestAnimationFrame(go); setTimeout(() => { if (!ST.on && !document.hidden && performance.now() - t0 > 2500) { e.className = ''; e.style.background = ''; } }, 3000);
+      }
+      function storyGo(ph) {
+        if (!ph) { storyEnd(false); return; } ST.ph = ph; ST.t = 0; const was = ST.fast; ST.fast = ph === 'chase' || ph === 'zoom'; if (was !== ST.fast && mus.gain && audioCtx) try { mus.gain.gain.cancelScheduledValues(audioCtx.currentTime); mus.gain.gain.setValueAtTime(songVol() * 0.3, audioCtx.currentTime); } catch (e) {}   // the next tune fades in $('storyCap').textContent = ST_SAY[ph];
+        if (ph === 'boop') try { localStorage.setItem('dcStory', '1'); } catch (e) {}
+        $('storyEnd').className = '';
+      }
+      const ST_CUES = {                                                      // [second, sound]
+        dawn: [[2.9, () => tone('sine', 1500, 1900, 0.05, 0.03)]],
+        face: [[1.15, () => tone('triangle', 330, 494, 0.12, 0.1)], [1.75, () => tone('triangle', 294, 440, 0.12, 0.1)], [2.25, () => { tone('triangle', 392, 392, 0.1, 0.07); tone('triangle', 466, 466, 0.16, 0.07, 0.12); }]],
+        boop: [[0.35, () => tone('sine', 380, 1250, 0.34, 0.1)], [0.9, () => sfx.plop()], ...[1.15, 1.4, 1.65].map((t, i) => [t, () => tone('triangle', [392, 349, 311][i], [392, 349, 311][i], 0.09, 0.13)]), [2.0, () => tone('sine', 240, 420, 0.2, 0.06)], [2.24, () => { tone('sine', 880, 1760, 0.09, 0.2); tone('triangle', 1318, 1318, 0.3, 0.08, 0.07); }], [2.5, () => { sfx.giggle(); }], [2.72, () => tone('sawtooth', 300, 1500, 0.16, 0.05)]],
+        chase: [[0.06, () => sfx.barkTeddy()], [0.2, () => sfx.barkAnnie()], ...[0.32, 0.41, 0.5, 0.59, 0.68].map((t) => [t, () => tone('square', 180, 120, 0.05, 0.05)]), [0.76, () => tone('sawtooth', 160, 700, 0.18, 0.06)], [2.12, () => tone('sawtooth', 900, 300, 0.3, 0.05)], [2.2, () => tone('sine', 420, 1500, 0.42, 0.09)]],
+        fence: [[0.02, () => sfx.thwump()], [0.5, () => tone('sine', 300, 700, 0.14, 0.09)], [0.62, () => sfx.plop()], [1.55, () => sfx.giggle()]],
+        think: [[0.45, () => sfx.plop()], [0.72, () => sfx.plop()], [0.87, () => sfx.plop()], [1.2, () => sfx.plop()], [1.35, () => sfx.plop()], [1.95, () => { tone('triangle', 1046, 1046, 0.5, 0.12); tone('triangle', 1568, 1568, 0.6, 0.09, 0.06); }], [2.12, () => sfx.barkTeddy()], [2.26, () => sfx.barkAnnie()]],
+        zoom: [[0.16, () => tone('sine', 900, 500, 0.18, 0.1)], [0.62, () => tone('sine', 700, 260, 0.3, 0.08)], [0.72, () => tone('sawtooth', 180, 1100, 0.3, 0.06)], [0.98, () => sfx.thwump()], [2.1, () => sfx.heartbeat()], [2.65, () => sfx.heartbeat()]],
+        iris: [[0.1, () => sfx.heartbeat()], [0.62, () => tone('sine', 420, 200, 0.22, 0.12)], [0.98, () => tone('sine', 240, 90, 0.16, 0.14)], [1.25, () => { [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.32, 0.1, i * 0.09)); }]]
+      };
+      // how fast the yard slides by (0 = standing still)
+      const stFlow = (ph, t) => { const e = (a, b) => clamp01((t - a) / (b - a)); return ph === 'chase' ? stI(e(0.74, 1.15)) * (1 - stI(e(2.0, 2.66))) : ph === 'zoom' ? 1.5 * stI(e(0.7, 1.15)) * lerp1(1, 0.32, stI(e(1.75, 2.2))) : ph === 'iris' ? 0.48 * (1 - e(0.8, 1.0)) : 0; };
+      function updateStory(dt) {
+        game.time += dt; $('storySound').classList.toggle('off', !audioState.enabled || audioLive());
+        if (ST.all === 0 && !(game.art >= 1) && (ST.wait += dt) < 1.6) return;                       // let the yard's pictures arrive first
+        ST.t += dt; ST.all += dt; const t = ST.t, ph = ST.ph; ST_CUES[ph].forEach(([at, fn], i) => { if (t >= at && stOnce(ph + i)) fn(); });
+        const v = stFlow(ph, t); if (ph === 'chase' && t >= 2.16 && ST.pk == null) { let r = 0; for (let q = t; q < 2.7; q += 0.01) r += stFlow('chase', q) * 4; ST.pk = Math.round((744 + game.scrollMid + r - 32) / 44) * 44 + 32; }   // the picket she will land on
+        ST.v = v; ST.x += dt * (ph === 'chase' && t > 0.26 && t < 0.78 ? 30 : 17 * v); game.scrollFar += dt * (ph === 'chase' ? 330 : 200) * v; game.scrollMid += dt * 400 * v; game.scrollLawn += dt * 640 * v; stAim(dt);
+        if (ph === 'iris') $('storyEnd').classList.toggle('in', t > 1.22);
+        if (t >= ST_LEN[ph]) { const i = ST_SHOTS.findIndex((q) => q[0] === ph); storyGo(ST_SHOTS[i + 1] && ST_SHOTS[i + 1][0]); }
+      }
+
+      // ---- the camera: one long take. Each beat says what to look at [middle x, middle y, width, height] on tall and wide screens; the camera is on a spring, so it drifts there and never jumps ----
+      const stSeat = () => (ST.pk == null ? 744 : ST.pk - game.scrollMid), stRail = () => (game.art >= 1 ? 257 : 276);
+      const ST_AIM = {
+        dawn: (p, t) => { if (t > 2.55) return [p ? [482, 440, 330, 120] : [484, 436, 440, 230], 2.2]; const q = stI(clamp01(t / 2.9)); return [stMix(p ? [500, -40, 640, 300] : [600, 60, 900, 420], p ? [470, 404, 420, 200] : [490, 404, 600, 320], q), 6]; },
+        face: (p, t) => (t < 1.15 ? [p ? [482, 446, 262, 120] : [484, 440, 350, 200], 2.7] : [p ? [522, 404, 246, 120] : [534, 372, 350, 225], 3.2]),
+        boop: (p, t) => (t < 1.75 ? [p ? [532, 430, 388, 220] : [540, 430, 540, 280], 3.4] : t < 2.62 ? [p ? [566, 444, 312, 160] : [576, 444, 400, 220], 4] : [p ? [500, 440, 410, 220] : [530, 436, 600, 300], 4.2]),
+        chase: (p, t) => (t < 0.7 ? [p ? [490, 440, 420, 220] : [530, 436, 620, 300], 4] : t < 2.1 ? [p ? [672, 430, 520, 240] : [660, 420, 800, 340], 4.4] : [p ? [stSeat() - 60, 330, 420, 260] : [stSeat() - 60, 366, 640, 420], 4]),
+        fence: (p) => [p ? [stSeat() - 74, 316, 350, 230] : [stSeat() - 74, 350, 560, 390], 3],
+        think: (p, t) => (t < 1.9 ? [p ? [620, 384, 356, 220] : [620, 376, 480, 296], 3.2] : [p ? [622, 392, 340, 200] : [622, 384, 450, 280], 4]),
+        zoom: (p, t) => (t < 0.66 ? [p ? [stSeat() - 40, 292, 350, 200] : [stSeat() - 40, 320, 520, 380], 5.4] : t < 1.7 ? [p ? [684, 430, 520, 240] : [668, 430, 780, 330], 4.6] : [p ? [736, 448, 346, 180] : [730, 450, 490, 250], 3.2]),
+        iris: (p) => [p ? [862, 470, 280, 160] : [862, 470, 390, 215], 5]
+      };
+      function stAim(dt) {
+        const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth), bar = ($('storyBarB').offsetHeight || 60) * k, ph = ch - 2 * bar, tall = cw / ph < 1.15; ST.bar = bar; ST.tall = tall;
+        const [b, w] = ST_AIM[ST.ph](tall, calm() ? 9 : ST.t), z = Math.log(Math.max(cw / (W + 90), Math.min(cw / b[2], ph / b[3]))), T = [b[0], b[1], z]; if (!ST.cb || ST.cw !== cw || ST.ch !== ch || calm()) { ST.cb = T.slice(); ST.cv = [0, 0, 0]; ST.cw = cw; ST.ch = ch; }
+        const e = Math.exp(-w * dt); for (let i = 0; i < 3; i++) { const d = ST.cb[i] - T[i], c = (ST.cv[i] + w * d) * dt; ST.cb[i] = T[i] + (d + c) * e; ST.cv[i] = (ST.cv[i] - w * c) * e; }
+      }
+      function storyCam() {
+        if (!ST.cb) stAim(0.0001); const cw = canvas.width, ch = canvas.height, bar = ST.bar, ph = ch - 2 * bar, T = ST.t, g = game.time, still = calm(), s = Math.exp(ST.cb[2]), sh = still ? 0 : ST.ph === 'fence' ? 5 * Math.exp(-T * 9) * Math.sin(T * 60) : 0;
+        const x = ST.cb[0] + (still ? 0 : Math.sin(g * 0.7) * 2.2), y = ST.cb[1] + sh + (still ? 0 : Math.sin(g * 0.9 + 1) * 1.6);   // a hand-held breath, so it is never frozen
+        ST.cam = { s, ox: Math.min(45 * s, Math.max(cw - (W + 45) * s, cw / 2 - x * s)), oy: bar + ph / 2 - y * s }; return ST.cam;
+      }
+
+      // ---- acting tools ----
+      function stPose(x, y, sx, sy, rot, fn) { ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(sx, sy); ctx.translate(-x, -y); fn(); ctx.restore(); }      // squash, stretch and lean around the feet
+      const stShade = (x, y, w, a) => { ctx.fillStyle = `rgba(20, 40, 60, ${a == null ? 0.2 : a})`; ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, w), Math.max(1, w) * 0.17, 0, 0, 7); ctx.fill(); };
+      const stDog = (id, x, y, s, o, q) => { q = q || {}; stShade(x + 4, y + 3, 52 * s * (1 + (o.jumpY || 0) / 160), 0.2); stPose(x, y, q.sx || 1, q.sy || 1, q.rot || 0, () => drawDog(id, x, y, Object.assign({ scale: s, t: game.time + (id === 'annie' ? 0.8 : 0), noShadow: true }, o))); };
+      const stCot = (x, y, s, o, q) => { q = q || {}; if (!q.air) stShade(x, y + 2, 26 * s * (1 + (o.hop || 0) / 140), 0.2); stPose(x, y + (o.hop || 0), q.sx || 1, q.sy || 1, q.rot || 0, () => drawCotton(x, y, Object.assign({ scale: s, t: game.time, noShadow: true }, o))); };
+      const stBush = (w) => { const [x0, g, s] = ST_BUSH, x = x0 - game.scrollLawn * 0.86; if (x < -160) return; ctx.save(); ctx.translate(x, g); ctx.rotate(calm() ? 0 : w || 0); ctx.translate(-x, -g); if (!artBush(x, g, s)) drawLushBush(x, g - 24, 74, 56, true); ctx.restore(); };
+      function stPuff(x, y, t0, n, dir, size) {                              // a cartoon dust cloud, kicked up at second t0 of the shot
+        const a = ST.t - t0; if (a < 0 || a > 0.7) return; const p = a / 0.7, C = []; for (let i = 0; i < n; i++) { const u = (i * 0.618) % 1, d = stO(p) * (10 + 40 * u) * size, r = (8 + 8 * ((i * 0.37) % 1)) * size * (0.55 + 0.45 * stO(Math.min(1, p * 3))) * (1 - stIn(p)); if (r > 0.6) C.push([x + (dir || (i % 2 ? 1 : -1)) * d - a * 560 * (ST.v || 0), y - 4 - r * 0.5 - (6 + 20 * ((i * 0.29) % 1)) * p * size, r]); }
+        ctx.save(); [[2.2, snowOn() ? '#a9b6d6' : '#c9b58c'], [0, snowOn() ? '#ffffff' : '#fbf4e2']].forEach(([g, c]) => { ctx.fillStyle = c; C.forEach(([a1, b1, r]) => { ctx.beginPath(); ctx.arc(a1, b1, r + g, 0, 7); ctx.fill(); }); }); ctx.restore();
+      }
+      function stWord(s, x, y, size, p, rot, c) {                            // hand-lettered words that belong to the picture
+        if (p <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); const k = calm() ? 1 : stB(Math.min(1, p)); ctx.scale(k, k); ctx.font = `700 ${size}px Fredoka, Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = size * 0.24; ctx.strokeStyle = '#4a2a10'; ctx.strokeText(s, 0, size * 0.05); ctx.fillStyle = c || '#fff3d0'; ctx.fillText(s, 0, 0); ctx.restore();
+      }
+      function stFly(x, y, t, f) {                                           // a butterfly, or on snowy days a single big snowflake
+        ctx.save(); ctx.translate(x, y); if (snowOn()) { ctx.rotate(t * 0.7); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.lineCap = 'round'; for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -9); ctx.moveTo(-3, -8); ctx.lineTo(0, -5.5); ctx.lineTo(3, -8); ctx.stroke(); } }
+        else { const w = 0.25 + 0.75 * Math.abs(Math.sin(t * f)); ctx.rotate(-0.25); ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.4; [[-1, '#fb923c'], [1, '#fdba74']].forEach(([d, c]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(d * 5.5 * w, -4, 6.5 * w, 6.5, d * 0.4, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(d * 4.5 * w, 3.5, 4.5 * w, 4.5, d * -0.3, 0, 7); ctx.fill(); ctx.stroke(); }); ctx.fillStyle = '#431407'; ctx.beginPath(); ctx.ellipse(0, 0, 1.6, 6.5, 0, 0, 7); ctx.fill(); }
+        ctx.restore();
+      }
+      function stSoft(a, fn) {                                               // out of focus: draw it tiny, then stretch it back up
+        if (a <= 0.01) return; const cw = canvas.width, ch = canvas.height, C = ST.cam, mk = (n, w, h) => { const c = ST[n] || (ST[n] = document.createElement('canvas')); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
+        const k = 150 / Math.max(cw, ch), a1 = mk('c1', Math.ceil(cw * k), Math.ceil(ch * k)), a2 = mk('c2', a1.width * 3, a1.height * 3), x1 = a1.getContext('2d'), x2 = a2.getContext('2d'); x1.setTransform(1, 0, 0, 1, 0, 0);
+        wrWith(x1, () => { ctx.save(); ctx.setTransform(C.s * k, 0, 0, C.s * k, C.ox * k, C.oy * k); fn(); ctx.restore(); }); x2.imageSmoothingEnabled = true; x2.imageSmoothingQuality = 'high'; x2.drawImage(a1, 0, 0, a2.width, a2.height);
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = a; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(a2, 0, 0, cw, ch); ctx.restore();
+      }
+      function stStreaks(cx, cy, n, a, t, flat) {                            // speed: long tapered strokes, not dots
+        if (calm() || a <= 0) return; ctx.save(); ctx.fillStyle = '#ffffff'; for (let i = 0; i < n; i++) { const u = (i * 0.618) % 1, p = (t * (1.6 + u) + i * 0.29) % 1, L = 120 + 170 * u, y = cy + (u - 0.5) * flat, x = cx + 520 - p * 1040; ctx.globalAlpha = a * Math.sin(p * Math.PI); ctx.beginPath(); ctx.moveTo(x, y - 1.6 - 1.6 * u); ctx.lineTo(x + L, y); ctx.lineTo(x, y + 1.6 + 1.6 * u); ctx.closePath(); ctx.fill(); } ctx.restore();
+      }
+      function stSign(x, y, up, rot, s) {                                    // Cotton's wooden sign
+        ctx.save(); ctx.translate(x, y); ctx.rotate(rot || 0); ctx.lineJoin = 'round'; ctx.strokeStyle = '#4a2a10'; ctx.lineWidth = 4; ctx.fillStyle = '#a5672f'; ctx.beginPath(); ctx.roundRect(-5, -40, 10, 120, 3); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#d39a55'; ctx.beginPath(); ctx.moveTo(-70, -108); ctx.lineTo(68, -112); ctx.lineTo(72, -46); ctx.lineTo(-67, -42); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(122, 74, 30, 0.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-60, -90); ctx.lineTo(-20, -91); ctx.moveTo(10, -62); ctx.lineTo(58, -64); ctx.stroke(); ctx.fillStyle = '#4a2a10'; ctx.font = '700 37px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.rotate(-0.03); ctx.fillText(s, 0, -74); ctx.restore();
+      }
+      const stBone = (x, y, s, r) => { if (s <= 0) return; ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.scale(s, s); const d = (g, c) => { ctx.fillStyle = c; [[-13, -5], [-13, 5], [13, -5], [13, 5]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, 6.2 + g, 0, 7); ctx.fill(); }); ctx.fillRect(-13 - g, -4.5 - g, 26 + 2 * g, 9 + 2 * g); }; d(2.4, '#8a6a44'); d(0, '#fff6e0'); ctx.restore(); };
+      function stCloud(x, y, p) {                                            // the thought cloud
+        if (p <= 0) return; ctx.save(); ctx.translate(x, y); const k = calm() ? 1 : stB(p); ctx.scale(k, k); const B = [[-58, 4, 27], [-28, -18, 32], [12, -24, 35], [50, -8, 30], [62, 12, 22], [30, 20, 28], [-8, 22, 28], [-42, 20, 24]], C = (g, c) => { ctx.fillStyle = c; B.forEach(([a, b, r]) => { ctx.beginPath(); ctx.arc(a, b + Math.sin(game.time * 1.6 + a) * 1.2, r + g, 0, 7); ctx.fill(); }); }; C(3.2, '#5b6b8c'); C(0, '#ffffff'); ctx.fillRect(-50, -12, 104, 34); ctx.restore();
+        [[-26, 62, 9], [-34, 82, 6]].forEach(([a, b, r]) => { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#5b6b8c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x + a, y + b, r * Math.min(1, p * 1.3), 0, 7); ctx.fill(); ctx.stroke(); });
+      }
+
+      // ---- the shots ----
+      const stYard = () => drawBackyard(game.time, game.scrollFar, game.scrollMid, game.scrollLawn);
+      const ST_DRAW = {
+        dawn(t, g) {
+          stYard(); stBush(); stNap(g, 0);
+          const p = stE(1.6, 3.5), q = stI(p), x = lerp1(760, 580, q) + Math.sin(p * 9) * 34 * (1 - p), y = lerp1(330, 478, q) + Math.cos(p * 11) * 24 * (1 - p); if (t > 1.6) stFly(x, y, g, lerp1(9, 2.2, q));
+        },
+        face(t, g) {
+          const f = stI(stE(0.05, 0.9)) * (1 - stI(stE(1.25, 2.1))), up = stO(stE(1.1, 1.4)) * (1 - 0.55 * stI(stE(1.5, 1.68))) + 0.55 * stB(stE(1.76, 2.04)), wob = Math.sin((t - 1.1) * 30) * 0.05 * Math.exp(-Math.max(0, t - 1.1) * 5) * (t > 1.1 ? 1 : 0);
+          const back = () => { stYard(); if (up > 0) stCot(ST_BUSH[0] - 4, ST_BUSH[1] - 66 * up + 24, 0.94, { standUp: true, flipX: -1, mood: t > 2.2 ? 'smug' : 'normal', earsUp: 0.3 }, { air: true, rot: 0.05 * Math.sin(g * 5) * up }); stBush(wob); }; if (f < 0.99) back(); stSoft(f, back);
+          stNap(g, Math.max(0, Math.sin(t * 7)) * 0.03 * f); stFly(580, 478, g, 2.2);
+        },
+        boop(t, g) {
+          stYard(); const [bx, bg] = ST_BUSH, dip = Math.sin(stE(0, 0.35) * Math.PI) * 20, fl = stE(0.35, 0.9), land = stE(0.9, 1.1), hit = 2.24, on = t >= hit, off = stE(2.68, 3.0);
+          const front = fl > 0.12, wob = t > 0.35 ? Math.sin((t - 0.35) * 28) * 0.07 * Math.exp(-(t - 0.35) * 5) : 0, k = Math.floor(stE(1.1, 1.85) * 3), sf = stE(1.1, 1.85) * 3 - k, stp = (Math.min(3, k + (k < 3 ? stI(clamp01(sf * 1.7)) : 0))) / 3, wind = stI(stE(1.92, 2.14)) * (1 - stIn(stE(2.16, hit))), lean = stO(stE(2.18, hit)) * (1 - stI(stE(2.44, 2.68)));
+          let x, y, s, q = {}, o = { standUp: true, flipX: -1, mood: on ? 'happy' : 'smug' };
+          if (t < 0.35) { x = bx - 4; y = bg - 42 + dip; s = 0.94; q = { air: true, sy: 1 - dip * 0.006, sx: 1 + dip * 0.006 }; }
+          else if (fl < 1) { x = lerp1(bx - 4, 676, fl); y = lerp1(bg - 42, 526, stIn(fl) * 0.55 + fl * 0.45) - Math.sin(fl * Math.PI) * 112; s = lerp1(0.94, 1.16, fl); q = { air: fl < 0.5, sy: 1 + 0.22 * Math.sin(fl * Math.PI), sx: 1 - 0.14 * Math.sin(fl * Math.PI), rot: lerp1(0.25, -0.12, fl) }; o = { standUp: false, sprinting: true, flipX: 1, mood: 'happy', hop: 0 }; }
+          else { x = 676 - 58 * stp + 11 * wind - 17 * lean; y = 526; s = 1.16; const st = k < 3 && t > 1.1 ? Math.sin(clamp01(sf * 1.3) * Math.PI) : 0, sq = Math.sin(land * Math.PI) * 0.24; q = { sy: 1 - sq + 0.12 * st + 0.07 * wind, sx: 1 + sq - 0.08 * st - 0.04 * wind, rot: 0.17 * wind - 0.24 * lean }; o.hop = -7 * st; if (land < 1) { o.standUp = false; o.flipX = -1; } o.wave = lean > 0.1 && t < 2.6; o.laugh = on && t > 2.42; }
+          if (!front) { stCot(x, y, s, o, q); stBush(wob); } else stBush(wob);
+          const wake = stE(2.44, 2.72), wake2 = stE(2.58, 2.86), jy = -Math.sin(wake * Math.PI) * 46, br = Math.sin(g * 2.3) * 0.022 * (on ? 0 : 1), awake = t > 2.42;
+          stDog('annie', 338, 498, 1.16, { pose: t > 2.7 ? 'sit' : 'lounge', eyes: t > 2.58 ? 'wow' : 'closed', tailSpeed: 2, jumpY: -Math.sin(wake2 * Math.PI) * 34 }, { sy: 1 - br, sx: 1 + br * 0.5 });
+          stDog('teddy', 478, 522, 1.2, { pose: t > 2.56 ? 'sit' : 'lounge', eyes: awake ? 'wow' : 'closed', tailSpeed: 2, jumpY: jy, headX: on && !awake ? 0.05 : 0 }, { sy: 1 + br - (on && !awake ? 0.05 : 0) + 0.12 * Math.sin(wake * Math.PI), sx: 1 - br * 0.5 + (on && !awake ? 0.04 : 0) - 0.07 * Math.sin(wake * Math.PI) });
+          if (!on) stFly(580, 478, g, 2.2); else { const p = t - hit; stFly(580 - p * 40 + Math.sin(p * 14) * 16, 478 - p * 210, g, 13); }
+          if (front && off < 1) { if (off > 0) { const e = stIn(off); x += e * 620; o = { sprinting: true, flipX: 1, mood: 'happy', hop: -10 }; q = { sx: 1 + 0.5 * off, sy: 1 - 0.18 * off }; } stCot(x, y, s, o, q); }
+          stPuff(676, 528, 0.9, 7, 0, 0.8); stPuff(612, 528, 2.72, 11, -1, 1.15);
+          if (on && t < 2.6) { const a = stE(hit, 2.48); ctx.save(); ctx.translate(583, 484); ctx.strokeStyle = '#fff3d0'; ctx.lineWidth = 4 * (1 - a) + 0.5; ctx.lineCap = 'round'; for (let i = 0; i < 9; i++) { const n = i / 9 * 6.283; ctx.beginPath(); ctx.moveTo(Math.cos(n) * lerp1(8, 34, stO(a)), Math.sin(n) * lerp1(8, 34, stO(a))); ctx.lineTo(Math.cos(n) * lerp1(16, 46, stO(a)), Math.sin(n) * lerp1(16, 46, stO(a))); ctx.stroke(); } ctx.restore(); }
+          stTag(t - 2.28);
+        },
+        chase(t, g) {
+          stYard(); stBush(); const up = stE(0.04, 0.34), wind = t > 0.26 && t < 0.78, go = stI(stE(0.74, 1.45)), brake = stE(2.0, 2.6), b = 1 - brake, bnd = Math.abs(Math.sin(ST.x * 0.42)), run = t > 0.26 && brake < 0.6, lp = stE(2.2, 2.8);
+          stStreaks(660, 430, 13, 0.5 * stI(stE(0.9, 1.3)) * b, g, 320); stTag(t + 0.92);
+          if (t > 0.6 && lp <= 0) stCot(lerp1(1240, 884, stO(stE(0.6, 1.5))), 516, 1.14, { sprinting: true, mood: 'happy', hop: -bnd * 34, tongueOut: t > 1.45 && t < 1.95, look: stI(stE(1.35, 1.5)) * (1 - stI(stE(1.85, 2.0))) }, { sx: 1 + 0.10 * (1 - bnd), sy: 1 - 0.10 * (1 - bnd), rot: (bnd - 0.5) * -0.16 });
+          for (let i = 1; i >= 0; i--) { const n = 1 - i, [id, y, s] = ST_DOGS[n], f = n * 0.7, w = Math.sin(ST.x * 0.9 + f), x = lerp1(n ? 478 : 338, n ? 622 : 480, go) + (n ? 68 : 65) * stO(brake), h = -Math.sin(stE(0.04 + n * 0.03, 0.34 + n * 0.03) * Math.PI) * 26, lift = Math.sin(brake * Math.PI);
+            stDog(id, x, y, s, { pose: t <= 0.2 ? 'sit' : run ? 'run' : 'stand', stride: ST.x + f, eyes: t < 0.2 ? 'wow' : brake > 0.75 ? 'wow' : 'happy', tailSpeed: 20, jumpY: h + (wind ? -6 * Math.abs(w) : run ? -8 * Math.abs(w) * b : 0), headX: brake > 0.6 ? -0.24 * stI(stE(2.35, 2.75)) : 0, speedRatio: 1 }, { sx: 1 + 0.06 * stI(stE(0.74, 1.0)) * b - (wind ? 0.05 : 0), sy: 1 - 0.03 * go * b + (wind ? 0.03 : 0), rot: (wind ? -0.1 * stE(0.26, 0.4) : 0.05 * go * b) - 0.17 * lift }); }
+          for (let i = 0; i < 5; i++) { stPuff(320 + i * 4, 502, 0.3 + i * 0.1, 5, -1, 0.8); stPuff(456 + i * 4, 528, 0.33 + i * 0.1, 5, -1, 0.9); } stPuff(720, 530, 2.06, 9, 1, 1.05); stPuff(578, 504, 2.12, 7, 1, 0.9);
+          if (lp > 0) { const X = stSeat(), Y = stRail(); stCot(lerp1(884, X, lp), lerp1(516, Y, stO(lp)) - Math.sin(lp * Math.PI) * 74, 1.14, { sprinting: true, flipX: lp < 0.62 ? 1 : -1, mood: 'happy' }, { air: true, sy: 1 + 0.18 * Math.sin(lp * Math.PI), sx: 1 - 0.10 * Math.sin(lp * Math.PI), rot: lerp1(-0.5, 0, stO(lp)) }); }
+        },
+        fence(t, g) { stYard(); stPerch(t, g); stSitPups(t, g); },
+        think(t, g) {
+          const back = () => { stYard(); stPerch(9, g); }, f = 0.86 * stI(stE(0.05, 1.0)) * (1 - stI(stE(2.55, 3.0))); back(); stSoft(f, back); const got = t > 1.95, tl = lerp1(-0.24 * (1 - stI(stE(0, 0.5))) + 0.17 * stI(stE(0.05, 0.5)), -0.15, stI(stE(1.0, 1.35))) * (got ? 1 - stI(stE(1.95, 2.1)) : 1), hop = -Math.sin(stE(1.95, 2.27) * Math.PI) * 40 - Math.sin(stE(2.29, 2.55) * Math.PI) * 18, cr = stI(stE(2.62, 2.96)), Q = { sy: 1 - 0.16 * cr + 0.06 * Math.sin(stE(1.95, 2.27) * Math.PI), sx: 1 + 0.10 * cr };
+          ST_DOGS.forEach(([id, y, s], n) => stDog(id, n ? 690 : 545, y, s, { pose: 'sit', eyes: got ? 'happy' : 'confused', tailSpeed: got ? 20 : 6, headX: tl * (n ? 0.9 : 1), jumpY: hop * (n ? 1 : 0.8) }, Q));
+          const cl = stE(0.4, 0.74) * (1 - stI(stE(1.95, 2.15))), cx = 620, cy = 314, j = stI(stE(1.5, 1.78)); if (cl > 0) { stCloud(cx, cy, cl); [[-42, -14, 0.7, -0.5], [-34, 12, 0.85, 0.2], [30, -14, 1.18, 0.4], [42, 12, 1.33, -0.3]].forEach(([a, b, at, r], i) => stBone(cx + lerp1(a, (i % 2 ? 16 : -16), j), cy + lerp1(b, i < 2 ? -13 : 11, j), 0.92 * stB(stE(at, at + 0.22)) * cl, lerp1(r, 0, j))); }
+          stFour(t - 1.95);
+        },
+        zoom(t, g) {
+          stYard(); const X = stSeat(), Y = stRail(), fall = stIn(stE(0.36, 0.86)), lp = stE(0.6, 1.06), sl = stI(stE(1.75, 2.2)), p = stI(stE(1.05, 2.75)), b = Math.abs(Math.sin(ST.x * 0.42)); stStreaks(660, 430, 24, 0.85 * stI(stE(0.8, 1.2)) * (1 - 0.5 * sl), g * 1.4, 420);
+          if (fall < 1) { ctx.save(); ctx.beginPath(); ctx.rect(X - 420, -400, 760, 400 + Y + 26 + 340 * Math.min(1, fall * 2)); ctx.clip(); stSign(X - 148 - 30 * fall, Y + 22 + 266 * fall, 1, -0.05 - 1.0 * fall, '2 + 2 = ?'); ctx.restore(); }
+          if (lp <= 0) { const a = stE(0.14, 0.24), cr = Math.sin(stE(0.4, 0.6) * Math.PI / 2), sh = !calm() && a > 0 && t < 0.45 ? Math.sin(t * 60) * 2 : 0; stCot(X + sh, Y, 1.14, { flipX: t < 0.42 ? -1 : 1, mood: a > 0 ? 'wow' : 'smug', alert: a > 0, earsUp: a }, { air: true, sy: 1 + 0.14 * stO(a) - 0.3 * cr, sx: 1 - 0.06 * stO(a) + 0.16 * cr }); }
+          const go = stE(0.66, 0.84), cr = 1 - stI(go), back = Math.sin(stE(0.7, 1.6) * Math.PI) * 46;
+          ST_DOGS.forEach(([id, y, s], n) => { const w = Math.sin(ST.x * 0.9 + n * 0.7), rn = t > 0.7; stDog(id, lerp1(n ? 690 : 545, n ? 692 : 548, p) - back + (rn ? sl * 14 * Math.max(0, w) * (n ? 1 : 0.5) : 0), y, s, { pose: rn ? 'run' : 'sit', stride: ST.x + n * 0.7, eyes: 'happy', tailSpeed: 24, jumpY: rn ? -10 * Math.abs(w) * stE(0.8, 1.1) - 30 * Math.sin(go * Math.PI) : 0, speedRatio: 1 }, { sx: 1 + 0.10 * cr + (rn ? 0.06 + 0.05 * w : 0) + 0.12 * Math.sin(go * Math.PI), sy: 1 - 0.16 * cr - (rn ? 0.04 : 0), rot: rn ? 0.03 : 0 }); });
+          const cx = lerp1(952, 838, p) + 5 * sl; if (lp > 0 && lp < 1) stCot(lerp1(X, 952, lp), lerp1(Y, 516, stIn(lp) * 0.6 + lp * 0.4) - Math.sin(lp * Math.PI) * 88, 1.14, { sprinting: true, mood: 'wow', earsBack: 0.6 }, { air: true, sx: 1 + 0.16 * Math.sin(lp * Math.PI), sy: 1 - 0.06 * Math.sin(lp * Math.PI), rot: lerp1(-0.35, 0.3, lp) }); else if (lp >= 1) { const l = Math.sin(stE(1.06, 1.24) * Math.PI) * 0.2; stCot(cx, 516, 1.14, { sprinting: true, mood: 'worried', earsBack: 0.9, sweat: t > 1.4, hop: -b * 24 * stE(1.1, 1.3) }, { sx: 1.08 + 0.08 * (1 - b) + l, sy: 0.95 - l, rot: (b - 0.5) * -0.14 }); }
+          stPuff(690, 528, 0.7, 12, -1, 1.2); stPuff(545, 504, 0.72, 9, -1, 1); stPuff(952, 518, 1.06, 8, 0, 0.8); for (let i = 0; i < 12; i++) stPuff(lerp1(620, 560, i / 12), 526, 0.9 + i * 0.15, 4, -1, 0.85); ST.eye = [cx + 30, 482 - b * 24]; stFour(t + 1.05);
+        },
+        iris(t, g) {
+          stYard(); stStreaks(660, 430, 12, 0.42 * (1 - stE(0.3, 0.7)), g * 1.4, 420); const w = Math.sin(ST.x * 0.9), b = Math.abs(Math.sin(ST.x * 0.42)), cx = 843;
+          ST_DOGS.forEach(([id, y, s], n) => { const q = Math.sin(ST.x * 0.9 + n * 0.7); stDog(id, (n ? 692 : 548) + 14 * Math.max(0, q) * (n ? 1 : 0.5), y, s, { pose: 'run', stride: ST.x + n * 0.7, eyes: 'happy', tailSpeed: 24, jumpY: -10 * Math.abs(q), speedRatio: 1 }, { sx: 1.06 + 0.05 * q, sy: 0.96, rot: 0.03 }); });
+          stCot(cx, 516, 1.14, { sprinting: true, mood: 'worried', earsBack: 0.9, sweat: true, hop: -b * 24 }, { sx: 1.08 + 0.08 * (1 - b), sy: 0.95, rot: (b - 0.5) * -0.14 }); ST.eye = [cx + 30, 482 - b * 24];
+        }
+      };
+      function stNap(g, tw) { const br = Math.sin(g * 2.3) * 0.022; stDog('annie', 338, 498, 1.16, { pose: 'lounge', eyes: 'closed', tailSpeed: 1.6 }, { sy: 1 - br, sx: 1 + br * 0.5 }); stDog('teddy', 478, 522, 1.2, { pose: 'lounge', eyes: 'closed', tailSpeed: 1.8, headX: -tw }, { sy: 1 + br, sx: 1 - br * 0.5 }); }
+      const stTag = (a) => { if (a > 0 && a < 1.5) { ctx.save(); ctx.globalAlpha = 1 - stI(clamp01((a - 1.05) / 0.4)); stWord('Tag!', 604, 378 - 9 * a, 50, clamp01(a / 0.24), -0.1); ctx.restore(); } };
+      const stFour = (a) => { if (a < 0 || a > 1.6) return; const cx = 620, cy = 314, q = clamp01(a / 0.38); ctx.save(); ctx.globalAlpha = 1 - stI(clamp01((a - 1.15) / 0.4)); if (q < 1) { ctx.save(); ctx.translate(cx, cy); ctx.strokeStyle = '#ffe27a'; ctx.lineCap = 'round'; ctx.lineWidth = 5 * (1 - q) + 0.4; for (let i = 0; i < 12; i++) { const n = i / 12 * 6.283, r0 = lerp1(74, 104, stO(q)), r1 = lerp1(84, 126, stO(q)); ctx.beginPath(); ctx.moveTo(Math.cos(n) * r0, Math.sin(n) * r0 * 0.72); ctx.lineTo(Math.cos(n) * r1, Math.sin(n) * r1 * 0.72); ctx.stroke(); } ctx.restore(); } stWord('4!', cx, cy + 4 - 14 * stI(clamp01((a - 1.1) / 0.5)), 84, clamp01((a - 0.1) / 0.26), 0.06, '#ffe27a'); ctx.restore(); };
+      function stPerch(t, g) {                                               // Cotton on the fence, with her sign
+        const X = stSeat(), Y = stRail(), sq = t < 1 ? Math.sin(t * 9) * Math.exp(-t * 4) * 0.3 : 0, su = stB(stE2(t, 0.5, 0.92)), sw = calm() ? 0 : Math.sin((t - 0.8) * 9) * 0.07 * Math.exp(-Math.max(0, t - 0.8) * 2.6) + 0.012 * Math.sin(g * 1.8);
+        if (t > 0.48) { ctx.save(); ctx.beginPath(); ctx.rect(X - 300, -400, 560, 400 + Y + 26); ctx.clip(); stSign(X - 148, Y + 22 + 170 * (1 - su), su, sw - 0.05, '2 + 2 = ?'); ctx.restore(); }
+        stCot(X, Y, 1.14, { flipX: -1, mood: t > 1.5 && t < 5 ? 'happy' : t < 0.35 ? 'happy' : 'smug', tongueOut: t > 1.5 && t < 5, idle: t > 0.6 }, { air: true, sy: 1 - sq, sx: 1 + sq });
+      }
+      const stE2 = (t, a, b) => clamp01((t - a) / (b - a));
+      function stSitPups(t, g) {                                             // they look up at her, then sit down to work it out
+        ST_DOGS.forEach(([id, y, s], n) => { const at = 0.5 + n * 0.12, d = stE2(t, at, at + 0.34), sit = d > 0.42; stDog(id, n ? 690 : 545, y, s, { pose: sit ? 'sit' : 'stand', eyes: t > 1.1 + n * 0.15 ? 'confused' : 'wow', tailSpeed: 5, headX: -0.24, jumpY: -Math.sin(d * Math.PI) * 9 }, { sy: 1 - 0.13 * Math.sin(stE2(t, at + 0.12, at + 0.46) * Math.PI), sx: 1 + 0.08 * Math.sin(stE2(t, at + 0.12, at + 0.46) * Math.PI) }); });
+      }
+      function renderStory() {
+        const t = ST.t, g = game.time, C = ST.cam || storyCam(); ST_DRAW[ST.ph](t, g); renderParticlesAndTexts();
+        ST.over = () => {                                                    // light, shade and the round black iris, after the weather
+          const cw = canvas.width, ch = canvas.height, bar = ST.bar, ph = ch - 2 * bar; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); const tk = 120 / Math.max(cw, ch), tw = Math.ceil(cw * tk), th = Math.ceil(ch * tk), tc = ST.c4 || (ST.c4 = document.createElement('canvas')); if (tc.width !== tw || tc.height !== th) { tc.width = tw; tc.height = th; } const tx1 = tc.getContext('2d'); tx1.clearRect(0, 0, tw, th);   // color and shade, also drawn tiny
+          if (ST.ph === 'dawn' || ST.ph === 'face') { const a = ST.ph === 'dawn' ? 1 - 0.4 * stE(0, 3.5) : 0.6 * (1 - stI(stE(0.4, 2.7))), q = tx1.createLinearGradient(tw, 0, 0, th); q.addColorStop(0, `rgba(255, 176, 84, ${0.5 * a})`); q.addColorStop(0.55, `rgba(255, 140, 120, ${0.26 * a})`); q.addColorStop(1, `rgba(74, 60, 140, ${0.34 * a})`); tx1.fillStyle = q; tx1.fillRect(0, 0, tw, th);
+            const k = 90 / Math.max(cw, ch), rw = Math.ceil(cw * k), rh = Math.ceil(ch * k), rc = ST.c3 || (ST.c3 = document.createElement('canvas')); if (rc.width !== rw || rc.height !== rh) { rc.width = rw; rc.height = rh; } const rx = rc.getContext('2d'); rx.setTransform(1, 0, 0, 1, 0, 0); rx.clearRect(0, 0, rw, rh); rx.translate(rw * 1.02, bar * k * 0.4);   // the sunbeams, drawn tiny and stretched: soft, and easy on phones
+            [[0.62, 0.16], [0.88, 0.22], [1.2, 0.13], [1.42, 0.2]].forEach(([r0, w0], i) => { const L = 100, al = (0.20 + 0.05 * Math.sin(g * 0.8 + i * 2)) * a; rx.save(); rx.rotate(Math.PI - r0 - 0.02 * Math.sin(g * 0.3 + i)); const l = rx.createRadialGradient(0, 0, 0, 0, 0, L); l.addColorStop(0, `rgba(255, 222, 150, ${al})`); l.addColorStop(1, 'rgba(255, 222, 150, 0)'); rx.fillStyle = l; rx.globalAlpha = 0.3; for (let j = 0; j < 5; j++) { const w = w0 * (1 - j * 0.19); rx.beginPath(); rx.moveTo(0, 0); rx.arc(0, 0, L, -w / 2, w / 2); rx.closePath(); rx.fill(); } rx.restore(); });
+            ctx.globalCompositeOperation = 'lighter'; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rc, 0, 0, cw, ch); ctx.globalCompositeOperation = 'source-over'; }
+          const r = Math.hypot(tw, th * ph / ch) / 2, v = tx1.createRadialGradient(tw / 2, th / 2, r * 0.5, tw / 2, th / 2, r * 1.02); v.addColorStop(0, 'rgba(14, 10, 36, 0)'); v.addColorStop(1, 'rgba(14, 10, 36, 0.34)'); tx1.fillStyle = v; tx1.fillRect(0, 0, tw, th); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(tc, 0, 0, cw, ch);
+          let R = null, X = cw / 2, Y = ch / 2; const far = Math.hypot(cw, ch) * 0.6; if (ST.ph === 'dawn' && t < 0.9) { R = far * (calm() ? 1 : stI(t / 0.9)); } else if (ST.ph === 'iris') { const e = ST.eye || [860, 480]; X = C.ox + e[0] * C.s; Y = C.oy + e[1] * C.s; const small = Math.min(cw, ph) * 0.2; R = t < 0.62 ? lerp1(far * 1.5, small, stO(stE(0.12, 0.6))) : t < 0.95 ? small * (1 + 0.05 * Math.sin(t * 22)) : small * (1 - stIn(stE(0.95, 1.12))); if (calm()) R = t < 0.95 ? far * 2 : 0; }
+          if (calm() && ST.ph !== 'dawn' && ST.ph !== 'iris' && t < 0.3) { ctx.fillStyle = `rgba(11, 10, 22, ${0.75 * (1 - t / 0.3)})`; ctx.fillRect(0, 0, cw, ch); }   // reduced motion: soft dips instead of camera moves
+          if (R != null) { ctx.fillStyle = '#0b0a16'; ctx.beginPath(); ctx.rect(0, 0, cw, ch); if (R > 0.5) ctx.arc(X, Y, R, 0, Math.PI * 2, true); ctx.fill('evenodd'); }
+          ctx.restore();
+        };
+      }
+      $('storySkip').addEventListener('click', (e) => { e.stopPropagation(); ensureAudio(e); storyEnd(true); }); $('storyUI').addEventListener('pointerup', (e) => ensureAudio(e)); $('storySound').addEventListener('click', (e) => ensureAudio(e));
+      $('helpStory').addEventListener('click', () => { ensureAudio(); storyStart(); }); window.__ST = ST; window.__stGo = storyGo;
+      if (document.documentElement.classList.contains('story')) setTimeout(() => { if (game.mode === 'title' && !window.dcFools) storyStart(); else document.documentElement.classList.remove('story'); }, 0);
+
       // ==================== SCENE 2: PLAYFUL INTRO CUTSCENE ====================
       function updateIntro(dt) {
         game.time += dt;
@@ -8959,7 +9190,9 @@
         const pen = Number(r.pen) || 0, bonus = Number(r.bonus) || 0, miss = missesOf(r), w = wrongsOf(r), r1 = (x) => Math.round(x * 10) / 10, sp = r.splits;
         const clock = Array.isArray(sp) && sp.length === 10 && sp.every((x) => typeof x === 'number') ? r1(sp.reduce((a, x) => a + x, 0)) : r1(Number(r.time) - pen + bonus);
         const T = TRICKS[r.trick] || {}, out = [{ k: 'clock', v: clock, t: `${fmtT(clock)} on the clock` }];
-        if (bonus) out.push({ k: 'trick', v: -bonus, t: `− ${fmtT(bonus)} ${T.icon ? T.icon + ' ' : ''}${T.name || 'bonus'}` });
+        // the clock never goes below 0s, so a big bonus can be partly spare: show what counted, and why, so the line adds up
+        const used = r1(clock + pen - Number(r.time)), spare = used >= 0 && bonus - used > 0.05, nm = `${T.icon ? T.icon + ' ' : ''}${T.name || 'bonus'}`;
+        if (bonus) out.push({ k: 'trick', v: spare ? -used : -bonus, t: spare ? `− ${fmtT(used)} of your ${fmtT(bonus)} ${nm} (the clock can’t go below 0s)` : `− ${fmtT(bonus)} ${nm}` });
         if (pen) out.push({ k: 'pen', v: pen, t: `+ ${fmtT(pen)} for ${w ? `${w} ` : ''}wrong tap${w === 1 ? '' : 's'}` });
         if (miss) out.push({ k: 'miss', v: miss * MISS_PEN, t: `+ ${fmtT(miss * MISS_PEN)} for ${miss} miss${miss > 1 ? 'es' : ''}` });
         return out;
@@ -9050,7 +9283,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-27-grow';
+      const BUILD = '2026-12-28-story';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -10900,7 +11133,7 @@
       function cinemaFX(cam) {
         const X0 = -cam.ox / cam.s, Y0 = -cam.oy / cam.s, VW = canvas.width / cam.s, VH = canvas.height / cam.s, CX = X0 + VW / 2, Y1 = Y0 + VH;   // the part of the yard that's on screen
         HL.last = HL.now; HL.now = [];
-        const m = game.mode; if (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'yard' || m === 'party') return;
+        const m = game.mode; if (m === 'playing' || m === 'paused' || m === 'quiz' || m === 'yard' || m === 'party' || m === 'story') return;
         const t = game.time, lose = m === 'lose_cutscene';
         const vr = Math.hypot(VW, VH) / 2, vg = ctx.createRadialGradient(CX, Y0 + VH / 2, vr * 0.45, CX, Y0 + VH / 2, vr);
         vg.addColorStop(0, 'rgba(2,6,23,0)'); vg.addColorStop(1, `rgba(2,6,23,${lose ? 0.55 : m === 'title' ? 0.12 : 0.26})`);
@@ -11121,6 +11354,7 @@
         if (game.mode === 'quiz' && QZ.mode === 'official' && !document.hidden && rawDt < 2) { QZ.fr = (QZ.fr || 0) + 1; if (rawDt > 0.05) QZ.slowFr = (QZ.slowFr || 0) + 1; }
 
         if (game.mode === 'title') updateTitle(dt);
+        else if (game.mode === 'story') updateStory(dt);
         else if (game.mode === 'intro_cutscene') updateIntro(dt);
         else if (game.mode === 'quiz') updateQuiz(dt);
         else if (game.mode === 'party') updateParty(dt);
@@ -11130,7 +11364,7 @@
         const tsc = animTS();
         if (game.mode !== 'paused') updateParticlesAndTexts(dt * tsc);
         if (game.mode !== 'paused') updateWeather(dt * tsc);
-        if (game.mode !== 'paused') updateGags(dt * tsc);
+        if (game.mode !== 'paused' && game.mode !== 'story') updateGags(dt * tsc);
         musicMood();
 
         if (window.dcWardOn || window.dcMakeOn || window.dcNurseOn) return;
@@ -11138,7 +11372,8 @@
         const scene = game.mode === 'intro_cutscene' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene';
         const vy = (game.mode === 'title' && view.oyTitle != null) ? view.oyTitle : (scene && view.oyScene !== null ? view.oyScene : game.mode === 'title' && !view.fit ? wideTitleY() : view.oy);
         let cam = game.mode === 'party' ? partyCam() : game.mode === 'quiz' ? quizCam() : game.mode === 'yard' ? yardCam() : { s: view.s, ox: view.ox, oy: vy };
-        if (view.fit && game.mode === 'intro_cutscene') cam = introCam();
+        if (game.mode === 'story') cam = storyCam();
+        else if (view.fit && game.mode === 'intro_cutscene') cam = introCam();
         else if (view.fit && (game.mode === 'title' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene')) cam = portraitCam(cam);
         else if ((game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') && window.dcSideways && window.dcSideways()) cam = sideCam($('endCardOverlay'), 190, 560, game.mode === 'win_cutscene' ? 600 : 680, 760, true);
         else if (game.mode === 'win_cutscene' || game.mode === 'lose_cutscene') {
@@ -11156,6 +11391,7 @@
         ctx.translate(cam.ox, cam.oy); ctx.scale(cam.s, cam.s);
         ctx.save(); cinemaCam();
         if (game.mode === 'title') renderTitle();
+        else if (game.mode === 'story') renderStory();
         else if (game.mode === 'intro_cutscene') renderIntro();
         else if (game.mode === 'quiz') renderQuiz();
         else if (game.mode === 'party') renderParty();
@@ -11173,7 +11409,7 @@
           if (bot < canvas.height && canvas.height - bot > 3000 * cam.s) ctx.drawImage(canvas, 0, bot - 3, cw, 1, 0, bot - 2, cw, canvas.height - bot + 2);
           ctx.restore();
         }
-        if (!view.fit) cinemaFX(cam);
+        if (game.mode === 'story' && ST.over) ST.over(); else if (!view.fit) cinemaFX(cam);
         ctx.restore();
       }
 
