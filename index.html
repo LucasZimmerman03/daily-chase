@@ -2,28 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-28-story" />
+  <meta name="dc-build" content="2026-12-29-look" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
   <link rel="canonical" href="https://playdailychase.com/" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="application-name" content="Daily Chase" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://playdailychase.com/#website","name":"Daily Chase","alternateName":["playdailychase","Daily Chase trivia"],"url":"https://playdailychase.com/"},{"@type":"VideoGame","name":"Daily Chase","url":"https://playdailychase.com/","description":"A free daily trivia game. Answer 10 questions fast to help Teddy and Annie catch Cotton the bunny, compare your time on the daily leaderboard, make your own dog from a photo, and raise puppies.","genre":["Trivia","Puzzle","Casual"],"gamePlatform":["Web browser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Any","image":"https://playdailychase.com/og.jpg?v=4","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Daily Chase","url":"https://playdailychase.com/","logo":"https://playdailychase.com/icons/icon-512.png"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://playdailychase.com/#website","name":"Daily Chase","alternateName":["playdailychase","Daily Chase trivia"],"url":"https://playdailychase.com/"},{"@type":"VideoGame","name":"Daily Chase","url":"https://playdailychase.com/","description":"A free daily trivia game. Answer 10 questions fast to help Teddy and Annie catch Cotton the bunny, compare your time on the daily leaderboard, make your own dog from a photo, and raise puppies.","genre":["Trivia","Puzzle","Casual"],"gamePlatform":["Web browser","iOS","Android"],"applicationCategory":"Game","operatingSystem":"Any","image":"https://playdailychase.com/og.jpg?v=5","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"Daily Chase","url":"https://playdailychase.com/","logo":"https://playdailychase.com/icons/icon-512.png"}}]}</script>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Daily Chase" />
   <meta property="og:url" content="https://playdailychase.com/" />
   <meta property="og:title" content="Daily Chase 🐾 Can you catch Cotton today?" />
   <meta property="og:description" content="A 10-question daily trivia chase. Answer fast to help the pups catch Cotton the bunny, then see if your friends can beat your time." />
-  <meta property="og:image" content="https://playdailychase.com/og.jpg?v=4" />
+  <meta property="og:image" content="https://playdailychase.com/og.jpg?v=5" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Two cartoon dogs chasing a bunny across a backyard, with the Daily Chase logo" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Daily Chase 🐾 Can you catch Cotton today?" />
   <meta name="twitter:description" content="A 10-question daily trivia chase. New chase every day." />
-  <meta name="twitter:image" content="https://playdailychase.com/og.jpg?v=4" />
+  <meta name="twitter:image" content="https://playdailychase.com/og.jpg?v=5" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2584,7 +2584,7 @@
         // exactly where this breed's mouth is at a given moment (same sums the drawing uses)
         const DX = 10, DY = -1.5, mouth = (tt) => {
           const L = k.L || 1, D = k.D || 1, ll = k.ll || 1, hs = 1.3 * (k.hs || 1), sn = KIT_SNOUT[k.snout] || KIT_SNOUT.mid, st = strideAt(tt), sc = s * (k.size || 1), a = tiltAt(tt);
-          const lx = 34 * L - 2 + (sn.n[0] - 8 + DX) * hs, ly = -23 * D + Math.sin(st - 0.5) * 2.5 - 4 + (sn.n[1] + 10 + DY) * hs, by = -(41 * ll + 1) - Math.max(0, -Math.cos(st * 2)) * 7 * Math.min(1, ll);
+          const lx = 34 * L + (OLDLOOK() ? -2 : 2) + (sn.n[0] - 8 + DX) * hs, ly = -23 * D + Math.sin(st - 0.5) * 2.5 - (OLDLOOK() ? 4 : 11) + (sn.n[1] + 10 + DY) * hs, by = -(41 * ll + 1) - Math.max(0, -Math.cos(st * 2)) * 7 * Math.min(1, ll);
           return { x: X(tt) + d * sc * (lx * Math.cos(a) - ly * Math.sin(a)), y: base + jyAt(tt) + sc * (by + lx * Math.sin(a) + ly * Math.cos(a)), hs: hs * sc };
         };
         const up = hop(t), air = up > 0 && up < 1, got = t >= catchT;
@@ -2773,8 +2773,8 @@
         ctx.fillStyle = '#fde7c8'; ctx.beginPath(); ctx.ellipse(3, 4, 3.8, 6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = gagShade(0, -16, 0, -2, '#ea8a2e', '#c2410c'); ctx.beginPath(); ctx.arc(3, -9, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(-1, -13); ctx.lineTo(0, -19); ctx.lineTo(3, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(5.6, -10, 1.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(6.1, -10.6, 0.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#3f1d0b'; ctx.beginPath(); ctx.arc(9.2, -7.6, 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(2.4, -9.8, 1.6, 0, Math.PI * 2); ctx.moveTo(8.7, -9.8); ctx.ellipse(7.4, -9.8, 1.3, 1.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(2.9, -10.4, 0.6, 0, Math.PI * 2); ctx.moveTo(8.3, -10.4); ctx.arc(7.8, -10.4, 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3f1d0b'; ctx.beginPath(); ctx.arc(5.2, -7.2, 1.1, 0, Math.PI * 2); ctx.fill();
         // acorn
         ctx.fillStyle = gagShade(0, 0, 0, 10, '#b45309', '#78350f'); ctx.strokeStyle = '#451a03'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(7, 5, 3.6, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#57300f'; ctx.beginPath(); ctx.ellipse(7, 1.4, 4.4, 2, 0, 0, Math.PI * 2); ctx.fill();
@@ -4508,6 +4508,11 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 26, date: 'Dec 29', title: 'Everyone got a makeover', items: [
+          'Every pup has been redrawn with proper fuzzy fur, fluffy tails and big puppy eyes.',
+          'They move like real dogs now: a proper gallop, floppy ears, long leaps, and naps with a chin on the paws.',
+          'Cotton got the same treatment, with bigger hops and a lot more attitude.',
+          'Dogs you made or raised keep their breed, colors and markings, and the Coat slider in the dog maker now goes from short to super fluffy. Try petting one in the Backyard and watch their eyes.'] },
         { id: 25, date: 'Dec 28', title: 'The story of the chase', items: [
           'New pups now get a short animated opening: how Teddy, Annie and Cotton’s daily chase began.',
           'Want to see it? Tap ❓, then “Watch the story”.'] },
@@ -4684,7 +4689,7 @@
             const d = document.createElement('div'); d.className = 'rounded-xl bg-slate-800/70 border border-white/10 p-1';
             const cv = document.createElement('canvas'); cv.width = 96; cv.height = 88; cv.className = 'w-full h-auto';
             const pc = cv.getContext('2d'); patchCtx(pc); const prev = ctx; ctx = pc;
-            try { if (id === 'cotton') drawCotton(44, 80, { scale: 1.05, t: 0, mood: 'happy' }); else drawDog(id, 48, 80, { scale: 0.62, pose: 'sit', eyes: 'happy', t: 0 }); } catch (e) {} finally { ctx = prev; }
+            try { if (id === 'cotton') drawCotton(OLDLOOK() ? 44 : 42, 82, { scale: OLDLOOK() ? 1.05 : 0.8, t: 0, mood: 'happy' }); else drawDog(id, 48, 80, { scale: 0.62, pose: 'sit', eyes: 'happy', t: 0 }); } catch (e) {} finally { ctx = prev; }
             const n = document.createElement('div'); n.textContent = nm; d.append(cv, n); cast.appendChild(d);
           });
         }
@@ -5092,6 +5097,468 @@
         ctx.restore(); ctx.restore();
       }
 
+      const OLDLOOK = () => window.__oldLook === true || LOOKQ; const LOOKQ = (() => { try { return new URLSearchParams(location.search).get('look') === 'old'; } catch (e) { return false; } })();
+      // ==================== THE NEW LOOK: one rig for every pup (built-in, bred or home-made) and a new Cotton ====================
+      // Everything is drawn from joints: paws are placed on the ground first and the legs bend to reach them, the spine flexes,
+      // ears and tails lag behind the body, and faces blend from one feeling to the next. Pictures (t standing still) get the settled pose.
+      const LKC = new Map(), LKM = new WeakMap(), LKG = new WeakMap(); let LKF = false, LKLO = false;      // colours · motion memory · looks · LKF: flat colours, for the tap-to-paint map
+      const lkRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+      const lkLum = (h) => { const [r, g, b] = lkRgb(h); return (r * 0.3 + g * 0.59 + b * 0.11) / 255; };
+      function lkMix(a, b, k) {
+        if (LKF) return a; const key = a + b + k; let v = LKC.get(key);
+        if (!v) { const p = lkRgb(a), q = lkRgb(b); v = '#' + ((1 << 24) | (Math.round(p[0] + (q[0] - p[0]) * k) << 16) | (Math.round(p[1] + (q[1] - p[1]) * k) << 8) | Math.round(p[2] + (q[2] - p[2]) * k)).toString(16).slice(1); if (LKC.size > 3000) LKC.clear(); LKC.set(key, v); }
+        return v;
+      }
+      const lkSh = (h, k) => lkMix(h, lkLum(h) > 0.24 ? '#5a2430' : '#030409', k), lkLt = (h, k) => lkMix(h, '#fff3d8', k);
+      const lkS = (a, b, x) => { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); }, lkL = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2;
+
+      // ---- shapes ----
+      function lkPath(P, open) {                                              // a smooth curve through every point
+        const n = P.length, p = new Path2D(), at = (i) => (open ? P[Math.max(0, Math.min(n - 1, i))] : P[(i + n) % n]);
+        p.moveTo(P[0][0], P[0][1]);
+        for (let i = 0; i < (open ? n - 1 : n); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); p.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]); }
+        if (!open) p.closePath(); return p;
+      }
+      const lkCat = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+      const LK_RN = Array.from({ length: 97 }, (_, i) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); });
+      let LK_SHAG = false;                                                     // straight, swept-back fur (huskies, goldens) instead of curls (doodles, poodles)
+      const LKV = () => 2;
+      function lkFur(P, amp, per, wt, sd) { if (LKV()) return lkPath(P);                                   // the same curve with uneven tufts of fur along it (fixed to the shape, so they never shimmer)
+        if (amp < 0.4) return lkPath(P);
+        const n = P.length, N = Math.max(5, Math.round(n * per * (LKLO ? 0.72 : 1))), p = new Path2D(), r = (i) => LK_RN[(i + (sd || 0) * 7) % 97]; let cx = 0, cy = 0, tot = 0; P.forEach((q) => { cx += q[0] / n; cy += q[1] / n; });
+        const W = []; for (let i = 0; i < N; i++) { W.push(0.62 + r(i) * 0.86); tot += W[i]; }
+        let u = 0, S = []; for (let i = 0; i < N; i++) { const v = u / tot * n, k = Math.min(n - 1, Math.floor(v)), f = v - k, a = P[(k + n - 1) % n], b = P[k], c = P[(k + 1) % n], d = P[(k + 2) % n]; S.push([lkCat(a[0], b[0], c[0], d[0], f), lkCat(a[1], b[1], c[1], d[1], f)]); u += W[i]; }
+        p.moveTo(S[0][0], S[0][1]);
+        for (let i = 0; i < N; i++) {
+          const a = S[i], b = S[(i + 1) % N], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; let nx = b[1] - a[1], ny = a[0] - b[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (nx * (mx - cx) + ny * (my - cy) < 0) { nx = -nx; ny = -ny; }
+          const w0 = wt ? wt(mx, my) : 1, k = Math.min(l * 0.8, amp * (1.5 + r(i + 31) * 1.2) + l * 0.16) * w0, q = 0.3;
+          if (LK_SHAG) { const h = Math.min(l * 0.55, amp * (0.9 + r(i + 31) * 1.1) + 1) * w0, tq = (P.rim || 0) * 0.95 / l, bx = b[0] + (b[0] - a[0]) * (tq - 0.06), by = b[1] + (b[1] - a[1]) * (tq - 0.06); p.bezierCurveTo(a[0] + (b[0] - a[0]) * 0.34 + nx * h * 0.75, a[1] + (b[1] - a[1]) * 0.34 + ny * h * 0.75, a[0] + (b[0] - a[0]) * 0.72 + nx * h * 0.95, a[1] + (b[1] - a[1]) * 0.72 + ny * h * 0.95, bx + nx * h, by + ny * h); p.quadraticCurveTo(bx + nx * h * 0.35, by + ny * h * 0.35, b[0] + (b[0] - a[0]) * tq * 0.7, b[1] + (b[1] - a[1]) * tq * 0.7); continue; }
+          p.bezierCurveTo(a[0] + (b[0] - a[0]) * 0.08 + nx * k, a[1] + (b[1] - a[1]) * 0.08 + ny * k, a[0] + (b[0] - a[0]) * (1 - q * 0.5) + nx * k * 1.05, a[1] + (b[1] - a[1]) * (1 - q * 0.5) + ny * k * 1.05, b[0], b[1]);
+        }
+        p.closePath(); return p;
+      }
+      // real fur: a closed shape whose edge breaks into bold, swept locks. Each lock is one long curve out and a short one back, so the pen line stays clean.
+      // A: how far a lock sticks out · w: how wide · wt(x, y, nx, ny, u): how furry this bit is (0 = smooth) · flow(x, y, u): which way the coat lies ([dx, dy], or 1 / -1 along the edge)
+      let LK_PUFF = false; const LKFZ = () => 1;
+      function lkFz(P, A, w, wt, flow, sd, C, id, still) {
+        const rec = C ? C[id] || (C[id] = {}) : {}; if (still && rec.path) return rec.path; const fresh = !rec.N;
+        const n = P.length, M = n > 13 ? 2 : 4, S = [], D = [0]; for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], d = P[(i + 2) % n]; for (let k = 0; k < M; k++) { const t = k / M; S.push([lkCat(a[0], b[0], c[0], d[0], t), lkCat(a[1], b[1], c[1], d[1], t)]); } }
+        const m = S.length; let ar = 0; for (let i = 0; i < m; i++) { const a = S[i], b = S[(i + 1) % m]; D.push(D[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); ar += a[0] * b[1] - b[0] * a[1]; }
+        const tot = D[m], N = rec.N || (rec.N = Math.max(4, Math.round(tot / w))), o = ar > 0 ? 1 : -1, rn = (i) => LK_RN[(i + (sd || 0) * 11) % 97]; if (fresh) { rec.k = []; rec.d = []; } let j = 0;
+        const at = (d) => { if (d <= 0) return S[0]; if (d >= tot) return S[0]; while (j > 0 && D[j] > d) j--; while (D[j + 1] < d) j++; const f = (d - D[j]) / (D[j + 1] - D[j] || 1), a = S[j], b = S[(j + 1) % m]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+        const p = new Path2D(); let d0 = 0, a = S[0]; p.moveTo(a[0], a[1]);
+        for (let i = 0; i < N; i++) {
+          const d1 = i === N - 1 ? tot : (i + 1 + (rn(i) - 0.5) * 0.5) / N * tot, c = at((d0 + d1) / 2), b = at(d1), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = dy / l * o, ny = -dx / l * o, u = (d0 + d1) / 2 / tot; if (fresh) { rec.k.push(wt(c[0], c[1], nx, ny, u)); const f = flow(c[0], c[1], u); rec.d.push(typeof f === 'number' ? f : dx * f[0] + dy * f[1] >= 0 ? 1 : -1); } const k = rec.k[i];
+          if (k >= 0.08 && LK_PUFF) { const h = A * k * (0.9 + rn(i + 41) * 0.35) * 1.15, X = (q, e) => [a[0] + dx * q + nx * e, a[1] + dy * q + ny * e], G = X(0.02, h), H = X(0.98, h); p.bezierCurveTo(G[0], G[1], H[0], H[1], b[0], b[1]); }
+          else if (k < 0.08) p.quadraticCurveTo(2 * c[0] - (a[0] + b[0]) / 2, 2 * c[1] - (a[1] + b[1]) / 2, b[0], b[1]);
+          else {
+            const h = A * k * (0.72 + rn(i + 41) * 0.6), dir = rec.d[i], bx = c[0] - (a[0] + b[0]) / 2, by = c[1] - (a[1] + b[1]) / 2, X = (q, e) => [a[0] + dx * q + bx * 4 * q * (1 - q) + nx * e, a[1] + dy * q + by * 4 * q * (1 - q) + ny * e];
+            const T = X(dir > 0 ? 0.98 : 0.02, h), G = X(dir > 0 ? 0.52 : 0.48, h * 1.02), H = X(dir > 0 ? 0.9 : 0.1, h * 0.28);
+            if (dir > 0) { p.quadraticCurveTo(G[0], G[1], T[0], T[1]); p.quadraticCurveTo(H[0], H[1], b[0], b[1]); } else { p.quadraticCurveTo(H[0], H[1], T[0], T[1]); p.quadraticCurveTo(G[0], G[1], b[0], b[1]); }
+          }
+          a = b; d0 = d1;
+        }
+        p.closePath(); if (still) rec.path = p; return p;
+      }
+      // a few short pen strokes that say "fur" inside the coat: [x, y, angle, size]
+      function lkTicks(T, col, al) { if (LKF || LKLO) return; ctx.save(); ctx.strokeStyle = col; ctx.globalAlpha *= al; ctx.lineWidth = 1.9; ctx.lineCap = 'round'; ctx.beginPath(); T.forEach(([x, y, a, z]) => { const c = Math.cos(a), q = Math.sin(a), P = (u, v) => [x + (c * u - q * v) * z, y + (q * u + c * v) * z]; [[0, 0, 7.5], [2.2, 4.4, 6]].forEach(([u, v, l]) => { const A = P(u, v), G = P(u + l * 0.55, v + 1.5), B = P(u + l, v + 0.2); ctx.moveTo(A[0], A[1]); ctx.quadraticCurveTo(G[0], G[1], B[0], B[1]); }); }); ctx.stroke(); ctx.restore(); }
+      const lkInk = (p, K, w) => { ctx.fillStyle = ctx.strokeStyle = K.ink; ctx.lineWidth = w || 5; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.fill(p); };
+      function lkLimb(J, Wd, from) { return lkPath(lkLimbP(J, Wd, from)); }
+      function lkLimbP(J, Wd, from) {                                          // a tapered, bendy limb through its joints (from: start part of the way down, for socks)
+        const n = J.length, L = [], R = [], at = (i) => J[Math.max(0, Math.min(n - 1, i))], Q = [], m = n > 4 ? 1 : LKV() ? 4 : 2, T = (n - 1) * m;
+        for (let s = Math.round((from || 0) * T); s <= T; s++) { const i = Math.min(n - 2, Math.floor(s / m)), t = s / m - i, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2); Q.push([lkCat(a[0], b[0], c[0], d[0], t), lkCat(a[1], b[1], c[1], d[1], t), lkL(Wd[i], Wd[i + 1], t * t * (3 - 2 * t))]); }
+        Q.forEach((q, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * q[2], ny = dx / l * q[2]; L.push([q[0] + nx, q[1] + ny]); R.push([q[0] - nx, q[1] - ny]); if (i === 0 && LKV() && !from) L.unshift([q[0] - dx / l * q[2] * 0.85, q[1] - dy / l * q[2] * 0.85]); if (i === Q.length - 1) { const e = Wd.tip == null ? 0.8 : Wd.tip; L.push([q[0] + dx / l * q[2] * e, q[1] + dy / l * q[2] * e]); } });
+        return L.concat(R.reverse());
+      }
+      // outlines: the same shape a little bigger, filled behind it (much quicker to draw than a thick pen line, and it swells and thins like brushwork)
+      function lkOut(P, d) { const n = P.length; let A = 0; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; A += a[0] * b[1] - b[0] * a[1]; } const s = A > 0 ? 1 : -1, O = P.map((q, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [q[0] + dy / l * d * s, q[1] - dx / l * d * s]; }); O.rim = d; return O; }
+      function lkEdge(J, Wd, side, a, b, d) {                                  // one side of a limb as an open line, exactly where its outline runs
+        const n = J.length, at = (i) => J[Math.max(0, Math.min(n - 1, i))], P = [], N = 8, pos = (u) => { const v = Math.max(0, Math.min(0.9999, u)) * (n - 1), i = Math.floor(v), t = v - i, p = at(i - 1), q = at(i), r = at(i + 1), z = at(i + 2); return [lkCat(p[0], q[0], r[0], z[0], t), lkCat(p[1], q[1], r[1], z[1], t), lkL(Wd[i], Wd[i + 1], t * t * (3 - 2 * t))]; };
+        for (let k = 0; k <= N; k++) { const u = lkL(a, b, k / N), c = pos(u), e = pos(u + 0.02), f = pos(u - 0.02), dx = e[0] - f[0], dy = e[1] - f[1], l = Math.hypot(dx, dy) || 1; P.push([c[0] - dy / l * (c[2] + d) * side, c[1] + dx / l * (c[2] + d) * side]); } return lkPath(P, true);
+      }
+      function lkLimbOut(J, Wd, d) { const a = J[0], b = J[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return lkLimb([[a[0] - (b[0] - a[0]) / l * d, a[1] - (b[1] - a[1]) / l * d]].concat(J.slice(1)), Object.assign(Wd.map((w) => w + d), { tip: Wd.tip })); }
+      function lkIK(hx, hy, fx, fy, a, b, dir) {                              // where the middle joint goes so the limb reaches its target
+        let dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy) || 0.01; const m = (a + b) * 0.995; if (d > m) { dx *= m / d; dy *= m / d; d = m; }
+        const an = Math.atan2(dy, dx) + dir * Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d)))); return [hx + Math.cos(an) * a, hy + Math.sin(an) * a, hx + dx, hy + dy];
+      }
+      function lkTufts(T, d) {                                                // T: [x, y, angle, half width, length] · a few bold tufts of fur, not a fringe
+        const p = new Path2D(); T.forEach(([x, y, a, w, l]) => { const c = Math.cos(a), s = Math.sin(a), W = w + d, X = (u, v) => [x + c * u - s * v, y + s * u + c * v], A = X(-4, -W), B = X(-4, W), M = X(l + d * 1.9, w * 0.35), N1 = X(l * 0.45, -W * 0.92), N2 = X(l * 0.42, W * 0.98); p.moveTo(A[0], A[1]); p.quadraticCurveTo(N1[0], N1[1], M[0], M[1]); p.quadraticCurveTo(N2[0], N2[1], B[0], B[1]); p.closePath(); }); return p;
+      }
+      const lkEll = (x, y, rx, ry, r) => { ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), r || 0, 0, TAU); };
+
+      // a full party (or a slow phone) gets the same pups with fewer hairs: finer marks are skipped when many are on screen or frames run late
+      const LKN = { g: -1, n: 0, last: 0, at: 0, ema: 16, slow: 0 };
+      function lkCount() {
+        if (NOFX) { LKLO = false; return; }
+        if (LKN.g !== game.time) { const now = performance.now(), dt = now - LKN.at; LKN.at = now; if (dt > 4 && dt < 120) { LKN.ema += (dt - LKN.ema) * 0.05; if (LKN.ema > 27) LKN.slow = Math.min(240, LKN.slow + 1); else if (LKN.slow > 0 && LKN.slow < 240) LKN.slow--; } LKN.g = game.time; LKN.last = LKN.n; LKN.n = 0; }
+        LKN.n++; LKLO = LKN.last > 5 || LKN.slow > 90;
+      }
+
+      // ---- the built-in pups, as looks for the same rig ----
+      const lkRe = (hex, t) => { if (!t) return hex; const [, s0, l0] = hexHsl(hex), s = Math.min(1, t.ss != null ? t.ss : s0), l = clamp01(l0 * (t.lm || 1) + (t.la || 0)), f = (n) => { const k = (n + t.h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+      const LK_BASE = {
+        teddy: (r) => ({ c1: r('#ecca97'), c2: '#fcf2e0', leg: r('#e8c692'), paw: '#fbf1df', muz: '#fcf5e8', ear: r('#cfa97b'), earTip: '#4a3a30', tuft: '#fcf6eb', ears: 'fluffy', tail: 'plume', snout: 'mid', pat: 'cream', fluff: 0.62, nose: '#1b1718', iris: '#6b3d1c', L: 1.04, D: 1.02, seed: 5 }),
+        annie: (r) => ({ c1: r('#23262f'), c2: '#fbfbfd', c3: '#cb8449', leg: r('#262933'), paw: '#ffffff', muz: '#fbfbfd', ear: r('#1a1c23'), tip: '#ffffff', pat: 'tri', ears: 'flop', tail: 'plume', snout: 'mid', curly: 1, fluff: 0.34, iris: '#6a3a1a', nose: '#0d0d11', seed: 7 }),
+        ollie: (r) => ({ c1: r('#1e2027'), c2: '#fbf9f5', leg: r('#22252d'), paw: '#ffffff', muz: '#2b1f1a', mask: '#241a16', ear: '#6b3a1d', pat: 'bicolor', ears: 'drop', tail: 'stub', snout: 'short', jowl: 1, fluff: 0, iris: '#5a2f16', nose: '#0c0a0a', seed: 9 })
+      };
+      function lkGene(d) {                                                    // any pup's recipe
+        if (d.base === 'kit') return d.g; let g = LKG.get(d); if (!g) { g = (LK_BASE[d.base] || LK_BASE.annie)((h) => lkRe(h, d.t)); LKG.set(d, g); } return g;
+      }
+      const LK_SN = { mid: { out: 7.5, rx: 12.6, ry: 9.6, y: 11.4, n: 1 }, long: { out: 15.5, rx: 13.4, ry: 8.8, y: 11.2, n: 1 }, short: { out: 5, rx: 12.4, ry: 9.6, y: 11.2, n: 0.92 }, flat: { out: 1.2, rx: 13.4, ry: 9.8, y: 10.6, n: 0.95 } };
+      function lkLook(g) {                                                    // colours worked out once per recipe
+        const sig = LKF ? '' : [LKV(), LKFZ(), g.L, g.D, g.ll, g.th, g.ears, g.tail, g.snout, g.fluff, g.tuft, g.c1, g.c2, g.c3, g.leg, g.paw, g.muz, g.ear, g.tip, g.iris, g.eyep, g.mask].join(); let K = LKF ? null : LKG.get(g); if (K && K.sig === sig) return K;
+        const c1 = g.c1, dk = lkLum(c1) < 0.3, leg = LKV() >= 2 && g.leg && Math.abs(lkLum(g.leg) - lkLum(c1)) < 0.07 ? c1 : g.leg || c1, ear = g.ear || c1;
+        const curly = g.ears === 'fluffy' && !g.tuft && !(g.snout === 'long' && g.tail === 'curl'), shag = !curly && !g.tuft && !g.curly && (g.fluff || 0) >= 0.28; const fz = LKFZ() ? ((curly ? 0.6 + Math.min(1, g.fluff || 0) * 0.35 : 0.55 + Math.min(1, g.fluff || 0) * 0.85) * (LKFZ() > 1 ? 1.35 : 1)) : 0; K = { sig, fz, puffy: curly, curly, shag, pom: curly && (g.tail === 'pom' || (g.fluff || 0) >= 0.9), dk, c1, ink: lkMix(c1, '#1b0c0a', dk ? 0.86 : 0.76), lt: lkLt(c1, dk ? 0.13 : 0.36), sh: lkSh(c1, dk ? 0.5 : 0.26), sh2: lkSh(c1, dk ? 0.6 : 0.42), rim: lkMix(c1, dk ? '#8fa4d8' : '#fffaf0', dk ? 0.42 : 0.7),
+          leg, legFar: lkSh(leg, 0.24), paw: g.paw || leg, ear, earSh: lkSh(ear, lkLum(ear) < 0.3 ? 0.45 : 0.3), earLt: lkLt(ear, 0.16), muz: g.muz || kitShade(c1, 0.35), tip: g.tip || (LKV() && g.tail === 'bolt' ? g.c3 : null) || c1, c2: g.c2 || (g.pat === 'saddle' ? lkLt(c1, 0.5) : W_), c3: g.c3 || '#2b2420' };
+        K.busy = /^(saddle|patches|merle|spots|brindle|galaxy|ice|bolt)$/.test(g.pat || ''); K.tk = dk ? lkLt(c1, 0.24) : lkSh(c1, 0.3); K.pawFar = lkSh(K.paw, 0.16); K.muzSh = lkSh(K.muz, 0.2); K.faceDk = g.eyeDark != null ? g.eyeDark : lkLum(g.eyep || c1) < 0.3; if (!LKF) LKG.set(g, K); return K;
+      }
+
+      // ---- memory: what this character looked like a moment ago, so ears swing and feelings blend. A still picture has none. ----
+      function lkMem(who, t) {
+        let by = LKM.get(who); if (!by) LKM.set(who, by = new WeakMap()); let m = by.get(ctx.canvas); if (!m) by.set(ctx.canvas, m = { t: -9 });
+        const dt = t - m.t; if (dt === 0) return { dt: 0, live: false }; const live = dt > 0 && dt < 0.3; m.dt = live ? dt : 0; m.live = live; m.t = t; if (!live) { m.face = null; m.ear = m.tail = null; m.jy = null; m.vy = 0; m.yaw = null; m.dir = null; } return m;
+      }
+      const lkEase = (m, key, to, rate) => { if (!m.live || m[key] == null) { if ('t' in m) m[key] = to; return to; } return (m[key] += (to - m[key]) * Math.min(1, m.dt * rate)); };
+      function lkSpring(m, key, to, k, c, kick) {                             // a little weight on a spring: ears and tail tips
+        if (!m.live || !m[key]) { if ('t' in m) m[key] = [to, 0]; return to; }
+        const s = m[key]; let left = Math.min(0.06, m.dt); while (left > 0) { const h = Math.min(0.0125, left); s[1] += ((to - s[0]) * k - s[1] * c + (kick || 0)) * h; s[0] += s[1] * h; left -= h; } if (s[0] > 0.72) { s[0] = 0.72; s[1] *= -0.2; } else if (s[0] < -0.55) { s[0] = -0.55; s[1] *= -0.2; } return s[0];
+      }
+
+      // ---- feelings. Every number blends: lids (ul upper, ll lower, la slant), brows (br lift, ba slant), eye size, pupil, smile, mouth open, width, tongue, blush, look, ears ----
+      const LK_MOOD = {
+        normal: { sm: 0.62, bl: 0.5 }, happy: { ll: 0.13, sm: 1, op: 0.5, mw: 1.06, to: 0.5, bl: 1, br: 0.45, ear: 0.18 }, wow: { sz: 1.17, pu: 0.8, br: 1.25, op: 0.62, mw: 0.5, sm: 0, bl: 0.6, ear: 0.55, o: 1 },
+        sad: { ul: 0.2, la: -0.42, ba: 1, br: 0.25, sm: -0.85, pu: 1.06, ly: 0.3, ear: -0.65, tear: 1 }, worried: { ul: 0.04, la: -0.22, ba: 0.85, br: 0.6, sm: -0.4, wob: 1, pu: 0.88, ear: -0.5, drop: 1 },
+        confused: { ul: 0.06, ba: 0.25, br: 0.35, brS: 1, sm: -0.12, sk: 0.7, lx: 0.45, ly: -0.5, ear: 0.15, q: 1 }, closed: { arc: -1, sm: 0.55, bl: 0.7, ear: -0.2 }, tired: { ul: 0.46, la: -0.16, ba: 0.4, sm: 0.5, op: 0.72, to: 1, mw: 1, ear: -0.4, bl: 0.35 },
+        focus: { ul: 0.12, la: 0.3, ba: -0.6, br: -0.05, sm: 0.42, pu: 0.92, ear: -0.12, lx: 0.4 }, smug: { ul: 0.4, la: 0.06, ba: -0.2, br: 0.15, brS: 0.9, sm: 0.85, sk: 0.75, bl: 0.7, lx: 0.55 }, panic: { sz: 1.2, pu: 0.45, br: 1.35, ba: 0.7, sm: -0.3, op: 0.5, mw: 0.95, wob: 1, ear: -0.75, drop: 1 },
+        love: { arc: 0, ll: 0.12, sm: 1, op: 0.55, mw: 1.1, to: 0.4, bl: 1.2, br: 0.6, ear: 0.3, heart: 1 }
+      };
+      const LK_FACE = { ul: 0, ll: 0, la: 0, ba: 0, br: 0, brS: 0, sz: 1, pu: 1, sm: 0.5, op: 0, mw: 1, to: 0, bl: 0.4, lx: 0, ly: 0, ear: 0, arc: 0, o: 0, sk: 0, wob: 0, tear: 0, drop: 0, q: 0, heart: 0 }, LK_KEYS = Object.keys(LK_FACE);
+      function lkFace(m, mood, t, o) {
+        const to = Object.assign({}, LK_FACE, LK_MOOD[mood] || LK_MOOD.normal), ph = DFX.ph;
+        if (mood === 'happy' && t) {                                          // joy comes in waves: bright eyes, then a squeeze of pure happiness
+          const w = Math.sin(t * 1.55 + ph * 5.1); to.arc = lkS(0.5, 0.72, w); if (o.run) { to.op = 0.48 + 0.1 * Math.sin(o.stride || 0); to.to = 0.65; }
+        }
+        if (mood === 'normal' && t) { const g = pulse(t, 'lkx' + Math.round(ph * 100), 3.8, 1.5); to.lx = (o.run ? 0.2 : 0) + g * 0.75; to.ly = -Math.abs(g) * 0.15; if (o.run) { to.op = 0.34 * lkS(0.2, 0.7, Math.sin(t * 1.1 + ph * 3)); to.sm = 0.8; to.to = 0.4; } }
+        if (o.pant) { to.op = 0.72; to.to = 1; to.sm = 0.7; }
+        if (o.look != null) to.lx = o.look; if (o.lookY != null) to.ly = o.lookY;
+        if (!m.live || !m.face) { if ('t' in m) m.face = Object.assign({}, to); return to; }
+        const k = 1 - Math.exp(-m.dt * 13), kq = 1 - Math.exp(-m.dt * 20); LK_KEYS.forEach((q) => { m.face[q] += (to[q] - m.face[q]) * (q === 'lx' || q === 'ly' ? kq : k); }); return m.face;
+      }
+
+      // one eye: white, iris, pupil, lights, lids in the fur colour, a lash line
+      function lkEye(x, y, w, h, F, side, C, blink) {
+        if (LKV() >= 2 && Math.abs(F.arc) <= 0.55 && !blink && F.heart < 0.5) { const sz = LKV() === 2 ? 1 : 0.86, W1 = w * sz, H1 = h * sz * (1 - Math.min(0.75, F.ul)), dk = C.line === '#f7efe2'; if (C.rim) { ctx.fillStyle = C.rimC || '#fefefe'; lkEll(x, y, W1 * 0.98 + 0.75, H1 + 0.8); ctx.fill(); } ctx.fillStyle = '#1d1512'; lkEll(x + F.lx * 1, y, W1 * 0.98, H1); ctx.fill(); if (C.own) { ctx.fillStyle = C.own; lkEll(x + F.lx, y + H1 * 0.05, W1 * 0.8, H1 * 0.82); ctx.fill(); ctx.fillStyle = '#17100e'; lkEll(x + F.lx * 1.3, y, W1 * 0.5 * F.pu, H1 * 0.56 * F.pu); ctx.fill(); } ctx.fillStyle = '#ffffff'; lkEll(x + F.lx + W1 * 0.24, y - H1 * 0.4, W1 * 0.36, H1 * 0.3); ctx.fill(); lkEll(x + F.lx - W1 * 0.26, y + H1 * 0.42, W1 * 0.15, H1 * 0.13); ctx.fill(); if (F.ul > 0.1) { const sl = F.la * H1 * 0.9 * side, y0 = y - H1 * 0.8; ctx.strokeStyle = C.rim ? C.rimC || '#fefefe' : C.lash; ctx.lineWidth = C.lw; ctx.beginPath(); ctx.moveTo(x - W1 * 0.98, y0 + sl); ctx.quadraticCurveTo(x, y0 - H1 * 0.24, x + W1 * 0.98, y0 - sl); ctx.stroke(); } return; }
+        if (LKV() >= 2 && F.heart > 0.5) { const r = w * 0.86, Y = y + 0.6, hp = new Path2D(); hp.moveTo(x, Y + r * 1.15); hp.bezierCurveTo(x - r * 2, Y - r * 0.3, x - r * 0.9, Y - r * 1.7, x, Y - r * 0.5); hp.bezierCurveTo(x + r * 0.9, Y - r * 1.7, x + r * 2, Y - r * 0.3, x, Y + r * 1.15); hp.closePath(); ctx.lineJoin = 'round'; ctx.strokeStyle = C.rim ? '#fefefe' : '#8f1531'; ctx.lineWidth = 3; ctx.stroke(hp); ctx.fillStyle = '#f43f5e'; ctx.fill(hp); ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; lkEll(x - r * 0.5, Y - r * 0.52, r * 0.24, r * 0.18, -0.5); ctx.fill(); return; }
+        const arc = F.arc, shut = Math.max(Math.abs(arc), blink ? 1 : 0); ctx.lineCap = 'round';
+        if (shut > 0.55 || F.ul + F.ll > 0.9) {                               // shut: a happy arch, a sleepy bowl, or a quick blink
+          const c = blink && Math.abs(arc) < 0.4 ? -0.35 : arc >= 0 ? 1 : -1, bw = w * (C.rimL ? 0.92 : 1.02); ctx.strokeStyle = C.rimL || C.line; ctx.lineWidth = C.lw * 1.35;
+          ctx.beginPath(); ctx.moveTo(x - bw, y + (c > 0 ? h * 0.3 : -h * 0.05)); ctx.quadraticCurveTo(x, y + (c > 0 ? -h * 0.95 : h * 0.75 * -c), x + bw, y + (c > 0 ? h * 0.3 : -h * 0.05)); ctx.stroke(); return;
+        }
+        const sq = 1 - shut * 0.7, ex = w, ey = h * sq; ctx.fillStyle = C.white; lkEll(x, y, ex, ey); ctx.fill();
+        const ir = h * 0.84 * (F.pu < 0.8 ? 0.42 + 0.66 * F.pu : 0.92 + 0.08 * F.pu), iw = Math.min(ir * 0.94, w * 0.86), mx = Math.max(0, w * 0.98 - iw), my = Math.max(0, ey * 0.98 - ir), ix = x + Math.max(-mx, Math.min(mx, F.lx * w * 0.24 + C.cv * w * 0.12)), iy = y + Math.max(-my, Math.min(my, F.ly * h * 0.2 + h * 0.05)), iry = Math.min(ir, ey * 0.97);
+        if (F.heart > 0.5) { ctx.fillStyle = '#f43f5e'; const r = w * 0.62; ctx.beginPath(); ctx.moveTo(x, y + r * 1.15); ctx.bezierCurveTo(x - r * 2, y - r * 0.3, x - r * 0.9, y - r * 1.7, x, y - r * 0.5); ctx.bezierCurveTo(x + r * 0.9, y - r * 1.7, x + r * 2, y - r * 0.3, x, y + r * 1.15); ctx.fill(); }
+        else {
+          if (C.lod) ctx.fillStyle = C.iris; else { const g = ctx.createLinearGradient(0, iy - iry, 0, iy + iry); g.addColorStop(0, C.irisD); g.addColorStop(0.5, C.iris); g.addColorStop(1, C.irisL); ctx.fillStyle = g; } lkEll(ix, iy, iw, iry); ctx.fill();
+          ctx.fillStyle = '#0c0708'; lkEll(ix, iy - iry * 0.04, iw * 0.66 * F.pu, iry * 0.68 * F.pu); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(ix - iw * 0.28, iy - iry * 0.4, iw * 0.34, iry * 0.3, 0, 0, TAU); ctx.moveTo(ix + iw * 0.53, iy + iry * 0.42); ctx.ellipse(ix + iw * 0.36, iy + iry * 0.42, iw * 0.17, iry * 0.15, 0, 0, TAU); ctx.fill();
+        }
+        // lids: fur sliding over the eye, with the lash line riding on the edge
+        const ul = clamp01(F.ul), ll = clamp01(F.ll), us = -F.la * h * 0.5 * side, hasU = ul > 0.03 || Math.abs(F.la) > 0.05, hasL = ll > 0.03, as = (v) => Math.asin(Math.max(-0.98, Math.min(0.98, v / ey)));
+        let r0 = -Math.PI / 2, l0 = Math.PI * 1.5, r1 = Math.PI / 2, l1 = Math.PI / 2; ctx.lineWidth = C.lw; ctx.strokeStyle = C.lash;
+        const edge = (aL, aR, bend) => { const xl = x + Math.cos(aL) * ex, yl = y + Math.sin(aL) * ey, xr = x + Math.cos(aR) * ex, yr = y + Math.sin(aR) * ey; return [xl, yl, xr, yr, (xl + xr) / 2, (yl + yr) / 2 + bend]; };
+        if (hasU) { const uy = -ey + 2 * ey * Math.max(0.04, ul) + ey * 0.12; r0 = as(uy + us); l0 = Math.PI - as(uy - us); const e = edge(l0, r0, -ey * 0.32); ctx.fillStyle = C.lid; ctx.beginPath(); ctx.ellipse(x, y, ex + 0.5, ey + 0.5, 0, l0, TAU + r0); ctx.quadraticCurveTo(e[4], e[5], e[0], e[1]); ctx.fill(); ctx.lineWidth = C.lw * 1.15; ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.quadraticCurveTo(e[4], e[5], e[2], e[3]); ctx.stroke(); }
+        if (hasL) { const ly = ey - 2 * ey * ll + ey * 0.16; r1 = as(ly); l1 = Math.PI - r1; const e = edge(l1, r1, -ey * 0.36); ctx.fillStyle = C.lid; ctx.beginPath(); ctx.ellipse(x, y, ex + 0.5, ey + 0.5, 0, r1, l1); ctx.quadraticCurveTo(e[4], e[5], e[2], e[3]); ctx.fill(); ctx.lineWidth = C.lw * 0.7; ctx.beginPath(); ctx.moveTo(e[0], e[1]); ctx.quadraticCurveTo(e[4], e[5], e[2], e[3]); ctx.stroke(); }
+        ctx.lineWidth = C.lw * 0.42; ctx.beginPath(); if (hasU) { ctx.moveTo(x + Math.cos(r0) * ex, y + Math.sin(r0) * ey); ctx.ellipse(x, y, ex, ey, 0, r0, r1); ctx.moveTo(x + Math.cos(l1) * ex, y + Math.sin(l1) * ey); ctx.ellipse(x, y, ex, ey, 0, l1, l0); } else ctx.ellipse(x, y, ex, ey, 0, l1, TAU + r1); if (r1 > r0) ctx.stroke();
+        if (!hasU) { ctx.lineWidth = C.lw * 0.95; ctx.beginPath(); ctx.ellipse(x, y + 0.2, ex, ey, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+      }
+      // the mouth hangs from the nose: a soft double smile that can droop, wobble, open into a grin or round into an "oh"
+      function lkMouth(px, py, w, F, t, C, far) {
+        const s = F.sm, wL = w * F.mw, wR = w * F.mw * far, sk = F.sk * 2.6, a = F.op, lift = s * 3.3, wb = F.wob * Math.sin(t * 17) * 0.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const L = [px - wL, py + 2.2 - lift + sk * 0.35], R = [px + wR, py + 2.2 - lift * 0.9 - sk], dip = 3.4 + Math.max(0, s) * 1.3, mid = [px, py + (s < 0 ? -1.4 * -s : 0)];
+        const lip = () => { if (s >= 0) { ctx.quadraticCurveTo(px - wL * 0.42, py + dip + wb, mid[0], mid[1]); } else ctx.quadraticCurveTo(px - wL * 0.5, py - 1.6 + wb * 2, mid[0], mid[1]); };
+        const lip2 = () => { if (s >= 0) ctx.quadraticCurveTo(px + wR * 0.42, py + dip - wb, R[0], R[1]); else ctx.quadraticCurveTo(px + wR * 0.5, py - 1.6 - wb * 2, R[0], R[1]); };
+        if (a > 0.05) {
+          const d = (F.o > 0.5 ? 12.5 : 11.5) * a, ow = F.o;
+          ctx.beginPath(); if (ow > 0.5) ctx.ellipse(px + 0.4, py + 2.2 + d * 0.55, w * 0.52, d * 0.72, 0, 0, TAU); else { ctx.moveTo(L[0] + 0.6, L[1] + 0.4); lip(); lip2(); ctx.bezierCurveTo(R[0] - wR * 0.02, R[1] + d * 0.95, px + wR * 0.42, py + 2 + d * 1.28, px - wL * 0.06, py + 2 + d * 1.28); ctx.bezierCurveTo(px - wL * 0.62, py + 2 + d * 1.28, L[0] + 0.4, L[1] + d * 0.9, L[0] + 0.6, L[1] + 0.4); }
+          ctx.closePath(); ctx.fillStyle = LKV() ? '#7b2232' : '#5e1220'; ctx.fill();
+          const tl = F.to * (3.5 + 5.5 * a) * (0.92 + 0.08 * Math.sin(t * 15)), tx = px - wL * 0.12 + Math.sin(t * 7.5) * 0.35 * F.to;
+          ctx.fillStyle = '#ff7f93'; if (ow > 0.5) lkEll(px + 0.4, py + 2.2 + d * 0.95, w * 0.34, d * 0.3); else lkEll(tx, py + 2 + d * 0.98, w * 0.42, d * 0.29); ctx.fill();
+          ctx.strokeStyle = C.ink; ctx.lineWidth = C.lw * 0.75; { ctx.beginPath(); if (ow > 0.5) ctx.ellipse(px + 0.4, py + 2.2 + d * 0.55, w * 0.52, d * 0.72, 0, 0, TAU); else { ctx.moveTo(R[0], R[1]); ctx.bezierCurveTo(R[0] - wR * 0.02, R[1] + d * 0.95, px + wR * 0.42, py + 2 + d * 1.28, px - wL * 0.06, py + 2 + d * 1.28); ctx.bezierCurveTo(px - wL * 0.62, py + 2 + d * 1.28, L[0] + 0.4, L[1] + d * 0.9, L[0] + 0.6, L[1] + 0.4); } ctx.stroke(); }
+          if (F.to > 0.3 && ow <= 0.5) {                                      // tongue over the lip, flapping a touch
+            const y0 = py + 1.4 + d * 0.9, tw = w * 0.4; ctx.fillStyle = '#ff7f93'; ctx.strokeStyle = '#b32a4c'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(tx - tw, y0); ctx.bezierCurveTo(tx - tw * 1.15, y0 + tl * 0.9, tx - tw * 0.7, y0 + tl * 1.25, tx, y0 + tl * 1.25); ctx.bezierCurveTo(tx + tw * 0.7, y0 + tl * 1.25, tx + tw * 1.15, y0 + tl * 0.9, tx + tw, y0); ctx.fill(); ctx.stroke(); ctx.strokeStyle = 'rgba(179, 42, 76, 0.5)'; ctx.beginPath(); ctx.moveTo(tx, y0 + 0.5); ctx.lineTo(tx, y0 + tl * 0.75); ctx.stroke();
+          }
+        }
+        if (F.o < 0.5 || a < 0.05) { ctx.strokeStyle = C.ink; ctx.lineWidth = C.lw; ctx.beginPath(); ctx.moveTo(L[0], L[1]); lip(); lip2(); ctx.stroke(); if (s > 0.55) { ctx.lineWidth = C.lw * 0.7; ctx.beginPath(); ctx.moveTo(L[0] - 1.3, L[1] + 0.6); ctx.quadraticCurveTo(L[0] - 0.8, L[1] - 1.2, L[0] + 0.7, L[1] - 1.5); ctx.stroke(); } }
+      }
+
+      // ---- ears: a chain that bends along its length ----
+      function lkEar(g, K, side, x, y, base, sw, lift) {                      // side 1: the near ear · -1: the one behind the head
+        const k = g.ears || 'flop', near = side > 0, far = !near; ctx.lineJoin = 'round'; ctx.lineWidth = 2.3; ctx.strokeStyle = K.ink; const sc = far ? 0.84 : 1;
+        const fill = (y0, y1) => { if (LKF) { ctx.fillStyle = K.ear; return; } const gr = ctx.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, far ? K.ear : K.earLt); gr.addColorStop(0.5, far ? K.earSh : K.ear); gr.addColorStop(1, g.earTip || K.earSh); ctx.fillStyle = gr; };
+        ctx.save(); ctx.translate(x, y);
+        if (k === 'prick' || k === 'bat') {
+          const big = k === 'bat', h = (big ? 27 : 24) * sc, w = big ? 10.5 : 9.5; ctx.rotate(base + sw * 0.5 * side - lift * 0.42 * -side); const bend = sw * 5;
+          ctx.fillStyle = K.ink; const pts = big ? [[-w, 6], [-w * 1.08, -h * 0.45], [-w * 0.35 + bend, -h], [w * 0.5 + bend, -h * 0.93], [w * 1.05, -h * 0.4], [w * 0.9, 6]] : [[-w, 6], [-w * 0.82, -h * 0.36], [-1.4 + bend, -h * 0.98], [1.6 + bend, -h * 0.98], [w * 0.86, -h * 0.34], [w, 6]];
+          const p = lkPath(pts); ctx.fill(lkPath(lkOut(pts, 2.3))); fill(-h, 6); ctx.fill(p);
+          if (near || big) { const q = lkPath(pts.map(([a, b]) => [a * 0.56 + 0.6, b * 0.74 + 0.5])); ctx.fillStyle = g.inner || lkMix('#f39aa6', K.ear, 0.28); ctx.fill(q); if (g.fluff > 0.25 && !LKF) { ctx.fillStyle = K.muz; ctx.globalAlpha *= 0.75; ctx.fill(lkPath([[-w * 0.6, 5], [-w * 0.2, -h * 0.3], [w * 0.05, 0], [w * 0.35, -h * 0.2], [w * 0.5, 5]])); ctx.globalAlpha /= 0.75; } }
+        } else if (k === 'rose' && LKV()) {
+          if (far) { ctx.translate(-1, 1); ctx.scale(-0.9, 0.9); } else { ctx.translate(-4.5, 3); ctx.scale(0.92, 0.92); } ctx.rotate(sw * 0.3); const p = lkPath([[8, -5], [-2, -9.5], [-12, -4], [-15.5, 7], [-10.5, 14.5], [-3, 10], [5, 6]]); fill(-9, 14); ctx.fill(p); ctx.strokeStyle = K.ink; ctx.lineWidth = 2.5; ctx.stroke(p); ctx.restore(); return;
+        } else if (k === 'rose') {
+          ctx.rotate(base * 0.7 + sw * 0.3 * side); const p = lkPath([[-8, 4], [-9, -6], [0, -11], [9, -7], [8, 0], [3, 5], [-2, 9]]); fill(-11, 9); ctx.stroke(p); ctx.fill(p); ctx.stroke(p); ctx.strokeStyle = K.earSh; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-5, -4); ctx.quadraticCurveTo(1, -5, 5, 1); ctx.stroke();
+        } else {
+          if (LKV() && k === 'drop') { if (far) { ctx.translate(1, -3); ctx.scale(-0.86, 0.9); } ctx.rotate(0.1 + sw * 0.55 * (far ? 0.7 : 1) + lift * 0.3); const EP = [[5.5, -4], [-4.5, -8], [-14.5, -3], [-18, 8], [-15.5, 19.5], [-9, 26], [0, 19], [6.2, 7]], p = K.fz ? lkFz(EP, 4.6 * K.fz, 7.4, (x, y) => (y > 6 ? 1 : 0), () => [-0.2, 1], 4, K, 'ze', true) : lkPath(EP); fill(-8, 28); ctx.fill(p); ctx.strokeStyle = K.ink; ctx.lineWidth = 2.5; ctx.stroke(p); ctx.restore(); return; }
+          if (LKV() && K.curly) {
+            const q = far ? 0.76 : 1; if (far) { ctx.translate(2, -3); ctx.scale(-1, 1); } ctx.rotate((far ? -0.16 : 0.06) + sw * 0.8 * (far ? 0.7 : 1) + lift * 0.3); ctx.scale(q, q); const C = [[-1, 4, 6.4], [-7, 12, 7.8], [-9.5, 22.5, 8.6], [-6, 32.5, 8.4], [2.4, 27, 7.4], [2.6, 15.5, 7]];
+            ctx.fillStyle = K.ink; ctx.beginPath(); C.forEach(([a, b, r]) => { ctx.moveTo(a + r + 2.5, b); ctx.arc(a, b, r + 2.5, 0, TAU); }); ctx.fill(); fill(-2, 40); ctx.beginPath(); C.forEach(([a, b, r]) => { ctx.moveTo(a + r, b); ctx.arc(a, b, r, 0, TAU); }); ctx.fill(); ctx.restore(); return;
+          }
+          if (LKV() && k !== 'drop') { const q = (k === 'long' ? 1.22 : k === 'fluffy' ? 1 : 0.96) * (far ? 0.74 : 1); if (far) { ctx.translate(2, -3); ctx.scale(-1, 1); } ctx.rotate((far ? -0.16 : 0.06) + sw * 0.8 * (far ? 0.7 : 1) + lift * 0.3); ctx.scale(q, q); const EP = [[1, -2.5], [-7.5, 4], [-14.5, 18], [-14.8, 31], [-7.5, 39.5], [2, 35.5], [8, 21], [7.6, 6]], p = K.fz ? lkFz(EP, 5 * K.fz, 7.6, (x, y) => (y > 14 ? 1 : 0), () => [-0.1, 1], 4, K, 'zf', true) : lkPath(EP); fill(0, 42); ctx.fill(p); ctx.strokeStyle = K.ink; ctx.lineWidth = 2.5; ctx.stroke(p); ctx.restore(); return; }
+          const len = (k === 'drop' ? 25 : k === 'long' ? 43 : k === 'fluffy' ? 34 : 34) * sc, wd = k === 'drop' ? 9 : k === 'long' ? 9.5 : k === 'fluffy' ? 10.5 : 9.2, fl = Math.max(0, lift);
+          // it stands out from the head a little, then falls; the swing travels down it
+          let a = base + (sw * 0.55 - lift * 0.5) * -side, px = 0, py = 0; const J = [[0, 0]], up = k === 'drop' ? 0.5 : 0.16 + fl * 0.5; for (let i = 0; i < 3; i++) { const an = Math.PI / 2 + a * -1 + (i === 0 ? side * up * 1.2 : 0) + sw * (0.25 + i * 0.32) * side; px += Math.cos(an) * len / 3; py += Math.sin(an) * len / 3; J.push([px, py]); a *= 0.72; }
+          const W3 = k === 'drop' ? [6, wd, wd * 0.82, 3.2] : [5.6, wd * 0.95, wd * 1.08, wd * 0.62]; let p, po;
+          if ((near || (k === 'fluffy' && !LKLO)) && (!LKLO || k === 'fluffy') && (k === 'fluffy' || (g.fluff > 0.3 && k !== 'drop'))) {
+            const am = k === 'fluffy' ? 2.6 : 1.3, per = far ? 0.8 : k === 'fluffy' ? 1.25 : 1, rim = (d) => { const A = [], B = []; for (let i = 0; i <= 4; i++) { const u = i / 4 * 3, i0 = Math.min(2, Math.floor(u)), f = u - i0, dx = J[i0 + 1][0] - J[i0][0], dy = J[i0 + 1][1] - J[i0][1], l = Math.hypot(dx, dy) || 1, w3 = lkL(W3[i0], W3[i0 + 1], f) + d, e = i === 0 ? -d : i === 4 ? d : 0, qx = lkL(J[i0][0], J[i0 + 1][0], f) + dx / l * e, qy = lkL(J[i0][1], J[i0 + 1][1], f) + dy / l * e; A.push([qx - dy / l * w3, qy + dx / l * w3]); B.unshift([qx + dy / l * w3, qy - dx / l * w3]); } const O = A.concat(B); O.rim = d; return O; }; p = lkFur(rim(0), am, per, null, 2); po = lkFur(rim(2.2), am, per, null, 2);
+          } else { p = lkLimb(J, W3); po = lkLimbOut(J, W3, 2.2); }
+          ctx.fillStyle = K.ink; ctx.fill(po); fill(-2, py); ctx.fill(p);
+          if (near && !LKF && !LKLO) { ctx.strokeStyle = K.rim; ctx.globalAlpha *= 0.4; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(J[0][0] - 3, 3); ctx.quadraticCurveTo(J[1][0] - W3[1] * 0.62, J[1][1], J[2][0] - W3[2] * 0.62, J[2][1] - 2); ctx.stroke(); }
+        }
+        ctx.restore();
+      }
+
+      // ---- tails: a chain with the wag travelling along it ----
+      function lkTail(g, K, x, y, base, t, ts, wag, trail, sp) {
+        const k = LKV() && g.tail === 'bolt' ? 'plume' : g.tail || 'plume'; ctx.save(); ctx.translate(x, y);
+        if (/^(bolt|flame|crystal|comet)$/.test(k)) { ctx.rotate((base - Math.PI - 0.5) * 0.4 - trail * 0.34 + (sp || 0) * 0.2 + (k === 'crystal' ? 0.95 : 0)); ctx.scale(1.12, 1.12);
+          if (LKV() && k === 'comet') {
+            ctx.rotate(Math.sin(t * ts + 1) * wag * 0.8); ctx.lineJoin = 'round'; ctx.strokeStyle = K.ink; ctx.lineWidth = 4.4;
+            { const J = [[2, 1], [-14, -5], [-26, -16], [-33, -31]], w = [7, 6.4, 4.8, 2.4]; ctx.fillStyle = K.ink; ctx.fill(lkLimbOut(J, w, 2.3)); ctx.fillStyle = K.c1; ctx.fill(lkLimb(J, w)); if (!LKF) { const q = ctx.createRadialGradient(-34, -34, 1, -34, -34, 13); q.addColorStop(0, '#ffffff'); q.addColorStop(0.4, '#f0abfc'); q.addColorStop(1, 'rgba(240, 171, 252, 0)'); ctx.fillStyle = q; ctx.beginPath(); ctx.arc(-34, -34, 13, 0, TAU); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5 + t * 0.6, r = i % 2 ? 2.6 : 6; ctx.lineTo(-34 + Math.cos(a) * r, -34 + Math.sin(a) * r); } ctx.fill(); } }
+            ctx.restore(); return;
+          }
+          kitTail(g, t, ts, wag * 0.8); ctx.restore(); return; }
+        if (LKV() === 1) { ctx.rotate(-0.05 - trail * 0.42 + (sp || 0) * 0.2); ctx.scale(1.12, 1.12); kitTail(LKV() === 1 ? Object.assign({}, g, { fluff: 0 }) : Object.assign({}, g, { fluff: 0 }), t, ts, wag * 0.9); ctx.restore(); return; }
+        const S = { plume: [35, 4, 0.235, [6.6, 9.8, 10.4, 4]], whip: [40, 4, 0.15, [5, 4, 3, 1.9]], otter: [40, 4, 0.03, [8.6, 7.4, 5.4, 2.6]], saber: [42, 4, -0.2, [7.4, 7.6, 6.4, 2.6]], pom: [29, 4, 0.06, [3.8, 3.2, 2.8, 2.6]], curl: [46, 6, 0.86, [8, 9, 8.6, 5]], stub: [11, 2, 0.1, [6, 6, 5.4, 4.6]] }[k] || [35, 4, 0.235, [6.6, 9.8, 10.4, 4]];
+        if (LKV() && k === 'stub') { ctx.rotate(trail * 0.2 + Math.sin(t * ts) * wag * 1.2); ctx.fillStyle = K.ink; lkEll(-3, -1, 10.5, 8.6, 0.4); ctx.fill(); ctx.fillStyle = K.c1; lkEll(-3, -1, 8, 6.1, 0.4); ctx.fill(); ctx.restore(); return; }
+        const [len, n, cu, W4] = S, J = [[0, 0]], amp = wag * (k === 'stub' ? 1.5 : 1); let px = 0, py = 0, a = base + (sp || 0) * 0.25; const st = k === 'curl' ? 0.35 : 1;
+        for (let i = 0; i < n; i++) { const u = (i + 1) / n; a += cu * (1 - trail * 0.45) + (sp || 0) * 0.1; const an = a + Math.sin(t * ts - i * 0.62 + 1) * amp * (0.45 + u * 0.75) * st; px += Math.cos(an) * len / n; py += Math.sin(an) * len / n; J.push([px, py]); }
+        const Wd = J.map((_, i) => { const u = i / n * 3, j = Math.min(2, Math.floor(u)); return lkL(W4[j], W4[j + 1], u - j); }), fl = g.fluff || 0, fur = !LKV() && (k === 'plume' || k === 'saber' || (k === 'curl' && fl > 0.2)); let p;
+        const rim = (d) => { const A = [], B = [], e = J[n], f = J[n - 1]; J.forEach((q, i) => { const b = J[Math.min(n, i + 1)], c = J[Math.max(0, i - 1)], dx = b[0] - c[0], dy = b[1] - c[1], l = Math.hypot(dx, dy) || 1, w = Wd[i] * (1 + fl * 0.22) + d; A.push([q[0] - dy / l * w, q[1] + dx / l * w]); B.unshift([q[0] + dy / l * w, q[1] - dx / l * w]); }); const l = Math.hypot(e[0] - f[0], e[1] - f[1]) || 1, O = A.concat([[e[0] + (e[0] - f[0]) * (0.55 + d / l), e[1] + (e[1] - f[1]) * (0.55 + d / l)]], B); O.rim = d; return O; };
+        const TT = !K.fz && LKV() && K.shag && (k === 'plume' || k === 'saber') ? [n - 1].map((i) => { const c = J[i], e = J[Math.min(n, i + 1)], a = Math.atan2(e[1] - c[1], e[0] - c[0]), sd = k === 'curl' ? 1 : -1; return [c[0] - Math.sin(a) * Wd[i] * 0.55 * sd, c[1] + Math.cos(a) * Wd[i] * 0.55 * sd, a + 0.55 * sd, 6, 11 + fl * 5]; }) : null; if (TT) { ctx.fillStyle = K.ink; ctx.fill(lkTufts(TT, 2.5)); }
+        ctx.fillStyle = K.ink; if (fur) { const am = 1.2 + fl * 2.4; p = lkFur(rim(0), am, 1.15, null, 4); ctx.fill(lkFur(rim(2.5), am, 1.15, null, 4)); } else { if (K.fz && k !== 'pom') { const bush = k === 'whip' ? 0.5 : k === 'otter' ? 0.7 : 1; p = lkFz(lkLimbP(J, Wd), 6 * K.fz * bush, k === 'whip' ? 7 : 8.6, (x, y, nx, ny, u) => (u < 0.1 || u > 0.92 ? 0 : 1), (x, y, u) => (u < 0.5 ? 1 : -1), 3, K, 'zt'); lkInk(p, K); } else { p = lkLimb(J, Wd); ctx.fill(lkLimbOut(J, Wd, 2.5)); } }
+        if (LKF) ctx.fillStyle = K.c1; else { const gr = ctx.createLinearGradient(0, Math.min(-8, py), 0, 8); gr.addColorStop(0, K.lt); gr.addColorStop(0.6, K.c1); gr.addColorStop(1, K.sh); ctx.fillStyle = gr; } ctx.fill(p); if (TT) ctx.fill(lkTufts(TT, 0));
+        if (K.tip !== K.c1 && k !== 'pom') { ctx.fillStyle = K.tip; if (fur) { const e = J[n], f = J[n - 1], g2 = J[n - 2], dx = e[0] - f[0], dy = e[1] - f[1], l = Math.hypot(dx, dy) || 1, w = Wd[n - 1] * (1 + fl * 0.2); ctx.fill(lkFur([[g2[0] - dy / l * w * 0.9 + dx * 0.3, g2[1] + dx / l * w * 0.9 + dy * 0.3], [f[0] - dy / l * w, f[1] + dx / l * w], [e[0] - dy / l * Wd[n], e[1] + dx / l * Wd[n]], [e[0] + dx * 0.55, e[1] + dy * 0.55], [e[0] + dy / l * Wd[n], e[1] - dx / l * Wd[n]], [f[0] + dy / l * w, f[1] - dx / l * w], [g2[0] + dy / l * w * 0.9 + dx * 0.3, g2[1] - dx / l * w * 0.9 + dy * 0.3], [f[0] - dx * 0.2, f[1] - dy * 0.2]], 1 + fl * 1.6, 1.15, null, 4)); } else if (K.fz) { ctx.save(); ctx.clip(p); const c = J[n], b = J[n - 1], dx = c[0] - b[0], dy = c[1] - b[1], l = Math.hypot(dx, dy) || 1, q = [lkL(b[0], c[0], -0.1), lkL(b[1], c[1], -0.1)], X = (u, v) => [q[0] + dx / l * u - dy / l * v, q[1] + dy / l * u + dx / l * v], Z = [[-3, -24], [1, -13], [-9, -6.5], [1, -1.5], [-9, 5], [1, 11], [-5, 24], [44, 24], [44, -24]].map(([u, v]) => X(u, v)); ctx.beginPath(); Z.forEach((z, i) => (i ? ctx.lineTo(z[0], z[1]) : ctx.moveTo(z[0], z[1]))); ctx.fill(); ctx.restore(); } else ctx.fill(lkLimb(J, Wd, LKV() ? 0.62 : 0.72)); }
+        if (k === 'pom') { const e = J[n], P = []; for (let i = 0; i < 7; i++) P.push([e[0] + Math.cos(i / 7 * TAU) * 9.5, e[1] - 4 + Math.sin(i / 7 * TAU) * 9.5]); const q = LKV() ? lkPath(P) : lkFur(P, 3, 2); ctx.lineJoin = 'round'; ctx.strokeStyle = K.ink; ctx.lineWidth = 4.6; ctx.stroke(q); ctx.fillStyle = K.tip; ctx.fill(q); }
+        if (k === 'curl' && !LKF) { ctx.strokeStyle = LKV() ? K.ink : K.sh2; ctx.lineWidth = LKV() ? 2 : 1.6; ctx.beginPath(); const c = J[Math.min(n, 3)]; ctx.arc(c[0] + 1, c[1] + 5, 4.6, 2.6, 5.6); ctx.stroke(); }
+        ctx.restore();
+      }
+
+      // ---- the head: a ball the features are wrapped around, so it can really turn ----
+      function lkHead(g, K, o, F, sp) {
+        const d0 = DOGS[curDog];
+        const sn0 = LK_SN[g.snout] || LK_SN.mid, sn = LKV() === 3 ? { out: sn0.out * 0.72, rx: sn0.rx * 0.9, ry: 8.5, y: 10, n: sn0.n } : LKV() === 2 ? { out: g.snout === 'flat' ? 4 : sn0.out * 1.15, rx: sn0.rx * 1.02, ry: sn0.ry * 0.95, y: 10.6, n: sn0.n * 1.05 } : sn0, yaw = o.yaw, t = o.t, cx = 4, cy = -4, fl = g.fluff || 0, S = Math.sin(yaw), C = Math.cos(yaw), run = o.run, az = (a, r) => cx + r * Math.sin(yaw + a), cw = (a) => Math.max(0.34, Math.cos(yaw + a)), dir = S >= 0 ? 1 : -1;
+        const mx = cx + S * (9 + sn.out) + S * Math.abs(S) * 2, my = cy + sn.y + o.nod * 3, mrx = sn.rx + Math.abs(S) * sn.out * 0.34, nx = mx + S * mrx * 0.5, ny = my - sn.ry * 0.42 + o.nod, w = 9.4 * (g.snout === 'long' ? 0.95 : 1);
+        const prick = /prick|bat|rose/.test(g.ears || ''), hx = cx - S * 2.5;
+        FIT.kit = { hx: hx + 0.6, hy: (prick ? -20.5 : -20) + (g.tuft ? -5 : 0), hs: 0.94, hr: -0.05 + S * 0.05, nx: cx - 5 * dir, ny: 21.5, ns: 1.06, mx: nx - 6 * dir, my: ny + 11 };
+        HQC.kit = { coat: g.c1, light: g.c2 || '#f8fafc', ink: K.ink, nose: [nx, ny], dots: K.muzSh, tuft: [[-4, -24], [3, -27], [10, -24]] };
+        ctx.save(); if (dir < 0) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); } { const o2 = outfit[curDog]; if (o2 && o2.neck && ITEM[o2.neck]) { const f = FIT.kit; ctx.translate(cx - 5, f.ny); ctx.scale(f.ns, f.ns); gildWrap(isGold(curDog, 'neck'), () => drawNeck(o2.neck, 0), 2, 2); } } ctx.restore();
+        const ear = F.ear, eL = prick ? 1.02 : 1.5, nearA = -eL, farA = eL, ey = prick ? cy - 14.5 : cy - 9.5, ex1 = az(nearA * dir, prick ? 17 : 22), ex2 = az(farA * dir, prick ? 16.5 : 15.5), tw = DFX.ear;
+        const Ear = (s) => { const nr = s > 0; ctx.save(); if (dir < 0) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); } const X = nr ? (dir < 0 ? cx * 2 - ex1 : ex1) : (dir < 0 ? cx * 2 - ex2 : ex2); lkEar(g, K, s, X + (LKV() && !prick && nr ? 3 : 0), (nr ? ey : ey - 0.8) - (LKV() && !prick ? 2.5 : 0), prick ? (nr ? -0.36 : 0.36) : (nr ? 0.1 : -0.02), sp * (nr ? 1 : 0.8) + (nr ? tw : tw * 0.5), ear); ctx.restore(); };
+        const rose = LKV() && g.ears === 'rose'; Ear(-1); if (prick && !rose) Ear(1); if (g.elem && LKV()) { ctx.save(); ctx.translate(0, -5); kitCrest(g, t); ctx.restore(); }
+        // skull and cheeks
+        const ck = g.jowl ? 1.05 : 1, H = [[cx + 1, cy - 21.5], [cx + 15, cy - 16.5], [cx + 22.6, cy - 2], [cx + 18.5 * ck, cy + 12.5], [cx + 3, cy + 18.6], [cx - 14.5 * ck, cy + 13], [cx - 22.6, cy - 1], [cx - 15, cy - 16.5]];
+        const hf = (P) => (K.fz ? lkFz(P, 6.2 * K.fz, 8.4, (x, y, nx, ny) => (nx > 0.3 ? 0 : ny > 0.25 ? (x < cx + 4 ? 1.05 : 0) : ny < -0.75 ? (x < cx + 10 ? 0.55 : 0) : 0.62), (x, y) => (y < cy - 12 ? [-1, 0] : [-0.8, 1]), 2, K, 'zh', true) : fl > 0.28 ? lkFur(P, fl * 2.4, 1.9, (x, y) => (y > cy - 4 ? 1 : 0.5), 3) : lkPath(P)), hp = hf(H), muzP = [[mx, my - sn.ry], [mx + mrx * 0.78, my - sn.ry * 0.62], [mx + mrx, my + 1], [mx + mrx * 0.68, my + sn.ry * 0.86], [mx, my + sn.ry], [mx - mrx * 0.72, my + sn.ry * 0.82], [mx - mrx, my + 0.5], [mx - mrx * 0.74, my - sn.ry * 0.7]], mf = (P) => (fl > 0.55 ? lkFur(P, fl * 1.6, 1.4, (x, y) => (y > my ? 1 : 0.15), 5) : lkPath(P)), mp = mf(muzP);
+        const chin = F.op > 0.05 && F.o < 0.5 ? F.op * 5 : 0;
+        const RF = !K.fz && LKV() && K.shag && prick ? [[cx - 15, cy + 10, 2.5, 5.4, 9 + fl * 5], [cx - 7, cy + 15.5, 1.95, 5.2, 8 + fl * 5]] : null; if (RF) { ctx.fillStyle = K.ink; ctx.fill(lkTufts(RF, 2.5)); }
+        const PF = [[-10, -19, 8.2], [1, -22.6, 9.6], [11.8, -19.2, 7.6]]; if ((g.tuft || K.pom) && LKV()) { ctx.fillStyle = K.ink; PF.forEach(([a, b, r]) => { lkEll(cx + a - S * 2, cy + b, r + 2.4, r + 2.4); ctx.fill(); }); }
+        ctx.fillStyle = K.ink; if (K.fz) lkInk(hp, K); else ctx.fill(hf(lkOut(H, 2.5))); ctx.fill(mf(lkOut(muzP, 2.5))); if (chin > 1) { lkEll(mx - S * 1.5, my + sn.ry * 0.5 + chin, mrx * 0.62 + 2.5, sn.ry * 0.72 + 2.5); ctx.fill(); }
+        if (LKF) ctx.fillStyle = K.c1; else { const hg = ctx.createRadialGradient(cx - 7, cy - 15, 3, cx, cy, 31); hg.addColorStop(0, K.lt); hg.addColorStop(0.5, K.c1); hg.addColorStop(1, K.sh); ctx.fillStyle = hg; } ctx.fill(hp); if (RF) { if (g.pat === 'husky' && !LKF) ctx.fillStyle = K.c2; ctx.fill(lkTufts(RF, 0)); if (g.pat === 'husky' && !LKF) { const h2 = ctx.createRadialGradient(cx - 7, cy - 15, 3, cx, cy, 31); h2.addColorStop(0, K.lt); h2.addColorStop(0.5, K.c1); h2.addColorStop(1, K.sh); ctx.fillStyle = h2; ctx.fill(hp); } }
+        // markings, wrapped round the ball
+        const pt = g.pat || '', two = /^(tri|bicolor|tux)$/.test(pt);
+        if (pt || g.eyep || g.mask) {
+          ctx.save(); ctx.clip(hp);
+          if (pt === 'husky') { ctx.fillStyle = K.c2; const f = az(0, 21); ctx.beginPath(); ctx.moveTo(f, cy - 13); ctx.bezierCurveTo(az(-0.25, 21), cy - 4, az(-0.5, 21), cy - 7, az(-0.95, 22), cy - 6); ctx.lineTo(az(-1.35, 24), cy + 6); ctx.lineTo(cx - 24, cy + 26); ctx.lineTo(cx + 28, cy + 26); ctx.lineTo(az(1.1, 24), cy - 4); ctx.bezierCurveTo(az(0.6, 21), cy - 8, az(0.3, 21), cy - 4, f, cy - 13); ctx.fill(); [-0.42, 0.42].forEach((a) => { if (LKV() && Math.cos(yaw + a) < 0.6) return; lkEll(az(a, 20), cy - 1.4 - (LKV() ? 14.6 : 11), 4.6 * cw(a), LKV() ? 2.5 : 3, a * 0.4); ctx.fill(); }); }
+          else if (two || pt === 'cream') {
+            if (pt === 'bicolor' && g.blaze === false) { ctx.fillStyle = K.c2; lkEll(az(-0.55, 19), cy + 13, 12, 10); ctx.fill(); lkEll(az(0.5, 19), cy + 13, 11, 10); ctx.fill(); [-0.42, 0.42].forEach((a) => { if (LKV() && Math.cos(yaw + a) < 0.6) return; lkEll(az(a, 20), cy - 1.4 - (LKV() ? 14.8 : 12), 3.8 * cw(a), 2.4); ctx.fill(); }); }
+            if (two && g.blaze !== false) { ctx.fillStyle = K.c2; const b = az(0, 21), k = 0.5 + C * 0.5; ctx.beginPath(); ctx.moveTo(b - 1.6 * k, cy - 23); ctx.bezierCurveTo(b - 3.4 * k, cy - 14, b - 3 * k, cy - 6, b - 8 * k, cy + 6); ctx.lineTo(b + 8 * k, cy + 6); ctx.bezierCurveTo(b + 3 * k, cy - 6, b + 3.2 * k, cy - 14, b + 1.4 * k, cy - 23); ctx.fill(); }
+            if (pt === 'tri') { ctx.fillStyle = K.c3; [-1, 1].forEach((s) => { const a = s * 0.82; lkEll(az(a, 21), cy + 9, 7 * cw(a * 0.8), 6.4, -0.3 * s); ctx.fill(); }); }
+          }
+          else if (pt === 'spots') { ctx.fillStyle = K.c3; [[-1, -9, 3.6], [-0.42, -17, 2.8], [0.5, -16, 2.6], [-1.15, 5, 3], [0.95, 6, 2.4]].forEach(([a, y, r]) => { lkEll(az(a, 21), cy + y, r * cw(a), r); ctx.fill(); }); }
+          else if (pt === 'merle') { ctx.fillStyle = K.c2; [[-0.95, -9, 7], [0.3, -18, 5.5], [-1.2, 5, 4.5]].forEach(([a, y, r]) => { lkEll(az(a, 21), cy + y, r * cw(a), r * 0.9); ctx.fill(); }); ctx.fillStyle = K.c3; [-0.9, 0.9].forEach((a) => { lkEll(az(a, 21), cy + 9, 5 * cw(a), 4.4); ctx.fill(); }); }
+          else if (pt === 'patches') { ctx.fillStyle = K.c2; lkEll(az(-0.5, 20), cy - 6, 12, 15, 0.2); ctx.fill(); if (g.eyep == null && !g.mask) { /* one side of the face only */ } else { lkEll(az(0.75, 20), cy - 7, 8, 13, -0.2); ctx.fill(); } }
+          else if (pt === 'saddle' && lkLum(K.muz) > 0.7) { ctx.fillStyle = K.c2; const b = az(0, 21); ctx.beginPath(); ctx.moveTo(b, cy - 17); ctx.quadraticCurveTo(b - 2, cy - 6, b - 7, cy + 4); ctx.lineTo(b + 6, cy + 4); ctx.quadraticCurveTo(b + 2, cy - 6, b, cy - 17); ctx.fill(); }
+          if (pt === 'brindle') { ctx.strokeStyle = K.c3; ctx.globalAlpha *= 0.72; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; [[-1.1, -10, 6], [-0.6, -16, 5], [0.1, -18, 5], [0.7, -14, 5], [-1.2, 3, 5]].forEach(([a, y, q]) => { const X = az(a, 20.5), Y = cy + y; ctx.beginPath(); ctx.moveTo(X, Y - q); ctx.quadraticCurveTo(X + 2.6, Y, X - 1, Y + q); ctx.stroke(); }); ctx.globalAlpha /= 0.72; }
+          if (g.eyep) { ctx.fillStyle = g.eyep; lkEll(az(-0.42, 19), cy - 2, 9.6, 10.6, 0.15); ctx.fill(); }
+          if (g.mask) { ctx.fillStyle = g.mask; lkEll(mx, my - 1, mrx + 4.5, sn.ry + 5.5); ctx.fill(); }
+          ctx.restore();
+        }
+        const cheeks = () => {
+          // blush
+          if (F.bl > 0.05) { [[-0.72, 1], [0.8, cw(0.8 * dir) > 0.42 ? 0.8 : 0]].forEach(([a, k]) => { if (!k) return; ctx.globalAlpha *= Math.min(0.55, 0.34 * F.bl) * k; ctx.fillStyle = '#ff6f86'; const X = az(a * dir, 19); lkEll(X, cy + 8.6, 5.2 * Math.max(0.5, cw(a * dir)), 3.4); ctx.fill(); ctx.globalAlpha /= Math.min(0.55, 0.34 * F.bl) * k; }); }
+        }; if (LKV() && !LKF && !LKFZ()) cheeks();
+        if (RF && g.pat === 'husky' && !LKF) { ctx.fillStyle = K.c2; ctx.fill(lkTufts(RF.map(([a, b, c, w, l]) => [a - Math.cos(c) * 2.5, b - Math.sin(c) * 2.5, c, w - 0.4, l + 2]), 0)); }
+        // muzzle: soft, with light on top and shade beneath
+        if (chin > 1) { ctx.fillStyle = K.muzSh; lkEll(mx - S * 1.5, my + sn.ry * 0.5 + chin, mrx * 0.62, sn.ry * 0.72); ctx.fill(); }
+        if (LKF) ctx.fillStyle = K.muz; else { const mg = ctx.createLinearGradient(0, my - sn.ry, 0, my + sn.ry); mg.addColorStop(0, K.muz); mg.addColorStop(0.55, K.muz); mg.addColorStop(1, K.muzSh); ctx.fillStyle = mg; } ctx.fill(mp);
+        const lod = o.lod, ink = K.ink, dkm = lkLum(K.muz) < 0.3, lineC = dkm ? lkMix(K.muz, '#ffffff', 0.4) : lkMix(K.muz, '#1b0c0a', 0.82);
+        if (!lod && !LKF && !LKV() && lkMix(K.muz, K.c1, 0) !== K.c1) { ctx.strokeStyle = lkSh(K.muz, 0.34); ctx.globalAlpha *= 0.5; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.ellipse(mx, my, mrx, sn.ry, 0, Math.PI * 0.86, Math.PI * 1.2); ctx.stroke(); ctx.globalAlpha /= 0.5; }
+        if (g.snout === 'flat' && !LKF && !LKV()) { ctx.strokeStyle = lkSh(K.muz, 0.5); ctx.globalAlpha *= 0.6; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(nx, ny + 1.5, 8, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke(); ctx.globalAlpha /= 0.6; }
+        if (!LKF) {
+          if (!LKV()) cheeks();
+          lkMouth(nx - S * 1.6, ny + 6.6, w, F, t, { ink: lineC, lw: lod ? 2.1 : 1.8, lod }, 0.55 + C * 0.4);
+        }
+        if (o.held) o.held(mx, my + 6);
+        // eyes and brows
+        const ta = LKV() ? (g.snout === 'flat' ? 0.56 : 0.54) : g.snout === 'flat' ? 0.5 : 0.47, eh = (LKFZ() ? 7.5 : 8.3) * F.sz * (g.snout === 'flat' ? 1.04 : 1), eY = cy - 2.6 - (LKV() ? (g.snout === 'flat' ? 2 : 1.7) : 0) + o.nod * 2.4, blk = !!t && blinkNow(t) && F.arc > -0.4, fd = K.faceDk;
+        const Cx = { rimL: LKV() && fd ? lkMix(g.eyep || K.c1, '#fff4e4', 0.58) : null, rimC: lkMix(g.mask || g.eyep || K.c1, '#fff4e4', 0.36), rim: fd || (!!g.mask && lkLum(g.mask) < 0.35), own: d0 && d0.base === 'kit' ? g.iris : null, white: '#fffdf8', iris: g.iris || '#6b3d1c', irisD: lkMix(g.iris || '#6b3d1c', '#0b0506', 0.72), irisL: lkMix(g.iris || '#6b3d1c', '#ffdf9e', 0.42), lid: g.eyep || (pt === 'patches' ? K.c2 : K.c1), line: fd ? '#f7efe2' : ink, lash: fd ? lkMix(K.c1, '#000000', 0.7) : ink, lw: lod ? 2.7 : 2.3, lod, cv: S * 0.6 };
+        if (LKF && g.iris) { ctx.fillStyle = g.iris; [1, -1].forEach((s) => { lkEll(az(s * ta, 20.2), eY, 6.4 * lkL(0.56, 1, lkS(0.3, 0.95, cw(s * ta))), eh * 0.94); ctx.fill(); }); }
+        if (!LKF) [1, -1].forEach((s) => {
+          const a = s * ta, c = cw(a), X = az(a, 20.2), wE = (LKFZ() ? 7 : 6.9) * F.sz * lkL(0.56, 1, lkS(0.3, 0.95, c)); if (Math.cos(yaw + a) < 0.12) return;
+          lkEye(X, eY, wE, eh * (0.93 + 0.07 * c), F, s * 1, Cx, blk);
+          // brows: a Bernese has tan ones, everyone else a soft stroke of fur
+          const up = F.br * 2.6 + (s === dir ? F.brS * 3.4 : -F.brS * 0.6), sl = -F.ba * 2.7 * s, bx = X - dir * (s === dir ? 2.4 * (1 - c) : 0), by = eY - eh - 4 - up, bw = 4.6 * lkL(0.42, 1, c), em = pt === 'tri' ? 1 : Math.min(1, (LKV() ? 0 : 0.4) + Math.abs(F.ba) * 0.5 + Math.abs(F.br) * 0.3 + F.brS * 0.4); if (em < (LKFZ() && pt !== 'tri' ? 0.24 : 0.03)) return;
+          ctx.strokeStyle = pt === 'tri' ? K.c3 : fd ? lkMix(K.c1, '#ffffff', 0.62) : lkSh(K.c1, 0.62); ctx.lineWidth = pt === 'tri' ? 4 : 2.6; ctx.globalAlpha *= em; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(bx - bw, by + (sl > 0 ? sl : 0) - (s < 0 ? 0 : 0) + (sl < 0 ? 0 : 0) + 0.6); ctx.quadraticCurveTo(bx, by - 1.6 + Math.abs(sl) * 0.35, bx + bw, by + (sl < 0 ? -sl : 0) + 0.6); ctx.stroke(); ctx.globalAlpha /= em;
+        });
+        // nose, with the little line down to the mouth
+        if (!LKF) { ctx.strokeStyle = lineC; ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(nx - S * 0.4, ny + 2); ctx.lineTo(nx - S * 1.6, ny + 6.6); ctx.stroke(); }
+        const nz = LKFZ() ? 1.16 : 1, nw = 5.8 * nz * sn.n * (0.8 + C * 0.24), nh = 4.3 * nz * sn.n; ctx.fillStyle = g.nose || '#17110f'; ctx.fill(lkPath([[nx - nw * 0.9, ny - nh * 0.55], [nx, ny - nh * 0.98], [nx + nw * 0.9, ny - nh * 0.55], [nx + nw * 0.78, ny + nh * 0.35], [nx, ny + nh], [nx - nw * 0.78, ny + nh * 0.35]]));
+        if (!LKF) { ctx.fillStyle = 'rgba(255, 255, 255, 0.62)'; lkEll(nx - nw * 0.28, ny - nh * 0.42, nw * 0.34, nh * 0.2, -0.2); ctx.fill(); if (!lod && !dkm && (F.op < 0.1 || LKFZ()) && (!LKV() || LKFZ())) { ctx.fillStyle = K.muzSh; [[-0.62, -0.12], [-0.8, 0.1], [-0.84, -0.2]].forEach(([a, b]) => { lkEll(mx + a * mrx * dir, my + b * sn.ry, 0.8, 0.8); ctx.fill(); }); } }
+        if (!prick || rose) Ear(1);
+        if (g.elem && !LKV()) kitCrest(g, t);
+        const tuftC = g.tuft || (K.pom ? K.lt : null); if (tuftC && LKV()) { ctx.fillStyle = tuftC; PF.forEach(([a, b, r]) => { lkEll(cx + a - S * 2, cy + b, r, r); ctx.fill(); }); } else if (g.tuft && !LKF) { const sw = (sp || 0) * 2.4; const P = [[hx - 12, cy - 15], [hx - 11.5 - sw, cy - 22], [hx - 3 - sw, cy - 27.5], [hx + 6 - sw, cy - 26.5], [hx + 12.5 - sw, cy - 21.5], [hx + 11, cy - 15], [hx + 4, cy - 13.2], [hx - 5, cy - 13.2]], q = lkFur(P, 2.4, 1.25, (x, y) => (y < cy - 14 ? 1 : 0.8), 6); ctx.save(); ctx.strokeStyle = ink; ctx.lineWidth = 4.4; ctx.beginPath(); ctx.rect(-40, -60, 90, 60 + cy - 15.5); ctx.clip(); ctx.stroke(q); ctx.restore(); ctx.fillStyle = tuftC; ctx.fill(q); if (!lod) { ctx.strokeStyle = lkSh(tuftC, 0.3); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(hx - 5 - sw, cy - 19.5, 3.4, 0.4, 3.6); ctx.moveTo(hx + 7 - sw, cy - 19); ctx.arc(hx + 4 - sw, cy - 19.5, 3.2, 0.1, 3.2); ctx.stroke(); } }
+        else if (fl > 0.3 && !prick && !g.elem && !LKF && !LKV()) { const sw = sp * 2; ctx.fillStyle = K.c1; ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(hx - 6, cy - 20); ctx.quadraticCurveTo(hx - 5 - sw, cy - 28, hx + 1.5 - sw, cy - 27); ctx.quadraticCurveTo(hx - 0.5, cy - 24.5, hx + 1, cy - 23.4); ctx.quadraticCurveTo(hx + 4 - sw, cy - 27, hx + 8 - sw, cy - 24.6); ctx.quadraticCurveTo(hx + 5.5, cy - 22, hx + 6, cy - 20); ctx.fill(); ctx.stroke(); }
+        // extras that belong to a feeling
+        if (!LKF && o.fx !== false) {
+          if (F.tear > 0.5) { const d = (t * 0.8) % 1, X = az(-ta * dir, 20); ctx.globalAlpha *= 1 - d; ctx.fillStyle = '#8fdcff'; ctx.strokeStyle = 'rgba(14, 90, 140, 0.55)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(X - 3, eY + 5 + d * 13); ctx.bezierCurveTo(X - 6.4, eY + 10.5 + d * 13, X + 0.4, eY + 10.5 + d * 13, X - 3, eY + 5 + d * 13); ctx.fill(); ctx.stroke(); ctx.globalAlpha = ctx.globalAlpha / Math.max(0.001, 1 - d); }
+          if (F.drop > 0.5) { const X = cx - 17 * dir, Y = cy - 20 + Math.sin(t * 6) * 1.2; ctx.fillStyle = '#5cc6f7'; ctx.strokeStyle = 'rgba(14, 90, 140, 0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X, Y - 7); ctx.bezierCurveTo(X - 6, Y + 1, X - 3.6, Y + 6, X, Y + 6); ctx.bezierCurveTo(X + 3.6, Y + 6, X + 6, Y + 1, X, Y - 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255, 255, 255, 0.8)'; lkEll(X - 1.6, Y + 1.6, 1, 1.8, 0.3); ctx.fill(); }
+          if (F.q > 0.5) { ctx.save(); ctx.translate(cx + 30 * dir, cy - 23 + Math.sin(t * 4) * 2); ctx.rotate(0.12 + Math.sin(t * 3) * 0.06); if (ctx.getTransform().a < 0) ctx.scale(-1, 1); ctx.font = '900 19px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#7c3a06'; ctx.lineWidth = 4; ctx.strokeText('?', 0, 0); ctx.fillStyle = '#ffc93c'; ctx.fillText('?', 0, 0); ctx.restore(); }
+        }
+        // toy and hat, exactly where this breed carries them
+        const oo = outfit[curDog], f = FIT.kit, toy = curDog in yardHold ? yardHold[curDog] : (oo && oo.toy);
+        if (LKF) return;
+        if (toy && ITEM[toy]) { ctx.save(); ctx.translate(f.mx, f.my); if (dir < 0) ctx.scale(-1, 1); gildWrap(toy === (oo && oo.toy) && isGold(curDog, 'toy'), () => drawToy(toy), 4, -6); ctx.restore(); }
+        const hat = oo && oo.hat && ITEM[oo.hat] ? oo.hat : (!g.elem && !BARE ? DAYHAT : null); if (!hat) return;
+        ctx.save(); ctx.translate(f.hx, f.hy); ctx.rotate(f.hr); ctx.scale(f.hs, f.hs); gildWrap(hat === (oo && oo.hat) && isGold(curDog, 'hat'), () => drawHat(hat, 0), 0, -14); ctx.restore();
+      }
+
+      // ---- how a paw travels: planted and sliding back under the body, then a quick lift forward ----
+      function lkStep(ph, duty) { ph -= Math.floor(ph); if (ph < duty) return [1 - 2 * ph / duty, 0, -1]; const u = (ph - duty) / (1 - duty), e = u * u * (3 - 2 * u); return [-1 + 2 * e - 0.32 * Math.sin(TAU * u), Math.sin(Math.PI * Math.pow(u, 0.85)), u]; }
+      function lkLeg(J, W5, th, col, paw, rot, K, pass, grad, id) {               // pass 0: outline · 1: fill
+        if (LKV() === 1) { const f = J[J.length - 1], px = f[0] + 3 * Math.cos(rot), py = f[1] + 1 + 3 * Math.sin(rot), w = th * 1.1, p = new Path2D(); p.moveTo(J[0][0], J[0][1]); if (J.length > 3) p.bezierCurveTo(J[1][0], J[1][1], J[2][0], J[2][1], f[0], f[1] - 2); else p.quadraticCurveTo(J[1][0], J[1][1], f[0], f[1] - 2); ctx.lineCap = 'round'; if (!pass) { ctx.strokeStyle = K.ink; ctx.lineWidth = w + 5; ctx.stroke(p); return; } ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(p); ctx.fillStyle = paw; ctx.strokeStyle = K.ink; ctx.lineWidth = 2.6; lkEll(px, py, w * 0.7, w * 0.46, rot); ctx.fill(); ctx.stroke(); ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(w * 0.2, -2); ctx.lineTo(w * 0.2, 3); ctx.moveTo(w * 0.46, -1.5); ctx.lineTo(w * 0.46, 2.4); ctx.stroke(); ctx.restore(); return; }
+        const f = J[J.length - 1], px = f[0] + Math.cos(rot) * th * 0.24, py = f[1] + Math.sin(rot) * th * 0.24;
+        const FL = K.fz && !LKLO && col !== K.legFar && Math.hypot(J[0][0] - f[0], J[0][1] - f[1]) > th * 1.7 ? lkFz(lkLimbP(J, W5), 4.4 * K.fz, 7.6, (x, y, nx, ny, u) => (u > 0.62 && u < 0.9 ? 1 : 0), () => -1, 5, K, 'zl' + J.length + (id || '')) : null;
+        if (!pass) { ctx.fillStyle = K.ink; if (FL) lkInk(FL, K); else ctx.fill(lkLimbOut(J, W5, 2.5)); lkEll(px, py, th * 0.8 + 2.5, th * 0.5 + 2.5, rot); ctx.fill(); return; }
+        ctx.fillStyle = grad || col; ctx.fill(FL || lkLimb(J, W5)); if (K.fz && !LKF && grad && col !== K.c1) { ctx.save(); ctx.clip(FL || lkLimb(J, W5)); ctx.fillStyle = col; ctx.fill(lkLimb(J, W5.map((q) => q * 1.5), 0.44)); ctx.restore(); } if (paw !== col && LKV() !== 1 && !(LKV() && Math.hypot(J[0][0] - f[0], J[0][1] - f[1]) < th * 2.1)) { ctx.fillStyle = paw; ctx.fill(lkLimb(J, W5, LKV() ? 0.72 : 0.62)); }
+        ctx.fillStyle = paw; lkEll(px, py, th * 0.8, th * 0.5, rot); ctx.fill(); if (LKV() && K.pom) { const q = J[J.length - 2], m = [lkL(f[0], q[0], 0.42), lkL(f[1], q[1], 0.42)], r = th * (K.fz ? 0.64 : 0.82), C6 = K.fz ? [0, 1, 2, 3, 4, 5].map((i) => [m[0] + Math.cos(i / 6 * TAU) * r * 0.62, m[1] + Math.sin(i / 6 * TAU) * r * 0.5, r * 0.56]) : [[m[0], m[1], r]]; const pf = (d) => { ctx.beginPath(); C6.forEach(([a, b, q]) => { ctx.moveTo(a + q + d, b); ctx.arc(a, b, q + d, 0, TAU); }); ctx.fill(); }; ctx.fillStyle = K.ink; pf(2.4); ctx.fillStyle = col; pf(0); }
+        if (LKF || LKLO || col === K.legFar) return; ctx.save(); ctx.translate(px, py); ctx.rotate(rot); ctx.strokeStyle = K.ink; ctx.globalAlpha *= 0.75; ctx.lineWidth = 1.35; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(th * 0.26, -th * 0.04); ctx.lineTo(th * 0.3, th * 0.3); ctx.moveTo(th * 0.54, -th * 0.06); ctx.lineTo(th * 0.55, th * 0.22); ctx.stroke(); ctx.restore();
+      }
+
+      function drawPup(d, x, groundY, o) {
+        const g = lkGene(d), was = LKF; lkCount(); LK_PUFF = !!lkLook(g).puffy; LK_SHAG = !(g.ears === 'fluffy' || g.tuft || g.curly || g.tail === 'pom'); LKF = curDog === '__mt' && !!o.noShadow; try { drawPup0(d, g, lkLook(g), x, groundY, o); } finally { LKF = was; }
+      }
+      function drawPup0(d, g, K, x, groundY, o) {
+        const { scale = 1, stride = 0, speedRatio = 0.5, tilt = 0, jumpY = 0, eyes = 'normal', tailSpeed = 12, flipX = 1, t = 0, lookUp = false, muddy = 0 } = o;
+        let pose = o.pose || 'run', crouch = o.crouch || 0; const squash = o.squash || 0; if (pose === 'squat') { pose = 'stand'; crouch = Math.max(crouch, 0.9); }
+        const L = g.L || 1, D = g.D || 1, ll = g.ll || 1, fl = g.fluff || 0, len = 41 * ll, th = Math.min(LKFZ() ? 19 : 17, (g.th || 13) * (LKFZ() ? 1.2 : 1.04)), sc = scale * (g.size || 1), hs = g.hs || 1, isRun = pose === 'run', m = lkMem(d, t), quiet = calm();
+        const jy = jumpY / sc, air = lkS(5, 26, -jy), vy0 = m.live && m.jy != null ? (jy - m.jy) / m.dt : 0; if ('t' in m) { m.vy = m.live ? lkL(m.vy || 0, vy0, 0.6) : 0; m.jy = jy; }
+        const vy = m.vy || 0, rise = m.live ? Math.max(-1, Math.min(1, -vy / 260)) : 0.25;
+        const F = lkFace(m, eyes, t, { run: isRun, stride, pant: o.pant, look: o.look, lookY: lookUp ? -0.8 : o.lookY });
+        // changing direction: the body swings round instead of flipping like a card
+        let spin = 1, yawK = 1; if ('t' in m) { if (m.live && m.dir != null && m.dir !== flipX) m.spin = 0; m.dir = flipX; if (m.live && m.spin != null && m.spin < 1) { m.spin = Math.min(1, m.spin + m.dt / 0.17); spin = 0.42 + 0.58 * eOut(m.spin); yawK = lkL(-0.7, 1, eOut(m.spin)); } }
+        ctx.save();
+        const px = (() => { const q = ctx.getTransform(); return Math.hypot(q.a, q.b) * sc * 29 * hs; })(), lod = px < 17 || (LKLO && px < 30);
+        if (!o.noShadow) { const k = Math.max(0.45, 1 + jumpY / 240) * sc; ctx.fillStyle = 'rgba(5, 46, 22, 0.28)'; lkEll(x, groundY, (pose === 'lounge' ? 62 : pose === 'sit' ? 44 : 51) * (0.35 + L * 0.65) * k, 11 * k); ctx.fill(); }
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.translate(x + (o.isMudShake ? Math.sin(t * 62) * 8 : 0), groundY + jumpY); ctx.scale(sc * flipX * spin, sc); if (squash) { ctx.scale(1 + squash * 0.1, 1 - squash * 0.12); }
+        // sitting down, lying down or getting up lands with a soft little plop
+        if ('t' in m) { if (m.live && m.pose && m.pose !== pose) { m.pk = 0; m.pa = pose === 'run' || (pose === 'stand' && m.pose === 'run') ? 0.07 : 0.15; } m.pose = pose; if (!m.live) m.pk = 1; if (m.pk < 1) { m.pk = Math.min(1, m.pk + m.dt / 0.36); const s = Math.cos(m.pk * 4.7) * (1 - m.pk) * m.pa * (quiet ? 0.4 : 1); ctx.scale(1 + s * 0.8, 1 - s); } }
+        const turn = o.turn || 0, headAt = (hx, hy, rot, yaw, nod) => {
+          if (LKV() === 1) { ctx.save(); if (d.base === 'kit') { ctx.translate(hx, hy); ctx.rotate(rot + DFX.head); ctx.scale(1.3 * hs, 1.3 * hs); ctx.translate(-4, 4); kitHead(g, { eyes, t, pose, stride, pant: o.pant, held: o.held }); } else { const was = curMap; curMap = d.t ? { set: COAT[d.base], t: d.t } : null; try { (d.base === 'teddy' ? drawBodyTeddy : d.base === 'ollie' ? drawBodyOllie : drawBodyAnnie)(0, 0, Object.assign({}, o, { scale: 1, flipX: 1, jumpY: 0, headAt: [hx - 3, hy + 9, rot] })); } finally { curMap = was; } } ctx.restore(); return; }
+          ctx.save(); ctx.translate(hx, hy); const y2 = lkEase(m, 'yaw', yaw * yawK * (1 - 2 * eIO(turn)), 16); ctx.rotate(rot + DFX.head); ctx.scale(1.3 * hs, 1.3 * hs); ctx.translate(-4, 4); noteHead();
+          lkHead(g, K, { yaw: LKV() === 2 ? 0.62 * Math.sign(y2 || 1) : LKV() === 3 ? y2 * 0.76 : y2, t, run: isRun, nod: nod || 0, lod, held: o.held }, F, earSw); ctx.restore();
+        };
+        const kick = -vy * 0.55, cyc = stride / TAU, G = isRun ? lkS(0.4, 0.72, speedRatio) : 0;
+        const earT = (o.earX || 0) * 0.9 + (isRun ? 0.14 + G * 0.16 + Math.sin(stride * (G > 0.5 ? 1 : 2) + 2.4) * (0.11 + 0.13 * G) : Math.sin(t * 2.1 + DFX.ph) * 0.045) + (m.live ? 0 : air * 0.35), earSw = lkSpring(m, 'ear', earT, 210, 15, Math.max(-45, Math.min(45, kick * 0.26)));
+        const wag = quiet ? 0.6 : 1, tSp = lkSpring(m, 'tail', (isRun ? -0.1 : 0) + (m.live ? 0 : air * 0.3), 90, 9, kick * 0.35);
+        const top = pose === 'sit' ? -Math.max(26, len - 2) - 32 * D : pose === 'lounge' ? -40 * D : -(len + 1) - 34 * D, bg = LKF ? K.c1 : (() => { const q = ctx.createLinearGradient(0, top, 0, pose === 'sit' ? 0 : pose === 'lounge' ? 0 : -len * 0.42); q.addColorStop(0, K.lt); q.addColorStop(0.42, K.c1); q.addColorStop(1, K.sh); return q; })();
+        const legG = (y0, y1) => { if (LKF || K.leg === K.c1 || K.fz) return LKF ? K.leg : LKV() >= 2 && pose === 'run' ? (() => { const q = ctx.createLinearGradient(0, top, 0, -len * 0.42); q.addColorStop(0, K.lt); q.addColorStop(0.42, K.c1); q.addColorStop(1, K.sh); return q; })() : bg; const q = ctx.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, K.c1); if (LKV()) { q.addColorStop(0.62, K.c1); q.addColorStop(0.63, K.leg); } q.addColorStop(1, K.leg); return q; };
+        const LATE = LKV() && /^(spots|merle|patches|brindle|bolt|ice|galaxy)$/.test(g.pat || ''), bibC = /^(tri|bicolor|tux|husky|saddle|cream)$/.test(g.pat || '') ? K.c2 : null, coat = (path, kind, px, py, rot) => { if (!LATE) return; ctx.save(); ctx.clip(path); ctx.translate(px, py); ctx.rotate(rot || 0); lkCoat(g, K, kind, L, D); ctx.restore(); };
+        const torso = (path, kind, px, py, rot, hl) => { ctx.fillStyle = bg; ctx.fill(path); if (g.pat && !LATE) { ctx.save(); ctx.clip(path); ctx.translate(px, py); ctx.rotate(rot || 0); lkCoat(g, K, kind, L, D); ctx.restore(); } if (!LKF && !lod && !LKLO && hl && !LKV()) { const al = LKV() ? (K.dk ? 0.2 : 0.3) : K.dk ? 0.34 : 0.5; ctx.strokeStyle = K.rim; ctx.globalAlpha *= al; ctx.lineWidth = 3.2; ctx.stroke(lkPath(hl, true)); ctx.globalAlpha /= al; } };
+
+        if (pose === 'lounge') {
+          const br = Math.sin(t * 2.4 + DFX.ph) * 1.3, nap = F.arc < -0.5 ? 1 : 0, dn = lkEase(m, 'nap', nap, 5), h = 33 * D;
+          lkTail(g, K, -48 * L, -9, Math.PI + 0.12, t, tailSpeed, 0.14 * wag, 0, tSp);
+          const P = [[-50 * L, -7], [-49 * L, -20 * D], [-34 * L, -h + br * 0.6], [-10 * L, -h - 1 + br], [14 * L, -h - 3 + br], [30 * L, -h - 2 + br * 0.7], [41 * L, -24 * D], [43 * L, -9], [34 * L, -2], [0, -1.5], [-40 * L, -1.5]], bf = (Q) => (K.fz ? lkFz(Q, 5 * K.fz, 9.5, (x, y, nx, ny) => (y > -5 ? 0 : nx > 0.4 ? 0.8 : ny < -0.3 ? 0.5 : 0.8), () => [-1, 0.5], 1, K, 'zd') : fl > 0.3 ? lkFur(Q, fl * 3, 1.8, (a, b) => (b < -5 ? 1 : 0.1), 1) : lkPath(Q)), body = bf(P);
+          const arm = (x0, y0, ln, far) => { const p = lkLimb([[x0, y0], [x0 + ln * 0.5, y0 + 2.2], [x0 + ln, y0 + 1.4]], [th * 0.62, th * 0.5, th * 0.46]); ctx.strokeStyle = K.ink; ctx.lineWidth = 5; ctx.stroke(p); lkEll(x0 + ln + 2, y0 + 1, th * 0.72, th * 0.5); ctx.stroke(); ctx.fillStyle = far ? K.legFar : K.leg; ctx.fill(p); ctx.fillStyle = far ? K.pawFar : K.paw; if (K.paw !== K.leg) ctx.fill(lkLimb([[x0 + ln * 0.5, y0 + 2.2], [x0 + ln, y0 + 1.4]], [th * 0.5, th * 0.46])); lkEll(x0 + ln + 2, y0 + 1, th * 0.72, th * 0.5); ctx.fill(); if (!LKF) { ctx.strokeStyle = K.ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(x0 + ln + 5, y0 - 1); ctx.lineTo(x0 + ln + 5.4, y0 + 4); ctx.moveTo(x0 + ln + 8.6, y0 - 0.6); ctx.lineTo(x0 + ln + 8.4, y0 + 3.4); ctx.stroke(); } };
+          arm(26 * L, -9, 38, true); ctx.fillStyle = K.ink; if (K.fz) lkInk(body, K); else ctx.fill(bf(lkOut(P, 2.5))); torso(body, 'lounge', 0, 0, 0, [[-45 * L, -20 * D + 1], [-33 * L, -h + 4 + br * 0.6], [-10 * L, -h + 3.4 + br], [12 * L, -h + 1.6 + br]]); coat(body, 'lounge', 0, 0, 0);
+          const hp = lkPath([[-47 * L, -4], [-46 * L, -19], [-34 * L, -25 + br * 0.5], [-20 * L, -20], [-13 * L, -8], [-20 * L, -2], [-38 * L, -1.5]]); ctx.fillStyle = bg; ctx.fill(hp); if (!LKF) { ctx.strokeStyle = LKV() ? K.ink : K.sh2; ctx.lineWidth = LKV() ? 2.4 : 2; ctx.beginPath(); ctx.moveTo(-41 * L, -22); ctx.bezierCurveTo(-26 * L, -28, -12 * L, -16, -14 * L, -5); ctx.stroke(); }
+          ctx.fillStyle = K.paw; ctx.strokeStyle = K.ink; ctx.lineWidth = 2.4; lkEll(-15 * L, -5, 11, 5.6); ctx.fill(); ctx.stroke(); arm(16 * L, -7.4, 38, false);
+          headAt(41 * L + 2 + dn * 9, -h - 17 * hs + br + dn * 15 + Math.sin(t * 1.3 + DFX.ph) * 0.6, 0.04 + dn * 0.1, 0.56, dn * 0.5); ctx.restore(); return;
+        }
+
+        if (pose === 'sit') {
+          const br = Math.sin(t * 3 + DFX.ph) * 1.2, sh = -Math.max(26, len - 2), tp = sh - 32 * D, hype = lkS(13, 22, tailSpeed), sway = quiet ? 0 : Math.sin(t * tailSpeed) * hype * 1.5, aw = air;
+          lkTail(g, K, (g.tail === 'curl' ? -38 : -32) * L + sway * 0.5, g.tail === 'curl' ? -17 : -12, Math.PI + (g.tail === 'curl' ? 0.2 : 0.5), t, tailSpeed, 0.32 * wag, 0, tSp);
+          const P = [[-37 * L, -9], [-38 * L, -26], [-29 * L, sh - 6 * D], [-13, tp + 11 + br * 0.4], [2, tp + br], [18, tp + 2 + br], [30 + br * 0.5, sh - 14 * D], [30.5 + br * 0.4, sh * 0.62], [24, -9], [6, -4], [-24 * L, -2.5]], bf = (Q) => (K.fz ? lkFz(Q, 6 * K.fz, 9, (x, y, nx, ny) => (y > -12 ? 0 : nx > 0.35 ? (y > tp + 14 ? 1 : 0) : nx < -0.35 ? 0.62 : 0), (x) => (x > 0 ? [0.25, 1] : [-0.7, 1]), 1, K, 'zs') : fl > 0.3 ? lkFur(Q, fl * 3, 1.8, (a, b) => (b < -10 ? 1 : 0.1), 1) : lkPath(Q)), body = bf(P);
+          const paw = Math.max(0, DFX.paw * 0.75 + (o.pawTap ? Math.max(0, Math.sin(t * 9)) * 0.55 : 0)), fy = -th * 0.46, sxF = 12, sxN = LKV() >= 2 ? 18.6 : 21, drop = aw * 6;
+          const fA = [8 + aw * 5, fy + drop], fB = [21 + paw * 13 + aw * 7, fy - paw * 25 + drop], sr = sh - 12 * D, bl = (-sr + fy) * 0.503, lA = lkIK(sxF, sr, fA[0], fA[1], bl, bl, 1), lB = lkIK(sxN, sr, fB[0], fB[1], bl, bl, 1), W5 = LKV() ? Object.assign([th * 0.74, th * 0.55, th * 0.48], { tip: 0.1 }) : [th * 0.86, th * 0.56, th * 0.47], jA = [[sxF, sr], [lA[0], lA[1]], [lA[2], lA[3]]], jB = [[sxN, sr], [lB[0], lB[1]], [lB[2], lB[3]]];
+          lkLeg(jA, W5, th, K.legFar, K.pawFar, 0, K, 0); lkLeg(jA, W5, th, K.legFar, K.pawFar, 0, K, 1);
+          const CT = false ? [[27, sh - 9 * D, 0.72, 5.2, 8 + fl * 5], [28.5, sh + 3, 0.95, 5, 7 + fl * 4]] : null; if (CT) { ctx.fillStyle = K.ink; ctx.fill(lkTufts(CT, 2.5)); }
+          ctx.fillStyle = K.ink; if (K.fz) lkInk(body, K); else ctx.fill(bf(lkOut(P, 2.5))); lkEll(-1 + aw * 4, -5.4 + drop, 14.5, 8.5); ctx.fill(); lkLeg(jB, W5, th, K.leg, K.paw, -paw * 0.5, K, 0);
+          if (CT) { ctx.fillStyle = LKF ? K.c1 : bibC || bg; ctx.fill(lkTufts(CT, 0)); } torso(body, 'sit', 0, 0, 0, [[-34 * L, -22], [-26 * L, sh - 3 * D], [-11, tp + 15 + br * 0.4], [-2, tp + 7 + br]]);
+          if (LKV()) { ctx.strokeStyle = K.ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-20 * L, sh * 0.8); ctx.bezierCurveTo(-6, sh * 0.84, 4, -24, 2, -10.5); ctx.stroke(); } else if (!LKF) { ctx.strokeStyle = K.sh2; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.moveTo(-27 * L, sh * 0.86); ctx.bezierCurveTo(-8, sh * 1.02, 6, -22, 1, -9); ctx.stroke(); }                        // the folded back leg
+          ctx.fillStyle = K.paw; lkEll(-1 + aw * 4, -5.4 + drop, 12, 6); ctx.fill(); if (!LKF) { ctx.strokeStyle = K.ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(2.6, -8); ctx.lineTo(3.2, -2.6); ctx.moveTo(6.6, -7.4); ctx.lineTo(6.8, -3); ctx.stroke(); }
+          lkLeg(jB, W5, th, K.leg, K.paw, -paw * 0.5, K, 1, legG(sh + 6, sh * 0.45)); coat(body, 'sit', 0, 0, 0); if (LATE) { ctx.fillStyle = K.paw; lkEll(-1 + aw * 4, -5.4 + drop, 12, 6); ctx.fill(); ctx.strokeStyle = K.ink; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(2.6, -8); ctx.lineTo(3.2, -2.6); ctx.moveTo(6.6, -7.4); ctx.lineTo(6.8, -3); ctx.stroke(); lkEll(lB[2] + th * 0.24, lB[3], th * 0.8, th * 0.5); ctx.fillStyle = K.paw; ctx.fill(); ctx.beginPath(); ctx.moveTo(lB[2] + th * 0.5, lB[3] - 1); ctx.lineTo(lB[2] + th * 0.54, lB[3] + 4); ctx.moveTo(lB[2] + th * 0.78, lB[3] - 1); ctx.lineTo(lB[2] + th * 0.79, lB[3] + 3); ctx.stroke(); if (LKV()) { ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-20 * L, sh * 0.8); ctx.bezierCurveTo(-6, sh * 0.84, 4, -24, 2, -10.5); ctx.stroke(); } } if (LKV()) { if (!K.pom) { ctx.strokeStyle = K.ink; ctx.lineWidth = 2.5; ctx.stroke(lkEdge(jB, W5, 1, 0.42, 0.93, 0.6)); } } else if (!LKF) { ctx.strokeStyle = K.sh2; ctx.lineWidth = 1.8; ctx.globalAlpha *= 0.7; ctx.beginPath(); ctx.moveTo(lkL(sxN, lB[0], 0.62) - th * 0.68, lkL(sr, lB[1], 0.62)); ctx.quadraticCurveTo(lB[0] - th * 0.62, lB[1] + 3, lB[2] - th * 0.5, lB[3] - th * 0.6); ctx.stroke(); ctx.globalAlpha /= 0.7; }
+          if (K.fz && g.pat !== 'spots') lkTicks(K.busy ? [[20, sh * 1.06, 1.75, 1]] : [[-23 * L, sh * 0.98, 2.1, 1], [-17 * L, -17, 2.2, 0.9], [20, sh * 1.06, 1.75, 1], [-2, tp + 38 * D, 1.95, 1]], K.tk, 0.8); headAt(20 + sway * 0.4, tp - 9 * hs + br * 1.2 - aw * 1.5, -0.03 + sway * 0.012 + (lookUp ? -0.3 : 0), 0.52, lookUp ? -1.2 : 0); ctx.restore(); return;
+        }
+
+        // ---- on all fours: walk, trot, gallop, jump, crawl or just stand ----
+        const q = o.duck || null, shF = q ? q.shoulders : 0, shH = q ? q.hips : 0, low = -Math.min(len + 1, 22 * D + Math.max(0, len - 41) * 0.12), Y0 = -(len + 1), k1 = Math.min(1, 0.35 + ll * 0.65);
+        const ext = isRun ? G * Math.cos(TAU * (cyc - 0.44)) * (1 - air) + air * 0.75 : 0, br = isRun ? 0 : Math.sin(t * 2.8 + DFX.ph) * 0.9, bob = isRun ? -(lkL(3, 7.5, G) * (0.5 + 0.5 * Math.cos(2 * TAU * (cyc - 0.44)))) * k1 * (1 - air) : 0, pit = isRun ? -lkL(0.018, 0.085, G) * Math.cos(TAU * (cyc - 0.24)) * (1 - air) : 0;
+        const autoTilt = tilt || (isRun || pose === 'stand' ? -rise * 0.2 * air : 0), yF = lkL(Y0, low, shF) + bob * (1 - shF * 0.7) + crouch * 12, yH = lkL(Y0, low, shH) + bob * (1 - shH * 0.7) + crouch * 13, half = 22 * L, rot = Math.atan2(yF - yH, half * 2) + autoTilt * (1 - Math.max(shF, shH)) + pit + (o.isMudShake ? Math.sin(t * 62) * 0.1 : 0), yM = (yF + yH) / 2 + crouch * 2, cR = Math.cos(rot), sR = Math.sin(rot), sq = 1 - 0.12 * Math.max(shF, shH), wx = 1 + ext * 0.085;
+        const B = (u, v) => [u * cR - v * sR, yM + u * sR + v * cR], arch = -ext * 5.5 * G;             // body space to ground space
+        // paws
+        const dut = lkL(0.58, 0.36, G), sF = Math.min(1, speedRatio), rF = len * lkL(0.3, 0.6, sF) * (q ? 1 - 0.45 * shF : 1), rH = len * lkL(0.3, 0.64, sF) * (q ? 1 - 0.45 * shH : 1), up = lkL(8, 17, G) * k1 * (q ? 0.45 : 1), phs = [0, lkL(0.5, 0.1, G), 0.5, lkL(1, 0.61, G)];
+        const legs = (LKV() ? [[0, -25 * L], [1, -23 * L], [2, 17 * L], [3, 20 * L]] : [[0, -24 * L], [1, -23 * L], [2, 23 * L], [3, 26 * L]]).map(([i, u]) => {
+          const hind = i < 2, near = i % 2 === 1, U = u * wx + (near ? 1.5 : -1), root = B(U, hind ? -3 + arch * -0.4 : LKV() ? 4 : 1), sp = isRun ? lkStep(cyc - phs[i], dut) : [near ? 0.12 : -0.2, 0, -1], r = hind ? rH : rF, off = hind ? len * (0.02 - 0.1 * G) : len * (0.06 + 0.1 * G);
+          let fx = root[0] + off + sp[0] * r, fy = -th * 0.46 - sp[1] * up * (hind ? 0.9 : 1), rr = sp[2] >= 0 ? (1 - sp[2]) * 1.05 * Math.sin(Math.PI * Math.min(1, sp[2] * 1.4)) - (sp[2] > 0.6 ? 0.3 * Math.sin((sp[2] - 0.6) / 0.4 * Math.PI) : 0) : sp[0] < -0.6 && isRun ? (-0.6 - sp[0]) * 0.9 : 0;
+          if (air > 0) {                                                      // off the ground: reach, stretch, then swing the back legs through to land
+            const p = rise, w1 = p > 0 ? p : 0, w2 = p < 0 ? -p : 0, a = hind ? [lkL(lkL(-0.62, -0.86, w1), 0.12, w2), lkL(lkL(0.62, 0.66, w1), 0.8, w2)] : [lkL(lkL(0.74, 0.5, w1), 0.62, w2), lkL(lkL(0.5, 0.46, w1), 0.86, w2)], A = B(U + a[0] * len + (near ? 4 : -3), (hind ? -2 : 3) + a[1] * len - (near ? 0 : 3)); fx = lkL(fx, A[0], air); fy = lkL(fy, A[1], air); rr = lkL(rr, (hind ? lkL(1.1, 0.2, w2) : lkL(0.3, -0.1, w2)) + rot, air);
+          }
+          if (hind) { if (LKV()) { const X = fx, Y = fy, dx = X - root[0], dy = Y - root[1], q = Math.hypot(dx, dy) || 1, lim = len * 1.14, k = q > lim ? lim / q : 1, ex = root[0] + dx * k, ey = root[1] + dy * k, px = dy / q, py = -dx / q, sl = clamp01((len * 1.12 - q) / (len * 0.5)), f1 = len * (0.07 + 0.15 * sl), f2 = len * (0.05 + 0.1 * sl); return { J: [root, [lkL(root[0], ex, 0.4) + px * f1, lkL(root[1], ey, 0.4) + py * f1], [lkL(root[0], ex, 0.74) - px * f2, lkL(root[1], ey, 0.74) - py * f2], [ex, ey]], rr, W: Object.assign([th * 0.9, th * 0.74, th * 0.5, th * 0.47], { tip: 0.1 }), hind, near }; }
+            const me = len * 0.3, b = 0.12 - 0.5 * sp[0] * (isRun ? 1 : 0.3) + (sp[2] >= 0 ? 0.75 * sp[1] * (1 - sp[2] * 0.8) : 0) - (q ? 0.55 * shH : 0) + air * (rise < 0 ? -0.1 : 0.7), kx = fx - Math.sin(b * -1) * me * -1 * -1 - len * 0.1, ky = fy - Math.cos(b) * me, j = lkIK(root[0], root[1], kx, ky, len * 0.45, len * 0.44, -1), J = [root, [j[0], j[1]], [j[2], j[3]], [fx + (j[2] - kx), fy + (j[3] - ky)]]; return { J, rr, W: [th * 0.98, th * 0.74, th * 0.47, th * 0.46], hind, near }; }
+          if (LKV()) { const dx = fx - root[0], dy = fy - root[1], q = Math.hypot(dx, dy) || 1, lim = len * 1.12, k = q > lim ? lim / q : 1, ex = root[0] + dx * k, ey = root[1] + dy * k, px = dy / q, py = -dx / q, sl = clamp01((len * 1.1 - q) / (len * 0.5)), f = len * (0.03 + 0.17 * sl); return { J: [root, [lkL(root[0], ex, 0.52) - px * f, lkL(root[1], ey, 0.52) - py * f], [ex, ey]], rr, W: Object.assign([th * 0.72, th * 0.56, th * 0.48], { tip: 0.1 }), hind, near }; }
+          const j = lkIK(root[0], root[1], fx, fy, len * 0.55, len * 0.53, 1); return { J: [root, [j[0], j[1]], [j[2], j[3]]], rr, W: [th * 0.78, th * 0.55, th * 0.45], hind, near };
+        });
+        const Leg = (l, pass) => lkLeg(l.J, l.W, th, l.near ? K.leg : K.legFar, l.near ? K.paw : K.pawFar, l.rr, K, pass, l.near ? legG(yM + 6, yM + len * 0.6) : null);
+        [0, 2].forEach((i) => { Leg(legs[i], 0); Leg(legs[i], 1); });
+        const tr = B(-39 * L * wx, -13 * D * sq), tdn = q ? q.tail : 0; lkTail(g, K, tr[0], tr[1], Math.PI + (isRun ? 0.72 : 0.98) + rot * 0.6 - 0.3 * G - 0.5 * tdn, t, isRun ? Math.max(tailSpeed * 0.6, 7) : tailSpeed, (isRun ? 0.16 : 0.3) * wag, G * (1 - tdn * 0.5), tSp);
+        const T = [[38, -7], [31, -22], [14, -30.5], [-8, -29.5 + arch], [-28, -29 + arch * 0.6], [-41, -17], [-41.5, -2], [-28, 10], [-5, 12.5 + br * 0.4 - Math.max(0, ext) * 1.5], [17, 17.5 + br], [33, 9.5]].map(([u, v]) => B((u - 1) * L * wx, v * D * sq)), bf = (Q) => (K.fz ? lkFz(Q, 5.4 * K.fz, 9.5, (x, y, nx, ny) => { const a = nx * cR + ny * sR, b = -nx * sR + ny * cR; const lx = x * cR + (y - yM) * sR; return a > 0.45 ? 1 : a < -0.5 ? 0.8 : b > 0.4 ? (lx > -13 * L && lx < 13 * L ? 0.9 : 0) : 0.42; }, (x, y) => (y > yM + 2 ? [-0.6 * cR, 1] : [-1, -0.1]), 1, K, 'zr') : fl > 0.3 ? lkFur(Q, fl * 3.1, 1.9, (a, b) => (b > yM + 4 ? 1.1 : 0.8), 1) : lkPath(Q)), body = bf(T);
+        const N = B(26 * L * wx, -17 * D), nk = q ? q.neck : 0, hb = isRun ? Math.sin(TAU * (cyc * (G > 0.5 ? 1 : 2) - 0.1)) * lkL(1, 2.6, G) * (1 - air) : 0, HP = B(37 * L * wx + 14 * nk, (-31 * D - 6 * hs) * (1 - 0.62 * nk)), HX = HP[0] + 2, HY = HP[1] + hb + br * 0.6 - G * -1.5, nJ = LKV() ? [N, [lkL(N[0], HX, 0.25), lkL(N[1], HY, 0.4)], [lkL(N[0], HX, 0.42), lkL(N[1], HY, 0.72)]] : [N, [lkL(N[0], HX, 0.5), lkL(N[1], HY, 0.5)], [HX - 3, HY + 6]], nW = LKV() ? [16 * D, 15, 12] : [19 * D, 17.5 * Math.max(0.9, hs), 17 * hs];
+        const CT = false ? [[34, 0, 0.95, 5.2, 8 + fl * 5], [28, 10, 1.25, 5, 7 + fl * 4]].map(([u, v, a, w, l]) => { const c = B((u - 1) * L * wx, v * D * sq); return [c[0], c[1], a + rot, w, l]; }) : null; if (CT) { ctx.fillStyle = K.ink; ctx.fill(lkTufts(CT, 2.5)); }
+        ctx.fillStyle = K.ink; if (!LKV()) ctx.fill(lkLimbOut(nJ, nW, 2.5)); if (K.fz) lkInk(body, K); else ctx.fill(bf(lkOut(T, 2.5))); if (LKV() !== 1) { Leg(legs[1], 0); Leg(legs[3], 0); }
+        ctx.fillStyle = bg; if (!LKV()) ctx.fill(lkLimb(nJ, nW)); if (CT) { ctx.fillStyle = LKF ? K.c1 : bibC || bg; ctx.fill(lkTufts(CT, 0)); } torso(body, 'run', B(0, -6)[0], B(0, -6)[1], rot, [[-38 * L * wx, -13], [-27 * L * wx, -24.5 + arch * 0.6], [-8 * L * wx, -25.5 + arch], [12 * L * wx, -26.5]].map(([u, v]) => B(u, v * D * sq)));
+        if (LKV() === 1) { [1, 3].forEach((i) => { Leg(legs[i], 0); Leg(legs[i], 1); }); } else { Leg(legs[1], 1); if (!LATE) { ctx.strokeStyle = K.ink; ctx.lineWidth = 2.5; ctx.stroke(lkEdge(legs[1].J, legs[1].W, -1, 0.1, 0.55, 1.25)); } Leg(legs[3], 1); coat(body, 'run', B(0, -6)[0], B(0, -6)[1], rot); if (LATE) [1, 3].forEach((i) => { const l = legs[i], J = l.J, f = J[J.length - 1], px = f[0] + Math.cos(l.rr) * th * 0.24, py = f[1] + Math.sin(l.rr) * th * 0.24; if (Math.abs(py - yM) < 30 * D) { ctx.fillStyle = K.paw; lkEll(px, py, th * 0.8, th * 0.5, l.rr); ctx.fill(); } }); }
+        if (LKV() >= 2) { ctx.strokeStyle = K.ink; ctx.lineWidth = 2.5; const e = (l, sd, a, b) => ctx.stroke(lkEdge(l.J, l.W, sd, a, b, 1.25)); if (LATE) e(legs[1], -1, 0.1, 0.55); e(legs[3], 1, 0.12, 0.62); if (bibC) e(legs[3], -1, 0.16, 0.62); }
+        if (!LKF && !LKLO && !LKV()) { ctx.strokeStyle = K.sh2; ctx.lineWidth = 1.9; ctx.globalAlpha *= 0.62; [1, 3].forEach((i) => { const l = legs[i], a = l.J[0], b = l.J[1], n = l.hind ? 1 : -1, w0 = l.W[0] * 0.98, w1 = l.W[1]; ctx.beginPath(); ctx.moveTo(a[0] + n * w0, a[1] - 3); ctx.quadraticCurveTo(lkL(a[0], b[0], 0.6) + n * lkL(w0, w1, 0.5) * 1.05, lkL(a[1], b[1], 0.6), b[0] + n * w1, b[1] + 2); ctx.stroke(); }); ctx.globalAlpha /= 0.62; }
+        if (K.fz && g.pat !== 'spots') { const tk = (K.busy ? [[16, -5, 2.2, 1]] : [[-24, -17, 2.75, 1], [-3, -11, 2.7, 1], [16, -5, 2.2, 1], [-23, 0, 2.3, 0.9]]).map(([u, v, a, z]) => { const c = B(u * L * wx, v * D * sq); return [c[0], c[1], a + rot, z]; }); lkTicks(tk, K.tk, 0.85); }
+        if (muddy > 0) { ctx.fillStyle = `rgba(113, 63, 18, ${muddy * 0.88})`; [[24, 6, 6], [-18, 10, 5], [10, 12, 4]].forEach(([a, b, r]) => { const c = B(a, b); lkEll(c[0], c[1], r, r); ctx.fill(); }); }
+        if (o.cape) { ctx.save(); const c = B(0, 0); ctx.translate(c[0], c[1]); ctx.rotate(rot); o.cape(L, D); ctx.restore(); }
+        headAt(HX, HY, (lookUp ? -0.34 : 0.1 * nk) + rot * 0.42 + (isRun ? pit * 0.6 : 0) + ((o.fidget || 0) > 0.65 ? 0.14 : 0), lkL(0.62, 0.74, G), lookUp ? -1.2 : 0); ctx.restore();
+      }
+
+      // coat markings on the body (drawn inside the body's own outline)
+      function lkCoat(g, K, kind, L, D) {
+        const p = g.pat; if (LKV() && p === 'flame') return; if (LKV() && !LKF && p === 'ice') { const Q = kind === 'sit' ? [[-26, -34, 8], [-4, -58, 6.5], [6, -30, 7]] : kind === 'lounge' ? [[-34, -26, 7], [-6, -34, 6], [22, -30, 6]] : [[-32, -16, 8], [-8, -24, 6.5], [14, -10, 7.5]]; ctx.fillStyle = 'rgba(255, 255, 255, 0.72)'; ctx.beginPath(); Q.forEach(([x, y, r]) => { ctx.moveTo(x * L, y * D - r * 1.25); ctx.lineTo(x * L + r * 0.85, y * D); ctx.lineTo(x * L, y * D + r * 1.25); ctx.lineTo(x * L - r * 0.85, y * D); ctx.closePath(); }); ctx.fill(); return; } if (LKV() && p === 'spots') { const Q = kind === 'sit' ? [[-31, -20, 4.2], [-18, -9, 2.8], [-25, -37, 3.4], [-13, -27, 4.6], [-10, -46, 3.8], [-19, -56, 3], [1, -58, 4.4], [6, -36, 3], [-3, -15, 3], [20, -48, 3.8], [23, -28, 3.2], [13, -21, 2.6], [12, -70, 3]] : kind === 'lounge' ? [[-46, -20, 4], [-34, -31, 3.4], [-30, -15, 2.8], [-19, -26, 4.4], [-8, -36, 3], [-5, -17, 3.4], [6, -28, 4], [18, -37, 3.2], [21, -19, 3], [-47, -8, 2.6]] : [[-40, -13, 4], [-35, -28, 3.4], [-27, -4, 3], [-24, -19, 4.6], [-13, -31, 3.6], [-11, -9, 3.2], [-1, -21, 4.4], [6, -34, 3], [10, -8, 3.4], [16, -23, 3.8], [27, -12, 3.2], [-1, 3, 2.6], [29, -29, 3]]; ctx.fillStyle = K.c2; ctx.beginPath(); Q.forEach(([x, y, r], i) => { ctx.moveTo(x * L + r, y * D); ctx.ellipse(x * L, y * D, r * 1.08, r * 0.92, 0, 0, TAU); }); ctx.fill(); return; } if (LKV() && p === 'merle') { const E = (c, A) => { ctx.fillStyle = c; A.forEach(([x, y, a, b, r]) => { lkEll(x * L, y * D, a, b, r); ctx.fill(); }); }; if (kind === 'sit') { E(K.c2, [[-30, -40, 13, 17, 0.5], [-6, -62, 13, 9, -0.7], [2, -34, 7, 5.4, 0.3]]); E(K.c3, [[-14, -14, 11, 8, 0.2]]); } else if (kind === 'lounge') { E(K.c2, [[-26, -36, 16, 9, 0.2], [8, -40, 13, 8, -0.2]]); E(K.c3, [[-6, -16, 9, 5.5, 0]]); } else { E(K.c2, [[-31, -21, 14, 12, 0.3], [3, -27, 15, 9, -0.1], [-8, -4, 6.5, 4.6, 0.2]]); E(K.c3, [[-19, 6, 8, 5, 0.1]]); } return; } if (LKF || /^(spots|merle|patches|brindle|bolt|flame|ice|galaxy)$/.test(p)) { kitPattern(g, kind); if (!LKF && p !== 'patches') return; }
+        const sit = kind === 'sit', lie = kind === 'lounge';
+        if (p === 'saddle') { ctx.fillStyle = K.c3; const q = sit ? [[-42, -20], [-40 * L, -50], [-14, -76 * D], [6, -80 * D], [10, -66], [2, -50], [-14, -40], [-24, -24]] : lie ? [[-60 * L, -10], [-50 * L, -44], [20 * L, -46], [26 * L, -28], [4, -20], [-24 * L, -17], [-44 * L, -8]] : [[-52 * L, 4], [-46 * L, -34], [0, -40], [26 * L, -34], [30 * L, -14], [14 * L, -6], [-10 * L, -7], [-30 * L, 2]]; ctx.fill(LKV() ? lkPath(sit ? [[-46, -22], [-44 * L, -52], [-14, -84 * D], [10, -84 * D], [12, -64], [0, -50], [-14, -40], [-26, -26], [-36, -16]] : lie ? [[-64 * L, -14], [-52 * L, -50], [20 * L, -52], [28 * L, -28], [4, -21], [-26 * L, -18], [-46 * L, -11]] : [[-58 * L, -6], [-50 * L, -44], [0, -50], [28 * L, -44], [31 * L, -14], [12 * L, -7], [-12 * L, -6], [-34 * L, -3], [-48 * L, 1]]) : lkFur(q, 2.4, 2)); }
+        if (/^(tri|bicolor|tux|husky|saddle|cream)$/.test(p)) {
+          ctx.fillStyle = K.c2;
+          if (sit && LKV()) ctx.fill(lkPath([[17, -92 * D], [34, -90 * D], [44, -50], [36, -16], [23, -20], [19, -40], [15, -62]])); else if (sit) ctx.fill(lkFur([[8, -90 * D], [30, -88 * D], [42, -50], [34, -20], [20, -22], [12, -40], [7, -62]], p === 'cream' ? 3.6 : 2.4, 2));
+          else if (lie) ctx.fill(lkFur([[24 * L, -52], [52 * L, -50], [52 * L, 2], [26 * L, 1], [22 * L, -16]], 2.6, 2));
+          else if (LKV()) { if (p !== 'saddle') ctx.fill(lkPath([[27 * L, -44], [52 * L, -38], [56 * L, 0], [47 * L, 32], [29 * L, 36], [26 * L, 17], [27 * L, 2], [26 * L, -16]])); }
+          else { ctx.fill(lkFur([[24 * L, -40], [50 * L, -34], [48 * L, 26], [18 * L, 34], [-30 * L, 30], [-26 * L, 16.5], [6 * L, 15], [20 * L, 4], [23 * L, -14]], p === 'cream' ? 3.4 : 2.2, 2)); }
+          if (p === 'tri' && !sit && !lie && !LKV()) { ctx.fillStyle = K.c3; lkEll(-30 * L, 13, 8, 5); ctx.fill(); }
+        }
+      }
+
       // every pup goes through here, so ears, head tilts, blinks and idle life work for every breed, outfit and accessory
       function drawDog(id, x, y, o) {
         o = o || {};
@@ -5107,7 +5574,7 @@
           curDog = id; curMap = null;
           const esc = ((o && o.scale) || 1) * (d.g.size || 1), et = (o && o.t) || 0, ejy = (o && o.jumpY) || 0;
           if (d.g.elem && !NOFX) elemAura(d.g, x, y + ejy, esc, et, false);
-          drawBodyKit(d.g, x, y, o);
+          if (OLDLOOK()) drawBodyKit(d.g, x, y, o); else drawPup(d, x, y, o);
           if (d.g.elem && !NOFX) elemAura(d.g, x, y + ejy, esc, et, true);
           if (d.g.shiny && !NOFX) {                                            // shiny pups twinkle
             const sc = ((o && o.scale) || 1) * (d.g.size || 1), t = (o && o.t) || 0, jy = (o && o.jumpY) || 0;
@@ -5123,6 +5590,7 @@
           return;
         }
         curDog = id;
+        if (!OLDLOOK()) { curMap = null; drawPup(d, x, y, o); return; }
         curMap = d.t ? { set: COAT[d.base], t: d.t } : null;
         try {
           if (d.base === 'teddy') drawBodyTeddy(x, y, o);
@@ -5501,7 +5969,7 @@
       const MK_COL = ['#fbf7f0', '#f1e3c6', '#e9c98f', '#d9a04a', '#e3a76f', '#c98a4b', '#b5622c', '#8a5230', '#5a3520', '#a68a6d', '#6e5a4e', '#d3d7dc', '#b9bfc7', '#8b9099', '#5b6472', '#3f4046', '#25232a'], MK_EYE = ['#1a110b', '#6b3f1f', '#b8792a', '#2f8fd8', '#8fb0bf', '#5f8a4e'], MK_NOSE = ['#16100c', '#5a3a2c', '#c98a86'];
       const MK_PATS = [['none', 'Plain', {}], ['bib', 'White chest', { pat: 'bicolor', blaze: false }], ['blaze', 'Chest & stripe', { pat: 'bicolor', blaze: true }], ['saddle', 'Saddle', { pat: 'saddle' }], ['brows', 'Eyebrows', { pat: 'tri', blaze: false }], ['tri', 'Tricolor', { pat: 'tri', blaze: true }], ['patches', 'Patches', { pat: 'patches' }], ['spots', 'Spots', { pat: 'spots' }], ['merle', 'Merle', { pat: 'merle' }], ['brindle', 'Brindle', { pat: 'brindle' }], ['husky', 'Husky face', { pat: 'husky' }]];
       const MK_EARS = [['drop', 'Short floppy'], ['flop', 'Floppy'], ['long', 'Extra long'], ['fluffy', 'Curly'], ['prick', 'Pointy'], ['bat', 'Big pointy'], ['rose', 'Folded']], MK_TAILS = [['otter', 'Straight'], ['whip', 'Thin'], ['curl', 'Curled'], ['plume', 'Feathery'], ['saber', 'Low'], ['pom', 'Pom-pom'], ['stub', 'Stubby']], MK_NOSES = [['short', 'Short'], ['mid', 'Medium'], ['long', 'Long'], ['flat', 'Flat']];
-      const MK_SL = [['size', 'Size', 'Tiny', 'Huge', 0.62, 1.26, 1], ['ll', 'Legs', 'Short', 'Long', 0.42, 1.45, 1], ['L', 'Body', 'Short', 'Long', 0.8, 1.45, 1], ['D', 'Build', 'Slim', 'Chunky', 0.82, 1.25, 1], ['fluff', 'Coat', 'Smooth', 'Super fluffy', 0, 1, 0], ['hs', 'Head', 'Small', 'Big', 0.86, 1.2, 1]];
+      const MK_SL = [['size', 'Size', 'Tiny', 'Huge', 0.62, 1.26, 1], ['ll', 'Legs', 'Short', 'Long', 0.42, 1.45, 1], ['L', 'Body', 'Short', 'Long', 0.8, 1.45, 1], ['D', 'Build', 'Slim', 'Chunky', 0.82, 1.25, 1], ['fluff', 'Coat', 'Short', 'Super fluffy', 0, 1, 0], ['hs', 'Head', 'Small', 'Big', 0.86, 1.2, 1]];
       const mkMine = () => (load('dcKennel', []) || []).filter((k) => k && k.mine), mkFull = () => mkMine().length >= MK_LIMIT;
       const mkLum = (h) => mkLab(h)[0], mkNm = (k) => (MK_ALL[k] || MK_ALL.mixed)[0];
 
@@ -6673,7 +7141,104 @@
         curMap = fur && FUR[fur] ? { set: COTTON_SET, t: FUR[fur] } : null;
         try { drawCottonBase(x, groundY, opts); } finally { curMap = prev; }
       }
+      // ---- Cotton: bigger eyes, longer ears, real bunny hops (push off, stretch out, swing the back feet through, land soft) ----
+      const LK_BUN = { c1: '#d8c2aa', belly: '#fbf3e8' };
+      function lkBunLook() {
+        const f = outfit.cotton && outfit.cotton.fur, t = f && FUR[f], key = f || 'x'; let K = LKC.get('bun' + key); if (K) return K;
+        const c1 = lkRe('#d2bba2', t), dk = lkLum(c1) < 0.3; K = { dk, c1, lt: lkLt(c1, 0.42), sh: lkSh(c1, 0.24), sh2: lkSh(c1, 0.44), ink: lkMix(c1, '#1b0c0a', 0.74), far: lkSh(c1, 0.2), belly: t ? lkMix(c1, '#ffffff', 0.72) : '#fdf5ea', foot: lkLt(c1, 0.2), inner: '#f7a3b0', innerSh: '#e07f92' }; LKC.set('bun' + key, K); return K;
+      }
+      function drawBun(x, groundY, o) {
+        const { scale = 1, t = 0, hop = 0, sprinting = false, standUp = false, tongueOut = false, shades = false, carrot = false, alert = false, sweat = false, flipX = 1, noShadow = false, mood = null, look = 0, earsBack = 0, earsUp = 0, droop = 0, laugh = false, stretch = 0, wiggle = 0, wave = false, flag = 0, clap = false, idle = false } = o;
+        const K = lkBunLook(), m = lkMem(LK_BUN, t), cm = mood || (sweat ? 'worried' : alert ? 'wow' : tongueOut ? 'happy' : 'normal'), quiet = calm();
+        const h = -hop, vy0 = m.live && m.h != null ? (h - m.h) / m.dt : 0; if ('t' in m) { m.v = m.live ? lkL(m.v || 0, vy0, 0.65) : 0; m.h = h; } const v = m.live ? Math.max(-1, Math.min(1, (m.v || 0) / 150)) : 0, air = lkS(0, 15, h), up = Math.max(0, v), dn = Math.max(0, -v);
+        const F0 = lkFace(m, laugh || clap ? 'happy' : cm, t, { run: sprinting }), F = Object.assign({}, F0, { drop: sweat || cm === 'panic' ? F0.drop : 0 }); if (laugh) { F.op = 0.55 + 0.25 * Math.abs(Math.sin(t * 18)); F.to = 0.2; } if (tongueOut && !laugh) { F.op = Math.max(F.op, 0.4); F.to = Math.max(F.to, 0.7); }
+        let spin = 1, yk = 1; if ('t' in m) { if (m.live && m.dir != null && m.dir !== flipX) m.spin = 0; m.dir = flipX; if (m.live && m.spin != null && m.spin < 1) { m.spin = Math.min(1, m.spin + m.dt / 0.15); spin = 0.45 + 0.55 * eOut(m.spin); yk = lkL(-0.7, 1, eOut(m.spin)); } }
+        ctx.save(); if (!noShadow) { const k = Math.max(0.45, 1 + hop / 180) * scale; ctx.fillStyle = 'rgba(5, 46, 22, 0.25)'; lkEll(x, groundY, 25 * k, 7 * k); ctx.fill(); }
+        ctx.translate(x, groundY + hop); ctx.scale(scale * flipX * spin, scale); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        lkCount(); LK_SHAG = LK_PUFF = false; const fz = LKFZ() ? 0.8 : 0; const lod = (() => { const q = ctx.getTransform(); return Math.hypot(q.a, q.b) * 18 < 15; })(), OW = 4.4;
+        const line = (p) => { ctx.strokeStyle = K.ink; ctx.lineWidth = OW; ctx.stroke(p); }, gr = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, K.lt); g.addColorStop(0.45, K.c1); g.addColorStop(1, K.sh); return g; };
+        const earT = (sprinting ? 0.62 : 0.1 + (idle ? pulse(t, 'cEar', 3.4, 0.35) * 0.2 : Math.sin(t * 2.4) * 0.05)) + earsBack * 0.7 + droop * 1.25 + stretch * 0.3 - earsUp * (sprinting ? 0.5 : 0.18) + (m.live ? 0 : air * 0.3), earA = lkSpring(m, 'ear', Math.min(0.8, earT), 190, 14, (m.v || 0) * 0.2) + Math.max(0, earT - 0.8), nose = idle ? Math.abs(pulse(t, 'cSniff', 2.6, 0.9)) * 1.5 : 0.5;
+
+        const head = (hx, hy, rot, yaw) => {                                  // the same idea as the pups: features wrapped round a ball
+          ctx.save(); ctx.translate(hx, hy); ctx.rotate(rot + (o.headTip || 0)); ctx.scale(1.34, 1.34); const Y = LKV() === 2 ? 0.52 * Math.sign(yaw || 1) : lkEase(m, 'yaw', yaw * yk, 15) * (LKV() === 3 ? 0.8 : 1), S = Math.sin(Y), C = Math.cos(Y), dir = S >= 0 ? 1 : -1, az = (a, r) => r * Math.sin(Y + a), cw = (a) => Math.max(0.34, Math.cos(Y + a));
+          if (LKV() === 1) {
+            const lk = clamp01(look); ctx.save(); ctx.translate(-2, 0); if (lk > 0) { const sx = lk < 0.5 ? 1 - lk * 1.25 : -(1 - (1 - lk) * 1.25); ctx.translate(-3 * lk, 0); ctx.scale(sx, 1); } const fold = -Math.min(1.3, earA * 0.95), O = '#5c4b3c'; ctx.strokeStyle = O; ctx.lineWidth = 2.2;
+            [[0, -8, fold + 0.18, 0], [-5, -7, fold, 1]].forEach(([ex, ey, r, f]) => { ctx.save(); ctx.translate(ex, ey); ctx.rotate(r); ctx.fillStyle = f ? '#cbb7a2' : '#a8937e'; lkEll(0, -16, 5.8, 18); ctx.fill(); ctx.stroke(); if (f) { ctx.fillStyle = '#fda4af'; lkEll(0, -16, 2.8, 12); ctx.fill(); } ctx.restore(); });
+            const g = ctx.createLinearGradient(0, -12, 0, 12); g.addColorStop(0, '#d9c5b0'); g.addColorStop(1, '#b7a08a'); ctx.fillStyle = g; lkEll(2, 0, 13.5, 11.5); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#f5ece1'; lkEll(9, 5, 6.5, 4.6); ctx.fill();
+            if (F.op > 0.25) { ctx.fillStyle = '#7f1d1d'; lkEll(12, 7.6, 2.4, 2 + F.op * 1.6); ctx.fill(); ctx.fillStyle = '#fb7185'; lkEll(12, 8.8, 1.5, 1); ctx.fill(); } ctx.strokeStyle = O; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(10.6, 5.2, 1.6, 0, Math.PI * 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(13.8, 5.2, 1.6, Math.PI * 0.1, Math.PI); ctx.stroke();
+            ctx.save(); ctx.translate(6, -2); ctx.scale(0.6, 0.6); cuteEyes(0, 0, cm, t, '#1c1917'); ctx.restore(); ctx.fillStyle = '#fb7185'; lkEll(14.5, 1 + Math.sin(t * 26) * nose * 0.6, 2.8, 2); ctx.fill(); cottonAcc(); ctx.restore(); ctx.restore(); return;
+          }
+          const Ear = (s) => {                                                // long ears that whip and flop
+            const near = s > 0, bx = az((near ? -0.62 : 0.5) * dir, 9.5) - 1.6 * S, by = -8.5, L = 33, J = [[0, 0]], fold = Math.max(0, droop) * 0.9; let a = -Math.PI / 2 - (near ? 0.2 : -0.2) * dir - earA * dir * (near ? 1 : 0.86) * 0.62 + (near ? 0 : (o.flick || 0)), px = 0, py = 0;
+            for (let i = 0; i < 4; i++) { px += Math.cos(a) * L / 4; py += Math.sin(a) * L / 4; J.push([px, py]); a -= dir * (earA * 0.2 + fold * 0.32 * i * (near ? 1 : 0.8)); }
+            ctx.save(); ctx.translate(bx, by); const p = lkLimb(J, [3.4, 5.6, 6.2, 5.2, 2.2]); ctx.strokeStyle = K.ink; ctx.lineWidth = 3.8; ctx.stroke(p); const g = ctx.createLinearGradient(0, 0, px, py); g.addColorStop(0, near ? K.c1 : K.far); g.addColorStop(1, near ? K.lt : K.c1); ctx.fillStyle = g; ctx.fill(p);
+            const q = lkLimb(J.slice(0, 5).map(([u, w], i) => [u * (0.92) + (near ? 0.9 : 0.6) * dir, w * 0.9 - 1.6]), [1, 2.7, 3.4, 2.7, 0.8]); ctx.fillStyle = near ? K.inner : K.innerSh; ctx.fill(q); ctx.restore();
+          };
+          Ear(-1); Ear(1);
+          const H = [[0.5, -13], [9.5, -10], [14, -0.5], [12, 8.6], [1.5, 12], [-10, 8.8], [-14, -0.5], [-9.5, -10]], hp = fz ? lkFz(H, 3.4 * fz, 5.4, (a, b, nx, ny) => (nx * dir > 0.35 ? 0 : ny > 0.2 ? 1 : ny < -0.6 ? 0.5 : 0.7), (a, b) => (b < -7 ? [-dir, 0] : [-0.8 * dir, 1]), 2, K, 'zh' + dir, true) : lkFur(H, 1.1, 1.5, (a, b) => (b > 2 ? 1 : 0.05), 8), mx = S * 7.4, my = 5.6; line(hp); lkEll(mx, my, 8.8, 5.8); ctx.stroke();
+          const g = ctx.createRadialGradient(-4.5, -9, 2, 0, 0, 19); g.addColorStop(0, K.lt); g.addColorStop(0.55, K.c1); g.addColorStop(1, K.sh); ctx.fillStyle = g; ctx.fill(hp);
+          ctx.fillStyle = K.belly; ctx.fill(lkFur([[mx, my - 5.4], [mx + 7.6, my - 2.4], [mx + 8, my + 3.4], [mx, my + 6], [mx - 8, my + 3.6], [mx - 8, my - 2.2]], 0.9, 1.7, null, 3)); if (!K.dk && !LKV()) { ctx.globalAlpha *= 0.7; ctx.fill(lkPath([[az(0, 12.5) - 2, -11], [az(0, 13) + 1.6, -11], [mx + 2.6, 1], [mx - 2.6, 1]])); ctx.globalAlpha /= 0.7; }
+          [[-0.8, 1], [0.8, cw(0.8 * dir) > 0.42 ? 0.8 : 0]].forEach(([a, k]) => { if (!k) return; const q = Math.min(0.6, 0.42 * F.bl) * k; if (q <= 0.02) return; ctx.globalAlpha *= q; ctx.fillStyle = '#ff6f86'; lkEll(az(a * dir, 11.6), 5, 3.4 * Math.max(0.5, cw(a * dir)), 2.2); ctx.fill(); ctx.globalAlpha /= q; });
+          const nx = mx + S * 4, ny = my - 3.2 + Math.sin(t * 26) * nose * 0.5, ink = lkMix(K.belly, '#1b0c0a', 0.8);
+          if (cm === 'happy' || laugh || cm === 'smug' || cm === 'normal') { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = ink; ctx.lineWidth = 0.9; if (F.op < 0.3) { ctx.beginPath(); ctx.roundRect(nx - 1.9 - S * 0.8, ny + 4.6, 3.8, 3.1, 1); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(nx - S * 0.8, ny + 5); ctx.lineTo(nx - S * 0.8, ny + 7.4); ctx.stroke(); } }
+          ctx.save(); ctx.translate(nx - S * 0.8, ny + 4.2); ctx.scale(0.56, 0.56); lkMouth(0, 0, 8.4, F, t, { ink, lw: 2.4, lod }, 0.55 + C * 0.42); if (F.op > 0.2 && F.o < 0.5) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-3.2, 1.4, 6.4, 4.4, 1.4); ctx.fill(); ctx.strokeStyle = 'rgba(94, 18, 32, 0.5)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(0, 1.8); ctx.lineTo(0, 5.6); ctx.stroke(); } ctx.restore();
+          ctx.strokeStyle = ink; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(nx - S * 0.2, ny + 1.2); ctx.lineTo(nx - S * 0.8, ny + 4.2); ctx.stroke();
+          ctx.fillStyle = '#ff7d95'; ctx.fill(lkPath([[nx - 2.7, ny - 1], [nx, ny - 1.7], [nx + 2.7, ny - 1], [nx + 1.5, ny + 0.9], [nx, ny + 1.8], [nx - 1.5, ny + 0.9]])); ctx.fillStyle = 'rgba(255,255,255,0.7)'; lkEll(nx - 0.8, ny - 0.9, 0.9, 0.45, -0.2); ctx.fill();
+          if (!lod && !LKV()) { ctx.strokeStyle = K.dk ? 'rgba(255,255,255,0.5)' : 'rgba(80, 55, 45, 0.4)'; ctx.lineWidth = 0.7; [-1, 1].forEach((s) => { const X = mx + s * 5.6; ctx.beginPath(); ctx.moveTo(X, my - 0.6); ctx.quadraticCurveTo(X + s * 5, my - 2.4, X + s * 9, my - 2 + nose * 0.4); ctx.moveTo(X, my + 1); ctx.quadraticCurveTo(X + s * 5, my + 1.2, X + s * 8.6, my + 2.6); ctx.stroke(); }); }
+          const ta = 0.56, blk = !!t && blinkNow(t) && F.arc > -0.4, Cx = { white: '#fffdf8', iris: '#7a4a2a', irisD: '#22100c', irisL: '#d99a5e', lid: K.c1, line: K.dk ? '#f7efe2' : K.ink, lash: K.dk ? '#0b0708' : K.ink, lw: lod ? 1.9 : 1.6, lod, cv: S * 0.6 };
+          [1, -1].forEach((s) => { const a = s * ta, c = cw(a); if (Math.cos(Y + a) < 0.1) return; const X = az(a, 12.1); lkEye(X, -2.4, 4.5 * F.sz * lkL(0.55, 1, lkS(0.25, 0.95, c)), 5.5 * F.sz, F, s, Cx, blk);
+            if (!LKV() && F.arc < 0.5 && F.arc > -0.5) { ctx.strokeStyle = Cx.lash; ctx.lineWidth = 1.05; ctx.beginPath(); const w = 4.5 * F.sz * lkL(0.55, 1, c); ctx.moveTo(X + s * w * 0.86, -5.2); ctx.lineTo(X + s * (w * 0.86 + 2.1), -6.8); ctx.moveTo(X + s * w * 0.5, -6.8); ctx.lineTo(X + s * (w * 0.5 + 1.5), -8.8); ctx.stroke(); }          // lashes
+            const lift = F.br * 1.7 + (s === dir ? F.brS * 2.2 : 0), sl = -F.ba * 1.8 * s; if (Math.abs(F.br) + Math.abs(F.ba) + F.brS > 0.25) { ctx.strokeStyle = K.dk ? '#e8dccb' : K.sh2; ctx.lineWidth = 1.5; const bw = 2.9 * lkL(0.5, 1, c), by = -10.6 - lift; ctx.beginPath(); ctx.moveTo(X - bw, by + (sl > 0 ? sl : 0)); ctx.quadraticCurveTo(X, by - 1.1, X + bw, by + (sl < 0 ? -sl : 0)); ctx.stroke(); } });
+          // a fluffy forelock
+          if (!LKV()) {
+          ctx.fillStyle = K.lt; ctx.strokeStyle = K.ink; ctx.lineWidth = 1.5; ctx.beginPath(); const fx = az(0, 6) - 2.4; ctx.moveTo(fx - 3.6, -11.6); ctx.quadraticCurveTo(fx - 3 - earA, -17.4, fx + 1.4 - earA, -17); ctx.quadraticCurveTo(fx + 0.4, -15, fx + 1.4, -14.4); ctx.quadraticCurveTo(fx + 3.6, -16.6, fx + 6 - earA, -15.4); ctx.quadraticCurveTo(fx + 4.4, -13.4, fx + 4.6, -11.8); ctx.fill(); ctx.stroke(); }
+          ctx.save(); if (dir < 0) ctx.scale(-1, 1); ctx.translate(-2.4 + Math.abs(S) * 1.2, -2.2); ctx.scale(1.04, 1.04); const acc = outfit.cotton && outfit.cotton.cacc; if (acc !== 'cShades') cottonAcc(); ctx.restore();
+          if (shades || acc === 'cShades') { const ink2 = '#0f172a', rim = shades ? '#38bdf8' : '#f472b6', gold = acc === 'cShades' && isGold('cotton', 'cacc'); ctx.fillStyle = ink2; ctx.strokeStyle = gold ? '#facc15' : rim; ctx.lineWidth = 1.5; const xs = [-1, 1].map((s) => [az(s * ta, 12.4), 5.1 * lkL(0.55, 1, cw(s * ta))]).sort((a, b) => a[0] - b[0]); ctx.beginPath(); ctx.moveTo(xs[0][0], -4.6); ctx.lineTo(xs[1][0], -4.6); ctx.stroke(); xs.forEach(([X, w]) => { ctx.beginPath(); ctx.roundRect(X - w, -6.6, w * 2, 8, [1.5, 1.5, 3.6, 3.6]); ctx.fill(); ctx.stroke(); }); ctx.fillStyle = 'rgba(255,255,255,0.4)'; xs.forEach(([X, w]) => { ctx.beginPath(); ctx.moveTo(X - w * 0.6, -5.4); ctx.lineTo(X - w * 0.1, -5.4); ctx.lineTo(X - w * 0.5, -1.4); ctx.lineTo(X - w * 0.8, -1.4); ctx.closePath(); ctx.fill(); }); }
+          if (carrot) { ctx.save(); ctx.translate(nx + 1, ny + 7); if (dir < 0) ctx.scale(-1, 1); ctx.rotate(0.2 + Math.sin(t * 12) * 0.12); ctx.fillStyle = '#ff8a2b'; ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.6; const cp = lkPath([[-1, 0], [10, -4.6], [20, -5], [22, 0], [20, 5], [10, 4.4]]); ctx.fill(cp); ctx.stroke(cp); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(7, -3); ctx.lineTo(8, 0); ctx.moveTo(13, 4); ctx.lineTo(13.6, 0.6); ctx.moveTo(17, -4.6); ctx.lineTo(16.6, -1.6); ctx.stroke(); ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(22, 0); ctx.quadraticCurveTo(27, -2, 30, -7); ctx.moveTo(22, 0); ctx.lineTo(31, 0); ctx.moveTo(22, 0); ctx.quadraticCurveTo(27, 2, 30, 6); ctx.stroke(); ctx.restore(); }
+          if (sweat || F.drop > 0.5) { const X = -13 * dir, Y2 = -13 + Math.sin(t * 6); ctx.fillStyle = '#5cc6f7'; ctx.strokeStyle = 'rgba(14, 90, 140, 0.6)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(X, Y2 - 5); ctx.bezierCurveTo(X - 4.4, Y2 + 1, X - 2.6, Y2 + 4.4, X, Y2 + 4.4); ctx.bezierCurveTo(X + 2.6, Y2 + 4.4, X + 4.4, Y2 + 1, X, Y2 - 5); ctx.fill(); ctx.stroke(); }
+          if (alert) { ctx.save(); ctx.translate(15 * dir, -24); ctx.rotate(0.14); if (ctx.getTransform().a < 0) ctx.scale(-1, 1); const k = 1 + Math.sin(t * 9) * 0.06; ctx.scale(k, k); ctx.font = '900 22px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#7c3a06'; ctx.lineWidth = 4.4; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffc93c'; ctx.fillText('!', 0, 0); ctx.restore(); }
+          ctx.restore();
+        };
+        const puff = (x0, y0) => { if (fz) { const q = wiggle * Math.sin(t * 31) * 3, P = []; for (let i = 0; i < 8; i++) P.push([x0 + 1 + q * 0.6 + Math.cos(i / 8 * TAU) * 8, y0 + q + Math.sin(i / 8 * TAU) * 7.6]); const p = lkFz(P, 3, 6, () => 1, () => -1, 6, K, 'zp'); line(p); ctx.fillStyle = '#ffffff'; ctx.fill(p); return; } if (LKV()) { const q = wiggle * Math.sin(t * 31) * 3; ctx.fillStyle = K.ink; lkEll(x0 + 1 + q * 0.6, y0 + q, 10.6, 10.2); ctx.fill(); ctx.fillStyle = '#ffffff'; lkEll(x0 + 1 + q * 0.6, y0 + q, 8.4, 8); ctx.fill(); return; } const P = [], q = wiggle * Math.sin(t * 31) * 3; for (let i = 0; i < 6; i++) P.push([x0 + q * 0.6 + Math.cos(i / 6 * TAU) * 8.4, y0 + q + Math.sin(i / 6 * TAU) * 7.8]); const p = lkFur(P, 2, 1.7, null, 4); line(p); ctx.fillStyle = '#ffffff'; ctx.fill(p); ctx.fillStyle = 'rgba(150, 130, 150, 0.22)'; lkEll(x0 + 1, y0 + 4.4, 6, 3); ctx.fill(); };
+        const foot = (hx, hy, rot, col, len) => { ctx.save(); ctx.translate(hx, hy); ctx.rotate(rot); const p = lkPath([[-len * 0.5, -1.4], [-len * 0.2, -4.6], [len * 0.42, -4], [len * 0.62, -0.4], [len * 0.4, 2.7], [-len * 0.36, 2.7]]); line(p); ctx.fillStyle = col; ctx.fill(p); if (!lod) { ctx.strokeStyle = K.ink; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(len * 0.34, -1.6); ctx.lineTo(len * 0.36, 1.6); ctx.stroke(); } ctx.restore(); };
+        const arm = (J, col) => { const p = lkLimb(J, J.length > 2 ? [4.6, 3.9, 3.7] : [4.6, 3.8]); line(p); ctx.fillStyle = col; ctx.fill(p); const e = J[J.length - 1]; ctx.fillStyle = K.foot; };
+
+        if (standUp) {
+          const br = Math.sin(t * 3.2) * 0.8, sw = quiet ? 0 : Math.sin(t * (clap || wiggle ? 9 : 2.6)) * (clap || wiggle ? 1.6 : 0.8);
+          puff(-15 + sw, -12); foot(-3, -3, 0, K.far, 19); 
+          const armFar = wave || flag || o.boop ? null : clap ? [[8, -27], [16, -23], [18 - (Math.sin(t * 15) + 1) * 2.4, -30]] : [[9, -28], [16, -22], [9, -17]];
+          if (armFar) arm(armFar, K.far);
+          const B = [[1 + sw * 0.4, -42 + br], [11.5 + sw * 0.4, -35 + br], [15.5, -21], [13, -7.5], [0, -3], [-12.5, -7], [-16, -20], [-10.5 + sw * 0.3, -35 + br]], b = fz ? lkFz(B, 3.4 * fz, 6.4, (a, c, nx) => (c > -7 || c < -36 ? 0 : nx > 0.3 ? 0.9 : 0.75), () => [0, 1], 3, K, 'zb') : lkFur(B, 0.9, 1.4, (a, c) => (c > -34 ? 1 : 0.1), 2); line(b); ctx.fillStyle = gr(-46, 0); ctx.fill(b);
+          ctx.fillStyle = K.belly; { const Q = [[4 + sw * 0.4, -37 + br], [11.2, -30 + br], [12.4, -15], [6, -6], [-3, -8], [-6, -19], [-4, -31 + br]]; ctx.fill(fz ? lkFz(Q, 2.6, 5, (a, c, nx) => (nx < 0.2 ? 1 : 0), () => [0, 1], 5, K, 'zc') : lkFur(Q, 1.6, 1.6, null, 5)); }
+          foot(9, -3, 0, K.foot, 20);
+          if (wave || flag || o.boop) { } else if (clap) arm([[4, -27], [11, -21], [14 + (Math.sin(t * 15) + 1) * 2.4, -29]], K.lt); else arm([[-6, -29], [-13, -22], [-6, -16]], K.lt);
+          head(3.5 + sw * 0.7, -53 + br * 1.3, sw * 0.02 + (droop ? 0.08 : 0), 0.42 * (1 - 2 * eIO(look)));
+          if (o.boop) arm([[8, -28], [20, -29], [35, -31]], K.lt);           // one careful paw, straight on the nose
+          if (wave || flag) {                                                  // an arm raised beside her head: waving, or holding up a little white flag
+            const an = wave ? -1.12 + Math.sin(t * 11) * 0.36 : -0.86 + Math.sin(t * 3) * 0.05, ex = 24, ey = -23 + an * 2, hx = ex + Math.cos(an + 0.14) * 16, hy = ey + Math.sin(an + 0.14) * 16; arm([[8, -28], [ex, ey], [hx, hy]], K.lt);
+            if (flag) { ctx.save(); ctx.translate(hx, hy); const fy = 36 * flag, wv = Math.sin(t * 7) * 2.5; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, -fy); ctx.stroke(); ctx.globalAlpha *= flag; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -fy); ctx.quadraticCurveTo(8, -fy - 3 + wv, 17, -fy + 1); ctx.lineTo(17, -fy + 14); ctx.quadraticCurveTo(8, -fy + 11 + wv, 0, -fy + 13); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+          }
+          ctx.restore(); return;
+        }
+
+        // on all fours: s = how stretched out she is, g = how gathered
+        const hopIn = Math.max(air, 0), s = clamp01(hopIn * (0.55 + 0.45 * up) * (1 - dn * 0.75) + stretch * 0.9), g0 = dn * air, crouch = (1 - air) * (sprinting || Math.abs(v) > 0.2 ? 1 : 0.15), br = air < 0.1 ? Math.sin(t * 3) * 0.6 : 0;
+        const pit = -0.3 * up * air + 0.24 * g0 - 0.12 * stretch, by = -18 + crouch * 2.6, cR = Math.cos(pit), sR = Math.sin(pit), B = (a, b) => [a * cR - b * sR, by + a * sR + b * cR], len = 1 + 0.24 * s - 0.08 * crouch, hi = 1 - 0.1 * s - 0.1 * crouch;
+        const tl = B(-22 * len, -5); puff(tl[0] - 1, tl[1] + (air * 3)); 
+        // back feet: flat on the grass, kicked out behind, then swung forward to land
+        const hf = (dx, col) => { const G0 = [-9 + dx, -3], st = B(-27 * len + dx, 11), sw = B(3 + dx, 15), a = lkL(st[0], sw[0], g0), b = lkL(st[1], sw[1], g0); foot(lkL(G0[0], a, air), lkL(G0[1], b, air), lkL(0, lkL(0.95 + up * 0.3, -0.25, g0), air) + pit * air + stretch * 0.2, col, 21); };
+        const ff = (dx, col) => { const root = B(13 * len + dx * 0.4, 5), G1 = [15 + dx + stretch * 13, -3.2 - stretch * 4], rc = B(24 * len + dx, 8 - 2 * up), dw = B(19 + dx, 18), a = lkL(rc[0], dw[0], g0), b = lkL(rc[1], dw[1], g0), e = [lkL(G1[0], a, air), lkL(G1[1], b, air)]; if (LKV()) { const k = 1 - air, X = e[0] + 1.5 * k, Y = e[1] - 0.6 * k; arm([[root[0], root[1] - 4 * k], [lkL(root[0], X, 0.5), lkL(root[1], Y, 0.5)], [X, Y]], col); if (k > 0.05) { const p = new Path2D(); p.ellipse(X + 1.5, Y, 3.6 + 3 * k, 3.4 + 0.5 * k, 0, 0, TAU); line(p); ctx.fillStyle = col; ctx.fill(p); } return; } arm([root, [lkL(root[0], e[0], 0.45) - 1.5, lkL(root[1], e[1], 0.55)], e], col); };
+        hf(5, K.far); ff(5, K.far);
+        const P = [[21 * len, -9 * hi], [12 * len, -14.5 * hi], [-4 * len, -16.5 * hi - g0 * 2.5 + br], [-18 * len, -12.5 * hi], [-23.5 * len, 0], [-19 * len, 11 * hi], [-3 * len, 13.6 * hi], [14 * len, 12.4 * hi], [22 * len, 3]].map(([a, b]) => B(a, b)), body = fz ? lkFz(P, 3.4 * fz, 6.4, (x, y, nx, ny) => (ny > 0.75 ? 0.4 : nx < -0.4 ? 0.9 : ny < -0.4 ? 0.45 : 0.9), (x, y) => (y > by + 2 ? [-0.7, 1] : [-1, 0.1]), 2, K, 'zr') : lkFur(P, 1, 1.4, (a, b) => (b > by + 3 ? 1 : 0.25), 2); line(body); ctx.fillStyle = gr(by - 17, by + 15); ctx.fill(body);
+        ctx.save(); ctx.clip(body); ctx.fillStyle = K.belly; const c1 = B(17 * len, 9), c2 = B(-2, 15); lkEll(c1[0], c1[1], 12, 12); ctx.fill(); lkEll(c2[0], c2[1], 18, 5, pit); ctx.fill(); ctx.restore();
+        const th = B(-10 * len, 2); ctx.strokeStyle = LKV() ? K.ink : K.sh2; ctx.lineWidth = 2; const al = LKV() ? 1 : 0.75; ctx.globalAlpha *= al; ctx.beginPath(); ctx.arc(th[0], th[1], 10.5, -2.2 + pit, 0.3 + pit); ctx.stroke(); ctx.globalAlpha /= al;
+        hf(0, K.foot); ff(0, K.lt);
+        const hp = B(19 * len + stretch * 3, -19 + crouch * 1.5); head(hp[0], hp[1] + br * 1.2 - air * 1, pit * 0.35 + 0.04 * crouch, lkL(0.72, sprinting ? 0.66 : 0.5, sprinting ? 1 : 0.6) * (1 - 2 * eIO(clamp01(look))));
+        ctx.restore();
+      }
+
       function drawCottonBase(x, groundY, opts = {}) {
+        if (!OLDLOOK()) { drawBun(x, groundY, opts); return; }
         const {
           scale = 1, t = 0, hop = 0, sprinting = false,
           standUp = false, tongueOut = false, shades = false,
@@ -7336,7 +7901,7 @@
             ctx.save(); ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -t * 20;
             ctx.beginPath(); ctx.ellipse(d.x, d.y + 2, 60 * sc, 15 * sc, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
           }
-          const eyes = d.st === 'eat' || d.happyT > 0 ? 'happy' : d.st === 'waitTreat' ? 'wow' : run && d.now > 200 ? 'happy' : 'normal';
+          const eyes = Y.pet === i && d.happyT > 0.5 && !OLDLOOK() ? 'love' : d.st === 'eat' || d.happyT > 0 ? 'happy' : d.st === 'waitTreat' ? 'wow' : run && d.now > 200 ? 'happy' : 'normal';
           HQ = true; ctx.save();
           if (!moving) { const br = 1 + Math.sin(t * 2.6 + i) * 0.012; ctx.translate(d.x, d.y); ctx.scale(1, br); ctx.translate(-d.x, -d.y); }
           try { drawDog(d.id, d.x, d.y, { scale: (view.fit ? 0.95 : 1.05) * sc, pose: d.shown || d.pose, stride: d.stride, speedRatio: run ? Math.min(0.95, 0.12 + (d.now || 0) / 420) : 0, eyes, tailSpeed: d.happyT > 0 || d.st === 'waitTreat' ? 26 : 10, flipX: d.face, t: t + i * 1.7, jumpY: d.jump, idle: !moving }); } finally { HQ = false; ctx.restore(); }
@@ -8552,12 +9117,12 @@
       const ST_DRAW = {
         dawn(t, g) {
           stYard(); stBush(); stNap(g, 0);
-          const p = stE(1.6, 3.5), q = stI(p), x = lerp1(760, 580, q) + Math.sin(p * 9) * 34 * (1 - p), y = lerp1(330, 478, q) + Math.cos(p * 11) * 24 * (1 - p); if (t > 1.6) stFly(x, y, g, lerp1(9, 2.2, q));
+          const p = stE(1.6, 3.5), q = stI(p), x = lerp1(760, 566, q) + Math.sin(p * 9) * 34 * (1 - p), y = lerp1(330, 496, q) + Math.cos(p * 11) * 24 * (1 - p); if (t > 1.6) stFly(x, y, g, lerp1(9, 2.2, q));
         },
         face(t, g) {
           const f = stI(stE(0.05, 0.9)) * (1 - stI(stE(1.25, 2.1))), up = stO(stE(1.1, 1.4)) * (1 - 0.55 * stI(stE(1.5, 1.68))) + 0.55 * stB(stE(1.76, 2.04)), wob = Math.sin((t - 1.1) * 30) * 0.05 * Math.exp(-Math.max(0, t - 1.1) * 5) * (t > 1.1 ? 1 : 0);
           const back = () => { stYard(); if (up > 0) stCot(ST_BUSH[0] - 4, ST_BUSH[1] - 66 * up + 24, 0.94, { standUp: true, flipX: -1, mood: t > 2.2 ? 'smug' : 'normal', earsUp: 0.3 }, { air: true, rot: 0.05 * Math.sin(g * 5) * up }); stBush(wob); }; if (f < 0.99) back(); stSoft(f, back);
-          stNap(g, Math.max(0, Math.sin(t * 7)) * 0.03 * f); stFly(580, 478, g, 2.2);
+          stNap(g, Math.max(0, Math.sin(t * 7)) * 0.03 * f); stFly(566, 496, g, 2.2);
         },
         boop(t, g) {
           stYard(); const [bx, bg] = ST_BUSH, dip = Math.sin(stE(0, 0.35) * Math.PI) * 20, fl = stE(0.35, 0.9), land = stE(0.9, 1.1), hit = 2.24, on = t >= hit, off = stE(2.68, 3.0);
@@ -8565,15 +9130,15 @@
           let x, y, s, q = {}, o = { standUp: true, flipX: -1, mood: on ? 'happy' : 'smug' };
           if (t < 0.35) { x = bx - 4; y = bg - 42 + dip; s = 0.94; q = { air: true, sy: 1 - dip * 0.006, sx: 1 + dip * 0.006 }; }
           else if (fl < 1) { x = lerp1(bx - 4, 676, fl); y = lerp1(bg - 42, 526, stIn(fl) * 0.55 + fl * 0.45) - Math.sin(fl * Math.PI) * 112; s = lerp1(0.94, 1.16, fl); q = { air: fl < 0.5, sy: 1 + 0.22 * Math.sin(fl * Math.PI), sx: 1 - 0.14 * Math.sin(fl * Math.PI), rot: lerp1(0.25, -0.12, fl) }; o = { standUp: false, sprinting: true, flipX: 1, mood: 'happy', hop: 0 }; }
-          else { x = 676 - 58 * stp + 11 * wind - 17 * lean; y = 526; s = 1.16; const st = k < 3 && t > 1.1 ? Math.sin(clamp01(sf * 1.3) * Math.PI) : 0, sq = Math.sin(land * Math.PI) * 0.24; q = { sy: 1 - sq + 0.12 * st + 0.07 * wind, sx: 1 + sq - 0.08 * st - 0.04 * wind, rot: 0.17 * wind - 0.24 * lean }; o.hop = -7 * st; if (land < 1) { o.standUp = false; o.flipX = -1; } o.wave = lean > 0.1 && t < 2.6; o.laugh = on && t > 2.42; }
+          else { x = 683 - 46 * stp + 11 * wind - 19 * lean; y = 526; s = 1.16; const st = k < 3 && t > 1.1 ? Math.sin(clamp01(sf * 1.3) * Math.PI) : 0, sq = Math.sin(land * Math.PI) * 0.24; q = { sy: 1 - sq + 0.12 * st + 0.07 * wind, sx: 1 + sq - 0.08 * st - 0.04 * wind, rot: 0.17 * wind - 0.24 * lean }; o.hop = -7 * st; if (land < 1) { o.standUp = false; o.flipX = -1; } o.boop = lean > 0.1 && t < 2.6; o.laugh = on && t > 2.42; }
           if (!front) { stCot(x, y, s, o, q); stBush(wob); } else stBush(wob);
           const wake = stE(2.44, 2.72), wake2 = stE(2.58, 2.86), jy = -Math.sin(wake * Math.PI) * 46, br = Math.sin(g * 2.3) * 0.022 * (on ? 0 : 1), awake = t > 2.42;
           stDog('annie', 338, 498, 1.16, { pose: t > 2.7 ? 'sit' : 'lounge', eyes: t > 2.58 ? 'wow' : 'closed', tailSpeed: 2, jumpY: -Math.sin(wake2 * Math.PI) * 34 }, { sy: 1 - br, sx: 1 + br * 0.5 });
           stDog('teddy', 478, 522, 1.2, { pose: t > 2.56 ? 'sit' : 'lounge', eyes: awake ? 'wow' : 'closed', tailSpeed: 2, jumpY: jy, headX: on && !awake ? 0.05 : 0 }, { sy: 1 + br - (on && !awake ? 0.05 : 0) + 0.12 * Math.sin(wake * Math.PI), sx: 1 - br * 0.5 + (on && !awake ? 0.04 : 0) - 0.07 * Math.sin(wake * Math.PI) });
-          if (!on) stFly(580, 478, g, 2.2); else { const p = t - hit; stFly(580 - p * 40 + Math.sin(p * 14) * 16, 478 - p * 210, g, 13); }
+          if (!on) stFly(566, 496, g, 2.2); else { const p = t - hit; stFly(566 - p * 40 + Math.sin(p * 14) * 16, 496 - p * 210, g, 13); }
           if (front && off < 1) { if (off > 0) { const e = stIn(off); x += e * 620; o = { sprinting: true, flipX: 1, mood: 'happy', hop: -10 }; q = { sx: 1 + 0.5 * off, sy: 1 - 0.18 * off }; } stCot(x, y, s, o, q); }
           stPuff(676, 528, 0.9, 7, 0, 0.8); stPuff(612, 528, 2.72, 11, -1, 1.15);
-          if (on && t < 2.6) { const a = stE(hit, 2.48); ctx.save(); ctx.translate(583, 484); ctx.strokeStyle = '#fff3d0'; ctx.lineWidth = 4 * (1 - a) + 0.5; ctx.lineCap = 'round'; for (let i = 0; i < 9; i++) { const n = i / 9 * 6.283; ctx.beginPath(); ctx.moveTo(Math.cos(n) * lerp1(8, 34, stO(a)), Math.sin(n) * lerp1(8, 34, stO(a))); ctx.lineTo(Math.cos(n) * lerp1(16, 46, stO(a)), Math.sin(n) * lerp1(16, 46, stO(a))); ctx.stroke(); } ctx.restore(); }
+          if (on && t < 2.6) { const a = stE(hit, 2.48); ctx.save(); ctx.translate(577, 502); ctx.strokeStyle = '#fff3d0'; ctx.lineWidth = 4 * (1 - a) + 0.5; ctx.lineCap = 'round'; for (let i = 0; i < 9; i++) { const n = i / 9 * 6.283; ctx.beginPath(); ctx.moveTo(Math.cos(n) * lerp1(8, 34, stO(a)), Math.sin(n) * lerp1(8, 34, stO(a))); ctx.lineTo(Math.cos(n) * lerp1(16, 46, stO(a)), Math.sin(n) * lerp1(16, 46, stO(a))); ctx.stroke(); } ctx.restore(); }
           stTag(t - 2.28);
         },
         chase(t, g) {
@@ -9283,7 +9848,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-28-story';
+      const BUILD = '2026-12-29-look';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
