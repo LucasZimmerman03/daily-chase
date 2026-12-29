@@ -181,6 +181,8 @@
     @media (max-height: 430px) and (min-aspect-ratio: 11/10) { #btBox { max-width: 40rem; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; align-items: center; padding: 0.9rem; } #btTitle { grid-column: 1 / -1; font-size: 1.25rem; } #btPair { grid-row: 2 / span 3; margin-top: 0.9rem; } .bt-side canvas { max-width: 5.5rem; } #btActs { margin-top: 0.4rem; } #btMore { margin-top: 0.3rem; font-size: 0.74rem; line-height: 1.4; max-height: 4.6rem; overflow-y: auto; } }
     /* puppies */
     #nurseryModal { background: rgba(2, 6, 23, 0.92); padding: 0.5rem; color: #fff; }
+    #pupsModal { align-items: flex-end; background: linear-gradient(rgba(2,6,23,0) 30%, rgba(2,6,23,0.55)); } #pupsBox { max-height: 60%; overscroll-behavior: contain; background: #0f172a; } #pupsGrid button { touch-action: manipulation; } #pupsGrid canvas { transition: transform 0.18s; } #pupsGrid .on canvas { transform: scale(1.04); }
+    #pupsNote.warn { color: #fcd34d; animation: pupsNo 0.32s; } @keyframes pupsNo { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } } @media (min-aspect-ratio: 11/10) { #pupsModal { align-items: center; justify-content: flex-end; background: none; } #pupsBox { max-height: 100%; max-width: 24rem; } }
     #nuBox { position: relative; width: 100%; max-width: 32rem; height: 100%; max-height: 56rem; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.6rem; background: #0f172a; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); }
     #nurseryClose { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 6; width: 2.25rem; height: 2.25rem; border-radius: 0.8rem; background: rgba(15,23,42,0.88); border: 1px solid rgba(255,255,255,0.16); font-weight: 900; cursor: pointer; }
     #nuStage { position: relative; flex: 0 0 33%; min-height: 9.5rem; overflow: hidden; transition: flex-basis 0.3s ease; } #nurseryModal[data-step=ready] #nuStage { flex-basis: 56%; } #nurseryModal[data-step=meet] #nuStage { flex-basis: 44%; } #nuCv { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -621,8 +623,8 @@
         <div id="nuSide"><div id="nurseryBody"></div><div id="nuFoot"></div></div>
       </div>
     </div>
-    <div id="pupsModal" class="hidden-ui absolute inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
-      <div class="w-full max-w-md max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-4 text-white shadow-2xl">
+    <div id="pupsModal" class="hidden-ui absolute inset-0 z-50 flex justify-center p-3">
+      <div id="pupsBox" class="w-full max-w-md overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-4 text-white shadow-2xl">
         <div class="flex items-center justify-between mb-1">
           <h2 class="font-display text-xl font-bold">🐾 Who’s out to play?</h2>
           <button id="pupsClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Close">✕</button>
@@ -630,7 +632,6 @@
         <p id="pupsNote" class="text-xs text-slate-300 mb-3">Pick up to 5 pups for the backyard.</p>
         <div id="pupsGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
         <button id="yardName" type="button" class="btn-pop w-full mt-3 px-3 py-2 rounded-2xl text-xs font-bold bg-white/10 border border-white/15 text-slate-100 cursor-pointer"></button>
-        <button id="pupsSave" type="button" class="btn-pop w-full mt-3 px-3 py-2.5 rounded-2xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 cursor-pointer">Let them out</button>
       </div>
     </div>
     <div id="nameModal" class="hidden-ui absolute inset-0 z-[55] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3">
@@ -1760,7 +1761,7 @@
       function resizeCanvas() {
         layoutMode();
         const par = canvas.parentElement;
-        const dpr = Math.min(window.devicePixelRatio || 1, game.lowRes ? 1.25 : 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, game.lowRes ? 1.25 : game.sharp ? 3 : 2);
         canvas.width = Math.max(1, Math.floor(par.clientWidth * dpr));
         canvas.height = Math.max(1, Math.floor(par.clientHeight * dpr));
         const cw = canvas.width, ch = canvas.height;
@@ -2167,6 +2168,7 @@
         }
         if (game.mode === 'quiz') { const n = parseInt(e.key, 10); if (n >= 1 && n <= 4) { e.preventDefault(); answerQuiz(n - 1); } return; }
         if (game.mode === 'yard' && Y_fzTap && (e.code === 'Space' || e.code === 'Enter') && Y_fzTap(e.repeat)) { e.preventDefault(); return; }
+        if (game.mode === 'yard' && e.code === 'Escape' && !document.querySelector('#pupsModal.hidden-ui') && document.querySelector('#nameModal.hidden-ui')) { $('pupsClose').click(); return; }
         if (game.mode === 'yard') { if (e.code === 'Escape' && !document.querySelector('#dogModal:not(.hidden-ui), #nameModal:not(.hidden-ui), #pupsModal:not(.hidden-ui), #nurseryModal:not(.hidden-ui)')) $('yardBack').click(); return; }
         if (game.mode === 'intro_cutscene' && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) {
           e.preventDefault(); beginQuiz(false); return;
@@ -4191,11 +4193,9 @@
       // ---- preview: draw the pup (or Cotton) wearing the item large off-screen, then shrink it to fit the card ----
       const ipBuf = document.createElement('canvas'); ipBuf.width = 520; ipBuf.height = 380;
       function previewItem(cv, item, gold) {
-        const bc = ipBuf.getContext('2d'); patchCtx(bc); const prevCtx = ctx; ctx = bc; NOFX = true;
+        crisp(cv, 2); const f = cv.width / cv.__l[0], bc = ipBuf.getContext('2d', { willReadFrequently: true });
         const isCot = item.slot === 'fur' || item.slot === 'cacc', W2 = ipBuf.width, H2 = ipBuf.height;
-        const saved = JSON.stringify(outfit);
-        try {
-          bc.clearRect(0, 0, W2, H2);
+        const saved = JSON.stringify(outfit), paint = (c) => { const prevCtx = ctx; patchCtx(c); ctx = c; NOFX = true; try {
           if (isCot) { outfit.cotton = { [item.slot]: item.id, g: { [item.slot]: gold ? 1 : 0 } }; if (gold) gilded.add(item.id); drawCotton(W2 / 2, H2 - 40, { scale: 2.4, t: 0 }); }
           else {
             const d = pack.lead; outfit[d] = { [item.slot]: item.id, g: { [item.slot]: gold ? 1 : 0 } }; if (gold) gilded.add(item.id);   // just this item, so it stands out
@@ -4205,13 +4205,14 @@
         } catch (e) {} finally {
           ctx = prevCtx; NOFX = false; const o = JSON.parse(saved); Object.keys(outfit).forEach((k) => delete outfit[k]); Object.assign(outfit, o);
           gilded.clear(); load('dcGilded', []).forEach((id) => { if (canGild(ITEM[id])) gilded.add(id); });
-        }
+        } };
+        bc.clearRect(0, 0, W2, H2); paint(bc);
         const px = bc.getImageData(0, 0, W2, H2).data; let x0 = W2, y0 = H2, x1 = -1, y1 = -1;
         for (let y = 0; y < H2; y += 2) for (let x = 0; x < W2; x += 2) if (px[(y * W2 + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        const pc = cv.getContext('2d'); pc.clearRect(0, 0, cv.width, cv.height); if (x1 < 0) return;
-        x0 = Math.max(0, x0 - 3); y0 = Math.max(0, y0 - 3); const w = Math.min(W2, x1 + 4) - x0, h = Math.min(H2, y1 + 4) - y0, pad = 10;
-        const k = Math.min(1.6, (cv.width - pad * 2) / w, (cv.height - pad * 2) / h);
-        pc.drawImage(ipBuf, x0, y0, w, h, (cv.width - w * k) / 2, cv.height - pad - h * k, w * k, h * k);
+        const pc = cv.getContext('2d'); pc.setTransform(1, 0, 0, 1, 0, 0); pc.clearRect(0, 0, cv.width, cv.height); if (x1 < 0) return;
+        x0 = Math.max(0, x0 - 3); y0 = Math.max(0, y0 - 3); const w = Math.min(W2, x1 + 4) - x0, h = Math.min(H2, y1 + 4) - y0, pad = 10 * f;
+        const k = Math.min(1.6 * f, (cv.width - pad * 2) / w, (cv.height - pad * 2) / h);
+        pc.save(); pc.translate((cv.width - w * k) / 2 - x0 * k, cv.height - pad - (y0 + h) * k); pc.scale(k, k); paint(pc); pc.restore();
       }
 
       // ---- finishing the daily chase pays a bones bonus (this replaced the free daily crate) ----
@@ -4368,6 +4369,9 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 29, date: 'Dec 29', title: 'Sharper dogs, quicker picks', items: [
+          'Dog pictures are crisp now in the Backyard, Customize, the shop, puppies and the dog maker.',
+          'In the Backyard, tap a pup and it comes out or goes in right away. No extra button.'] },
         { id: 28, date: 'Dec 29', title: 'Better Santa hats', items: [
           'Santa hats have been redrawn with a floppy tail and a pom-pom that swings.',
           'Petted pups just look happy now. No more heart eyes.'] },
@@ -4554,7 +4558,7 @@
           [['teddy', 'Teddy'], ['annie', 'Annie'], ['ollie', 'Ollie'], ['cotton', 'Cotton 🐰']].forEach(([id, nm]) => {
             const d = document.createElement('div'); d.className = 'rounded-xl bg-slate-800/70 border border-white/10 p-1';
             const cv = document.createElement('canvas'); cv.width = 96; cv.height = 88; cv.className = 'w-full h-auto';
-            const pc = cv.getContext('2d'); patchCtx(pc); const prev = ctx; ctx = pc;
+            crisp(cv, 2.5); const pc = cv.getContext('2d'); patchCtx(pc); pc.scale(cv.width / 96, cv.height / 88); const prev = ctx; ctx = pc;
             try { if (id === 'cotton') drawCotton(OLDLOOK() ? 44 : 42, 82, { scale: OLDLOOK() ? 1.05 : 0.8, t: 0, mood: 'happy' }); else drawDog(id, 48, 80, { scale: 0.62, pose: 'sit', eyes: 'happy', t: 0 }); } catch (e) {} finally { ctx = prev; }
             const n = document.createElement('div'); n.textContent = nm; d.append(cv, n); cast.appendChild(d);
           });
@@ -5615,15 +5619,19 @@
         } catch (e) {} finally { ctx = prev; NOFX = false; }
         return (PUPB[key] = x1 > x0 ? { front: x1 - 210, back: 210 - x0 } : { front: 86, back: 48 });
       }
-      function previewDog(cv, id) {
-        const bc = pvBuf.getContext('2d'); patchCtx(bc); const prev = ctx; ctx = bc; NOFX = true;
-        try { bc.clearRect(0, 0, 320, 320); drawDog(id, 160, 300, { scale: 1, pose: 'sit', eyes: 'happy', t: 0 }); } catch (e) {} finally { ctx = prev; NOFX = false; }
+      // how many real pixels a small picture needs on this screen (cards ask for `need` times their normal size on a sharp phone)
+      const PXD = Math.max(1, window.devicePixelRatio || 1), crisp = (cv, need) => { if (cv.__l) return cv; cv.__l = [cv.width, cv.height]; const f = PXD > 2.2 ? need : PXD > 1.2 ? Math.max(1, need * 0.67) : 1; cv.width = Math.round(cv.width * f); cv.height = Math.round(cv.height * f); return cv; };
+      const stageDpr = () => Math.min(game.lowRes ? 1.5 : 3, PXD);
+      function previewDog(cv, id, opt) {
+        if (cv.width <= 160) crisp(cv, 3); const [lw, lh] = cv.__l || [cv.width, cv.height], f = cv.width / lw, fill = opt && opt.fill, bc = pvBuf.getContext('2d', { willReadFrequently: true }); patchCtx(bc);
+        const paint = (c) => { const prev = ctx; ctx = c; NOFX = true; try { drawDog(id, 160, 300, { scale: 1, pose: 'sit', eyes: 'happy', t: 0, noShadow: !!fill }); } catch (e) {} finally { ctx = prev; NOFX = false; } };
+        bc.clearRect(0, 0, 320, 320); paint(bc);                             // once small, only to find its edges
         const px = bc.getImageData(0, 0, 320, 320).data; let x0 = 320, y0 = 320, x1 = -1, y1 = -1;
         for (let y = 0; y < 320; y += 2) for (let x = 0; x < 320; x += 2) if (px[(y * 320 + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        const pc = cv.getContext('2d'); pc.clearRect(0, 0, cv.width, cv.height); if (x1 < 0) return;
+        const pc = cv.getContext('2d'); patchCtx(pc); pc.setTransform(1, 0, 0, 1, 0, 0); pc.clearRect(0, 0, cv.width, cv.height); if (x1 < 0) return;
         x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); const w = Math.min(320, x1 + 3) - x0, h = Math.min(320, y1 + 3) - y0, pad = 3;
-        const k = Math.min(0.62, (cv.width - pad * 2) / w, (cv.height - pad * 2) / h);
-        pc.drawImage(pvBuf, x0, y0, w, h, (cv.width - w * k) / 2, cv.height - pad - h * k, w * k, h * k);
+        const k = Math.min(fill ? 9 : 0.62, (lw - pad * 2) / w, (lh - pad * 2) / h) * f;
+        pc.save(); if (opt && opt.flip) { pc.translate(cv.width, 0); pc.scale(-1, 1); } pc.translate((cv.width - w * k) / 2 - x0 * k, cv.height - pad * f - (y0 + h) * k); pc.scale(k, k); paint(pc); pc.restore();   // then again straight onto the card, at full size
       }
       // draw another player's lead/sidekick from the looks their profile shares with their pack
       window.dcLooksName = (looks, id) => {
@@ -5633,7 +5641,7 @@
         if (/^k_/.test(id) && Array.isArray(ken)) { const k = ken.find((x) => x && x.id === id); if (k) return kennelName(k); }
         return (DOGS[id] && DOGS[id].base !== 'kit' && DOGS[id].name) || 'Teddy';
       };
-      window.dcDrawLooks = (cv, looks, slot) => {
+      window.dcDrawLooks = (cv, looks, slot, opt) => {
         const P = (v, d) => { if (v == null) return d; if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return d; } } return v; };
         const pk = P(looks && looks.pack, null) || {}, id = String(pk[slot] || (slot === 'lead' ? 'teddy' : 'annie'));
         const ken = P(looks && looks.kennel, []), outf = P(looks && looks.outfit, {}) || {};
@@ -5643,7 +5651,7 @@
         if (!def) def = Object.assign({}, DOGS[slot === 'lead' ? 'teddy' : 'annie']);
         const tmp = '__looks', had = tmp in outfit, prevO = outfit[tmp];
         DOGS[tmp] = def; outfit[tmp] = (outf && typeof outf[id] === 'object' && outf[id]) || {};
-        try { previewDog(cv, tmp); } finally { delete DOGS[tmp]; if (had) outfit[tmp] = prevO; else delete outfit[tmp]; }
+        try { previewDog(cv, tmp, opt); } finally { delete DOGS[tmp]; if (had) outfit[tmp] = prevO; else delete outfit[tmp]; }
       };
       // ==================== THE DRESSING ROOM: pick your pups, dress them up, and watch it happen live ====================
       const dogModal = $('dogModal');
@@ -5706,7 +5714,7 @@
         if (!WR.on) return; WR.raf = requestAnimationFrame(wrStage);
         if (game.mode !== 'title' && game.mode !== 'yard') { wrClose(); return; } if (document.hidden) return;
         for (let i = 0; i < 3 && WR.q.length; i++) WR.q.shift()();
-        const cv = $('wrCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return;
+        const cv = $('wrCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = stageDpr(); if (!w || !h) return;
         if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); WR.bg = null; WR.pos = {}; }
         const dt = Math.min(0.05, (now - (WR.now || now)) / 1000), still = calm(), t = still ? 0.6 : now / 1000, fy = h - $('wrWho').offsetHeight - Math.max(20, h * (h > w * 1.1 ? 0.13 : 0.085)), tall = h > w * 1.1; WR.now = now; WR.hop += dt;
         if (!WR.bg || (!WR.bg.ready && artFor(WINTER) > 0)) WR.bg = wrScene(w, h, dpr, fy);
@@ -5785,7 +5793,7 @@
 
       function wrGrid() {
         const box = $('wrGrid'), k = wrKey(), t = WR.tab; box.textContent = ''; box.scrollTop = 0; WR.q.length = 0; WR.gen = (WR.gen || 0) + 1; box.className = 'wr-grid';
-        const card = (cls, name, w, h) => { const b = wrEl('button', 'wr-card btn-pop ' + cls), cv = wrEl('canvas'); cv.width = w || 232; cv.height = h || 184; b.append(cv, wrEl('span', 'wr-nm', name), wrEl('span', 'wr-tag')); box.append(b); return [b, cv, b.lastChild]; };
+        const card = (cls, name, w, h) => { const b = wrEl('button', 'wr-card btn-pop ' + cls), cv = wrEl('canvas'); cv.width = w || 232; cv.height = h || 184; crisp(cv, w ? 1.75 : 1.5); b.append(cv, wrEl('span', 'wr-nm', name), wrEl('span', 'wr-tag')); box.append(b); return [b, cv, b.lastChild]; };
         if (t === 'pups') {
           const ids = Object.keys(DOGS).filter((id) => !/^__/.test(id)); ids.filter(dogUnlocked).concat(ids.filter((id) => !dogUnlocked(id))).forEach((id) => {
             const [b, cv, tag] = card('wr-pup', DOGS[id].name, 192, 168), lock = !dogUnlocked(id); b.dataset.dog = id; b.style.setProperty('--c', DOGS[id].mine ? '#fb7185' : DOGS[id].kennel ? RARITY[DOGS[id].rar || 'C'].color : '#94a3b8');
@@ -5814,7 +5822,7 @@
       }
       function wrBreed(cv, x, got, legend) {
         const id = '__b_' + x; DOGS[id] = { name: BREEDS[x].name, base: 'kit', g: Object.assign({ seed: 11 }, BREEDS[x].g), t: null }; try { wrFace(cv, id, true); } finally { delete DOGS[id]; }
-        if (got) return; const pc = cv.getContext('2d'); pc.save(); pc.globalCompositeOperation = 'source-in'; pc.setTransform(1, 0, 0, 1, 0, 0); pc.fillStyle = legend ? '#7c3aed' : '#64748b'; pc.fillRect(0, 0, cv.width, cv.height); pc.globalCompositeOperation = 'source-over'; pc.font = '700 34px Fredoka, Inter, sans-serif'; pc.textAlign = 'center'; pc.textBaseline = 'middle'; pc.fillStyle = legend ? '#fde68a' : '#f1f5f9'; pc.fillText(legend ? '✦' : '?', cv.width / 2 + 3, cv.height * 0.58); pc.restore();
+        if (got) return; const pc = cv.getContext('2d'); pc.save(); pc.globalCompositeOperation = 'source-in'; pc.setTransform(1, 0, 0, 1, 0, 0); pc.fillStyle = legend ? '#7c3aed' : '#64748b'; pc.fillRect(0, 0, cv.width, cv.height); pc.globalCompositeOperation = 'source-over'; pc.font = `700 ${Math.round(34 * cv.height / ((cv.__l || [0, cv.height])[1]))}px Fredoka, Inter, sans-serif`; pc.textAlign = 'center'; pc.textBaseline = 'middle'; pc.fillStyle = legend ? '#fde68a' : '#f1f5f9'; pc.fillText(legend ? '✦' : '?', cv.width / 2 + 3, cv.height * 0.58); pc.restore();
       }
 
       // ---- doing things ----
@@ -6004,7 +6012,7 @@
       function mkFrame(now) {
         if (!MK.on) return; MK.raf = requestAnimationFrame(mkFrame); if (game.mode !== 'title' && game.mode !== 'yard' && !(MK.sub && game.endCardShown && /_cutscene$/.test(game.mode))) { mkClose(true); return; } if (document.hidden) return;
         for (let i = 0; i < 3 && MK.q.length; i++) MK.q.shift()(); if (MK.step === 'done') return;
-        const cv = $('mkCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); MK.bg = null; }
+        const cv = $('mkCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = stageDpr(); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); MK.bg = null; }
         const dt = Math.min(0.05, (now - (MK.now || now)) / 1000), still = calm(), t = still ? 0.6 : now / 1000, fy = h - Math.max(22, h * 0.13); MK.now = now; MK.hop += dt; if (!MK.bg || (!MK.bg.ready && artFor(WINTER) > 0)) MK.bg = wrScene(w, h, dpr, fy);
         if (MK.step === 'start' && (MK.show = (MK.show || 0) + dt) > 1.5) { MK.show = 0; MK.ex = (MK.ex == null ? 0 : MK.ex + 1) % MK_POP.length; MK.seed = 3 + MK.ex; mkSlot(MK_ALL[MK_POP[(MK.ex * 7 + 2) % MK_POP.length]][1]); mkPoof(6); }
         const c = cv.getContext('2d'); wrWith(c, () => {
@@ -6077,7 +6085,7 @@
       function mkFoot() { const last = MK.tab === 'name', b = $('mkNext'), nm = ($('mkNameIn') && $('mkNameIn').value.trim()) || MK.name; b.textContent = !last ? (MK.id ? '💾 Save changes' : 'Looks right! Name them →') : MK.id ? '💾 Save changes' : nm ? `🎉 Meet ${nm.slice(0, 14)}!` : 'Give them a name first'; b.classList.toggle('mk-dull', last && !nm); }
       const mkHead = (box, t, sub) => { const h = wrEl('div', 'mk-h'); h.append(wrEl('b', '', t)); if (sub) h.append(wrEl('span', '', sub)); box.append(h); return h; };
       const mkSoft = (s) => s.replace('Affenp', 'Affen\u00adp').replace('foundland', 'found\u00adland').replace('zcu', 'z\u00adcu').replace('Weimar', 'Weima\u00adr').replace('Leonb', 'Leon\u00adb');   // where a long name may break on a small card
-      const mkCard = (box, label, on, draw, fn, cls) => { const b = wrEl('button', 'wr-card btn-pop ' + (cls || '') + (on ? ' on' : '')), cv = wrEl('canvas'); cv.width = 168; cv.height = 140; b.append(cv, wrEl('span', 'wr-nm', mkSoft(label))); b.setAttribute('aria-pressed', on ? 'true' : 'false'); mkLater(() => draw(cv)); b.addEventListener('click', () => { [...b.parentElement.children].forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fn(); }); box.append(b); return b; };
+      const mkCard = (box, label, on, draw, fn, cls) => { const b = wrEl('button', 'wr-card btn-pop ' + (cls || '') + (on ? ' on' : '')), cv = wrEl('canvas'); cv.width = 168; cv.height = 140; crisp(cv, 1.5); b.append(cv, wrEl('span', 'wr-nm', mkSoft(label))); b.setAttribute('aria-pressed', on ? 'true' : 'false'); mkLater(() => draw(cv)); b.addEventListener('click', () => { [...b.parentElement.children].forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fn(); }); box.append(b); return b; };
       const MK_KEEP = () => ({ over: Object.assign({}, MK.over), base: MK.base, fixed: MK.fixed && Object.assign({}, MK.fixed), seed: MK.seed });
       function mkNote(tag) {                                                   // remember how it looked before this change; one drag of a slider or the color wheel counts as one change
         const t = performance.now(); if (tag && MK.hTag === tag && t - MK.hAt < 1500) { MK.hAt = t; return; }
@@ -7544,25 +7552,36 @@
         Object.keys(DOGS).forEach((id) => { if (!ids.includes(id) && dogUnlocked(id)) ids.push(id); });
         return ids.slice(0, YARD_MAX);
       }
-      let pupsSel = [];
+      const pupsOut = () => Y.dogs.map((d) => d.id), pupsSay = (t, warn) => { const n = $('pupsNote'); n.textContent = t || `Tap a pup to let it out or bring it in · ${Y.dogs.length} of ${YARD_MAX} out`; n.classList.remove('warn'); if (warn) { void n.offsetWidth; n.classList.add('warn'); } };
       function renderPups() {
-        const g = $('pupsGrid'); g.textContent = '';
-        Object.keys(DOGS).forEach((id) => {
-          const locked = !dogUnlocked(id), on = pupsSel.includes(id);
-          const b = document.createElement('button'); b.type = 'button';
-          b.className = 'btn-pop relative rounded-2xl p-1 border text-white ' + (locked ? 'border-white/5 bg-slate-800/50 opacity-45 cursor-not-allowed' : on ? 'border-emerald-400 bg-emerald-500/25' : 'border-white/10 bg-slate-800/80 hover:bg-slate-700 cursor-pointer');
-          const cv = document.createElement('canvas'); cv.width = 96; cv.height = 92; cv.className = 'block mx-auto w-full h-auto';
-          const nm = document.createElement('span'); nm.className = 'block text-[11px] font-extrabold truncate'; nm.textContent = (locked ? '🔒 ' : on ? '✓ ' : '') + DOGS[id].name;
-          const tl = document.createElement('span'); tl.className = 'block text-[10px] font-bold text-amber-200 leading-tight'; tl.textContent = talentLine(id); b.append(cv, nm, tl); g.appendChild(b); previewDog(cv, id);
-          if (!locked) b.addEventListener('click', () => {
-            if (on) { if (pupsSel.length > 1) pupsSel = pupsSel.filter((x) => x !== id); }
-            else if (pupsSel.length < YARD_MAX) pupsSel.push(id);
-            else { $('pupsNote').textContent = `The yard fits ${YARD_MAX} pups at once. Tap one to send it inside first.`; return; }
-            renderPups();
-          });
+        const g = $('pupsGrid'), ids = Object.keys(DOGS).filter((id) => !/^__/.test(id)); g.textContent = '';
+        ids.filter(dogUnlocked).concat(ids.filter((id) => !dogUnlocked(id))).forEach((id) => {
+          const b = document.createElement('button'), cv = document.createElement('canvas'), nm = document.createElement('span'), tl = document.createElement('span'); b.type = 'button'; b.dataset.yp = id;
+          cv.width = 96; cv.height = 92; cv.className = 'block mx-auto w-full h-auto'; nm.className = 'block text-[11px] font-extrabold truncate'; tl.className = 'block text-[10px] font-bold text-amber-200 leading-tight'; tl.textContent = talentLine(id);
+          b.append(cv, nm, tl); g.appendChild(b); previewDog(cv, id); b.addEventListener('click', () => pupsTap(id));
         });
-        $('pupsNote').textContent = `Pick up to ${YARD_MAX} pups for the backyard · ${pupsSel.length} chosen`;
+        pupsMark(); pupsSay();
       }
+      function pupsMark() {                                                  // who's out, without redrawing the pictures
+        const out = pupsOut(); [...$('pupsGrid').children].forEach((b) => { const id = b.dataset.yp, locked = !dogUnlocked(id), on = out.includes(id); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          b.className = 'btn-pop relative rounded-2xl p-1 border text-white ' + (locked ? 'border-white/5 bg-slate-800/50 opacity-45 cursor-not-allowed' : on ? 'on border-emerald-400 bg-emerald-500/25 cursor-pointer' : 'border-white/10 bg-slate-800/80 hover:bg-slate-700 cursor-pointer'); b.children[1].textContent = (locked ? '🔒 ' : on ? '✓ ' : '') + DOGS[id].name; });
+      }
+      function pupsTap(id) {
+        ensureAudio(); if (!dogUnlocked(id)) { pupsSay(`🔒 ${DOGS[id].name}: ${badgeFor(id).desc}`, true); return; }
+        const i = Y.dogs.findIndex((d) => d.id === id), cur = Y.dogs[Y.sel];
+        if (i >= 0 && Y.dogs.length < 2) { pupsSay('Keep at least one pup out to play.', true); return; }
+        if (i < 0 && Y.dogs.length >= YARD_MAX) { pupsSay(`All ${YARD_MAX} spots are taken. Tap a ✓ pup to bring it in first.`, true); return; }
+        if (Y.toy || Y.treat) Y.dogs.forEach((d) => { if (busy(d)) { d.st = 'idle'; d.pose = 'sit'; d.timer = 1; d.act = null; d.zoom = 0; d.follow = 0; } }); Y.toy = Y.treat = null; Y.tag = null; Y.pet = -1;   // whatever was in the air is over
+        const puff = (d) => { const sc = ySc(d.y); for (let k = 0; k < 9; k++) addParticle(d.x + yRand(-34, 34), d.y - yRand(10, 90) * sc, yRand(-70, 70), yRand(-70, 0), yRand(6, 11) * sc, HOLIDAY ? 'rgba(255, 255, 255, 0.85)' : 'rgba(240, 246, 225, 0.75)', 0.55, 'dust', 0); };
+        if (i >= 0) { const d = Y.dogs[i]; puff(d); delete yardHold[id]; Y.dogs.splice(i, 1); Y.sel = Math.max(0, Y.dogs.indexOf(cur)); sfx.plop(); }
+        else { // land where you can see it: above the panel, or beside it on a wide screen
+          const r = $('pupsBox').getBoundingClientRect(), cr = canvas.getBoundingClientRect(), q0 = canvas.width / Math.max(1, cr.width), C = Y.cam || { s: 1, ox: 0, oy: 0 }, side = r.top - cr.top < cr.height * 0.25, xr = side ? Math.min(Y.xmax, ((r.left - cr.left) * q0 - C.ox) / C.s - 40) : Y.xmax, yb = side ? YG0 + (Y.ymax - YG0) * 0.35 : ((r.top - cr.top) * q0 - C.oy) / C.s - 12;
+          let x = 600, best = -1; for (let k = 0; k < 9; k++) { const q = Y.xmin + 40 + (Math.max(Y.xmin + 60, xr) - Y.xmin - 80) * k / 8, m = Math.min(...Y.dogs.map((d) => Math.abs(d.x - q))); if (m > best) { best = m; x = q; } }
+          const d = yardPup(id, x, Math.max(YG0, Math.min(yb, YG0 + (Y.ymax - YG0) * 0.4)), x > (Y.xmin + Y.xmax) / 2 ? -1 : 1); d.vj = -300; d.happyT = 1.6; Y.dogs.push(d); Y.sel = Y.dogs.length - 1; puff(d); say(d, 'Yay, playtime! 🐾', 1.8); yBark(id); }
+        store('dcYardDogs', pupsOut()); yardUI(); pupsMark(); pupsSay();
+      }
+      const pupsShut = () => { if ($('pupsModal').classList.contains('hidden-ui')) return; $('pupsModal').classList.add('hidden-ui'); if (window.dcSyncPush) window.dcSyncPush(); };
+      const yardPup = (id, x, y, face) => ({ id, x, y, face, st: 'idle', pose: 'sit', timer: 0.8 + Math.random() * 2, tx: 0, ty: 0, spd: 0, stride: Math.random() * 6, jump: 0, vj: 0, happyT: 0, bubble: '', bubbleT: 0, pets: 0, munchT: 0 });
       // ---- Cotton's Backyard surprises (preview) ----
       const SURPRISES = { carrot: '🥕', gift: '🎁', burrow: '🕳️', prints: '🐾', flowers: '🌼' };
       const SURP_Q = (() => { try { return (new URLSearchParams(location.search).get('surprise') || '').toLowerCase(); } catch (e) { return ''; } })();
@@ -7679,11 +7698,7 @@
         hide(ui.titleOverlay); hide(ui.endCardOverlay); hide(ui.topHud); hide(ui.bottomDock);
         show($('yardUI'));
         const ids = yardDogs();
-        Y.dogs = ids.map((id, i) => ({
-          id, x: 600 + (i - (ids.length - 1) / 2) * (view.fit ? 85 : 150), y: (view.fit ? 600 : 520) + (i % 2) * 70, face: i < ids.length / 2 ? 1 : -1,
-          st: 'idle', pose: 'sit', timer: 0.8 + Math.random() * 2, tx: 0, ty: 0, spd: 0, stride: Math.random() * 6,
-          jump: 0, vj: 0, happyT: 0, bubble: '', bubbleT: 0, pets: 0, munchT: 0
-        }));
+        Y.dogs = ids.map((id, i) => yardPup(id, 600 + (i - (ids.length - 1) / 2) * (view.fit ? 85 : 150), (view.fit ? 600 : 520) + (i % 2) * 70, i < ids.length / 2 ? 1 : -1));
         Y.sel = 0; Y.toy = null; Y.treat = null; Y.rest = null; Y.pet = -1; Y.place = true;
         setupSurprise(); decorHello(); Y.deco = decoLoad();
         for (const k in yardHold) delete yardHold[k];
@@ -8531,7 +8546,7 @@
         const inf = ygEl('div', 'flex-1 min-w-0'); inf.append(ygEl('div', 'text-sm font-black truncate', DOGS[ygPick].name)); talentsOf(ygPick).forEach((t) => inf.append(ygEl('div', 'text-[11px] font-bold text-amber-200 leading-snug', `${TALENT[t].icon} ${TALENT[t].name}: ${TALENT[t].does}`)));
         const ch = ygEl('button', 'btn-pop shrink-0 px-3 py-2 rounded-xl text-xs font-black bg-sky-400 text-slate-950', 'Swap pup'); ch.id = 'ygSwap'; ch.addEventListener('click', ygPups); row.append(cv, inf, ch); box.append(row);
         Object.keys(YG).forEach((g) => {
-          const c = YG[g], h = H && H.games && H.games[g], card = ygEl('div', 'rounded-2xl bg-slate-800/80 border border-white/10 p-2 mb-2'), top = ygEl('div', 'yg-card'), pic = ygEl('canvas'); pic.width = 208; pic.height = 162; pic.dataset.thumb = g;
+          const c = YG[g], h = H && H.games && H.games[g], card = ygEl('div', 'rounded-2xl bg-slate-800/80 border border-white/10 p-2 mb-2'), top = ygEl('div', 'yg-card'), pic = ygEl('canvas'); pic.width = 208; pic.height = 162; crisp(pic, 1.5); pic.dataset.thumb = g;
           const got = ydGot(g), n = Math.max(0, got - 1), tx = ygEl('div', 'flex-1 min-w-0 flex flex-col justify-between'), hd = ygEl('div'), mini = ygEl('div', 'text-[11px] font-black leading-tight mt-0.5 whitespace-nowrap'), st = ygEl('span', 'yg-mini text-sm'); st.append(ygEl('em', '', '★'.repeat(n)), '★'.repeat(3 - n));
           hd.append(ygEl('div', 'font-display text-lg font-bold leading-tight', c.name), ygEl('div', 'text-[11px] text-slate-300 leading-snug truncate', c.line)); mini.append(st, ygEl('span', got < YD_MAX ? 'text-amber-300' : 'text-emerald-300', got < YD_MAX ? `  +${(YD_MAX - got) * YD_UNIT} 🦴 today` : '  Done for today ✓')); hd.append(mini); tx.append(hd);
           const go = ygEl('button', 'btn-pop mt-1 w-full py-1.5 rounded-xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950', '▶ Play'); go.dataset.play = g; go.addEventListener('click', () => gOpen(g, ygPick)); tx.append(go); top.append(pic, tx); pic.addEventListener('click', () => gOpen(g, ygPick));
@@ -8835,7 +8850,7 @@
       }
       function nuFrame(now) {
         if (!NU.on) return; NU.raf = requestAnimationFrame(nuFrame); if (game.mode !== 'yard' && game.mode !== 'title' && !cardUp()) { nuClose(); return; } if (document.hidden) return; for (let i = 0; i < 3 && NU.q.length; i++) NU.q.shift()();
-        const cv = $('nuCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); NU.bg = null; }
+        const cv = $('nuCv'), box = cv.parentElement, w = box.clientWidth, h = box.clientHeight, dpr = stageDpr(); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); NU.bg = null; }
         const dt = Math.min(0.05, (now - (NU.now || now)) / 1000), still = calm(), t = still ? 0.6 : now / 1000, fy = h - Math.max(20, h * 0.12); NU.now = now; NU.hop += dt; if (!NU.bg || (!NU.bg.ready && artFor(WINTER) > 0)) NU.bg = wrScene(w, h, dpr, fy);
         const c = cv.getContext('2d'), meet = NU.step === 'meet', mid = NU.step !== 'pick', dog = (id, x, y, tall, wide, f, o) => { const B = wrBounds(id), s = Math.min(tall / (B.top + 6), wide / (B.x1 - B.x0)); drawDog(id, x - f * (B.x0 + B.x1) / 2 * s, y, Object.assign({ scale: s, pose: 'sit', t: t + (f < 0 ? 1.3 : 0), flipX: f, eyes: 'happy', idle: !still, tailSpeed: 14 }, o)); };
         wrWith(c, () => {
@@ -8855,16 +8870,16 @@
       function nuFace(cv, id) { const c = cv.getContext('2d'), B = wrBounds(id), s = Math.min(cv.height * 0.9 / (B.top + 4), cv.width * 0.92 / (B.x1 - B.x0)); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); wrWith(c, () => { NOFX = true; BARE = true; drawDog(id, cv.width / 2 - (B.x0 + B.x1) / 2 * s, cv.height * 0.95, { scale: s, pose: 'sit', eyes: 'happy', t: 0 }); }); }   // fills the card, however small the pup
       function nuGrow(box) {
         const l = growing(); if (!l.length) return; nuHead(box, 'Growing up', 'They grow each time you finish a daily chase.'); const g = wrEl('div', 'nu-grow');
-        l.forEach((k) => { const gr = pupGr(k), b = wrEl('div', 'nu-kid'), cv = wrEl('canvas'), d = wrEl('div'); cv.width = 120; cv.height = 100; d.append(wrEl('b', '', DOGS[k.id].name), nuPaws(gr), wrEl('small', '', chasesLeft(gr))); b.append(cv, d); nuLater(() => nuFace(cv, k.id)); g.append(b); }); box.append(g);
+        l.forEach((k) => { const gr = pupGr(k), b = wrEl('div', 'nu-kid'), cv = wrEl('canvas'), d = wrEl('div'); cv.width = 120; cv.height = 100; crisp(cv, 2); d.append(wrEl('b', '', DOGS[k.id].name), nuPaws(gr), wrEl('small', '', chasesLeft(gr))); b.append(cv, d); nuLater(() => nuFace(cv, k.id)); g.append(b); }); box.append(g);
       }
       function nuLegends(box) {
         const have = {}; Object.values(DOGS).forEach((d) => { if (d.kennel && d.breed) have[d.breed] = 1; }); const n = Object.keys(LEG_HINT).filter((k) => have[k]).length, o = NU.a && NU.b ? legendOdds(NU.a, NU.b) : 3;
         nuHead(box, `Legendary pups · ${n} of 4`, `Once in a while a pup is born with powers of its own. ${NU.step === 'pick' ? `These two: ${o}% chance. ` : ''}Parents you’ve bonded with in the Backyard have better odds.`); const g = wrEl('div', 'nu-leg'); g.id = 'nuLegends';
-        Object.keys(LEG_HINT).forEach((k) => { const got = !!have[k], b = wrEl('div', 'wr-card' + (got ? '' : ' wr-dim')), cv = wrEl('canvas'); cv.width = 144; cv.height = 126; b.style.setProperty('--c', RARITY.L.color); b.title = got ? BREEDS[k].name : LEG_HINT[k][1]; b.append(cv, wrEl('span', 'wr-nm', got ? BREEDS[k].name : `${LEG_HINT[k][0]} ???`)); nuLater(() => wrBreed(cv, k, got, true)); g.append(b); }); box.append(g);
+        Object.keys(LEG_HINT).forEach((k) => { const got = !!have[k], b = wrEl('div', 'wr-card' + (got ? '' : ' wr-dim')), cv = wrEl('canvas'); cv.width = 144; cv.height = 126; crisp(cv, 1.7); b.style.setProperty('--c', RARITY.L.color); b.title = got ? BREEDS[k].name : LEG_HINT[k][1]; b.append(cv, wrEl('span', 'wr-nm', got ? BREEDS[k].name : `${LEG_HINT[k][0]} ???`)); nuLater(() => wrBreed(cv, k, got, true)); g.append(b); }); box.append(g);
       }
       function nuMaybe() {                                                    // a few pups these two could have
         const g = $('nuMaybe'); if (!g) return; g.textContent = ''; if (!NU.a || !NU.b) { g.append(wrEl('p', 'nu-none', 'Pick two parents to see what their puppy could look like.')); return; } const { a, b } = NU;
-        const met = new Set(); for (let i = 0; i < 4; i++) { const cv = wrEl('canvas'); cv.width = 160; cv.height = 140; g.append(cv); nuLater(() => { const id = '__n' + i; let kid, sig, n = 0; do { kid = kidOf(a, b).g; sig = ['c1', 'ears', 'ear', 'pat', 'muz', 'tuft'].map((k) => kid[k]).join(); } while (met.has(sig) && ++n < 12); met.add(sig); DOGS[id] = { name: '', base: 'kit', g: babify(Object.assign({ seed: 3 + Math.floor(Math.random() * 9e4) }, kid), 0), t: null }; delete WR.B[id]; try { nuFace(cv, id); } finally { delete DOGS[id]; } }); }
+        const met = new Set(); for (let i = 0; i < 4; i++) { const cv = wrEl('canvas'); cv.width = 160; cv.height = 140; crisp(cv, 1.6); g.append(cv); nuLater(() => { const id = '__n' + i; let kid, sig, n = 0; do { kid = kidOf(a, b).g; sig = ['c1', 'ears', 'ear', 'pat', 'muz', 'tuft'].map((k) => kid[k]).join(); } while (met.has(sig) && ++n < 12); met.add(sig); DOGS[id] = { name: '', base: 'kit', g: babify(Object.assign({ seed: 3 + Math.floor(Math.random() * 9e4) }, kid), 0), t: null }; delete WR.B[id]; try { nuFace(cv, id); } finally { delete DOGS[id]; } }); }
       }
       function nuMark() {
         $('nurseryBody').querySelectorAll('[data-par]').forEach((b) => { const id = b.dataset.par, on = NU.a === id || NU.b === id, gr = pupGr(kenOf(id)), one = NU.a && !NU.b ? NU.a : NU.b && !NU.a ? NU.b : null, fam = !on && one && isFamily(one, id); b.classList.toggle('on', on); b.classList.toggle('wr-lock', gr < PUP_DAYS || !!fam); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.lastChild.textContent = gr < PUP_DAYS ? '🍼 Too little' : on ? '✓ Parent' : fam ? '👪 Family' : `💕 Lv ${loveLv(id)}`; });
@@ -8895,7 +8910,7 @@
         if (step === 'wait') { box.append(wrEl('div', 'nu-big', 'A puppy is on the way!'), wrEl('p', 'nu-sub', `Arrives at midnight (Eastern), in about ${hoursToMidnight()}. Come back tomorrow to meet them.`)); nuGrow(box); nuLegends(box); nuFoot(''); return; }
         if (!nuOk(NU.a)) NU.a = null; if (!nuOk(NU.b) || NU.b === NU.a) NU.b = null; nuGrow(box);
         const dice = wrEl('button', 'btn-pop wr-btn wr-soft', '🎲 More'); dice.id = 'nuDice'; dice.addEventListener('click', () => { ensureAudio(); sfx.boing(); nuMaybe(); }); nuHead(box, 'Their puppy could look like', 'A bit of both parents, every time.', dice); const m = wrEl('div', 'nu-maybe'); m.id = 'nuMaybe'; box.append(m);
-        nuHead(box, 'Pick the parents', 'Tap two grown-up pups.'); const g = wrEl('div', 'mk-grid'), ids = ownedDogs(); ids.sort((x, y) => (y === NU.a || y === NU.b) - (x === NU.a || x === NU.b) || nuOk(y) - nuOk(x)); ids.forEach((id) => { const b = wrEl('button', 'wr-card btn-pop'), cv = wrEl('canvas'); cv.width = 168; cv.height = 140; b.type = 'button'; b.dataset.par = id; b.append(cv, wrEl('span', 'wr-nm', DOGS[id].name), wrEl('span', 'wr-tag')); nuLater(() => wrFace(cv, id)); b.addEventListener('click', () => nuPick(id)); g.append(b); }); nuMaybe(); box.append(g); nuLegends(box); nuMark();
+        nuHead(box, 'Pick the parents', 'Tap two grown-up pups.'); const g = wrEl('div', 'mk-grid'), ids = ownedDogs(); ids.sort((x, y) => (y === NU.a || y === NU.b) - (x === NU.a || x === NU.b) || nuOk(y) - nuOk(x)); ids.forEach((id) => { const b = wrEl('button', 'wr-card btn-pop'), cv = wrEl('canvas'); cv.width = 168; cv.height = 140; crisp(cv, 1.5); b.type = 'button'; b.dataset.par = id; b.append(cv, wrEl('span', 'wr-nm', DOGS[id].name), wrEl('span', 'wr-tag')); nuLater(() => wrFace(cv, id)); b.addEventListener('click', () => nuPick(id)); g.append(b); }); nuMaybe(); box.append(g); nuLegends(box); nuMark();
       }
       // under the blanket
       function nuMeet() {
@@ -8966,16 +8981,8 @@
       $('yardTreat').addEventListener('click', giveTreat);
       $('yardThrow').addEventListener('click', ygOpen);
       $('yardDress').addEventListener('click', () => { const d = Y.dogs[Y.sel]; if (d && window.dcDressPup) window.dcDressPup(d.id, Y.dogs.map((q) => q.id)); else $('customizeBtn').click(); });
-      $('yardPups').addEventListener('click', () => { yardUI(); pupsSel = Y.dogs.map((d) => d.id); renderPups(); $('pupsModal').classList.remove('hidden-ui'); });
-      $('pupsClose').addEventListener('click', () => $('pupsModal').classList.add('hidden-ui'));
-      $('pupsSave').addEventListener('click', () => {
-        store('dcYardDogs', pupsSel); $('pupsModal').classList.add('hidden-ui');
-        const keep = {}; Y.dogs.forEach((d) => { keep[d.id] = d; });
-        const fresh = yardDogs(); enterYard();                       // rebuild the yard, keeping pups that stayed where they were
-        Y.dogs.forEach((d, i) => { const k = keep[d.id]; if (k) { Object.assign(d, { x: k.x, y: k.y, face: k.face }); } else { say(d, 'Yay, playtime! 🐾', 1.8); } });
-        Y.place = false; Y.dogs.forEach((d) => { if (!keep[d.id]) { d.x = (Y.xmin + Y.xmax) / 2 + yRand(-80, 80); d.y = YG0 + (Y.ymax - YG0) * yRand(0.3, 0.7); } });
-        if (window.dcSyncPush) window.dcSyncPush(); void fresh;
-      });
+      $('yardPups').addEventListener('click', () => { yardUI(); renderPups(); $('pupsBox').scrollTop = 0; $('pupsModal').classList.remove('hidden-ui'); });
+      $('pupsClose').addEventListener('click', pupsShut); $('pupsModal').addEventListener('click', (e) => { if (e.target === $('pupsModal')) pupsShut(); });   // tap the yard to get back to it
       let nameFor = null;
       window.dcRenamePup = (id) => { if (!DOGS[id]) return; nameFor = Y.dogs.find((q) => q.id === id) || { id }; askName(nameFor); };
       $('yardName').addEventListener('click', () => { nameFor = Y.dogs[Y.sel]; if (nameFor) askName(nameFor); });
@@ -11355,8 +11362,7 @@
         BT.busy = false;
       }
       function beatWait(n) { if (!BT.rows.length || !$('beatModal').classList.contains('hidden-ui')) return; if (document.hidden || !btClear()) { if (n < 240) setTimeout(() => beatWait(n + 1), 1500); return; } beatShow(); }   // never on top of something else
-      const btPup = (cv, p, win, flip) => { try { const o = vsClean({ d: dayKey(), c: 0, t: 1, g: '', p }) || {}; const k = document.createElement('canvas'); k.width = 300; k.height = 280; window.dcDrawLooks(k, vsLooks(o), 'lead'); const d = k.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, 300, 280).data; let x0 = 300, x1 = 0, y0 = 280, y1 = 0; for (let y = 0; y < 280; y += 2) for (let x = 0; x < 300; x += 2) if (d[(y * 300 + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-        const c = cv.getContext('2d'), w = x1 - x0 + 4, h = y1 - y0 + 4, z = Math.min(cv.width * 0.94 / w, cv.height * 0.94 / h); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high'; if (flip) { c.translate(cv.width, 0); c.scale(-1, 1); } if (w > 8) c.drawImage(k, x0 - 1, y0 - 1, w, h, (cv.width - w * z) / 2, cv.height * 0.98 - h * z, w * z, h * z); } catch (e) {} cv.parentElement.classList.toggle('bt-win', win); };   // both fill their frame, nose to nose
+      const btPup = (cv, p, win, flip) => { try { const o = vsClean({ d: dayKey(), c: 0, t: 1, g: '', p }) || {}; if (!cv.__l) { cv.__l = [cv.width, cv.height]; cv.width *= 2; cv.height *= 2; } window.dcDrawLooks(cv, vsLooks(o), 'lead', { fill: true, flip: !!flip }); } catch (e) {} cv.parentElement.classList.toggle('bt-win', win); };   // both fill their frame, nose to nose
       const btScore = (k, c, t) => (k ? 'Caught in ' : `${c}/10 · `) + fmtT(dcScore({ time: t, correct: c }));
       const btGap = (x) => fmtT(Math.abs(dcScore({ time: x.t, correct: x.c }) - dcScore({ time: x.mt, correct: x.mc })));
       function beatShow() {
@@ -11903,6 +11909,14 @@
         ctx.restore();
       }
       let slowAvg = 0.02;
+      const SHP = { can: (window.devicePixelRatio || 1) > 2.2, bad: false, avg: 0.03, base: 0.017, n: 0, slow: 0 }; try { SHP.bad = localStorage.getItem('dcSharp') === 'no'; } catch (e) {}
+      function sharpTick(rawDt) {
+        const calmScene = (game.mode === 'title' || (game.mode === 'yard' && !Y.g)) && !game.lowRes && !SHP.bad, set = (v) => { game.sharp = v; SHP.n = SHP.slow = 0; SHP.avg = v ? SHP.base : 0.03; resizeCanvas(); };
+        if (!calmScene) { if (game.sharp) set(false); return; } if (document.hidden || !(rawDt > 0 && rawDt < 0.3)) return;
+        SHP.avg += (rawDt - SHP.avg) * 0.05; SHP.n++;
+        if (!game.sharp) { if (SHP.good || (SHP.n > 80 && SHP.avg < 0.0185)) { if (!SHP.good) SHP.base = SHP.avg; SHP.good = true; set(true); } }                          // smooth for a while: sharpen up
+        else if (SHP.n > 30) { SHP.slow = SHP.avg > Math.max(0.0205, SHP.base * 1.3) ? SHP.slow + 1 : 0; if (SHP.slow > 45) { SHP.bad = true; try { localStorage.setItem('dcSharp', 'no'); } catch (e) {} set(false); } }   // struggling: back to normal, for good
+      }
       function frame(now) {
         try { frameBody(now); }
         catch (e) {
@@ -11916,6 +11930,7 @@
         const rawDt = Math.max(0, (now - lastTime) / 1000), dt = Math.min(rawDt, 0.05);
         lastTime = now;
         if (game.art >= 1 && !game.lowRes && !document.hidden && rawDt > 0 && rawDt < 0.3) { slowAvg += (rawDt - slowAvg) * 0.012; if (slowAvg > 0.05 && (window.devicePixelRatio || 1) > 1.25) { game.lowRes = true; resizeCanvas(); } }
+        if (SHP.can) sharpTick(rawDt);
         if (game.mode === 'quiz' && QZ.mode === 'official' && !document.hidden && rawDt < 2) { QZ.fr = (QZ.fr || 0) + 1; if (rawDt > 0.05) QZ.slowFr = (QZ.slowFr || 0) + 1; }
 
         if (game.mode === 'title') updateTitle(dt);
