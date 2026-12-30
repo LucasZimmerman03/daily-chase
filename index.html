@@ -361,6 +361,10 @@
     #splash span { display: block; animation: spPulse 0.62s ease-in-out infinite alternate; } @keyframes spPulse { from { transform: scale(1); } to { transform: scale(1.065); } } @media (prefers-reduced-motion: reduce) { #splash span { animation: none; } } #splash.in span { animation: spIn 0.4s cubic-bezier(0.3, 1.7, 0.5, 1), spPulse 0.62s ease-in-out 0.4s infinite alternate; } @keyframes spIn { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     #splash i { display: inline-block; margin-left: 0.2em; font-style: normal; text-shadow: none; filter: drop-shadow(0 2px 0 rgba(20, 12, 4, 0.5)); } html:not(.short) #infoCard { margin-top: 2.45rem; } html.narrow #splash { font-size: 0.96rem; max-width: 10.4rem; } html.narrow:not(.short) #infoCard { margin-top: 2.05rem; } @media (max-width: 383px) { html.narrow #splash { font-size: 0.86rem; max-width: 8.8rem; } } @media (max-width: 345px) { html.narrow #splash { font-size: 0.8rem; max-width: 7.6rem; } } html.wide #splash { font-size: 1.32rem; max-width: 17.4rem; } html.wide:not(.short) #infoCard { margin-top: 2.9rem; } html.short #splash { font-size: 0.84rem; max-width: 9rem; transform: translate(-50%, -14%) rotate(-4deg); }
     #shareBtn { position: relative; } #shareBtn.shr::after { content: '+🦴'; position: absolute; top: -0.55rem; right: -0.2rem; padding: 0.1rem 0.42rem; border-radius: 999px; background: #fbbf24; color: #1c1003; border: 2px solid #0f172a; font: 800 0.68rem/1.25 Inter, sans-serif; } html.short #shareBtn.shr::after { top: -0.3rem; font-size: 0.58rem; } #shopShare:empty { display: none; }
+    /* the picture on a challenge link */
+    html.card body > * { visibility: hidden !important; } html.card body { overflow: hidden; } #dcCard, #dcCard * { visibility: visible !important; } #dcCard { position: fixed; left: 0; top: 0; z-index: 2147483647; width: 1200px; height: 630px; background: #8cc9fb; }
+    #dcCard canvas { position: absolute; inset: 0; width: 1200px; height: 630px; } .cd-sign { position: absolute; left: 350px; top: 10px; width: 500px; text-align: center; } .cd-sign svg { display: block; width: 500px; height: auto; overflow: hidden; filter: drop-shadow(0 6px 8px rgba(15,23,42,0.3)); }
+    .cd-sign p { display: inline-block; margin: 2px 0 0; padding: 6px 26px 9px; border: 4px solid #4a2a10; border-radius: 999px; background: #fffbf0; color: #3b2414; font: 700 33px/normal Fredoka, Inter, sans-serif; white-space: nowrap; box-shadow: 0 6px 12px rgba(15,23,42,0.25); }
     /* the story */
     html.story #titleOverlay { visibility: hidden; } #storyUI { position: absolute; inset: 0; z-index: 35; overflow: hidden; } #storyUI.hidden-ui { display: none; }
     .st-bar { position: absolute; left: 0; right: 0; height: max(10.5%, 3.4rem); background: #0b0a16; } #storyBarT { top: 0; } #storyBarB { bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 max(0.6rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.6rem, env(safe-area-inset-left)); }
@@ -1194,6 +1198,7 @@
 
   </div>
 
+  <script>if (/[?&]card=1\b/.test(location.search)) { window.dcCard = true; document.documentElement.classList.add('card'); }</script>
   <script>
     // private play-test switch: ?playtest=<code> unlocks everything on this device only (and stops syncing); ?playtest=off puts your real progress back
     (function () {
@@ -4411,6 +4416,9 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 32, date: 'Dec 30', title: 'Your pups, right on the link', items: [
+          'Challenge a friend and the picture on your link shows your own two dogs chasing Cotton, dressed the way you dressed them.'
+        ] },
         { id: 31, date: 'Dec 30', title: 'Smoother turns', items: [
           'Everyone turns round properly now: pups, Cotton, the train, the go-karts and the magic carpets. Run away from us and you see the back of their heads.',
           'Pups keep their ears out of their eyes during emotes.',
@@ -6341,6 +6349,26 @@
       $('mkShare').addEventListener('click', mkShare); $('mkWith').addEventListener('change', mkPicture); $('mkFin').addEventListener('click', () => mkClose()); $('mkPip').addEventListener('click', () => { MK.tab = 'color'; mkAll(); });
       $('mkPlay').addEventListener('click', () => { if (MK.sub) { mkClose(); if (game.mode === 'title') $('yardBtn').click(); else if (game.mode !== 'yard') $('endYardBtn').click(); return; } const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
       window.addEventListener('keydown', (e) => { if (!MK.on || e.key !== 'Escape') return; e.stopImmediatePropagation(); if (!$('mkSure').classList.contains('hidden-ui')) hide($('mkSure')); else mkLeave(); }, true);
+      // ---- the picture chat apps show on a challenge link: the usual share picture with that player's own two pups in it (playdailychase.com/?card=1#<looks>) ----
+      // Only the link-picture service opens this page. It draws once, counts no visit and saves nothing.
+      if (window.dcCard) setTimeout(async function card() {
+        const W2 = 1200, H2 = 630, box = document.createElement('div'), cv = document.createElement('canvas'), wait = (ms) => new Promise((r) => setTimeout(r, ms)); box.id = 'dcCard'; cv.width = W2 * 2; cv.height = H2 * 2; box.append(cv);
+        let p = null; try { p = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) {}
+        const look = (q) => { const o = vsClean({ d: dayKey(), c: 0, t: 1, g: '', p: q }); return o && o.p ? ptyDef(vsLooks(o)) : null; }, lead = look(p) || ptyDef({}), rear = look(p && p.r) || ptyDef({ pack: { lead: p && p.i === 'annie' ? 'teddy' : 'annie' } });
+        const sign = document.createElement('div'), svg = document.querySelector('#titleOverlay .dc-logo svg'), say = document.createElement('p'); sign.className = 'cd-sign'; if (svg) sign.innerHTML = svg.outerHTML.replace(/dcSign/g, 'dcCdSign'); say.textContent = 'Can you catch Cotton today?'; sign.append(say); box.append(sign); document.body.append(box);
+        try { await Promise.race([document.fonts.load('700 33px Fredoka'), wait(2500)]); } catch (e) {}
+        for (let i = 0; i < 60 && artFor(WINTER) < 1; i++) await wait(60);                                      // the yard's pictures, or the drawn yard if they never come
+        const buf = document.createElement('canvas'), m = buf.getContext('2d', { willReadFrequently: true }), c = cv.getContext('2d'); buf.width = 480; buf.height = 400;
+        // same spots, size and poses as og.jpg: the trailing pup, then the lead
+        const D = [[rear, '__cardR', 235, 574, { stride: 3.3, eyes: 'normal' }], [lead, '__cardL', 570, 580, { stride: 4.6, eyes: 'happy' }]].map(([d, id, x, y, o]) => {
+          DOGS[id] = d.def; outfit[id] = Object.assign({}, d.fit, { trail: undefined }); o = Object.assign({ pose: 'run', speedRatio: 0.95, t: 0, scale: 1.72 }, o); m.clearRect(0, 0, 480, 400);
+          wrWith(m, () => { NOFX = true; BARE = true; drawDog(id, 240, 360, Object.assign({}, o, { scale: 1, noShadow: true })); }); const a = m.getImageData(0, 0, 480, 360).data; let y0 = 360; for (let i = 3; i < a.length; i += 4) if (a[i] > 90) { y0 = Math.floor(i / 4 / 480); break; }
+          o.max = (y - 284) / Math.max(1, 360 - y0); return [id, x, y, o]; }), S = Math.min(1.72, ...D.map((q) => q[3].max)); D.forEach((q) => { q[3].scale = S; });      // very tall hats: both pups just small enough to fit under the sign
+        wrWith(c, () => {
+          c.setTransform(2, 0, 0, 2, 0, 0); c.imageSmoothingQuality = 'high'; c.drawImage(wrScene(W2, H2, 2, 560), 0, 0, W2, H2); BARE = true;
+          D.forEach(([id, x, y, o]) => drawDog(id, x, y, o)); drawCotton(940, 574, { scale: 2.2, t: 0.4, hop: -26, sprinting: true, mood: 'wow' });
+        }); D.forEach(([id]) => { delete DOGS[id]; delete outfit[id]; }); box.dataset.ok = '1';
+      }, 0);
       window.dcMakeDog = mkOpen;
       const mkHome = window.dcMkHome = () => {
         let n = 0; try { n = Object.keys(localStorage).filter((k) => /^dcDaily_/.test(k)).length; } catch (e) {}
@@ -10269,9 +10297,9 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-30-turns';
+      const BUILD = '2026-12-30-cards';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
-      const noTrack = () => { try { return navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
+      const noTrack = () => { try { return !!window.dcCard || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
       const devClass = () => { try { const w = Math.min(screen.width, screen.height), touch = matchMedia('(pointer: coarse)').matches, app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
         return (touch ? (w < 600 ? 'phone' : 'tablet') : 'desktop') + (app ? '-app' : ''); } catch (e) { return 'unknown'; } };
@@ -11538,13 +11566,14 @@
         }
         return out;
       };
-      function vsMine() {                                                   // my lead pup's look, small enough for a link
+      function vsMine(who) {                                                // my lead pup's look, small enough for a link
         try {
-          const i = pack.lead, f = outfit[i] || {}, p = { i, f: {} }; ['hat', 'neck', 'toy', 'trail'].forEach((x) => { if (f[x]) p.f[x] = f[x]; });
+          const i = who || pack.lead, f = outfit[i] || {}, p = { i, f: {} }; ['hat', 'neck', 'toy', 'trail'].forEach((x) => { if (f[x]) p.f[x] = f[x]; });
           if (/^k_/.test(i)) { const k = (load('dcKennel', []) || []).find((x) => x && x.id === i); if (k) { const { parents, born, ...rest } = k; p.k = rest; } }
           return p;
         } catch (e) { return null; }
       }
+      const vsPair = () => { const a = vsMine(), r = vsMine(pack.rear); if (!a || !r) return a; const b = Object.assign({}, a, { r }); return JSON.stringify(b).length <= 1200 ? b : a; };      // both my pups, for the picture on the link
       const vsLooks = (o) => ({ pack: { lead: o.p ? o.p.i : 'teddy' }, kennel: o.p && o.p.k ? [o.p.k] : [], outfit: o.p ? { [o.p.i]: o.p.f || {} } : {} });
       const vsStored = () => { try { return vsClean(JSON.parse(localStorage.getItem('dcVs'))); } catch (e) { return null; } };
       function vsStart(day) {
@@ -11610,7 +11639,7 @@
       $('vsClose').addEventListener('click', () => hide($('vsModal')));
       setTimeout(vsCard, 350);
       function linkBad(net) { toast(net ? '📶 Couldn’t open that challenge. Check your connection and tap the link again.' : `That challenge link has expired or isn’t right. ${window.dcTodayResult() ? 'You’ve already played today’s chase.' : 'Here’s today’s chase!'}`); }
-      async function linkOpen(n) {                                          // playdailychase.com/?c=ABC2345
+      async function linkOpen(n) {                                          // playdailychase.com/?c=ABC2345 (where /c/ABC2345 goes)
         const c = window.dcLinkCode; if (!c) return; if (!window.dcSb && (n || 0) < 40) { setTimeout(() => linkOpen((n || 0) + 1), 150); return; } window.dcLinkCode = null; let o = null, net = false;
         if (/^[2-9A-HJKMNP-Z]{7}$/.test(c)) { try { o = await rpc('link_open', { p_code: c }, 3); } catch (e) { net = true; } }
         const got = o ? window.dcVsTake(o) : null; if (got == null) { linkBad(net); return; } if (got && game.mode === 'title') vsCard();
@@ -11854,12 +11883,14 @@
       // ---- results, rewards, sharing ----
       const SHARE = { G: '🟩', F: '⚡', Y: '🟨', R: '🟥' };
       const LK = { sig: '', p: null, off: false };
-      const linkSig = (r) => JSON.stringify([r.day, (localStorage.getItem('catchName') || '').slice(0, 16), vsMine(), chalCode(r) || '']);
+      window.dcCardOn = location.hostname === 'playdailychase.com';
+      const cardWarm = (code) => { if (window.dcCardOn) fetch('/c/' + code + '.jpg').catch(() => {}); };      // have the picture ready before the link is sent
+      const linkSig = (r) => JSON.stringify([r.day, (localStorage.getItem('catchName') || '').slice(0, 16), vsPair(), chalCode(r) || '']);
       const linkHave = (r) => { const l = load('dcLink', null); return l && /^[2-9A-Z]{7}$/.test(l.code || '') && l.sig === linkSig(r) ? l.code : null; };
       function linkPrep(r) {
         if (!r || LK.off || !chalOfficial(r) || linkHave(r)) return null; const sig = linkSig(r); if (LK.p && LK.sig === sig) return LK.p; const p = proofFor(r.day); LK.sig = sig;
-        return (LK.p = rpc('link_make', { p_run: p.run || null, p_token: p.token || null, p_day: r.day, p_name: (localStorage.getItem('catchName') || '').slice(0, 16), p_looks: vsMine(), p_chal: chalCode(r) }, 1)
-          .then((d) => { if (d && d.code) store('dcLink', { day: r.day, sig, code: d.code }); }, (e) => { if (/find the function|does not exist|schema cache/i.test(String(e && e.message))) LK.off = true; }).finally(() => { LK.p = null; }));   // no short link: the long one still works
+        return (LK.p = rpc('link_make', { p_run: p.run || null, p_token: p.token || null, p_day: r.day, p_name: (localStorage.getItem('catchName') || '').slice(0, 16), p_looks: vsPair(), p_chal: chalCode(r) }, 1)
+          .then((d) => { if (d && d.code) { store('dcLink', { day: r.day, sig, code: d.code }); cardWarm(d.code); } }, (e) => { if (/find the function|does not exist|schema cache/i.test(String(e && e.message))) LK.off = true; }).finally(() => { LK.p = null; }));   // no short link: the long one still works
       }
       // true only if the text really is on the clipboard
       async function copyText(t) {
@@ -11876,7 +11907,7 @@
         const ld = DOGS[pack.lead], br = ld && ld.breed && BREEDS[ld.breed] ? BREEDS[ld.breed].name : '';
         const lead = ld ? `🐶 Led by ${ld.name}${br && br !== ld.name ? ` the ${br}` : ''}${ld.shiny ? ' ✨' : ''}` : '';
         let link = location.origin + location.pathname;
-        if (short) link += '?c=' + short; else try {
+        if (short) link = window.dcCardOn ? location.origin + '/c/' + short : link + '?c=' + short; else try {
           const nm = (localStorage.getItem('catchName') || '').slice(0, 16);
           const code = btoa(unescape(encodeURIComponent(JSON.stringify({ n: nm, d: r.day, c: r.correct, t: r.time, g: r.grid, s: (r.splits || []).map((x) => Math.round(x * 10) / 10), p: vsMine(), k: chalCode(r) || undefined })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
           link += '?vs=' + code + (window.dcPreviewOn && window.dcPreviewOn('share') ? '&src=share' : '');

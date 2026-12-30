@@ -22,6 +22,7 @@ async function remember(req, res) {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (new URL(req.url).pathname.startsWith('/c/')) return;                 // challenge links and their pictures: always straight from the internet
   if (new URL(req.url).pathname.includes('/art/')) {                      // scenery pictures never change (new ones get a new folder): download once, keep
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { e.waitUntil(remember(req, res.clone())); return res; })));
     return;
