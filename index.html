@@ -65,6 +65,7 @@
       -webkit-user-select: none;
     }
     .font-display { font-family: 'Fredoka', 'Inter', sans-serif; }
+    @media (max-width: 345px) { #authTitle { font-size: 1.28rem; } }
     .pf-grid { container-type: inline-size; overflow: hidden; white-space: nowrap; } .pf-grid > span { font-size: min(12px, 8cqw); }
     .dc-logo svg { display: block; width: 190px; height: auto; overflow: hidden; filter: drop-shadow(0 4px 6px rgba(15,23,42,0.18)); }
     @media (min-width: 640px) { .dc-logo svg { width: 270px; } }
@@ -14056,7 +14057,10 @@
         const mr = day === today() && window.dcTodayResult ? window.dcTodayResult() : null, a = { p_day: day, p_top: TOP };
         if (mr && mr.day === day) Object.assign(a, { p_time: mr.time, p_correct: mr.correct, p_caught: !!caught(mr) });
         const { data, error } = await L.sb.rpc('board_day', a);
-        if (error) { if (/board_day|schema cache|does not exist/i.test(String(error.message))) { bdOff = true; return null; } throw error; }
+        if (error) {
+          if (/fetch|network|timeout|57014|abort/i.test([error.code, error.message].join(' '))) throw error;          // no connection, or too busy: keep what's shown and try again later
+          if (/board_day|schema cache|does not exist|PGRST202/i.test([error.code, error.message].join(' '))) bdOff = true; return null;   // not there, or an answer nobody expected: read the board the old way
+        }
         if (!data || !Array.isArray(data.rows)) { bdOff = true; return null; }
         const rows = data.rows.map((r) => rowOf(r, day));
         if (data.total > rows.length) {
