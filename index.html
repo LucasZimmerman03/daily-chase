@@ -43,7 +43,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <link rel="preload" as="script" href="vendor/supabase.js" />
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=18bca01e" />
+  <link rel="stylesheet" href="styles.css?v=b19ce998" />
   <link rel="preload" as="font" type="font/woff2" href="fonts/fredoka-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin />
   <style>
@@ -1444,6 +1444,7 @@
       window.dcHoliday = HOLIDAY; window.dcSeason = SEASON;
       const snowOn = () => WINTER || (game.weatherActive && game.weather === 'snow');   // is there snow on the ground?
       // April Fools: Cotton chases the pups (same rules, roles swapped). ?fools=1 previews it any day.
+      window.dcN = (n) => Number(n).toLocaleString('en-US');                   // 12402 -> 12,402
       const FOOLS = window.dcFools = (() => { let q = null; try { q = new URLSearchParams(location.search).get('fools'); } catch (e) {} if (q === '1') return true; if (q === '0') return false; return dayKey().slice(5) === '04-01'; })();
       window.dcF2 = (normal, fools) => (window.dcFools ? fools : normal);
       const dayIndex = (k) => { const [y, m, d] = k.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
@@ -9055,12 +9056,12 @@
       async function gPost(id, score, better) {
         const n = $('ygCardNote'), say2 = (t, cls) => { if (G.phase === 'over') { n.textContent = t; n.className = 'mt-2 text-sm font-black ' + (cls || 'text-slate-300'); } };
         if (!(window.dcVerified && window.dcVerified())) { say2('Sign in on the 🏆 Board to put your scores on the weekly board.'); return; }
-        if (!better) { const h = await ygHub(); const m = h && h.games && h.games[id]; say2(m && m.place ? `You’re #${m.place} of ${m.players} this week with ${ygFmt(id, m.mine)}.` : ''); if (m && m.mine != null) return; }
+        if (!better) { const h = await ygHub(); const m = h && h.games && h.games[id]; say2(m && m.place ? `You’re #${dcN(m.place)} of ${dcN(m.players)} this week with ${ygFmt(id, m.mine)}.` : ''); if (m && m.mine != null) return; }
         say2('Checking the board…');
         try {
           const run = await G.runP; if (!run) throw new Error('offline');
           const v = await window.dcRpc('yard_post', { p_run: run, p_score: score, p_name: window.dcName.fix(localStorage.getItem('catchName'), 'Player'), p_looks: ygLook(G.dog) }, 2);
-          say2(v.place === 1 ? `👑 You’re #1 of ${v.players} this week!` : `You’re #${v.place} of ${v.players} this week!`, v.place <= 3 ? 'text-amber-300' : 'text-emerald-300'); ygHubC = null;
+          say2(v.place === 1 ? `👑 You’re #1 of ${dcN(v.players)} this week!` : `You’re #${dcN(v.place)} of ${dcN(v.players)} this week!`, v.place <= 3 ? 'text-amber-300' : 'text-emerald-300'); ygHubC = null;
         } catch (e) { say2('Couldn’t reach the weekly board. Your best is saved on this device.', 'text-rose-200'); }
       }
       // the pup that set the score, small enough to store with it
@@ -9653,7 +9654,7 @@
           const nm = ygEl('div', 'font-display text-lg font-bold leading-tight', c.name); if (ygNew(g)) nm.append(ygEl('span', 'ml-1.5 align-middle rounded-full bg-amber-300 text-slate-950 px-1.5 py-0.5 text-[10px] font-black font-sans', 'NEW')); hd.append(nm, ygEl('div', 'text-[11px] text-slate-300 leading-snug', c.line)); mini.append(st, ygEl('span', got < YD_MAX ? 'text-amber-300' : 'text-emerald-300', got < YD_MAX ? `  +${(YD_MAX - got) * YD_UNIT} 🦴 today` : '  Done for today ✓')); hd.append(mini); tx.append(hd);
           const go = ygEl('button', 'btn-pop mt-1 w-full py-1.5 rounded-xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950', '▶ Play'); go.dataset.play = g; go.addEventListener('click', () => gOpen(g, ygPick)); tx.append(go); top.append(pic, tx); pic.addEventListener('click', () => gOpen(g, ygPick));
           const wk = ygWeekBest(g), ft = ygEl('button', 'btn-pop mt-1.5 w-full flex items-center justify-between gap-2 rounded-xl bg-slate-950/60 px-3 py-2 text-[11px] font-bold text-left'); ft.dataset.board = g;
-          ft.append(ygEl('span', 'text-slate-200 whitespace-nowrap', wk == null ? 'Not played this week' : `You: ${ygFmt(g, wk)}` + (h && h.place ? ` · #${h.place} of ${h.players}` : '')), ygEl('span', 'text-amber-200 truncate', h && h.topName ? `👑 ${h.topName} ${ygFmt(g, Number(h.top))} ›` : '🏆 Board ›'));
+          ft.append(ygEl('span', 'text-slate-200 whitespace-nowrap', wk == null ? 'Not played this week' : `You: ${ygFmt(g, wk)}` + (h && h.place ? ` · #${dcN(h.place)} of ${dcN(h.players)}` : '')), ygEl('span', 'text-amber-200 truncate', h && h.topName ? `👑 ${h.topName} ${ygFmt(g, Number(h.top))} ›` : '🏆 Board ›'));
           ft.addEventListener('click', () => { ygTab = g; ygBack = 0; ygBoard(); }); card.append(top, ft); box.append(card);
         });
         box.append(ygEl('p', 'text-center text-[11px] font-bold text-slate-400', `🏆 Top 3 each week win a trophy · ${ygResetIn()}`)); ygThumbs();
@@ -9675,7 +9676,7 @@
         else d.rows.forEach((x) => { const li = ygEl('li', 'flex items-center gap-2 rounded-xl px-2 py-1 ' + (x.me ? 'bg-emerald-500/25 border border-emerald-400/40' : 'bg-slate-800/70')), cv = ygEl('canvas', 'w-10 h-9 shrink-0'); cv.width = 80; cv.height = 72;
           try { const p = (vsClean({ d: dayKey(), c: 0, t: 1, g: '', p: x.looks }) || {}).p; window.dcDrawLooks(cv, vsLooks({ p }), 'lead'); } catch (e) {}
           const nm = ygEl(x.me ? 'span' : 'button', 'flex-1 min-w-0 truncate text-left text-sm font-black', (window.dcShownName ? window.dcShownName(x.id, x.name) : x.name) + (x.me ? ' (you)' : '')); if (!x.me && window.dcOpenProfile) nm.addEventListener('click', () => window.dcOpenProfile(x.id, x.name));
-          li.append(ygEl('span', 'w-8 text-center font-black text-sm', x.place <= 3 ? ['', '🥇', '🥈', '🥉'][x.place] : `#${x.place}`), cv, nm, ygEl('span', 'font-black tabular-nums text-amber-200 text-sm', ygFmt(ygTab, Number(x.score)))); list.append(li); });
+          li.append(ygEl('span', 'min-w-8 text-center font-black text-sm whitespace-nowrap', x.place <= 3 ? ['', '🥇', '🥈', '🥉'][x.place] : `#${dcN(x.place)}`), cv, nm, ygEl('span', 'font-black tabular-nums text-amber-200 text-sm', ygFmt(ygTab, Number(x.score)))); list.append(li); });
         if (!(window.dcVerified && window.dcVerified())) { const b = ygEl('button', 'btn-pop mt-2 w-full py-2.5 rounded-2xl text-sm font-black bg-sky-400 text-slate-950', '✉️ Sign in to get on the board'); b.addEventListener('click', () => { hide($('ygamesModal')); if (window.dcSignIn) window.dcSignIn(); }); box.append(b); }
         box.append(ygEl('p', 'mt-2 text-center text-[11px] font-bold text-slate-400', ygBack ? 'Final results. Trophies are on the winners’ profiles.' : ygResetIn()));
       }
@@ -12815,7 +12816,7 @@
         const seq = ++archPlaceSeq, en = $('endNote');
         const pl = window.dcPlaceOn ? await window.dcPlaceOn(r.day, r) : null;
         if (seq !== archPlaceSeq || QZ.final !== r || !pl) return;
-        const line = pl.of ? `🏆 On that day’s leaderboard you’d have placed #${pl.k} of ${pl.of + 1}.` : '🏆 Nobody posted to that day’s leaderboard.';
+        const line = pl.of ? `🏆 On that day’s leaderboard you’d have placed #${dcN(pl.k)} of ${dcN(pl.of + 1)}.` : '🏆 Nobody posted to that day’s leaderboard.';
         const mine = load(resultKey(r.day), null);
         const off = mine ? ` Your official run that day: ${chaseCaught(mine) ? '🐶' : '🐰'} ${fmtT(dcScore(mine))}.` : '';
         en.textContent = [line + off, en.textContent].filter(Boolean).join(' '); en.classList.remove('hidden-ui');
@@ -13793,17 +13794,17 @@
         return { k: better + 1, n: others.length + 1, posted: !!mine, fresh: Date.now() - L.loadedAt < FRESH_MS };
       }
       L.cardMsg = ''; L.posting = false;
-      const ofN = (n) => (n >= 10 ? ` of ${n}` : '');                    // the size of the field only once there is a field
+      const ofN = (n) => (n >= 10 ? ` of ${dcN(n)}` : '');                    // the size of the field only once there is a field
       // the results card's placement line + its button, always drawn together from the same snapshot
       function renderCard() {
         const sub = $('endCardSub'), pb = $('postBtn'), r = window.dcTodayResult && window.dcTodayResult();
         if (!sub || !pb || !L.sb || !r || r.day !== today() || window.dcCardDay !== today()) return;
         const pl = boardPlace(r);
         let mid = '', btn = null;
-        if (pl && pl.posted) mid = pl.fresh ? `You’re #${pl.k}${ofN(pl.n)} on today’s board${pl.k === 1 ? ' 👑' : ''}` : 'On today’s board ✓';
+        if (pl && pl.posted) mid = pl.fresh ? `You’re #${dcN(pl.k)}${ofN(pl.n)} on today’s board${pl.k === 1 ? ' 👑' : ''}` : 'On today’s board ✓';
         else if (verified()) { mid = L.posting ? 'Posting to the board…' : L.cardMsg; if (L.pending && !L.posting) btn = '🔁 Try posting again'; }
         else if (!r.verified) mid = 'This run wasn’t checked by the server, so it can’t go on the board';
-        else if (pl && pl.fresh && pl.n > 1) { L.projK = pl.k; mid = `You’d be #${pl.k}${ofN(pl.n)} on today’s board right now. Sign in to save your score and keep your pups`; btn = `🏆 Save my score · #${pl.k} right now`; }
+        else if (pl && pl.fresh && pl.n > 1) { L.projK = pl.k; mid = `You’d be #${dcN(pl.k)}${ofN(pl.n)} on today’s board right now. Sign in to save your score and keep your pups`; btn = `🏆 Save my score · #${dcN(pl.k)} right now`; }
         else if (pl && pl.fresh) { mid = 'No one’s on today’s board yet. Sign in to be first and keep your pups'; btn = '🏆 Save my score'; }
         else { mid = 'Sign in to save your score to today’s board and keep your pups'; btn = '💾 Save my score'; }   // placement unknown: promise nothing
         sub.textContent = [`Daily Chase #${chaseOf(r.day)}`, mid, `Next chase in ${window.dcNextIn ? window.dcNextIn() : 'a few hours'}`].filter(Boolean).join(' · ');
@@ -13926,7 +13927,7 @@
             li.append(profEl('span', 'w-9 font-black text-amber-200', `#${chaseOf(x.day)}`),
                       (() => { const o = profEl('span', 'pf-grid flex-1 min-w-0'); o.appendChild(profEl('span', 'tracking-tighter', String(x.grid || '').split('').map((ch) => EMO[ch] || '⬜').join(''))); return o; })(),
                       profEl('span', 'font-black tabular-nums ' + (x.caught ? 'text-sky-300' : 'text-rose-300'), `${x.caught ? '🐶' : '🐰'} ${fmt(Number(x.time) + 30 * Math.max(0, 10 - x.correct))}`),
-                      profEl('span', 'w-8 text-right font-black', x.place && x.place <= 3 ? ['', '🥇', '🥈', '🥉'][x.place] : x.place ? `#${x.place}` : '·'));
+                      profEl('span', 'min-w-8 text-right font-black tabular-nums whitespace-nowrap', x.place && x.place <= 3 ? ['', '🥇', '🥈', '🥉'][x.place] : x.place ? `#${dcN(x.place)}` : '·'));
             ol.appendChild(li);
           });
           body.appendChild(ol);
@@ -14107,7 +14108,7 @@
           try { const ld = String(r.lead || (typeof pack !== 'undefined' && pack.lead) || '').slice(0, 40); if (ld) L.sb.from('daily_results').update({ lead: ld }).eq('user_id', L.uid).eq('day', r.day).then(() => {}, () => {}); } catch (e) {}
           if (window.dcSyncPush) window.dcSyncPush();
           rvLoad(true).then(() => rvStrip(true)); const fresh = await sbLoad(), pl = fresh ? boardPlace(r) : null;
-          return pl && pl.posted ? { text: pl.k === 1 ? 'You’re #1 today! 👑' : `You’re #${pl.k} today 🏆`, top: pl.k === 1, posted: true } : { text: 'Posted to today’s board ✓', posted: true };
+          return pl && pl.posted ? { text: pl.k === 1 ? 'You’re #1 today! 👑' : `You’re #${dcN(pl.k)} today 🏆`, top: pl.k === 1, posted: true } : { text: 'Posted to today’s board ✓', posted: true };
         } else if (L.db && L.uid && L.canWrite) {
           try {
             const ref = L.db.doc('trivia/' + L.uid), snap = await ref.get(), cur = snap.exists ? snap.data() : {};
@@ -14165,7 +14166,7 @@
         const t = TEAM[day]; if (!teamReady(t)) return null;
         const pct = Math.round(t.pups / t.finished * 100), closed = t.final || day < today();
         const lead = t.pups === t.cotton ? 'Dead even!' : closed ? (t.pups > t.cotton ? '🐶 Team Pups won!' : '🐰 Cotton won!') : (t.pups > t.cotton ? '🐶 Team Pups lead' : '🐰 Cotton leads');
-        return `${lead} ${t.pups} catches · ${t.cotton} escapes (${pct}% caught)${closed ? '' : ' · so far, final at midnight ET'}`;
+        return `${lead}${/!$/.test(lead) ? '' : ':'} ${dcN(t.pups)} catches · ${dcN(t.cotton)} escapes (${pct}% caught)${closed ? '' : ' · so far, final at midnight ET'}`;
       }
       window.triviaPost = function (r) {
         if (L.sb && !verified()) {
@@ -14281,7 +14282,7 @@
         const r = L.pending || (window.dcTodayResult && window.dcTodayResult());
         if (verified() && r) { L.pending = null; post(r); return; }
         const pos = boardPlace(r);
-        openAuth((pos && pos.fresh && pos.n > 1 ? `You’d be #${pos.k}${ofN(pos.n)} on today’s board right now. ` : '') + 'Sign in with your email to lock in your spot on the leaderboard and keep your pups, bones and streak on every device. No password: we email you a 6-digit code.');
+        openAuth((pos && pos.fresh && pos.n > 1 ? `You’d be #${dcN(pos.k)}${ofN(pos.n)} on today’s board right now. ` : '') + 'Sign in with your email to lock in your spot on the leaderboard and keep your pups, bones and streak on every device. No password: we email you a 6-digit code.');
       });
       $('authSend').addEventListener('click', sendCode);
       $('authVerify').addEventListener('click', verifyCode);
