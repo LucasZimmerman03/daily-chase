@@ -1357,7 +1357,7 @@
         return ![...document.querySelectorAll('[id$="Modal"], #endCardOverlay')].some((e) => !e.classList.contains('hidden-ui')); };
       async function check() {
         if (busy || !mine() || !idle()) return; busy = true;
-        try { const r = await fetch('./?build=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-2047' } });   // the version is in the first few lines: no need for the whole page (servers that don't do parts send all of it, which works too)
+        try { const r = await fetch('./?build', { cache: 'no-store', headers: { Range: 'bytes=0-2047' } });   // the version is in the first few lines: no need for the whole page (servers that don't do parts send all of it, which works too)
           const m = /<meta name="dc-build" content="([^"]+)"/.exec(await r.text());
           if (m && m[1] !== mine() && idle()) location.reload(); } catch (e) {} finally { busy = false; }
       }
