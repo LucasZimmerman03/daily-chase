@@ -4556,6 +4556,9 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 38, date: 'Dec 30', title: 'A smoother Barkflip', items: [
+          'The dotted line that shows where you’ll land glides now instead of jumping around.'
+        ] },
         { id: 37, date: 'Dec 30', title: 'New game: Barkflip 🤸', items: [
           'Hold to crouch, let go to jump, then hold to spin. Land on your paws, from doghouse to treehouse to hot air balloon.',
           'It has its own moves for every pup, and Cotton scores each landing.',
@@ -9224,7 +9227,7 @@
         }
         return out;
       }
-      window.dcFlipPads = bkfPads; window.__bkf = { arc: (p) => bkfArc(p), end: () => bkfEnd(), left: () => bkfLeft() };   // for the robot that tests the game
+      window.dcFlipPads = bkfPads; window.__bkf = { arc: (p) => bkfArc(p), end: () => bkfEnd(), left: () => bkfLeft(), aim: (p) => bkfAim(p) };   // for the robot that tests the game
       function bkfInit() {
         Object.assign(G, { pads: bkfPads(ygWeek()), at: 0, st: 'stand', x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0, tuck: 0, hold: false, pw: 0, pd: 1, lives: 3, landed: 0, bull: 0, best: 0, rg: null, show: 'ready', pause: 0, tm: 0, sign: null, slow: 0, trail: [], ang0: 0, first: !(ygBests().flip), px: 600, py: BKF_Y - 60, big: 0 });
         G.x = bkfFrom(G.pads[0]); G.y = G.pads[0].top; [G.cx, G.cy, G.zw] = bkfWant(); bkfHud();
@@ -9235,8 +9238,14 @@
         return [air ? mx * 0.7 + Math.min(b.x + 60, G.x) * 0.3 : mx, air ? Math.min(my, (my + (G.y - (tall ? 60 : 20))) / 2) : my, tall ? Math.max(500, b.x + b.hw - (a.x - Math.min(40, a.hw)) + 70) : Math.max(430, Math.abs(a.top - b.top) + 300)];
       };
       // the arc from here with this much power: where it comes down on the next pad's height
-      function bkfArc(p) { const vy = bkfVy(G.at, p), b = G.pads[G.at + 1], up = G.y - bkfTop(b), d = vy * vy - 2 * BKF_G * up, T = d > 0 ? (vy + Math.sqrt(d)) / BKF_G : 2 * vy / BKF_G; return { vx: BKF_U(p), vy, T, x: G.x + BKF_U(p) * T, ok: d > 0 }; }
+      function bkfArc(p) { const vy = bkfVy(G.at, p), b = G.pads[G.at + 1], up = G.pads[G.at].top - b.top, d = vy * vy - 2 * BKF_G * up, T = d > 0 ? (vy + Math.sqrt(d)) / BKF_G : 2 * vy / BKF_G; return { vx: BKF_U(p), vy, T, x: G.x + BKF_U(p) * T, ok: d > 0 }; }
       function bkfLeft() { const b = G.pads[G.at + 1], y = Math.abs(G.x + G.vx * 0.4 - b.x) < 400 ? bkfTop(b) : BKF_Y, d = G.vy * G.vy + 2 * BKF_G * (y - G.y); return d > 0 ? (G.vy + Math.sqrt(d)) / BKF_G : 0; }   // seconds until the paws should be down
+      // the aim line: one dot every 0.06 seconds of flight, from the pup's middle, until it would touch down. [x, y, how solid, how big]
+      function bkfAim(p) {
+        const a = bkfArc(p), o = G.pads[G.at], b = G.pads[G.at + 1], y0 = o.top, on = a.ok && Math.abs(a.x - b.x) <= b.hw + 9, end = on ? a.T : (a.vy + Math.sqrt(a.vy * a.vy + 2 * BKF_G * (BKF_Y + 14 - y0))) / BKF_G, share = G.at < 3 || has('eye') ? 1 : G.at < 7 ? 0.72 : 0.5, lim = share < 1 ? share * 2 * a.vy / BKF_G : end + 1, D = [];
+        for (let i = 1; i * 0.06 < end; i++) { const q = i * 0.06, k = Math.min(1, (lim - q) / 0.12, (end - q) / 0.06); if (k <= 0) break; D.push([G.x + a.vx * q, y0 - BKF_H * Math.max(0.12, 1 - q * 0.9) - a.vy * q + BKF_G * q * q / 2, k, 5.6 - q * 1.5]); }
+        return { D, hit: a.ok && Math.abs(a.x - b.x) <= 34 };
+      }
       const bkfEnd = () => G.a + BKF_OPEN * bkfLeft() + (G.w - BKF_OPEN) * 0.07;   // how far round the pup will be on landing if you let go now
       function bkfPt(kind) {
         if (kind === 'down') {
@@ -9414,7 +9423,7 @@
         for (let i = Math.max(0, G.at - 3); i < Math.min(G.pads.length, G.at + 5); i++) { const o = G.pads[i]; if (Math.abs(at(o.x) - 600) < hw) bkfPad(o, at(o.x)); }
         const b = G.pads[G.at + 1], sx = at(G.x);
         if (G.st === 'load') {                                               // where you'd fly: all the way at first, then you're on your own for the last bit
-          const a = bkfArc(G.pw), hit = a.ok && Math.abs(a.x - b.x) <= 34, share = G.at < 3 || has('eye') ? 1 : G.at < 7 ? 0.72 : 0.5, n = 17; for (let i = 1; i <= n * share; i++) { const q = i / n * a.T, x = G.x + a.vx * q, y = G.y - BKF_H - a.vy * q + BKF_G * q * q / 2 + (i / n) * BKF_H; ctx.globalAlpha = 0.95 - i / n * 0.25; mvFill(mvEll(at(x), y, 5.6 - i / n * 1.6, 5.6 - i / n * 1.6), hit ? '#4ade80' : '#ffffff', 4); } ctx.globalAlpha = 1;
+          const m = bkfAim(G.pw); m.D.forEach(([x, y, k, r]) => { ctx.globalAlpha = k * 0.95; mvFill(mvEll(at(x), y, r, r), m.hit ? '#4ade80' : '#ffffff', 4); }); ctx.globalAlpha = 1;
         }
         bkfPup(sx);
         if (G.st === 'air') {                                                // the ring closes and turns green when letting go now would put you on your paws
@@ -9425,7 +9434,7 @@
       }
       function bkfBtn() {                                                     // the big paw under your thumb: says what to do now, and fills up as you crouch
         const c = Y.cam, k = canvas.width / Math.max(1, canvas.parentElement.clientWidth), tall = canvas.height > canvas.width * 1.05; if (G.phase === 'over') return;
-        const R = tall ? Math.min(56, canvas.height / k * 0.078) : 40, x = tall ? canvas.width / 2 : canvas.width - (R + 26) * k, y = canvas.height - (R + (tall ? 38 : 22)) * k, on = !!G.hold, e = G.st === 'air' ? bkfEnd() : 0, ok = G.st === 'air' && Math.round(e / 360) > 0 && Math.abs(bkfWrap(e)) <= 32 * bkfTol(), hit = G.st === 'load' && Math.abs(bkfArc(G.pw).x - G.pads[G.at + 1].x) <= 34, go = ok || hit;
+        const R = tall ? Math.min(56, canvas.height / k * 0.078) : 40, x = tall ? canvas.width / 2 : canvas.width - (R + 26) * k, y = canvas.height - (R + (tall ? 38 : 22)) * k, on = !!G.hold, e = G.st === 'air' ? bkfEnd() : 0, ok = G.st === 'air' && Math.round(e / 360) > 0 && Math.abs(bkfWrap(e)) <= 32 * bkfTol(), hit = G.st === 'load' && bkfAim(G.pw).hit, go = ok || hit;
         const txt = G.st === 'load' ? (hit ? 'LET GO' : 'HOLD') : G.st === 'air' ? (on ? (ok ? 'LET GO' : 'SPIN') : ok ? 'NICE!' : 'SPIN') : 'HOLD', col = on ? (go ? '#4ade80' : '#fbbf24') : ok ? '#4ade80' : '#38bdf8'; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(x, y); ctx.scale(k, k); if (on) ctx.translate(0, 5);
         ctx.fillStyle = 'rgba(15,23,42,0.35)'; ctx.beginPath(); ctx.arc(0, on ? 2 : 7, R, 0, 7); ctx.fill(); ctx.fillStyle = col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.stroke();
         if (G.st === 'load') { ctx.lineCap = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, 0, R + 11, -Math.PI / 2, -Math.PI / 2 + TAU); ctx.stroke(); ctx.lineWidth = 7.5; ctx.strokeStyle = '#475569'; ctx.stroke(); ctx.strokeStyle = go ? '#4ade80' : '#fde047'; ctx.beginPath(); ctx.arc(0, 0, R + 11, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, G.pw)); ctx.stroke(); }
@@ -10780,7 +10789,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-30-barkflip';
+      const BUILD = '2026-12-30-aim';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return !!window.dcCard || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
