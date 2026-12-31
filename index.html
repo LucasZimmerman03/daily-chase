@@ -31,14 +31,27 @@
   <meta name="apple-mobile-web-app-title" content="Daily Chase" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3" />
   <link rel="icon" type="image/png" href="icons/icon-192.png?v=3" />
+  <script>
+    // Some browsers refuse saved data altogether (cookies blocked, strict private modes). The game still opens and plays, it just can't remember.
+    ['localStorage', 'sessionStorage'].forEach(function (n) {
+      try { window[n].getItem('x'); return; } catch (e) {}
+      var m = {}, s = { getItem: function (k) { return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); }, removeItem: function (k) { delete m[k]; }, clear: function () { m = {}; }, key: function (i) { return Object.keys(m)[i] || null; } };
+      Object.defineProperty(s, 'length', { get: function () { return Object.keys(m).length; } });
+      try { Object.defineProperty(window, n, { value: s, configurable: true }); window.dcNoSave = true; } catch (e) {}
+    });
+  </script>
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
-  <script src="vendor/supabase.js"></script>
+  <link rel="preload" as="script" href="vendor/supabase.js" />
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=10894f28" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=18bca01e" />
+  <link rel="preload" as="font" type="font/woff2" href="fonts/fredoka-latin.woff2" crossorigin />
+  <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin />
   <style>
+    /* the game's own copies of its two typefaces (free licenses in /fonts): no other company's server is asked, and they work offline */
+    @font-face { font-family: 'Fredoka'; font-style: normal; font-display: swap; font-weight: 300 700; src: url(fonts/fredoka-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Fredoka'; font-style: normal; font-display: swap; font-weight: 300 700; src: url(fonts/fredoka-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(fonts/inter-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Inter'; font-style: normal; font-display: swap; font-weight: 100 900; src: url(fonts/inter-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -335,6 +348,36 @@
     html.short #endCardOverlay .grid [id$=Label] { font-size: 8.5px; } html.short #endCardOverlay .grid [id$=Val] { font-size: 12px; }
     html.short #stat4Val { font-size: 9px; line-height: 1.25; word-break: break-all; overflow: hidden; }
     :root { --sal: env(safe-area-inset-left, 0px); }
+    /* ---- finishing: one set of rules for every screen ---- */
+    /* the smallest text in menus is 11px */
+    .text-\[10px\] { font-size: 11px; } .wr-tag { font-size: 0.69rem; } #rvCard small { font-size: 0.69rem; }
+    /* tablets held upright: the game fills the screen (it used to sit in a box with black bars above and below) */
+    @media (orientation: portrait) and (min-width: 640px) { #gameWrapper { max-height: none; border-radius: 0; border: 0; } }
+    /* a finger needs about 44px: small controls keep their size and get a larger invisible touch area */
+    .btn-pop:not(.absolute):not(.fixed):not(.relative) { position: relative; }
+    .btn-pop:not(.no-reach)::before, .act[role=button]::before, .reach::before { content: ''; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }
+    #lbName, #lbSave, #pName, #pCode, #pJoin { min-height: 2.75rem; } .news-more { position: relative; } .news-more::before { content: ''; position: absolute; inset: -12px -10px; }
+    .act[role=button], .reach { position: relative; } .act[role=button]::before { top: -5px; bottom: -5px; left: -8px; right: -8px; }
+    #startChaseBtn::before { position: static; }
+    .btn-pop:disabled { cursor: default; } .btn-pop:not(:disabled) { cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, [role=button]:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
+    .yd-i { font-style: normal; }
+    /* results: when a score can still be saved, that is the button to notice; the shop steps back */
+    #endBtns:has(#postBtn:not(.hidden-ui)) #endCrateBtn { background: rgba(251, 191, 36, 0.14); color: #fde68a; box-shadow: inset 0 0 0 1px rgba(253, 230, 138, 0.45); }
+    /* settings: the whole row is the switch */
+    .set-row { width: 100%; min-height: 3.25rem; padding: 0.55rem 0.75rem 0.55rem 0.9rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; border-radius: 1rem; background: rgba(2, 6, 23, 0.6); border: 1px solid #1e293b; cursor: pointer; text-align: left; font-size: 0.92rem; font-weight: 700; color: #e2e8f0; transition: background-color 0.15s ease; }
+    @media (hover: hover) { .set-row:hover { background: rgba(30, 41, 59, 0.8); } } .set-row:active { background: #1e293b; }
+    .set-row > :last-child { flex: none; min-width: 3.3rem; text-align: center; }
+    /* leaderboard: your account on two tidy rows, and the list gives way first when there is little height */
+    #lbAcct { flex-wrap: wrap; } #lbAcct .lb-who { flex: 1 1 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #lbAcct .lb-del { margin-left: auto; padding: 0.35rem 0; }
+    @media (max-height: 460px) { #lbList { min-height: 3.2rem !important; } #lbModal { padding: 0.4rem; } #lbModal > div { padding: 0.7rem 1rem; } #lbModal > div > .mb-3 { margin-bottom: 0.35rem; } #lbAcct, #lbNameRow { margin-top: 0.4rem; padding-top: 0.4rem; } #lbAcct .lb-who { flex: 1 1 0; } }
+    /* help on a small phone: the links step aside so there is room to read */
+    @media (max-height: 600px) { #helpLegal { display: none; } #helpModal { padding: 0.5rem; } #helpModal > div { padding: 0.8rem; } }
+    /* friends on a narrow phone: the name and score line keep the row, the time sits under them */
+    @media (max-width: 374px) { .pal-row { flex-wrap: wrap; row-gap: 0; } .pal-row > .pal-t { order: 5; flex: 1 0 100%; padding-left: 2.75rem; margin-top: -0.15rem; } }
+    /* backyard buttons on a narrow phone: every icon above its word */
+    @media (max-width: 345px) { #yardDock button { line-height: 1.25; padding-top: 0.4rem; padding-bottom: 0.4rem; } .yd-i { display: block; } #yardHint { display: none; } }
+    @media (max-height: 460px) { .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; } .settings-grid > * { margin-top: 0 !important; } #settingsModal > div { max-width: 34rem; } }
     .btn-pop { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, background-color 0.15s ease; }
     .btn-pop:active { transform: scale(0.93); }
     /* ==================== home screen: quiet glass, one accent, one icon set ==================== */
@@ -443,6 +486,7 @@
     @keyframes cmTaunt { 0%, 100% { transform: translate(-50%, -50%); } 25% { transform: translate(-50%, -50%) rotate(-18deg); } 60% { transform: translate(-50%, -80%) rotate(14deg); } }
     .qopt.q-pending { opacity: 0.75; transform: scale(0.98); }
     .qopt.q-locked { background: rgba(139, 92, 246, 0.35); border-color: #c4b5fd; } .qopt.q-dim { opacity: 0.5; } .qopt.q-wait { color: transparent; }
+    .q-wait { pointer-events: none; background: rgba(30, 41, 59, 0.5); border-color: rgba(255, 255, 255, 0.05); animation: qWait 1.1s ease-in-out 0.25s infinite alternate; } @keyframes qWait { to { background: rgba(51, 65, 85, 0.6); } } @media (prefers-reduced-motion: reduce) { .q-wait { animation: none; } }
     @keyframes qIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
     .slide-up-card { animation: slideUpCard 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
@@ -612,10 +656,10 @@
         </div>
       <div id="yardDock">
         <div class="mx-auto max-w-lg flex items-center justify-center gap-2 bg-slate-900/75 backdrop-blur-md border border-white/15 rounded-3xl p-2.5 shadow-2xl">
-          <button id="yardThrow" type="button" class="btn-pop relative flex-[1.3] min-w-0 px-2 py-2.5 rounded-2xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🎮 Games<span id="yardBones" class="hidden-ui yg-badge"></span></button>
-          <button id="yardDeco" type="button" class="btn-pop flex-1 min-w-0 px-1 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-violet-400 to-fuchsia-400 text-slate-950 shadow cursor-pointer">🪴 Decor</button>
-          <button id="yardPups" type="button" class="btn-pop flex-1 min-w-0 px-1 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer">🐾 Pups</button>
-          <button id="yardTreat" type="button" class="btn-pop flex-1 px-2 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow cursor-pointer">🍪 Treat</button>
+          <button id="yardThrow" type="button" class="btn-pop relative flex-[1.3] min-w-0 px-2 py-2.5 rounded-2xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow cursor-pointer"><i class="yd-i">🎮</i> Games<span id="yardBones" class="hidden-ui yg-badge"></span></button>
+          <button id="yardDeco" type="button" class="btn-pop flex-1 min-w-0 px-1 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-violet-400 to-fuchsia-400 text-slate-950 shadow cursor-pointer"><i class="yd-i">🪴</i> Decor</button>
+          <button id="yardPups" type="button" class="btn-pop flex-1 min-w-0 px-1 py-2.5 rounded-2xl text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><i class="yd-i">🐾</i> Pups</button>
+          <button id="yardTreat" type="button" class="btn-pop flex-1 px-2 py-2.5 rounded-2xl text-xs font-black bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow cursor-pointer"><i class="yd-i">🍪</i> Treat</button>
         </div>
       </div>
       </div>
@@ -686,7 +730,7 @@
           <button id="closeSettingsBtn" aria-label="Close" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm font-bold">✕</button>
         </div>
 
-        <div class="space-y-3 text-sm">
+        <div class="settings-grid space-y-2.5 text-sm">
           <button id="exitPlaytestBtn" type="button" class="hidden-ui btn-pop w-full px-3 py-2.5 rounded-2xl text-sm font-black bg-fuchsia-600 hover:bg-fuchsia-500 text-white">🧪 Exit play-test mode (restore my progress)</button>
           <div class="hidden-ui bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Difficulty</span>
@@ -706,26 +750,27 @@
             </div>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">🔊 Sound SFX</span>
-            <button id="sfxToggleBtn" type="button" class="btn-pop px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">On</button>
+          <div class="set-row" data-sw="sfxToggleBtn">
+            <span id="lblSfx">🔊 Sound effects</span>
+            <button id="sfxToggleBtn" type="button" aria-labelledby="lblSfx sfxToggleBtn" class="btn-pop px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">On</button>
           </div>
 
-          <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">🎵 Music</span>
-            <button id="musicToggleBtn" type="button" class="btn-pop px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">On</button>
+          <div class="set-row" data-sw="musicToggleBtn">
+            <span id="lblMus">🎵 Music</span>
+            <button id="musicToggleBtn" type="button" aria-labelledby="lblMus musicToggleBtn" class="btn-pop px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950">On</button>
           </div>
 
-          <button id="remindRow" type="button" class="hidden-ui btn-pop w-full bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between text-left">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">🔔 Reminders</span>
+          <button id="remindRow" type="button" class="hidden-ui btn-pop set-row">
+            <span>🔔 Reminders</span>
             <span id="remindState" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700 text-slate-300">Off</span>
           </button>
-          <div id="buzzRow" class="hidden-ui bg-slate-950/60 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">📳 Vibration</span>
-            <button id="buzzToggleBtn" type="button"></button>
+          <div id="buzzRow" class="hidden-ui set-row" data-sw="buzzToggleBtn">
+            <span id="lblBuzz">📳 Vibration</span>
+            <button id="buzzToggleBtn" type="button" aria-labelledby="lblBuzz buzzToggleBtn"></button>
           </div>
         </div>
 
+        <p id="setClock" class="hidden-ui mt-3 text-center text-sm font-bold text-amber-200"></p>
         <p id="setLinks" class="mt-3 text-center text-xs text-slate-400"><a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy</a> · <a href="mailto:hello@playdailychase.com?subject=Daily%20Chase" class="underline hover:text-slate-200">Contact us</a></p>
         <div class="mt-3 flex gap-2">
           <button id="resumeSettingsBtn" type="button" class="btn-pop flex-1 py-2.5 rounded-2xl font-display text-base font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950">
@@ -849,7 +894,7 @@
             <button id="pQuick" type="button" class="btn-pop w-full px-5 py-3.5 rounded-2xl font-display font-bold bg-gradient-to-r from-fuchsia-400 via-violet-400 to-indigo-400 hover:brightness-110 text-slate-950 shadow-lg shadow-violet-500/30 leading-tight">
               <span class="block text-xl">⚡ Quick Play</span><span class="block text-[11px] font-sans font-extrabold opacity-80">Jump into the next race</span>
             </button>
-            <div class="flex items-center gap-2 my-3 text-[11px] font-black uppercase tracking-wider text-slate-500"><span class="flex-1 h-px bg-white/10"></span>or play with friends<span class="flex-1 h-px bg-white/10"></span></div>
+            <div class="flex items-center gap-2 my-3 text-[11px] font-black uppercase tracking-wider text-slate-400"><span class="flex-1 h-px bg-white/10"></span>or play with friends<span class="flex-1 h-px bg-white/10"></span></div>
             <button id="pCreate" type="button" class="btn-pop w-full mb-2 px-4 py-2.5 rounded-xl text-sm font-bold bg-white/10 hover:bg-white/20 border border-white/15">🔒 Start a private room</button>
             <div class="flex gap-2">
               <input id="pJoinCode" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slate-800 border border-white/15 font-display text-xl font-bold tracking-[0.35em] uppercase text-center text-white placeholder:text-slate-600 outline-none focus:border-violet-300">
@@ -904,7 +949,7 @@
         <div id="lbModes" class="flex flex-wrap gap-1.5 mb-2">
           <button data-lbmode="today" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Today</button>
           <button data-lbmode="yday" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">⏪ Yesterday</button>
-          <button id="lbArchiveBtn" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">📅 Past chases</button>
+          <button id="lbArchiveBtn" type="button" class="btn-pop px-3 py-1.5 rounded-xl text-xs font-bold">🗂️ Past chases</button>
         </div>
         <div id="lbTwist" class="hidden-ui mb-2 text-[11px] font-bold text-amber-200"></div>
         <div id="lbTabs" class="hidden-ui flex gap-1.5 mb-3">
@@ -916,8 +961,8 @@
         <ol id="lbList" class="flex-1 overflow-y-auto space-y-1.5 text-sm min-h-[120px]"></ol>
         <div id="lbAcct" class="hidden-ui mt-3 pt-3 border-t border-white/10 flex items-center gap-2 text-xs font-bold text-slate-300"></div>
         <div id="lbNameRow" class="mt-3 pt-3 border-t border-white/10 flex gap-2">
-          <input id="lbName" type="text" maxlength="16" autocomplete="off" placeholder="Your name" class="flex-1 min-w-0 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500" />
-          <button id="lbSave" type="button" class="btn-pop px-4 py-2 rounded-xl text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950">Save</button>
+          <input id="lbName" type="text" maxlength="16" autocomplete="off" placeholder="Your name" aria-label="Your name on the board" class="flex-1 min-w-0 rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white placeholder-slate-500" />
+          <button id="lbSave" type="button" class="btn-pop px-4 py-2 rounded-xl text-sm font-bold bg-emerald-400 hover:bg-emerald-300 text-slate-950">Save name</button>
         </div>
       </div>
     </div>
@@ -1044,7 +1089,7 @@
             <ol id="helpNews" class="space-y-3"></ol>
           </section>
         </div>
-        <p class="mt-2 text-center text-[11px] text-slate-400"><a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy</a> · <a href="mailto:hello@playdailychase.com?subject=Daily%20Chase" class="underline hover:text-slate-200">Contact us</a> · No ads, no selling your data.</p>
+        <p id="helpLegal" class="mt-2 text-center text-[11px] text-slate-400"><a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy</a> · <a href="mailto:hello@playdailychase.com?subject=Daily%20Chase" class="underline hover:text-slate-200">Contact us</a> · No ads, no selling your data.</p>
         <button id="helpGo" type="button" class="btn-pop mt-2 w-full py-3 rounded-2xl font-display text-lg font-bold bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 text-slate-950 shadow-xl">Got it, let's chase! 🐾</button>
       </div>
     </div>
@@ -1162,7 +1207,7 @@
           </div>
         </div>
         <div id="authMsg" class="hidden-ui mt-3 px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-300/40 text-amber-100 text-xs font-bold"></div>
-        <p class="mt-3 text-[11px] text-slate-500">You can still play without signing in, but your score won't be on the leaderboard. We use your email to sign you in, and for streak emails if you turn them on.</p>
+        <p class="mt-3 text-[11px] text-slate-400">You can still play without signing in, but your score won't be on the leaderboard. We use your email to sign you in, and for streak emails if you turn them on.</p>
         <p id="authTerms" class="mt-1.5 text-[11px] text-slate-400">By signing in, you agree to the <a href="terms.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener" class="underline hover:text-slate-200">Privacy page</a>.</p>
       </div>
     </div>
@@ -1175,6 +1220,7 @@
         <span id="qhDots" class="flex items-center gap-1"></span>
       </div>
       <div id="qhClock" class="relative shrink-0 whitespace-nowrap bg-slate-900/80 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-1.5 text-sky-300 text-xs font-extrabold shadow-lg tabular-nums">⏱ <span id="qhTime">0.0s</span><b id="qhPen" aria-hidden="true"></b></div>
+      <button id="qhGear" type="button" aria-label="Sound and leave" title="Sound and leave" class="btn-pop pointer-events-auto shrink-0 w-8 h-8 rounded-2xl bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-slate-200 flex items-center justify-center"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg></button>
     </div>
     <div id="quizPanel" class="hidden-ui absolute left-0 right-0 bottom-0 z-20 px-2.5 pb-2.5 sm:px-5 sm:pb-5">
       <div class="mx-auto max-w-3xl bg-slate-900/95 backdrop-blur-md border border-white/15 rounded-3xl p-4 sm:p-5 shadow-2xl text-white">
@@ -1225,7 +1271,7 @@
               <button id="endCrateBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🛍️ Today’s shop</button>
               <button id="endYardBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🐾 Visit your pups</button>
             </div>
-            <button id="postBtn" type="button" class="hidden-ui btn-pop w-full px-3.5 py-2.5 rounded-2xl text-sm font-bold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/60 text-rose-100 cursor-pointer">✉️ Post to leaderboard</button>
+            <button id="postBtn" type="button" class="hidden-ui btn-pop w-full px-3.5 py-2.5 rounded-2xl font-display text-base font-bold bg-amber-300 hover:bg-amber-200 text-slate-950 shadow-lg cursor-pointer">✉️ Post to leaderboard</button>
             <button id="endGamesBtn" type="button" class="hidden-ui btn-pop w-full px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer flex items-center gap-2.5 text-left"><span class="text-2xl leading-none">🎮</span><span class="flex-1 min-w-0 leading-tight"><span id="endGamesTop" class="block font-display text-base font-bold truncate">Keep playing</span><span id="endGamesSub" class="block text-[11px] font-extrabold opacity-80 truncate">Barkflip, Frisbee, Bop &amp; Agility</span></span><span class="text-lg font-black opacity-70" aria-hidden="true">›</span></button>
             <div class="flex gap-2">
               <button id="playAgainBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">📅</span>Past chases</button>
@@ -1345,6 +1391,7 @@
       window.dcPreviewOn = (k) => !on.includes('-' + k) && (LIVE[k] === true || on.includes(k) || on.includes('all'));
     })();
   </script>
+  <script src="vendor/supabase.js"></script>
   <script>
     /**
      * Annie & Teddy: Catch Cotton!
@@ -1504,6 +1551,7 @@
       const audioLive = () => audioCtx && (audioCtx.state === 'running' || performance.now() - wakeAt < 600);   // no piling up sounds while the phone holds them back
       function ensureAudio(e) {
         try {
+          if (!audioState.music && !audioState.enabled) { if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(() => {}); return; }      // everything off: let the phone rest (and leave the player's own music alone)
           if (e && audioCtx && audioCtx.state === 'running') { stuckAt = 0; if (mus.iv) return; }
           const now = performance.now(), touch = !!(e && e.isTrusted && (e.type !== 'pointerdown' || e.pointerType === 'mouse'));
           if (audioCtx && audioCtx.state !== 'running' && touch) {                // still silent more than a second after a proper touch: the phone gave up on it, start a fresh one
@@ -1700,6 +1748,7 @@
         mus.iv = setInterval(() => {
           if (!audioCtx || audioCtx.state !== 'running') return;
           const sd = mus.song === 'menu' ? 0.4 : 0.217;
+          if (!audioState.music && mus.gain.gain.value < 0.002) { mus.next = audioCtx.currentTime + 0.1; return; }
           if (mus.next < audioCtx.currentTime - 0.3) mus.next = audioCtx.currentTime + 0.05;
           while (mus.next < audioCtx.currentTime + 0.3) { musicStep(mus.step, mus.next, sd); mus.next += sd; mus.step++; }
         }, 50);
@@ -1956,34 +2005,28 @@
         for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + rnd(-0.2, 0.2), v = rnd(0.6, 1) * (spd || 220); addParticle(x, y, Math.cos(a) * v, Math.sin(a) * v - 60, rnd(3.5, 6), pickOne(colors), rnd(0.6, 0.95), 'star', 160); }
       }
 
+      const BUB_PX = 12.4;                                                     // the smallest speech text on screen, in CSS px
       function drawSpeechBubble(x, y, text, bg = '#ffffff', fg = '#0f172a', tailDir = 0) {
         ctx.save();
         ctx.font = '800 17px Fredoka, Inter, sans-serif';
-        const tw = ctx.measureText(text).width + 32;
-        const th = 40;
-        ctx.fillStyle = bg;
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.roundRect(x - tw / 2, y - th, tw, th, 18);
-        ctx.fill();
-        ctx.stroke();
-        // Tail
-        ctx.beginPath();
-        ctx.moveTo(x - 7 + tailDir * 10, y - 1);
-        ctx.lineTo(x + 7 + tailDir * 10, y - 1);
-        ctx.lineTo(x + tailDir * 18, y + 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        // Cover seam
-        ctx.fillStyle = bg;
-        ctx.fillRect(x - 8 + tailDir * 10, y - 4, 16, 5);
-        // Text
-        ctx.fillStyle = fg;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, x, y - th / 2 + 1);
+        const T = ctx.getTransform(), cssW = canvas.parentElement.clientWidth, k = canvas.width / Math.max(1, cssW), on = ctx.canvas === canvas, px = Math.hypot(T.a, T.b) / k;   // px: CSS pixels per unit here
+        const m = on && px > 0 ? Math.max(1, Math.min(2.2, BUB_PX / (17 * px))) : 1;
+        ctx.translate(x, y); ctx.scale(m, m);
+        let lines = [text], tw = ctx.measureText(text).width;
+        if (on && (tw + 32) * px * m > cssW * 0.62 && / /.test(text)) {           // a long line on a narrow screen: two rows, split where they come out most even
+          const w = text.split(' '); let best = null;
+          for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), q = Math.max(ctx.measureText(a).width, ctx.measureText(b).width); if (!best || q < best.q) best = { q, l: [a, b] }; }
+          lines = best.l; tw = best.q;
+        }
+        tw += 32; const th = 18 + lines.length * 22; let dx = 0;
+        if (on && !T.b && px > 0) { const at = (T.a * x + T.e) / k, half = tw / 2 * px * m, lo = half + 6, hi = cssW - half - 6; if (hi > lo) dx = (Math.max(lo, Math.min(hi, at)) - at) / (px * m); }   // slide the bubble back onto the screen, the tail stays with the speaker
+        const lim = Math.max(0, tw / 2 - 24), tail = Math.max(dx - lim, Math.min(dx + lim, 0));
+        ctx.fillStyle = bg; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.roundRect(dx - tw / 2, -th, tw, th, 18); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tail - 7 + tailDir * 10, -1); ctx.lineTo(tail + 7 + tailDir * 10, -1); ctx.lineTo(tail + tailDir * 18, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = bg; ctx.fillRect(tail - 8 + tailDir * 10, -4, 16, 5);     // cover the seam
+        ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        lines.forEach((l, i) => ctx.fillText(l, dx, -th / 2 + 1 + (i - (lines.length - 1) / 2) * 21));
         ctx.restore();
       }
 
@@ -2185,11 +2228,13 @@
         game.prevMode = game.mode;
         if (game.mode === 'playing') {
           game.mode = 'paused';
-          ui.settingsTitle.textContent = 'Chase Paused';
+          ui.settingsTitle.textContent = 'Chase Paused'; $('resumeSettingsBtn').textContent = 'Resume';
           show(ui.quitToTitleBtn);
         } else {
-          ui.settingsTitle.textContent = 'Settings';
-          hide(ui.quitToTitleBtn);
+          ui.settingsTitle.textContent = 'Settings'; $('resumeSettingsBtn').textContent = 'Done';
+          const inQ = game.mode === 'quiz', off = inQ && QZ.mode === 'official', ck = $('setClock'); ui.quitToTitleBtn.classList.toggle('hidden-ui', !inQ);
+          ui.quitToTitleBtn.textContent = 'Leave chase'; $('resumeSettingsBtn').textContent = inQ ? 'Back to the chase' : 'Done';
+          ck.classList.toggle('hidden-ui', !inQ); ck.textContent = off ? '⏱ The clock is still running. If you leave, your chase is saved for later today.' : '⏱ The clock is still running.'; $('setLinks').classList.toggle('hidden-ui', inQ);
         }
         show(ui.settingsModal);
       }
@@ -2208,7 +2253,7 @@
       $('playAgainBtn').addEventListener('click', () => beginQuiz(true));
       $('endTitleBtn').addEventListener('click', goToTitle);
       $('titleGearBtn').addEventListener('click', openSettings);
-      $('gearBtn').addEventListener('click', openSettings);
+      $('gearBtn').addEventListener('click', openSettings); $('qhGear').addEventListener('click', openSettings);
       $('closeSettingsBtn').addEventListener('click', closeSettings);
       $('resumeSettingsBtn').addEventListener('click', closeSettings);
       $('quitToTitleBtn').addEventListener('click', goToTitle);
@@ -2225,9 +2270,10 @@
         ensureAudio(); setMusicOn(audioState.music);
         syncSettingsUI();
       });
+      document.querySelectorAll('[data-sw]').forEach((r) => r.addEventListener('click', (ev) => { if (!ev.target.closest('button')) $(r.dataset.sw).click(); }));   // anywhere on the row
       ui.sfxToggleBtn.addEventListener('click', () => {
         audioState.enabled = !audioState.enabled;
-        if (audioState.enabled) ensureAudio();
+        ensureAudio(); if (audioState.enabled) sfx.boing();                 // on: hear it; off with the music also off: the sound engine stops
         syncSettingsUI();
       });
 
@@ -2235,7 +2281,7 @@
       window.addEventListener('keydown', (e) => {
         const k = e.key.toLowerCase();
         if (game.mode === 'story') { ST.kb = true; if (e.code === 'Escape') { e.preventDefault(); storyEnd(true); } return; }
-        if (game.mode === 'title' && (e.code === 'Space' || e.code === 'Enter') && !document.querySelector('#beatModal:not(.hidden-ui), #dogModal:not(.hidden-ui), #lbModal:not(.hidden-ui), #authModal:not(.hidden-ui), #ageModal:not(.hidden-ui), #helpModal:not(.hidden-ui), #badgeModal:not(.hidden-ui), #crateModal:not(.hidden-ui)')) {
+        if (game.mode === 'title' && (e.code === 'Space' || e.code === 'Enter') && !e.defaultPrevented && !(e.target && e.target.closest && e.target.closest('button, a, input, textarea, [role=button]')) && !document.querySelector('#gameWrapper [id$=Modal]:not(.hidden-ui), #partyUI:not(.hidden-ui)')) {
           e.preventDefault(); onStart(); return;
         }
         if (game.mode === 'quiz') { const n = parseInt(e.key, 10); if (n >= 1 && n <= 4) { e.preventDefault(); answerQuiz(n - 1); } return; }
@@ -3070,16 +3116,22 @@
       }
       // ==================== RENDERED SCENERY: long picture strips that scroll at different speeds ====================
       // Made in 3D (see the art folder). If the pictures haven't arrived yet, the hand-drawn yard below is used instead, then this fades in.
-      const ART_V = 'art/v1/', ART_P = { far: 1600, hills: 1700, near: 1500, trees: 2600, fence: 1320, lawn: 1000 };
+      const ART_V = 'art/v2/', ART_P = { far: 1600, hills: 1700, near: 1500, trees: 2600, fence: 1320, lawn: 1000 };
       const ART_Y = { far: [60, 270], hills: [170, 202], near: [210, 174], trees: [60, 312], fence: [236, 148], lawn: [366, 800] };
       const ART_PINES = [[15.1, 326.0, 167.2], [262.2, 332.8, 149.3], [408.1, 328.4, 198.6], [578.7, 333.3, 113.4], [1043.3, 324.7, 146.9], [1170.9, 327.2, 183.6], [1457.2, 325.3, 138.9], [1563.8, 320.4, 188.0], [1766.9, 325.3, 218.5], [1863.7, 332.1, 163.5], [2135.6, 329.3, 179.7], [2313.6, 332.5, 120.6], [2463.4, 324.9, 179.2]];
       const ART_CLOUDS = [[0, 0.0, 390.91, 138.18, 1.1], [0, 141.82, 320.0, 158.18, 1.1], [0, 303.64, 465.45, 147.27, 1.1], [0, 454.55, 256.36, 146.36, 1.1]];
       const ART = { sets: {}, fade: {}, tint: {} };
       function artLoad(season) {
         if (ART.sets[season]) return; const set = ART.sets[season] = { ok: false, t0: performance.now(), tries: (ART.fade[season + '#'] = (ART.fade[season + '#'] || 0) + 1) };
-        const names = ['far', 'hills', 'near', 'trees-a', 'trees-b', 'fence', 'lawn', 'bush'].map((n) => [n, `${ART_V}${n}-${season}.webp`]).concat([['clouds', `${ART_V}clouds.webp`]]);
-        Promise.all(names.map(([n, src]) => new Promise((yes, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { set[n] = im; (im.decode ? im.decode() : Promise.resolve()).then(yes, yes); }; im.onerror = no; im.src = src; })))
-          .then(() => { set.ok = true; }, () => { if (set.tries < 4) setTimeout(() => { delete ART.sets[season]; }, 6000 * set.tries); });
+        const names = ['far', 'hills', 'near', 'trees-a', 'trees-b', 'fence', 'lawn', 'bush'].map((n) => [n, `${n}-${season}.webp`]).concat([['clouds', 'clouds.webp']]);
+        const get = (dir) => Promise.all(names.map(([n, f]) => new Promise((yes, no) => { const im = new Image(); im.decoding = 'async'; im.onload = () => { const done = () => yes([n, im]); (im.decode ? im.decode() : Promise.resolve()).then(done, done); }; im.onerror = no; im.src = dir + f; })));
+        const put = (L) => { L.forEach(([n, im]) => { set[n] = im; }); set.line = null; set.ok = true; };
+        // a small quick set first (about a tenth of the size), then the full pictures. On a good connection only the full ones are ever seen;
+        // on a slow one the garden is there seconds sooner and simply sharpens (it used to show the old hand-drawn yard meanwhile)
+        const full = () => get(ART_V).then((L) => { set.full = true; put(L); });
+        const again = (n) => { if (n < 4) setTimeout(() => full().catch(() => again(n + 1)), 6000 * n); };
+        get(ART_V + 'lo/').then((L) => { setTimeout(() => { if (!set.full) put(L); }, 450); full().catch(() => again(1)); },
+          () => full().catch(() => { if (set.tries < 4) setTimeout(() => { delete ART.sets[season]; }, 6000 * set.tries); }));
       }
       const artOff = (() => { try { return new URLSearchParams(location.search).get('art') === '0'; } catch (e) { return false; } })();
       function artFor(wint) {                                                // 0 = not ready, 1 = fully there
@@ -3087,7 +3139,7 @@
         const now = performance.now(); if (!ART.fade[s]) ART.fade[s] = now; return Math.min(1, (now - ART.fade[s]) / 400);
       }
       function artWait(wint) {                                               // the first second or so while the pictures arrive: plain sky and lawn, not a flash of the old yard
-        const S = ART.sets[wint ? 'winter' : 'summer']; return !artOff && S && S.tries === 1 && performance.now() - S.t0 < 1800;
+        const S = ART.sets[wint ? 'winter' : 'summer']; return !artOff && S && S.tries === 1 && performance.now() - S.t0 < 6000;
       }
       function artBlank(wint) {
         const g = ctx.createLinearGradient(0, -260, 0, 366); (wint ? ['#6a93d8', '#b3c8f0', '#f3dfe6'] : ['#2b84ea', '#7cc0fb', '#e6f4ff']).forEach((c, i) => g.addColorStop(i / 2, c)); ctx.fillStyle = g; ctx.fillRect(-60, -3000, W + 120, 3366);
@@ -3100,6 +3152,10 @@
           const im = ims[((k % n) + n) % n], x = k * w - off, a = Math.max(0, x0 - x), b = Math.min(w, x1 - x + 1), s = im.naturalWidth / w; if (b <= a) continue;
           ctx.drawImage(im, a * s, 0, Math.min((b - a) * s, im.naturalWidth - a * s), im.naturalHeight, x + a, y, b - a + 0.6, h);
         }
+      }
+      function artLawn(im, off) {                                               // the lawn, as far down as this screen can see: past the picture's faded edge it carries on mirrored, so there is no seam
+        artStrip([im], 'lawn', off); const T = ctx.getTransform(), end = ctx.canvas === canvas ? (canvas.height - T.f) / Math.max(0.01, T.d) : 0, P = ART_P.lawn, [y0, h] = ART_Y.lawn, a = 0.08, b = 0.7, band = (b - a) * h, k = im.naturalWidth / P, H0 = im.naturalHeight; off = ((off % P) + P) % P;
+        for (let i = 0, y = y0 + b * h; y < end && i < 8; i++, y += band) for (let x = -off; x < W + 60; x += P) { if (x + P < -60) continue; ctx.save(); if (i % 2) ctx.translate(x, y); else { ctx.translate(x, y + band); ctx.scale(1, -1); } ctx.drawImage(im, 0, a * H0, P * k, (b - a) * H0, 0, -0.5, P + 0.6, band + 1); ctx.restore(); }
       }
       // where the tree line meets the sky, so weather, stars and the moon stay BEHIND the trees and the house
       function artSkyline(S) {
@@ -3193,7 +3249,7 @@
           if (j % 3 !== 1) xmasStar(x, by - h * 0.985, 8, t); });
         drawGags('near');
         // lawn first, then the fence and flower bed spill over its edge
-        ctx.fillStyle = wint ? '#ebeef7' : '#53b438'; ctx.fillRect(-60, 366, W + 120, H + 3000); artStrip([S.lawn], 'lawn', scrollLawn);
+        ctx.fillStyle = wint ? '#ebeef7' : '#53b438'; ctx.fillRect(-60, 366, W + 120, H + 3000); artLawn(S.lawn, scrollLawn);
         const sh = ctx.createLinearGradient(0, 372, 0, 420); sh.addColorStop(0, wint ? 'rgba(120, 140, 195, 0.22)' : 'rgba(12, 70, 30, 0.28)'); sh.addColorStop(1, 'rgba(20, 83, 45, 0)'); ctx.fillStyle = sh; ctx.fillRect(-60, 366, W + 120, 56);
         artStrip([S.fence], 'fence', scrollMid);
         const fo = -(((scrollMid % 44) + 44) % 44), n0 = Math.floor(scrollMid / 44);
@@ -4068,14 +4124,24 @@
       wallet = bonesTotal(bones); store('dcBones', bones); store('dcWallet', wallet);
       const owned = new Set([...load('dcOwned', []).filter((id) => ITEM[id]), ...ITEMS.filter((i) => i.free || (i.first && load('dcFirst', 0))).map((i) => i.id)]);   // (three emotes are everybody's)
       const outfit = load('dcOutfit', {});
+      // Two tabs (or the app and the browser) share one save. Every line of the ledger only ever grows, so taking the larger of
+      // "what I remember" and "what is saved" before each change means an old tab can never undo a purchase or lose bones.
+      function freshBones() {
+        const d = load('dcBones', null), n = (x) => Number(x) || 0;
+        if (d && typeof d === 'object') Object.keys(d).forEach((k) => { const x = Array.isArray(bones[k]) ? bones[k] : [0, 0], y = d[k]; if (Array.isArray(y)) bones[k] = [Math.max(n(x[0]), n(y[0])), Math.max(n(x[1]), n(y[1]))]; });
+        wallet = bonesTotal(bones);
+      }
       function setWallet(n) {
-        const d = Math.max(0, Math.round(n)) - wallet, mine = bones[BONES_DEV];
+        const d = Math.max(0, Math.round(n)) - wallet; freshBones(); const mine = bones[BONES_DEV];
         if (d > 0) mine[0] += d; else if (d < 0) mine[1] -= d;           // record the change on this device's line
         wallet = bonesTotal(bones); store('dcBones', bones); store('dcWallet', wallet);   // dcWallet stays for older versions of the page
+        paintWallet();
+      }
+      function paintWallet() {
         const w = $('walletPill'); if (w) { w.lastElementChild.textContent = wallet.toLocaleString('en-US'); w.setAttribute('aria-label', wallet + ' bones, open daily rewards'); }
         const c = $('crateWallet'); if (c) c.textContent = wallet;
       }
-      const saveOwned = () => store('dcOwned', [...owned].filter((i) => !ITEM[i].first));      // the First Litter isn't part of the collection: it stands on its own flag
+      const saveOwned = () => { load('dcOwned', []).forEach((i) => { if (ITEM[i]) owned.add(i); }); store('dcOwned', [...owned].filter((i) => !ITEM[i].first)); };      // the First Litter isn't part of the collection: it stands on its own flag
       const saveOutfit = () => store('dcOutfit', outfit);
 
       // ---- drawing accessories (head-local coordinates, facing right) ----
@@ -4256,7 +4322,12 @@
       const PRICE = { C: 100, R: 200, E: 400, L: 800 }, GILD_X = 2;
       const canGild = (it) => it && !it.first && it.slot !== 'fur' && it.slot !== 'move';
       const gilded = new Set(load('dcGilded', []).filter((id) => canGild(ITEM[id])));
-      const saveGilded = () => store('dcGilded', [...gilded]);
+      const saveGilded = () => { load('dcGilded', []).forEach((i) => { if (canGild(ITEM[i])) gilded.add(i); }); store('dcGilded', [...gilded]); };
+      function freshSave(quiet) {                                                // another tab changed the save: catch up right away
+        freshBones(); paintWallet(); load('dcOwned', []).forEach((i) => { if (ITEM[i]) owned.add(i); }); load('dcGilded', []).forEach((i) => { if (canGild(ITEM[i])) gilded.add(i); });
+        if (!quiet && !$('crateModal').classList.contains('hidden-ui')) renderShop();
+      }
+      window.addEventListener('storage', (ev) => { if (['dcBones', 'dcOwned', 'dcGilded'].includes(ev.key)) freshSave(); });
       const GILDABLE = ITEMS.filter(canGild).length;
       function shopFor(day) {                                                // seeded by the date: everyone sees the same shop
         const R = mulberry32(hashStr('dc-shop:' + day)), used = new Set();
@@ -4430,10 +4501,13 @@
       window.dcRefreshCrates = refreshCrateBtns;
 
       // ---- the shop screen ----
+      // buying always takes two taps. A nervous double tap doesn't count as both, and right after a purchase the shop rests a moment
+      // (the gold version used to slide under the same finger)
+      const BUYG = { arm: 0, done: 0 }, armNow = () => { BUYG.arm = performance.now(); }, tooFast = () => performance.now() - BUYG.arm < 260, resting = () => performance.now() - BUYG.done < 900;
       let shopArm = null, shopTick = 0;
       function shopBuy(cur) {
-        const it = cur.it; if (cur.have || cur.price > wallet) return false;
-        setWallet(wallet - cur.price);
+        const it = cur.it; freshSave(true); const now = offerFor(it); if (cur.have || now.have || now.gold !== cur.gold || cur.price > wallet) return false;      // (bought in another tab a moment ago: don't charge twice)
+        setWallet(wallet - cur.price); BUYG.done = performance.now();
         if (cur.gold) { gilded.add(it.id); saveGilded(); } else { owned.add(it.id); saveOwned(); }
         if (window.dcSyncPush) window.dcSyncPush();
         track('shop', it.id + (cur.gold ? ':gold' : ''));
@@ -4467,9 +4541,9 @@
           }
         };
         btn.addEventListener('click', () => {
-          const cur = offerFor(it); if (cur.have || cur.price > wallet) return;
-          if (shopArm !== it.id) { shopArm = it.id; clearTimeout(shopTick); shopTick = setTimeout(() => { shopArm = null; renderShop(); }, 2600); renderShop(); return; }
-          shopArm = null; clearTimeout(shopTick);
+          const cur = offerFor(it); if (cur.have || cur.price > wallet || resting()) return;
+          if (shopArm !== it.id) { armNow(); shopArm = it.id; clearTimeout(shopTick); shopTick = setTimeout(() => { shopArm = null; renderShop(); }, 2600); renderShop(); return; }
+          if (tooFast()) return; shopArm = null; clearTimeout(shopTick);
           shopBuy(cur);
           renderShop();
           const fresh = [...$('shopGrid').children].find((c) => c.dataset.id === it.id); if (fresh) { fresh.classList.remove('card-in'); void fresh.offsetWidth; fresh.classList.add('card-in', 'card-shine'); }
@@ -4506,7 +4580,7 @@
         b.className = 'btn-pop shrink-0 px-3 py-2 rounded-xl text-xs font-black ' + (can ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950' : 'bg-slate-700 text-slate-400 cursor-not-allowed');
       }
       $('sitterBuy').addEventListener('click', () => {
-        const d = sitterData(); if (!sitterOn() || sitterHave(d) >= SITTER.max || wallet < SITTER.price) return;
+        freshBones(); const d = sitterData(); if (!sitterOn() || sitterHave(d) >= SITTER.max || wallet < SITTER.price) return;
         d.bought += 1; setWallet(wallet - SITTER.price); saveSitter(d);
         toast(`🐕‍🦺 Dog Sitter hired! You have ${sitterHave(d)}/${SITTER.max}.`); renderShop();
       });
@@ -4529,7 +4603,7 @@
       setTimeout(refreshCrateBtns, 0);
 
       // ---- Completionist: own every item, then every gilded version ----
-      const COLLECT = window.dcCollect = { items: ITEMS.filter((i) => !i.first).length, gild: GILDABLE };
+      const COLLECT = window.dcCollect = { items: ITEMS.filter((i) => !i.first).length, gild: GILDABLE, mine: () => ({ own: ITEMS.filter((i) => !i.first && owned.has(i.id)).length, gild: gilded.size }) };
       function drawCrownTrophy(cv, gold, dim) {
         const c = cv.getContext('2d'), s = Math.min(cv.width / 100, cv.height / 110); c.clearRect(0, 0, cv.width, cv.height); c.save(); c.translate(cv.width / 2, cv.height / 2 + 4 * s); c.scale(s, s); if (dim) c.globalAlpha = 0.22;
         const M = gold ? ['#fff7c2', '#facc15', '#a16207'] : ['#e9d5ff', '#a855f7', '#581c87'], g = c.createLinearGradient(-30, -45, 30, 40); g.addColorStop(0, M[0]); g.addColorStop(0.5, M[1]); g.addColorStop(1, M[2]);
@@ -6247,7 +6321,7 @@
       }
       function wrBuy(it) {
         const o = wrOffers()[it.id]; if (!o || o.price > wallet || o.gold !== !!(wrTry() && wrTry().gold)) { wrMark(); return; }
-        clearTimeout(WR.armT); if (!WR.arm) { WR.arm = true; WR.armT = setTimeout(() => { WR.arm = false; if (WR.on) wrBar(); }, 2600); wrBar(); return; }
+        if (resting() || (WR.arm && tooFast())) return; clearTimeout(WR.armT); if (!WR.arm) { armNow(); WR.arm = true; WR.armT = setTimeout(() => { WR.arm = false; if (WR.on) wrBar(); }, 2600); wrBar(); return; }
         WR.arm = false; shopBuy(o); renderShop(); wrWear(it.slot, it.id, o.gold); wrGrid();
       }
       function wrShop() { $('crateModal').style.zIndex = 55; openCrateModal(); }
@@ -8301,7 +8375,7 @@
       }
       function pupsMark() {                                                  // who's out, without redrawing the pictures
         const out = pupsOut(); [...$('pupsGrid').children].forEach((b) => { const id = b.dataset.yp, locked = !dogUnlocked(id), on = out.includes(id); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-          b.className = 'btn-pop relative rounded-2xl p-1 border text-white ' + (locked ? 'border-white/5 bg-slate-800/50 opacity-45 cursor-not-allowed' : on ? 'on border-emerald-400 bg-emerald-500/25 cursor-pointer' : 'border-white/10 bg-slate-800/80 hover:bg-slate-700 cursor-pointer'); b.children[1].textContent = (locked ? '🔒 ' : on ? '✓ ' : '') + DOGS[id].name; });
+          b.className = 'btn-pop relative rounded-2xl p-1 border text-white ' + (locked ? 'border-white/5 bg-slate-800/50 opacity-60 cursor-not-allowed' : on ? 'on border-emerald-400 bg-emerald-500/25 cursor-pointer' : 'border-white/10 bg-slate-800/80 hover:bg-slate-700 cursor-pointer'); b.children[1].textContent = (locked ? '🔒 ' : on ? '✓ ' : '') + DOGS[id].name; });
       }
       function pupsTap(id) {
         ensureAudio(); if (!dogUnlocked(id)) { pupsSay(`🔒 ${DOGS[id].name}: ${badgeFor(id).desc}`, true); return; }
@@ -8454,7 +8528,7 @@
         const d = Y.dogs[Y.sel]; if (!d) return;
         $('yardName').textContent = `✏️ Rename ${DOGS[d.id].name}`;
         const n = treatsLeft();
-        $('yardTreat').textContent = n ? `🍪 Treat ${n}` : '🍪 Empty';
+        $('yardTreat').innerHTML = '<i class="yd-i">🍪</i> ' + (n ? `Treat ${n}` : 'Empty');
         $('yardTreat').classList.toggle('opacity-50', !n); ygBadge();
       }
       function selectDog(i) { if (i === Y.sel || !Y.dogs[i]) return; Y.sel = i; yardUI(); }
@@ -8663,15 +8737,20 @@
         if (Y.surp) items.push({ y: Y.surp.y - 1, f: drawSurprise });
         items.sort((a, b) => a.y - b.y).forEach((it) => it.f());
         renderParticlesAndTexts();
+        const said = [];
         Y.dogs.forEach((d, i) => {
           const sc = ySc(d.y), top = d.y - ((d.pose === 'lounge' && !d.shown ? 92 : 128) + (OLDLOOK() ? 0 : hatUp(d.id) * 0.9)) * sc + d.jump;
           if (i === Y.sel) {
             ctx.save(); ctx.font = '900 15px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            const nx = loveNext(d.id), kid = Y.visit ? 3 : pupGr(kenOf(d.id)), label = Y.visit ? DOGS[d.id].name : kid < PUP_DAYS ? `${DOGS[d.id].name}  🍼 ${kid}/${PUP_DAYS} grown` : `${DOGS[d.id].name}  💕 Lv ${loveLv(d.id)}` + (nx ? ` · ${loveOf(d.id)}/${nx}` : ' · max'), w = ctx.measureText(label).width + 22, ly = top - (d.bubbleT > 0 ? 44 : 6);
+            const nx = loveNext(d.id), kid = Y.visit ? 3 : pupGr(kenOf(d.id)), label = Y.visit ? DOGS[d.id].name : kid < PUP_DAYS ? `${DOGS[d.id].name}  🍼 ${kid}/${PUP_DAYS} grown` : `${DOGS[d.id].name}  💕 Lv ${loveLv(d.id)}` + (nx ? ` · ${loveOf(d.id)}/${nx}` : ' · max'), w = ctx.measureText(label).width + 22, um = Math.max(1, Math.min(2.2, BUB_PX / (17 * ctx.getTransform().a / (canvas.width / Math.max(1, canvas.parentElement.clientWidth))))), lt = d.bubbleT > 0 ? -4 - 40 * um : -6, ly = top + (d.labUp = d.labUp == null ? lt : d.labUp + (lt - d.labUp) * 0.22);
             ctx.fillStyle = 'rgba(15, 23, 42, 0.82)'; ctx.beginPath(); ctx.roundRect(d.x - w / 2, ly - 13, w, 26, 13); ctx.fill();
             ctx.fillStyle = '#fde68a'; ctx.fillText(label, d.x, ly + 1); ctx.restore();
           }
-          if (d.bubbleT > 0) { ctx.save(); ctx.globalAlpha = Math.min(1, d.bubbleT * 3); drawSpeechBubble(d.x, top + 14, d.bubble, '#ffffff', '#0f172a', 0); ctx.restore(); }
+          if (d.bubbleT > 0) {
+            ctx.save(); ctx.font = '800 17px Fredoka, Inter, sans-serif'; const T = ctx.getTransform(), px = T.a / (canvas.width / Math.max(1, canvas.parentElement.clientWidth)), m = Math.max(1, Math.min(2.2, BUB_PX / (17 * px))), hw = (ctx.measureText(d.bubble).width / 2 + 20) * m, hh = 46 * m; let by = top + 14;
+            if (d.liftY == null || d.bubble !== d.liftOf) { for (let n = 0; n < 4; n++) { const hit = said.find((b) => Math.abs(b.x - d.x) < b.w + hw && Math.abs(b.y - by) < hh); if (!hit) break; by = hit.y - hh; } d.liftY = by - top; d.liftOf = d.bubble; } else by = top + d.liftY;      // someone else is talking right here: a step higher, and it stays there
+            said.push({ x: d.x, y: by, w: hw }); ctx.globalAlpha = Math.min(1, d.bubbleT * 3); drawSpeechBubble(d.x, by, d.bubble, '#ffffff', '#0f172a', 0); ctx.restore();
+          } else d.liftY = null;
         });
       }
       function yardCam() {
@@ -9681,8 +9760,8 @@
         if (!own.includes(D.id)) {
           if (D.earn) { Y.edit.sure = null; decoPaint(`Catch Cotton ${D.earn === 1 ? 'once' : D.earn + ' times'} in the daily chase to earn the ${D.name.toLowerCase()}.`); return; }
           if (wallet < D.price) { Y.edit.sure = null; decoPaint(`You need ${D.price - wallet} more 🦴 for the ${D.name.toLowerCase()}.`); sfx.whimper(); return; }
-          if (Y.edit.sure !== D.id) { Y.edit.sure = D.id; decoPaint(`Tap again to buy the ${D.name.toLowerCase()}.`); return; }
-          setWallet(wallet - D.price); store('dcYardOwn', [...decoBought(), D.id]); badgeSoon(1500); Y.edit.sure = null; if (window.dcTrack) window.dcTrack('yard_deco', { info: { k: D.id } }); decoPlace(D); sfx.winFanfare(); decoPaint(`${D.icon} It’s yours! Drag it where you like.`); decoSave(); if (window.dcSyncPush) window.dcSyncPush(); return;
+          if (resting() || (Y.edit.sure === D.id && tooFast())) return; if (Y.edit.sure !== D.id) { armNow(); Y.edit.sure = D.id; decoPaint(`Tap again to buy the ${D.name.toLowerCase()}.`); return; }
+          setWallet(wallet - D.price); store('dcYardOwn', [...decoBought(), D.id]); badgeSoon(1500); BUYG.done = performance.now(); Y.edit.sure = null; if (window.dcTrack) window.dcTrack('yard_deco', { info: { k: D.id } }); decoPlace(D); sfx.winFanfare(); decoPaint(`${D.icon} It’s yours! Drag it where you like.`); decoSave(); if (window.dcSyncPush) window.dcSyncPush(); return;
         }
         Y.edit.sure = null; if (Y.deco.some((q) => q.i === D.id)) { Y.deco = Y.deco.filter((q) => q.i !== D.id); sfx.plop(); decoSave(); decoPaint(`${D.icon} Put away.`); } else { decoPlace(D); decoSave(); decoPaint(`${D.icon} Drag it where you like.`); }
       }
@@ -9914,7 +9993,7 @@
       }
       function renderPickBits() { nuMaybe(); nuMark(); const l = $('nurseryBody').querySelector('#nuLegends'), h = l && l.previousElementSibling; if (h && NU.a && NU.b) h.lastChild.textContent = `Once in a while a pup is born with powers of its own. These two: ${legendOdds(NU.a, NU.b)}% chance. Parents you’ve bonded with in the Backyard have better odds.`; }
       function nuStart() {
-        if (!NU.a || !NU.b || wallet < BREED_COST || litter() || bredPups().length >= PUP_MAX || !nuOk(NU.a) || !nuOk(NU.b)) return; const { a, b } = NU, r = rollPup(a, b); setWallet(wallet - BREED_COST); store('dcLitter', Object.assign({ day: dayKey(), a, b }, r)); if (window.dcSyncPush) window.dcSyncPush(); if (window.dcTrack) window.dcTrack('pup_start');
+        freshBones(); if (!NU.a || !NU.b || wallet < BREED_COST || litter() || bredPups().length >= PUP_MAX || !nuOk(NU.a) || !nuOk(NU.b)) return; const { a, b } = NU, r = rollPup(a, b); setWallet(wallet - BREED_COST); store('dcLitter', Object.assign({ day: dayKey(), a, b }, r)); if (window.dcSyncPush) window.dcSyncPush(); if (window.dcTrack) window.dcTrack('pup_start');
         ensureAudio(); sfx.focus(); NU.a = NU.b = null; NU.order = []; renderNursery(); nuPoof(22, ['#fb7185', '#f9a8d4', '#ffffff']); refreshPupBadge();
       }
       function renderNursery() {
@@ -10267,7 +10346,7 @@
 
           // Cotton hopping into frame from the right
           const cx = 1120 - (it / 1.1) * 440;
-          const hop = Math.abs(Math.sin(it * 14)) * -24;
+          const hop = Math.abs(Math.sin((1.1 - it) * 14)) * -24;                 // lands as she arrives
           drawCotton(cx, 525, { scale: 1.08, t, hop, flipX: -1 });
         } else if (it < 2.6) {
           // Beat 2: Cotton stands up cheekily, wiggles tail, sticks out tongue & taunts!
@@ -10279,14 +10358,15 @@
           // Beat 3: Annie & Teddy pop up onto all four paws excitedly & Cotton bolts!
           const p = (it - 2.6) / 1.25;
           const popHop = p < 0.25 ? Math.sin((p / 0.25) * Math.PI) * -28 : 0;
+          const up = eIO(Math.min(1, p / 0.28)), xa = 240 + (220 + p * 30 - 240) * up, xt = 410 + (360 + p * 35 - 410) * up;      // up from the nap and into step (they used to jump back half a body length)
           const fl = window.dcFools ? { flipX: -1 } : {}, fx = window.dcFools ? -p * 520 : 0;   // April Fools: the pups flee
-          drawAnnie(220 + p * 30 + fx, 515, Object.assign({ scale: 1.05, pose: p > 0.35 ? 'run' : 'stand', stride: p * 18, jumpY: popHop, eyes: 'happy', tailSpeed: 20, t }, fl));
-          drawTeddy(360 + p * 35 + fx, 530, Object.assign({ scale: 1.08, pose: p > 0.35 ? 'run' : 'stand', stride: p * 18 + 0.6, jumpY: popHop, eyes: 'happy', tailSpeed: 20, t }, fl));
+          drawAnnie(xa + fx, 515, Object.assign({ scale: 1.1 - 0.05 * up, pose: p > 0.35 ? 'run' : 'stand', stride: p * 18, jumpY: popHop, eyes: 'happy', tailSpeed: 20, t }, fl));
+          drawTeddy(xt + fx, 530, Object.assign({ scale: 1.12 - 0.04 * up, pose: p > 0.35 ? 'run' : 'stand', stride: p * 18 + 0.6, jumpY: popHop, eyes: 'happy', tailSpeed: 20, t }, fl));
 
-          drawSpeechBubble(window.dcFools ? 300 + fx : 350, 415, window.dcF2('WOOF! Game on! 🐾', 'Yikes! RUN! 🐾'), '#a7f3d0', '#0f172a', 0);
+          drawSpeechBubble(window.dcFools ? 300 + fx : xt - 10, 415, window.dcF2('WOOF! Game on! 🐾', 'Yikes! RUN! 🐾'), '#a7f3d0', '#0f172a', 0);
 
           const cx = window.dcFools ? 680 - p * 460 : 680 + p * 420;
-          const hop = Math.abs(Math.sin(it * 18)) * -26;
+          const hop = Math.abs(Math.sin((it - 2.6) * 18)) * -26;
           drawCotton(cx, 525, { scale: 1.05, t, hop, sprinting: true, flipX: window.dcFools ? -1 : 1 });
         }
         renderParticlesAndTexts();
@@ -10351,17 +10431,17 @@
         BQ.forEach((q) => {
           ctx.setTransform(q.m);
           const ink = Math.hypot(q.m.a, q.m.b) * cssK;                 // CSS px per bubble unit: never shrink text below ~12px on screen
-          const tw = ctx.measureText(q.text).width + 32;
+          const tw = ctx.measureText(q.text).width + 32, big = Math.max(1, Math.min(1.9, BUB_PX / (17 * ink), cw * 0.94 / (tw * Math.hypot(q.m.a, q.m.b))));      // small screens: larger, so it can be read
           const boxFor = (dx, dy, sc) => devBox([[q.x + dx - tw * sc / 2, q.y + dy - 40 * sc], [q.x + dx + tw * sc / 2, q.y + dy]]);   // the bubble body (the tail may touch)
           const score = (dx, dy, sc) => { const B = boxFor(dx, dy, sc), A = Math.max(1, (B.x1 - B.x0) * (B.y1 - B.y0));
             let p = 0; HEADS.env.forEach((h) => { p += h.w * ovl(B, h) / A; }); HL.last.forEach((h) => { p += 3 * ovl(B, h) / A; }); placed.forEach((h) => { p += 4 * ovl(B, h) / A; });
             if (card) p += 12 * ovl(B, card) / A;
             p += 40 * (Math.max(0, 6 - B.x0) + Math.max(0, B.x1 - cw + 6) + Math.max(0, 4 - B.y0) + Math.max(0, B.y1 - ch)) / Math.max(1, B.x1 - B.x0);
-            return p + (dy > 0 ? 0.006 : 0.0012) * Math.abs(dy) + 0.0010 * Math.abs(dx) + (sc < 1 ? 0.05 + (1 - sc) * 0.5 : 0); };
+            return p + (dy > 0 ? 0.006 : 0.0012) * Math.abs(dy) + 0.0010 * Math.abs(dx) + (sc < big ? 0.05 + (1 - sc / big) * 0.5 : 0); };
           let st = BST[q.text];
           if (BUBFIX) {
             let best = null;
-            for (const sc of [1, 0.85, 0.75].filter((v) => v === 1 || 17 * v * ink >= 12)) for (const dy of [0, -28, -56, -84, -112, -140, -170, 24, 48]) for (const dx of [0, -70, 70, -140, 140, -210, 210, -280, 280, -350, 350]) {
+            for (const sc of [big, big * 0.85, big * 0.75].filter((v) => v === big || 17 * v * ink >= 12)) for (const dy of [0, -28, -56, -84, -112, -140, -170, 24, 48]) for (const dx of [0, -70, 70, -140, 140, -210, 210, -280, 280, -350, 350]) {
               const v = score(dx, dy, sc); if (!best || v < best.v) best = { dx, dy, sc, v };
             }
             if (!st) st = BST[q.text] = { dx: best.dx, dy: best.dy, sc: best.sc, tx: best.dx, ty: best.dy, ts: best.sc };
@@ -11033,6 +11113,14 @@
         const s = qSpent(); QZ.spent = s; QZ.left = QZ.dl - s; QZ.stun = Math.max(0, QZ.stunEnd - s);
         QZ.total = QZ.locked ? QZ.doneT : Math.max(0, QZ.doneT + s + QZ.penP * QZ.wrongThis);
       }
+      // while the next question is on its way, the panel keeps its shape: four quiet placeholders where the answers will be
+      // (they used to be removed, so on every question the panel collapsed, the whole scene dropped, and both jumped back)
+      function qHoldPlace() {
+        const box = $('qOpts'), t = $('qText'), was = box.children.length === 4 && !box.querySelector('.q-wait') ? [...box.children].map((x) => x.offsetHeight) : null;
+        t.style.minHeight = t.offsetHeight > 20 ? t.offsetHeight + 'px' : ''; box.textContent = '';
+        for (let i = 0; i < 4; i++) { const d = document.createElement('div'); d.className = 'qopt q-wait'; d.setAttribute('aria-hidden', 'true'); d.textContent = '\u00a0'; if (was) d.style.height = was[i] + 'px'; box.appendChild(d); }
+      }
+      window.dcQHold = qHoldPlace;
       function loadQuestion() {
         const q = QZ.list[QZ.i], bk = QZ.back; QZ.back = null;
         Object.assign(QZ, { left: QZ.qtime || QTIME, stun: 0, pause: 0, spent: 0, wrongThis: bk ? bk.w : 0, tapped: bk ? bk.k : [], locked: false, waiting: false,
@@ -11042,7 +11130,7 @@
         if (QZ.mode === 'official' && QZ.run) QZ.showP = rpc('chase_show', { p_run: QZ.run.run, p_token: QZ.run.token, p_q: QZ.i }).catch(() => null);
         if (QZ.mode === 'official' && QZ.run && !q.opts) {                 // the server sends each question only when it's shown
           const qi = QZ.i; QZ.waiting = true; qHold(true);                  // the clock waits too
-          $('qCat').textContent = q.cat || ''; $('qText').textContent = '…'; $('qOpts').textContent = '';
+          $('qCat').textContent = q.cat || ''; qHoldPlace(); $('qText').textContent = ''; $('qNote').textContent = '';
           $('qhNum').textContent = `Q ${qi + 1}/${QZ.list.length}`; renderDots(); renderMeter(); updateQuizHud();
           fetchQuestion(qi).then(() => { if (QZ.i !== qi || game.mode !== 'quiz') return; QZ.waiting = false; qHold(false); showQuestion(); }).catch(() => {});
           return;
@@ -11062,7 +11150,7 @@
       function showQuestion() {
         const q = QZ.list[QZ.i];
         $('qCat').textContent = q.cat;
-        $('qText').textContent = q.q;
+        $('qText').textContent = q.q; $('qText').style.minHeight = '';
         ['qText', 'qOpts', 'qCat'].forEach((id) => { const el = $(id); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'qIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both'; });
         $('qhNum').textContent = `Q ${QZ.i + 1}/${QZ.list.length}`;
         const isNew = QZ.mode === 'official' && document.documentElement.classList.contains('newbie'), trickAt = isNew ? 2 : 0;   // brand new: the basics first, today's trick on question 3
@@ -12100,8 +12188,11 @@
       let cutOy = null;
       function quizCam() {
         const qp = $('quizPanel'), live = qp && !qp.classList.contains('hidden-ui'), P = AN.photo;
-        if (live) { AN.panelH = qp.offsetHeight; AN.panelW = qp.offsetWidth; }
-        const base = quizCam0(live || AN.panelW == null ? qp : { offsetWidth: AN.panelW, offsetHeight: AN.panelH }), cw = canvas.width, ch = canvas.height;
+        if (live) {
+          const h = qp.offsetHeight, gt = game.time, d = gt - (AN.panelT == null ? -9 : AN.panelT); AN.panelW = qp.offsetWidth; AN.panelT = gt;
+          AN.panelH = AN.panelH == null || d < 0 || d > 0.3 || AN.panelV !== innerWidth * 1e4 + innerHeight || Math.abs(h - AN.panelH) < 0.6 ? h : AN.panelH + (h - AN.panelH) * (1 - Math.exp(-d * 11)); AN.panelV = innerWidth * 1e4 + innerHeight;
+        }
+        const base = quizCam0(AN.panelW == null ? qp : { offsetWidth: AN.panelW, offsetHeight: AN.panelH }), cw = canvas.width, ch = canvas.height;
         if (!P) {                                                          // close call or question 10: push in on the gap between the pups and Cotton
           if (!(AN.push > 0.01)) return base;
           const L0 = Math.min(VSR.o ? 90 : 999, AN.rx - 95), R0 = COT_X(Math.max(0, QZ.gapVis)) + 90;
@@ -12567,7 +12658,7 @@
             const lb = document.createElement('span'); lb.className = 'font-extrabold text-sky-200'; lb.textContent = '💡 Did you know? ';
             ex.append(lb, document.createTextNode(q.ex)); li.appendChild(ex); }
           // how everyone else did on this question
-          const others = (window.dcDayRows ? window.dcDayRows(r.day) : []).filter((o) => o.grid && o.grid.length > i);
+          const dr = window.dcDayRows ? window.dcDayRows(r.day) : [], others = dr.filter((o) => o.grid && o.grid.length > i); others.part = dr.part;
           const fs = (v) => (v < 60 ? Number(v).toFixed(1) + 's' : fmtT(v));
           const mine = r.splits && r.splits[i] != null ? r.splits[i] : null;
           const st = document.createElement('div'); st.className = 'text-[11px] text-slate-300 mt-1 flex flex-wrap gap-x-2 gap-y-0.5';
@@ -12580,7 +12671,7 @@
             if (ts.length) {
               const avg = ts.reduce((a2, x) => a2 + x.t, 0) / ts.length;
               bits.push(`avg ${fs(avg)}`);
-              bits.push(`fastest ${fs(ts[0].t)} (${String(ts[0].n || 'Player').replace(/[<>&]/g, '')})`);
+              if (!others.part) bits.push(`fastest ${fs(ts[0].t)} (${String(ts[0].n || 'Player').replace(/[<>&]/g, '')})`);
               if (mine != null && c !== 'R') { const slower = ts.filter((x) => x.t > mine).length; bits.push(`<b class="text-emerald-300">faster than ${Math.round(slower / ts.length * 100)}%</b>`); }
             }
           } else bits.push('Compare with everyone once others have played');
@@ -12726,16 +12817,16 @@
           const num = document.createElement('span'); num.className = 'shrink-0 w-12 text-center font-display font-bold text-amber-200'; num.textContent = `#${window.dcChaseOf(d)}`;
           const mid = document.createElement('span'); mid.className = 'flex-1 min-w-0';
           const t1 = document.createElement('span'); t1.className = 'block truncate font-bold'; t1.textContent = T[d] || window.dcDayLabel(d);
-          const t2 = document.createElement('span'); t2.className = 'block truncate text-[10px] text-slate-400'; t2.textContent = T[d] ? window.dcDayLabel(d) : 'Daily Chase';
+          const t2 = document.createElement('span'); t2.className = 'block truncate text-[10px] text-slate-400'; t2.textContent = T[d] ? window.dcDayLabel(d) : ''; if (!T[d]) t2.className = 'hidden-ui';
           mid.append(t1, t2);
           const right = document.createElement('span'); right.className = 'shrink-0 text-right text-[10px] font-bold leading-tight';
           const off = load(resultKey(d), null), best = A[d];
-          const r1 = document.createElement('span'); r1.className = 'block ' + (off ? 'text-emerald-300' : 'text-slate-500');
+          const r1 = document.createElement('span'); r1.className = 'block ' + (off ? 'text-emerald-300' : 'text-slate-400');
           if (!off && best) r1.className = 'block text-sky-300';
-          r1.textContent = off ? `Official: ${chaseCaught(off) ? '🐶' : '🐰'} ${fmtT(dcScore(off))}` : best ? 'Played in archive' : 'Not played';
+          r1.textContent = off ? `On the day: ${chaseCaught(off) ? '🐶' : '🐰'} ${fmtT(dcScore(off))}` : best ? '' : 'Not played yet'; if (!r1.textContent) hide(r1);
           right.appendChild(r1);
-          if (best) { const r2 = document.createElement('span'); r2.className = 'block text-amber-200'; r2.textContent = `${off ? 'Replay best' : 'Your best'}: ${best.k ? '🐶' : '🐰'} ${fmtT(best.s)}`; right.appendChild(r2); }
-          b.append(num, mid, right);
+          if (best) { const r2 = document.createElement('span'); r2.className = 'block text-amber-200'; r2.textContent = `${off ? 'Best replay' : 'Your best'}: ${best.k ? '🐶' : '🐰'} ${fmtT(best.s)}`; right.appendChild(r2); }
+          b.append(num, mid); mid.append(right); right.className = 'flex flex-wrap gap-x-3 text-xs font-bold leading-snug mt-0.5'; const go = document.createElement('span'); go.className = 'shrink-0 text-slate-400 font-black'; go.textContent = '▶'; go.setAttribute('aria-hidden', 'true'); b.append(go);
           b.addEventListener('click', () => { hide($('archiveModal')); hide($('lbModal')); beginQuiz(true, d); });
           li.appendChild(b); list.appendChild(li);
         });
@@ -12836,6 +12927,33 @@
           cinText('ESCAPED!', W / 2, LY - 10 * (1 - a), 104, a, 1, '#fda4af');
           if (ct > 1.5) cinText(game.quizRun && QZ.final ? `${QZ.final.correct}/10 correct` : `Closest: ${game.closestGap.toFixed(1)} ft`, W / 2 - 120, LY + 76, 40, Math.min(a, (ct - 1.5) * 2), 1, '#e2e8f0');
         }
+      }
+
+      // phones held upright get the same big moments as a computer, laid out for a tall screen: the opening line, GO!, CAUGHT! and ESCAPED!
+      function phoneFX() {
+        HL.last = HL.now; HL.now = [];
+        const m = game.mode, intro = m === 'intro_cutscene', win = m === 'win_cutscene', lose = m === 'lose_cutscene'; if (!intro && !win && !lose) return;
+        const k = canvas.width / Math.max(1, canvas.parentElement.clientWidth), w = canvas.width / k, h = canvas.height / k, cx = w / 2, ct = intro ? game.introTime : game.cutsceneTime;
+        ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
+        const fitTo = (txt, size, room) => { ctx.save(); ctx.font = '700 100px Fredoka, Inter, sans-serif'; const tw = ctx.measureText(txt).width / 100; ctx.restore(); return Math.min(size, room / (tw + 0.16)); };
+        const two = (txt, y, size, a, fill) => { const s = txt.split(' '), one = fitTo(txt, size, w * 0.9); if (one > size * 0.86) { cinText(txt, cx, y, one, a, 1, fill); return; }
+          let best = null; for (let i = 1; i < s.length; i++) { const l = [s.slice(0, i).join(' '), s.slice(i).join(' ')], q = Math.min(fitTo(l[0], size, w * 0.88), fitTo(l[1], size, w * 0.88)), d = Math.abs(l[0].length - l[1].length); if (!best || q > best.q + 0.5 || (q > best.q - 0.5 && d < best.d)) best = { l, q, d }; }
+          best.l.forEach((t, i) => cinText(t, cx, y + (i - 0.5) * best.q * 1.12, best.q, a, 1, fill)); };
+        if (intro) {
+          if (ct > 0.3 && ct < 2.3) two(WEATHER[game.weather || 'sunny'].caption, h * 0.76, 27, Math.min(cinEase((ct - 0.3) / 0.5), 1 - cinEase((ct - 1.9) / 0.4)), '#fef9c3');
+          if (ct > 2.4 && ct < 3.4) two('…UNTIL COTTON SHOWS UP!', h * 0.76, 27, Math.min(cinEase((ct - 2.4) / 0.4), 1 - cinEase((ct - 3.0) / 0.4)), '#fda4af');
+          if (ct > 3.45) { const p = Math.min(1, (ct - 3.45) / 0.4); cinText('GO!', cx, h * 0.68, w * 0.24, 1 - p * 0.4, 1 + p * 0.5, '#4ade80'); }
+        } else if (win) {
+          if (ct < 2.4 && !calm() && !game.lowRes) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(cx, h * 0.38); ctx.rotate(game.time * 0.25); for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.fillStyle = `rgba(253, 224, 71, ${0.13 * Math.max(0, 1 - ct / 2.4)})`; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-w * 0.09, -h); ctx.lineTo(w * 0.09, -h); ctx.closePath(); ctx.fill(); } ctx.restore(); }
+          if (ct > 0.4 && ct < 2.4) { const p = (ct - 0.4) / 0.35, a = Math.min(1, p * 3) * (1 - cinEase((ct - 1.8) / 0.35)), t = game.winV === 'perfect' ? 'PERFECT!' : game.comeback ? 'COMEBACK!' : 'CAUGHT!', sz = fitTo(t, w * 0.2, w * 0.84);
+            cinText(t, cx, h * 0.155, sz, a, 1 + 1.1 * (1 - cinEase(p)), game.comeback ? '#fdba74' : '#fde047');
+            cinText(game.quizRun && QZ.final ? fmtT(dcScore(QZ.final)) : `${game.elapsed.toFixed(2)}s`, cx, h * 0.155 + sz * 0.86, sz * 0.5, a * Math.min(1, Math.max(0, (ct - 0.75) * 4)), 1, '#ffffff'); }
+        } else if (ct > 0.8 && ct < 2.4) {
+          const a = cinEase((ct - 0.8) / 0.35) * (1 - cinEase((ct - 1.85) / 0.35)), sz = fitTo('ESCAPED!', w * 0.18, w * 0.84);
+          cinText('ESCAPED!', cx, h * 0.155 - 8 * (1 - a), sz, a, 1, '#fda4af');
+          if (game.quizRun && QZ.final) cinText(`${QZ.final.correct}/10 correct`, cx, h * 0.155 + sz * 0.86, sz * 0.42, Math.min(a, Math.max(0, (ct - 1) * 3)), 1, '#e2e8f0');
+        }
+        ctx.restore();
       }
 
       // phones held upright: zoom in on the action and keep it in the gap between the top text and the bottom panel
@@ -13005,6 +13123,8 @@
         if (!game.sharp) { if (SHP.good || (SHP.n > 80 && SHP.avg < 0.0185)) { if (!SHP.good) SHP.base = SHP.avg; SHP.good = true; set(true); } }                          // smooth for a while: sharpen up
         else if (SHP.n > 30) { SHP.slow = SHP.avg > Math.max(0.0205, SHP.base * 1.3) ? SHP.slow + 1 : 0; if (SHP.slow > 45) { SHP.bad = true; try { localStorage.setItem('dcSharp', 'no'); } catch (e) {} set(false); } }   // struggling: back to normal, for good
       }
+      const COVERS = ['settingsModal', 'ygamesModal', 'nameModal', 'badgeModal', 'crateModal', 'partyUI', 'lbModal', 'vsModal', 'beatModal', 'remindModal', 'helpModal', 'archiveModal', 'profileModal', 'reviewModal', 'giftModal', 'firstModal', 'ageModal', 'authModal'].map($).filter(Boolean); let covT = 0;
+      const covered = () => game.mode !== 'quiz' && game.mode !== 'party' && game.mode !== 'story' && COVERS.some((m) => !m.classList.contains('hidden-ui'));
       function frame(now) {
         try { frameBody(now); }
         catch (e) {
@@ -13018,7 +13138,8 @@
         const rawDt = Math.max(0, (now - lastTime) / 1000), dt = Math.min(rawDt, 0.05);
         lastTime = now;
         if (game.art >= 1 && !game.lowRes && !document.hidden && rawDt > 0 && rawDt < 0.3) { slowAvg += (rawDt - slowAvg) * 0.012; if (slowAvg > 0.05 && (window.devicePixelRatio || 1) > 1.25) { game.lowRes = true; resizeCanvas(); } }
-        if (SHP.can) sharpTick(rawDt);
+        const cov = covered();
+        if (SHP.can && !cov) sharpTick(rawDt);
         if (game.mode === 'quiz' && QZ.mode === 'official' && !document.hidden && rawDt < 2) { QZ.fr = (QZ.fr || 0) + 1; if (rawDt > 0.05) QZ.slowFr = (QZ.slowFr || 0) + 1; }
 
         if (game.mode === 'title') updateTitle(dt);
@@ -13036,6 +13157,7 @@
         musicMood();
 
         if (window.dcWardOn || window.dcMakeOn || window.dcNurseOn) return;
+        if (cov && (covT += rawDt) < 0.048) return; covT = 0;
         ctx.save();
         const scene = game.mode === 'intro_cutscene' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene';
         const vy = (game.mode === 'title' && view.oyTitle != null) ? view.oyTitle : (scene && view.oyScene !== null ? view.oyScene : game.mode === 'title' && !view.fit ? wideTitleY() : view.oy);
@@ -13077,7 +13199,7 @@
           if (bot < canvas.height && canvas.height - bot > 3000 * cam.s) ctx.drawImage(canvas, 0, bot - 3, cw, 1, 0, bot - 2, cw, canvas.height - bot + 2);
           ctx.restore();
         }
-        if (game.mode === 'story' && ST.over) ST.over(); else if (!view.fit) cinemaFX(cam);
+        if (game.mode === 'story' && ST.over) ST.over(); else if (!view.fit) cinemaFX(cam); else phoneFX();
         ctx.restore();
       }
 
@@ -13101,11 +13223,11 @@
       $('lbName').value = L.name;
 
       function msg(t) { const m = $('lbMsg'); if (!t) { m.classList.add('hidden-ui'); return; } m.textContent = t; m.classList.remove('hidden-ui'); }
-      const tabCls = (on) => 'btn-pop px-3 py-1.5 rounded-xl text-xs font-bold ' + (on ? 'bg-rose-500 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
+      const tabCls = (on) => 'btn-pop px-3 py-1.5 rounded-xl text-xs font-bold ' + (on ? 'bg-rose-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700');
       const score = (r) => (window.dcScore ? window.dcScore(r) : Number(r.time) + 30 * (10 - r.correct));
       const caught = (r) => (window.dcCaught ? window.dcCaught(r) : r.correct === 10);
       const byChase = (a, b) => (caught(b) - caught(a)) || (score(a) - score(b)) || (b.correct - a.correct) || (a.time - b.time);
-      L.past = {};                                                         // boards of older chases, loaded when asked for (read-only)
+      L.past = {}; L.big = {};                                                         // boards of older chases, loaded when asked for (read-only)
       const ranked = (day) => (L.past[day] || L.rows.filter((r) => r.day === day)).slice().sort(byChase);
       // exact ties share a place (two people on 1:13.7 with 9/10 are both #4)
       const placeOf = (sorted, i) => { let k = i; while (k > 0 && byChase(sorted[k - 1], sorted[i]) === 0) k--; return k + 1; };
@@ -13120,19 +13242,19 @@
         info.textContent = `${when} · Daily Chase #${chaseOf(day)} · catchers first, then fastest time · +${window.dcMissPen || 30}s per missed question`;
         info.classList.remove('hidden-ui');
         const list = $('lbList'); list.textContent = '';
-        const all = ranked(day), rows = all.slice(0, 100), ev = L.ev[day];
+        const all = ranked(day), big = L.big[day], nAll = big ? big.n : all.length, rows = all.filter((r) => !r.far).slice(0, TOP), ev = L.ev[day];
         { const rp = day < today() ? ((() => { try { return JSON.parse(store.get('dcArch')) || {}; } catch (e) { return {}; } })())[day] : null; if (rp && Number(rp.s) > 0) { const c = document.createElement('li'); c.id = 'lbReplay'; c.className = 'list-none text-[11px] font-bold text-amber-200 text-center pb-1'; c.textContent = `🗂️ Your best replay: ${rp.k ? '🐶' : '🐰'} ${fmt(rp.s)}, not ranked`; list.appendChild(c); } }
         if (L.mode === 'day' && !L.past[day]) { const c = document.createElement('li'); c.className = 'list-none text-slate-400 text-center py-8'; c.textContent = L.pastErr === day ? 'Couldn’t load that day’s board. Check your connection and try again.' : 'Loading that day’s board…'; list.appendChild(c); return; }
         const mineRes = day === today() && window.dcTodayResult ? window.dcTodayResult() : null, onBoard = all.some((x) => x.id === L.uid);
-        if (ev && ev.players && ev.players >= all.length) {
+        if (ev && ev.players && ev.players >= nAll) {
           const c = document.createElement('li'); c.className = 'list-none text-[11px] font-bold text-slate-300 text-center pb-1';
-          c.textContent = `👥 ${ev.players} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : L.mode === 'day' ? 'that day' : 'yesterday'}, guests included · ${all.length} posted to the board` ;   // counts only: the one placement shown is the board's
+          c.textContent = `👥 ${Number(ev.players).toLocaleString('en-US')} ${ev.players === 1 ? 'person' : 'people'} finished ${day === today() ? 'today' : L.mode === 'day' ? 'that day' : 'yesterday'}, guests included · ${nAll.toLocaleString('en-US')} posted to the board`;   // counts only: the one placement shown is the board's
           list.appendChild(c);
         }
         { const tl = teamLine(day); if (tl) { const c = document.createElement('li'); c.className = 'list-none text-[11px] font-extrabold text-amber-200 text-center pb-1'; c.id = 'lbTeam'; c.textContent = tl; list.appendChild(c); } }
         // haven't posted today? show where you'd slot in
         let ghostAt = -1;
-        if (mineRes && !onBoard && mineRes.day === day) ghostAt = all.filter((x) => byChase(x, mineRes) < 0).length;   // same rule as boardPlace()
+        if (mineRes && !onBoard && mineRes.day === day) ghostAt = big && big.place ? big.place - 1 : all.filter((x) => byChase(x, mineRes) < 0).length;   // same rule as boardPlace()
         const ghost = () => {
           const li = document.createElement('li'); li.className = 'flex items-center gap-2 px-3 py-2 rounded-xl border-2 border-dashed border-emerald-400/60 bg-emerald-500/10';
           const rk = document.createElement('span'); rk.className = 'w-7 font-black text-emerald-300 tabular-nums'; rk.textContent = String(ghostAt + 1);
@@ -13160,12 +13282,12 @@
           li.append(rank, nm, tm); list.appendChild(li);
         });
         if (ghostAt >= rows.length) list.appendChild(ghost());
-        if (all.length > rows.length) {                                   // past the top 100: say so, and still show where you are
-          const more = document.createElement('li'); more.className = 'list-none text-center text-[11px] font-bold text-slate-400 py-1'; more.textContent = `Showing the top ${rows.length} of ${all.length}`; list.appendChild(more);
+        if (nAll > rows.length) {                                   // past the top 100: say so, and still show where you are
+          const more = document.createElement('li'); more.className = 'list-none text-center text-[11px] font-bold text-slate-400 py-1'; more.textContent = `Showing the top ${rows.length} of ${nAll.toLocaleString('en-US')}`; list.appendChild(more);
           const k = all.findIndex((x) => x.id === L.uid);
-          if (k >= rows.length) {
+          if (k >= rows.length || (k >= 0 && all[k].far)) {
             const r = all[k], li = document.createElement('li'); li.className = 'flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/50';
-            const rk = document.createElement('span'); rk.className = 'w-9 font-black text-amber-300 tabular-nums'; rk.textContent = String(placeOf(all, k));
+            const rk = document.createElement('span'); rk.className = 'w-9 font-black text-amber-300 tabular-nums'; rk.textContent = (all[k].far && big && big.place ? big.place : placeOf(all, k)).toLocaleString('en-US');
             const nm = document.createElement('span'); nm.className = 'flex-1 truncate font-bold'; nm.textContent = (r.name || 'Player') + ' (you)';
             const tm = document.createElement('span'); tm.className = 'font-black text-sky-300 tabular-nums'; tm.textContent = resText(r);
             li.append(rk, nm, tm); list.appendChild(li);
@@ -13496,21 +13618,21 @@
         }
       }
       window.dcRenderTitleInfo = renderTitleInfo;
-      window.dcDayRows = (day) => L.rows.filter((r) => r.day === day && r.id !== L.uid && !isBlocked(r.id));
+      window.dcDayRows = (day) => { const big = L.big[day], o = (big && big.late.length ? big.late : L.rows.filter((r) => r.day === day)).filter((r) => r.id !== L.uid && !isBlocked(r.id)); o.part = !!big; return o; };   // (a very full day: a fair sample of the latest players)
 
       function renderAcct() {
         const a = $('lbAcct'); if (!a) return;
         if (!L.sb) { a.classList.add('hidden-ui'); return; }
         a.classList.remove('hidden-ui'); a.textContent = '';
         if (verified()) {
-          const t = document.createElement('span'); t.className = 'flex-1 truncate'; t.textContent = '✉️ Signed in as ' + L.user.email;
+          const t = document.createElement('span'); t.className = 'lb-who'; t.textContent = '✉️ Signed in as ' + L.user.email;
           const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-pop px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200'; b.textContent = 'Sign out';
           b.addEventListener('click', async () => { await syncPush(true); try { await L.sb.auth.signOut(); } catch (e) {} L.user = null; L.uid = null; renderAcct(); render(); renderTitleInfo(); msg('Signed out.'); });
-          const del = document.createElement('button'); del.type = 'button'; del.className = 'text-[11px] text-rose-300/80 hover:text-rose-200 underline'; del.textContent = 'Delete account';
+          const del = document.createElement('button'); del.type = 'button'; del.className = 'lb-del reach text-[11px] text-rose-300 hover:text-rose-200 underline cursor-pointer'; del.textContent = 'Delete account';
           del.addEventListener('click', () => deleteAccount(del));
           const mp = document.createElement('button'); mp.type = 'button'; mp.className = 'btn-pop px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-950 font-black'; mp.textContent = '👤 My profile';
           mp.addEventListener('click', () => openProfile(L.uid, L.name));
-          a.classList.add('flex-wrap'); a.append(t, mp, b, del);
+          a.append(t, mp, b, del);
         } else {
           const t = document.createElement('span'); t.className = 'flex-1'; t.textContent = 'Only signed-in players appear on the board.';
           const b = document.createElement('button'); b.type = 'button'; b.className = 'btn-pop px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black'; b.textContent = '✉️ Sign in';
@@ -13630,8 +13752,10 @@
         if (day === yday(today())) { open('yday'); return; }
         L.day = day; L.pastErr = ''; open('day'); if (L.past[day] || !L.sb) return;
         try {
-          const { data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught,splits').eq('day', day).limit(5000); if (error) throw error;
-          L.past[day] = (data || []).map((r) => ({ id: r.user_id, day, name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null, caught: r.caught })); maskRows();
+          const rows = await boardDay(day);
+          if (rows) L.past[day] = rows;
+          else { const { data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught,splits').eq('day', day).order('caught', { ascending: false }).order('correct', { ascending: false }).order('time_s').limit(5000); if (error) throw error; L.past[day] = (data || []).map((r) => rowOf(r, day)); }
+          maskRows();
         } catch (e) { L.pastErr = day; }
         if (L.mode === 'day' && L.day === day && !$('lbModal').classList.contains('hidden-ui')) render();
         everyone(day);
@@ -13650,7 +13774,8 @@
       function boardPlace(r) {
         if (!r || r.day !== today() || !L.loadedAt) return null;              // board never loaded: make no claim
         const all = ranked(r.day), mine = L.uid ? all.find((x) => x.id === L.uid) : null;
-        const others = all.filter((x) => !L.uid || x.id !== L.uid), better = others.filter((x) => byChase(x, mine || r) < 0).length;
+        const others = all.filter((x) => !L.uid || x.id !== L.uid), better = others.filter((x) => byChase(x, mine || r) < 0).length, big = L.big[r.day];
+        if (big) return big.place ? { k: big.place, n: big.n + (mine ? 0 : 1), posted: !!mine, fresh: Date.now() - L.loadedAt < FRESH_MS } : null;
         return { k: better + 1, n: others.length + 1, posted: !!mine, fresh: Date.now() - L.loadedAt < FRESH_MS };
       }
       L.cardMsg = ''; L.posting = false;
@@ -13672,7 +13797,7 @@
         pb.classList.toggle('hidden-ui', !btn);
       }
       window.dcRenderCard = renderCard;
-      window.dcBoardRefresh = () => { if (L.sb && Date.now() - (L.loadedAt || 0) > 30000) sbLoad(); };
+      window.dcBoardRefresh = () => { const r = window.dcTodayResult && window.dcTodayResult(); if (L.sb && (Date.now() - (L.loadedAt || 0) > 30000 || (r && L.big[r.day] && !L.big[r.day].place))) sbLoad(); };
 
       // ---------- storage backends ----------
       L.loadSeq = 0; L.loadedAt = 0;
@@ -13680,6 +13805,7 @@
       window.dcPlaceOn = async (day, r) => {                            // archive runs: where would this have placed that day? (read-only)
         if (!L.sb || !day || day >= today()) return null;
         try {
+          if (!bdOff) { const { data, error } = await L.sb.rpc('board_day', { p_day: day, p_top: 1, p_time: r.time, p_correct: r.correct, p_caught: !!caught(r) }); if (!error && data && data.place && !data.me) return { k: data.place, of: data.total }; }     // a very full day: the server counts
           if (!archBoard[day]) {
             const { data, error } = await L.sb.from('daily_results').select('day,correct,time_s,grid,caught,splits').eq('day', day).limit(5000);
             if (error) return null;
@@ -13750,10 +13876,10 @@
         const row = profEl('div', 'grid grid-cols-3 gap-2');
         [[1, T.gold || 0], [2, T.silver || 0], [3, T.bronze || 0]].forEach(([pl, n]) => {
           const cell = profEl('div', 'flex flex-col items-center'); const t = profEl('canvas', 'w-14 h-16'); t.width = 112; t.height = 128; drawTrophy(t, pl, !n);
-          cell.append(t, profEl('div', 'text-xs font-black ' + (n ? 'text-white' : 'text-slate-500'), `${PLACE_NAME[pl]} × ${n}`)); row.appendChild(cell);
+          cell.append(t, profEl('div', 'text-xs font-black ' + (n ? 'text-white' : 'text-slate-400'), `${PLACE_NAME[pl]} × ${n}`)); row.appendChild(cell);
         });
         tc.appendChild(row);
-        const C = window.dcCollect, co = d.coll, ct = C && co ? window.dcCollectTier(co.own, co.gild) : 0;
+        const C = window.dcCollect, co = me && C ? C.mine() : d.coll, ct = C && co ? window.dcCollectTier(co.own, co.gild) : 0;
         if (C && co && (ct || me)) {                                       // the collection crown
           const cr = profEl('div', 'mt-2 pt-2 border-t border-amber-300/20 flex items-center gap-2.5'), cc = profEl('canvas', 'w-11 h-12 shrink-0'); cc.width = 88; cc.height = 96; window.dcDrawCrown(cc, ct === 2, !ct);
           const tx = profEl('div', 'min-w-0'); tx.append(profEl('div', 'text-sm font-black ' + (ct === 2 ? 'text-yellow-300' : ct ? 'text-violet-200' : 'text-slate-400'), ct ? window.dcCollectTitles[ct] : 'Completionist'),
@@ -13796,14 +13922,14 @@
       async function friendButton(box, uid, name) {
         const btn = (cls, txt, fn) => { const b = profEl('button', 'btn-pop px-3 py-1.5 rounded-xl text-xs font-black ' + cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
         box.textContent = '';
-        const safe = () => { const b = btn('safe-open ml-auto bg-transparent text-slate-300 underline font-bold', isBlocked(uid) ? 'Report' : 'Report or block', () => { const o = $('profSafe'); if (o) { o.remove(); b.setAttribute('aria-expanded', 'false'); } else { box.after(safeBox(uid, name)); b.setAttribute('aria-expanded', 'true'); } }); b.setAttribute('aria-expanded', $('profSafe') ? 'true' : 'false'); box.append(b); };
+        const safe = () => { const b = btn('safe-open bg-transparent text-slate-400 underline font-bold !px-1', isBlocked(uid) ? 'Report' : 'Report or block', () => { const o = $('profSafe'); if (o) { o.remove(); b.setAttribute('aria-expanded', 'false'); } else { box.after(safeBox(uid, name)); b.setAttribute('aria-expanded', 'true'); } }); b.setAttribute('aria-expanded', $('profSafe') ? 'true' : 'false'); box.append(b); };
         if (!verified()) { box.appendChild(btn('bg-slate-800 text-slate-200', '✉️ Sign in to add friends', () => openAuth('Sign in to add friends. No password: we email you a 6-digit code.'))); safe(); return; }
         if (!L.fr) { box.appendChild(profEl('span', 'text-[11px] text-slate-400', '…')); await loadFriends(); if (!L.fr) { box.textContent = ''; return; } box.textContent = ''; }
         if (L.bl === undefined) { await loadBlocked(); if (!box.isConnected || box.childElementCount) return; }
         if (isBlocked(uid)) { box.append(profEl('span', 'px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 text-slate-300', '🚫 You blocked this player'), btn('bg-sky-400 text-slate-950', 'Unblock', async (e) => { const b = e.currentTarget; b.disabled = true; try { await setBlock(uid, false); openProfile(uid, name); } catch (x) { b.disabled = false; b.textContent = 'Didn’t work. Try again'; } })); safe(); return; }
         const st = frStatus(uid), A = window.dcFriendAct;
         if (st === 'friends') { box.append(profEl('span', 'px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500/25 border border-emerald-400/50 text-emerald-200', '✓ Friends'), btn('bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950', '🏡 Visit yard', () => window.dcVisitYard(uid)));
-          const rm = btn('bg-transparent text-slate-400 underline font-bold', 'Remove friend', () => { if (!rm.dataset.armed) { rm.dataset.armed = '1'; rm.textContent = 'Tap again to remove'; return; } A.remove(uid, name); }); box.append(rm); }
+          box.append(profEl('span', 'basis-full h-0')); const rm = btn('bg-transparent text-slate-400 underline font-bold !px-1', 'Remove friend', () => { if (!rm.dataset.armed) { rm.dataset.armed = '1'; rm.textContent = 'Tap again to remove'; return; } A.remove(uid, name); }); box.append(rm); }
         else if (st === 'sent') box.append(profEl('span', 'px-3 py-1.5 rounded-xl text-xs font-black bg-slate-800 text-slate-300', '⏳ Request sent'), btn('bg-transparent text-slate-400 underline font-bold', 'Cancel', () => A.cancel(uid)));
         else if (st === 'received') box.append(btn('bg-emerald-400 text-slate-950', '✓ Accept friend request', () => A.accept(uid, name)), btn('bg-slate-800 text-slate-300', 'Decline', () => A.decline(uid)));
         else box.append(btn('bg-sky-400 text-slate-950', '➕ Add friend', () => A.add(uid)));
@@ -13848,7 +13974,7 @@
           const typed = $('palCode') ? $('palCode').value : ''; box.textContent = ''; const hd = profEl('div', 'flex items-baseline justify-between gap-2'); hd.append(profEl('div', 'font-display text-lg font-bold', '👥 Friends'), profEl('div', 'text-xs font-bold text-slate-400', pals.length ? `${pals.length}` : '')); box.append(hd);
           inc.forEach((x) => { const r = profEl('div', 'pal-req flex items-center gap-2 rounded-xl bg-amber-400/10 border border-amber-300/40 px-2.5 py-2'), nm = btn('flex-1 min-w-0 text-left text-sm leading-tight', '', () => openProfile(x.id, x.name)); nm.append(profEl('b', 'block truncate', x.name || 'Player'), profEl('span', 'block text-[11px] text-amber-100', 'wants to be friends')); r.append(nm, btn('shrink-0 px-3 py-2 rounded-xl text-xs font-black bg-emerald-400 text-slate-950', 'Accept', () => A.accept(x.id, x.name)), btn('shrink-0 px-2 py-2 rounded-xl text-xs font-bold text-slate-300', 'Decline', () => A.decline(x.id))); box.append(r); });
           (palAll ? rows : rows.slice(0, PAL_FEW)).forEach((x) => { const r = btn('pal w-full flex items-center gap-2 rounded-xl bg-slate-900/50 hover:bg-slate-900/80 pl-1.5 pr-3 py-1 text-left text-sm', '', () => openProfile(x.id, x.name)), cv = profEl('canvas', 'w-9 h-9 shrink-0'); cv.width = 80; cv.height = 80; if (x.looks && window.dcDrawLooks) try { window.dcDrawLooks(cv, x.looks, 'lead'); } catch (e) {}
-            r.setAttribute('aria-label', `${x.name || 'Player'}’s profile`); const wn = profEl('span', 'flex-1 min-w-0'), rx = rvOne(x.id), rl = rx && rvLine(rx); wn.append(profEl('span', 'block truncate font-bold leading-tight', x.name || 'Player')); if (rl) wn.append(profEl('span', 'pal-rv block truncate text-xs font-bold ' + (rvSum(rx.wk) ? rvTone(rx) : 'text-slate-400'), rl)); r.append(cv, wn, profEl('span', 'shrink-0 text-xs tabular-nums ' + (x.played ? 'font-black text-sky-300' : 'font-semibold text-slate-400'), x.wait ? '' : x.played ? resText(x) : 'not played yet'), profEl('span', 'shrink-0 text-slate-500 font-black', '›')); box.append(r); });
+            r.setAttribute('aria-label', `${x.name || 'Player'}’s profile`); const wn = profEl('span', 'flex-1 min-w-0'), rx = rvOne(x.id), rl = rx && rvLine(rx); wn.append(profEl('span', 'block truncate font-bold leading-tight', x.name || 'Player')); if (rl) wn.append(profEl('span', 'pal-rv block truncate text-xs font-bold ' + (rvSum(rx.wk) ? rvTone(rx) : 'text-slate-400'), rl)); r.classList.add('pal-row'); r.append(cv, wn, profEl('span', 'pal-t shrink-0 text-xs tabular-nums ' + (x.played ? 'font-black text-sky-300' : 'font-semibold text-slate-400'), x.wait ? '' : x.played ? resText(x) : 'Not played yet'), profEl('span', 'shrink-0 text-slate-500 font-black', '›')); box.append(r); });
           if (rows.length > PAL_FEW) box.append(btn('w-full py-1.5 text-xs font-bold text-sky-300', palAll ? 'Show fewer' : `Show all ${rows.length}`, () => { palAll = !palAll; draw(); }));
           if (!pals.length && !inc.length) box.append(profEl('p', 'text-xs text-slate-300 leading-snug', 'No friends yet. Send someone your link, or tap a name on the Board and add them.'));
           out.forEach((x) => { const r = profEl('div', 'pal-out flex items-center gap-2 px-2 text-xs text-slate-400'); r.append(profEl('span', 'flex-1 min-w-0 truncate', `Waiting for ${x.name || 'them'} to accept`), btn('px-2 py-1 font-bold underline', 'Cancel', () => A.cancel(x.id))); box.append(r); });
@@ -13898,7 +14024,7 @@
         const yd = yday(today()); let seen = ''; try { seen = localStorage.getItem('dcTrophySeen') || ''; } catch (e) {}
         if (seen >= yd) return;
         const all = ranked(yd), k = all.findIndex((x) => x.id === L.uid); if (k < 0) return;
-        const pl = placeOf(all, k); try { localStorage.setItem('dcTrophySeen', yd); } catch (e) {}
+        const pl = all[k].far ? 99 : placeOf(all, k); try { localStorage.setItem('dcTrophySeen', yd); } catch (e) {}
         if (pl <= 3 && window.dcToast) window.dcToast(`${['', '🥇', '🥈', '🥉'][pl]} You finished ${PLACE_NAME[pl]} in yesterday’s chase! A trophy was added to your profile.`);
       }
       const tellBadges = (d) => { const T = (d && d.trophies) || {}, y = (d && d.yard) || {}, n = (x) => Number(x) || 0; if (d && window.dcBadgeNet) window.dcBadgeNet({ gold: n(T.gold), podium: n(T.gold) + n(T.silver) + n(T.bronze), yardgold: n(y.gold), party: n((d && d.party || {}).wins) }); };
@@ -13906,16 +14032,37 @@
       async function firstAsk() { if (flAsk || !L.sb || !verified() || !window.dcFirstGrant || window.dcFirstHave() || store.get('dcFirstNo') === L.uid + today()) return; flAsk = true; const who = L.uid; try { const { data, error } = await L.sb.rpc('first_litter'); if (!error && data && who === L.uid) { if (data.ok) window.dcFirstGrant(); else store.set('dcFirstNo', who + today()); } } catch (e) {} flAsk = false; }
       let bdgAsk = false;
       async function badgeAsk() { if (bdgAsk || !L.sb || !verified() || store.get('dcBdgDay') === L.uid + today()) return; bdgAsk = true; if (!L.fr) loadFriends(); try { const { data, error } = await L.sb.rpc('chase_profile', { p_user: L.uid }); if (!error) { store.set('dcBdgDay', L.uid + today()); tellBadges(data); } } catch (e) {} }
+      // The board, sized for any number of players: the server sends the top of it plus my own place (function board_day).
+      // L.big[day] is only set when there are more players than rows here: { n, place, late }. Without it, L.rows is the whole board.
+      const TOP = 100; let bdOff = false;
+      const rowOf = (r, day) => ({ id: r.user_id || r.id, day: day || String(r.day).slice(0, 10), name: r.name, correct: r.correct, time: Number(r.time_s != null ? r.time_s : r.time), grid: r.grid, splits: r.splits || null, caught: r.caught });
+      async function boardDay(day) {
+        if (bdOff) return null;
+        const mr = day === today() && window.dcTodayResult ? window.dcTodayResult() : null, a = { p_day: day, p_top: TOP };
+        if (mr && mr.day === day) Object.assign(a, { p_time: mr.time, p_correct: mr.correct, p_caught: !!caught(mr) });
+        const { data, error } = await L.sb.rpc('board_day', a);
+        if (error) { if (/board_day|schema cache|does not exist/i.test(String(error.message))) { bdOff = true; return null; } throw error; }
+        if (!data || !Array.isArray(data.rows)) { bdOff = true; return null; }
+        const rows = data.rows.map((r) => rowOf(r, day));
+        if (data.total > rows.length) {
+          L.big[day] = { n: data.total, place: data.place || null, late: (data.latest || []).map((r) => rowOf(r, day)) };
+          if (data.me && !rows.some((r) => r.id === data.me.id)) rows.push(Object.assign(rowOf(data.me, day), { far: true }));     // mine, from further down
+        } else delete L.big[day];
+        return rows;
+      }
       async function sbLoad() {
         if (!L.sb) return false;
-        const seq = ++L.loadSeq; rvLoad();
+        const seq = ++L.loadSeq; L.tryAt = Date.now(); rvLoad();
         try {
           const t = today();
-          let { data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught,splits').in('day', [t, yday(t)]).limit(5000);
+          const two = await Promise.all([boardDay(t), boardDay(yday(t))]);
+          if (seq !== L.loadSeq) return false;
+          if (two[0] && two[1]) { L.rows = two[0].concat(two[1]); maskRows(); L.loadedAt = Date.now(); render(); renderTitleInfo(); renderCard(); trophyHello(); setTimeout(badgeAsk, 3000); return true; }
+          let { data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught,splits').in('day', [t, yday(t)]).order('caught', { ascending: false }).order('correct', { ascending: false }).order('time_s').limit(5000);     // best first, so a very full day still has the right names on top
           if (error && /splits/.test(String(error.message))) ({ data, error } = await L.sb.from('daily_results').select('user_id,day,name,correct,time_s,grid,caught').in('day', [t, yday(t)]).limit(5000));
           if (seq !== L.loadSeq) return false;                         // an older answer arriving late: a newer request owns the board now
           if (error) { msg('Couldn’t load the leaderboard. (' + [error.code, error.message].filter(Boolean).join(' ').slice(0, 140) + ')'); renderCard(); return false; }
-          L.rows = (data || []).map((r) => ({ id: r.user_id, day: String(r.day).slice(0, 10), name: r.name, correct: r.correct, time: Number(r.time_s), grid: r.grid, splits: r.splits || null, caught: r.caught })); maskRows();
+          L.rows = (data || []).map((r) => rowOf(r)); maskRows();
           L.loadedAt = Date.now();
           render(); renderTitleInfo(); renderCard(); trophyHello(); setTimeout(badgeAsk, 3000);
           return true;
@@ -13980,8 +14127,7 @@
         if (!L.sb) return null;
         const seq = (L.evSeq[day] = (L.evSeq[day] || 0) + 1);
         try {
-          const cr = (window.dcProofFor && window.dcProofFor(day)) || {};
-          const { data, error } = await L.sb.rpc('chase_everyone', { p_day: day, p_run: cr.run || null, p_token: cr.token || null });
+          const { data, error } = await L.sb.rpc('chase_everyone', { p_day: day, p_run: null, p_token: null });     // only the head count is shown, so only that is asked for (a rank here made the server compare every run)
           if (seq !== L.evSeq[day] || error || !data) return L.ev[day] || null;
           L.ev[day] = data; if (!$('lbModal').classList.contains('hidden-ui')) render(); return data;
         } catch (e) { return L.ev[day] || null; }
@@ -14178,8 +14324,9 @@
               if (verified()) { syncPull(); loadBlocked(); setTimeout(firstAsk, 1500); }
               if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 1200);
               await sbLoad();
-              setInterval(sbLoad, 20000);
-              document.addEventListener('visibilitychange', () => { if (!document.hidden) sbLoad(); });
+              const looking = () => !$('lbModal').classList.contains('hidden-ui') || !$('endCardOverlay').classList.contains('hidden-ui');     // the board or the results card is up: keep it live. Otherwise the home screen only needs it now and then
+              setInterval(() => { if (!document.hidden && Date.now() - Math.max(L.loadedAt, L.tryAt || 0) > (looking() ? 24000 : L.loadedAt ? 175000 : 20000)) sbLoad(); }, 5000);
+              document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - Math.max(L.loadedAt, L.tryAt || 0) > 15000) sbLoad(); });
             }
             return;
           }
@@ -14531,7 +14678,7 @@
         const prevPh = P.ph; P.ph = ph;
         if (ph.ph === 'count') {
           if (P.curK !== -2) {
-            P.curK = -2; $('qhNum').textContent = `Round ${st.round}`; $('qCat').textContent = '🎉 Party Chase'; $('qOpts').textContent = '';
+            P.curK = -2; $('qhNum').textContent = `Round ${st.round}`; $('qCat').textContent = '🎉 Party Chase'; window.dcQHold();
             $('qNote').textContent = 'Same questions for everyone. Fast right answers pull your pup ahead!'; renderScene();
           }
           const n = Math.ceil(ph.left - 1), txt = n >= 1 ? `Get ready… ${n}` : 'Go!';
@@ -14681,7 +14828,7 @@
       $('pQuick').addEventListener('click', quick); $('pGo').addEventListener('click', goNow);
       $('pShare').addEventListener('click', share);
       $('pJoinCode').addEventListener('input', (e) => { const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (v !== e.target.value) e.target.value = v; });
-      ['pName', 'pJoinCode'].forEach((id) => $(id).addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { if (id === 'pJoinCode' || $('pJoinCode').value) join(); else quick(); } }));
+      ['pName', 'pJoinCode'].forEach((id) => $(id).addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape' && !P.code) { hide(); return; } if (e.key === 'Enter') { if (id === 'pJoinCode' || $('pJoinCode').value) join(); else quick(); } }));
       $('pClose').addEventListener('click', () => {
         if (!P.code) { hide(); return; }
         leave(); hide();
@@ -14717,6 +14864,34 @@
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
     }
+  </script>
+<script>
+    // ==================== BACK BUTTON AND ESCAPE: close whatever is on top first, leave the site last ====================
+    (function () {
+      const $ = (id) => document.getElementById(id), up = (el) => !!el && !el.classList.contains('hidden-ui') && !el.closest('.hidden-ui') && el.getClientRects().length > 0;
+      const LAYERS = [...document.querySelectorAll('#gameWrapper [id$=Modal], #partyUI')];
+      const own = { makeModal: () => ($('mkSure') && up($('mkSure')) ? $('mkStay') : $('mkClose')), nameModal: () => $('nameCancel'), settingsModal: () => $('closeSettingsBtn') };
+      function top() {                                                       // the button that closes the top layer, or null when only the home screen is showing
+        const m = LAYERS.filter(up).map((el, i) => ({ el, z: Number(getComputedStyle(el).zIndex) || 0, i })).sort((a, b) => b.z - a.z || b.i - a.i)[0];
+        if (m) { const b = own[m.el.id] ? own[m.el.id]() : [...m.el.querySelectorAll('button')].filter(up).find((x) => /Close$/.test(x.id) || x.textContent.trim() === '✕'); if (b) return { b }; }
+        if (up($('ygCard'))) return { b: $('ygDone') };
+        if (up($('ygHud'))) return { b: $('ygQuit') };
+        if (up($('decoPanel'))) return { b: $('decoDone') };
+        if (up($('yardUI'))) return { b: $('yardBack') };
+        if (up($('storyUI'))) return { b: $('storySkip') };
+        if (up($('pQuit'))) return { b: $('pQuit') };                        // a live race: its own "Leave? Tap again"
+        if (up($('quizHud'))) return { b: $('qhGear') };                     // a chase: ask first
+        if (up($('endCardOverlay'))) return { b: $('endTitleBtn') };
+        return null;
+      }
+      let armed = !!(history.state && history.state.dc);
+      const arm = () => { if (!armed && top()) { try { history.pushState({ dc: 1 }, ''); armed = true; } catch (e) {} } };
+      window.addEventListener('popstate', () => { armed = false; const t = top(); if (t) { t.b.click(); setTimeout(arm, 60); } else history.back(); });
+      const watch = new MutationObserver(arm); [...LAYERS, ...['ygCard', 'ygHud', 'decoPanel', 'yardUI', 'storyUI', 'quizHud', 'endCardOverlay'].map($)].filter(Boolean).forEach((el) => watch.observe(el, { attributes: true, attributeFilter: ['class'] }));
+      window.addEventListener('keydown', (e) => {                            // Escape for every menu that has no handler of its own
+        if (e.key !== 'Escape' || e.defaultPrevented) return; const m = LAYERS.some(up), t = m && top(); if (t) { e.preventDefault(); t.b.click(); }
+      });
+    })();
   </script>
 </body>
 </html>

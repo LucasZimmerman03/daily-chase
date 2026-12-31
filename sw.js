@@ -1,8 +1,8 @@
 // Daily Chase service worker: network first (so every update shows up right away),
 // falling back to the last cached copy when the player is offline.
 // Keeps one copy per file: a new version of a file (e.g. styles.css?v=...) replaces the old one instead of piling up.
-const CACHE = 'daily-chase-v9';
-const CORE = ['./', './index.html', './styles.css', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'daily-chase-v10';
+const CORE = ['./', './index.html', './styles.css', './vendor/supabase.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './fonts/fredoka-latin.woff2', './fonts/inter-latin.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -23,7 +23,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (new URL(req.url).pathname.startsWith('/c/')) return;                 // challenge links and their pictures: always straight from the internet
-  if (new URL(req.url).pathname.includes('/art/')) {                      // scenery pictures never change (new ones get a new folder): download once, keep
+  if (/\/(art|fonts)\//.test(new URL(req.url).pathname)) {                 // scenery pictures and typefaces never change (new ones get a new folder or name): download once, keep
     e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { e.waitUntil(remember(req, res.clone())); return res; })));
     return;
   }
