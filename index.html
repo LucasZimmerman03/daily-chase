@@ -4558,6 +4558,9 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 41, date: 'Dec 31', title: 'Backs of heads', items: [
+          'Pups riding away from you no longer show their mouth and tongue under their head. Sorry, Ollie.'
+        ] },
         { id: 40, date: 'Dec 31', title: 'Quieter updates', items: [
           'No more pop-up and red dot every time something changes. New updates still land here.'
         ] },
@@ -5474,8 +5477,9 @@
       function lkHead(g, K, o, F, sp) {
         const d0 = DOGS[curDog];
         const sn0 = LK_SN[g.snout] || LK_SN.mid, sn = LKV() === 3 ? { out: sn0.out * 0.72, rx: sn0.rx * 0.9, ry: 8.5, y: 10, n: sn0.n } : K.jw ? { out: 5, rx: 15.4, ry: 10.6, y: 11, n: 1.1 } : LKV() === 2 ? { out: g.snout === 'flat' ? 4 : sn0.out * 1.15, rx: sn0.rx * 1.02, ry: sn0.ry * 0.95, y: 10.6, n: sn0.n * 1.05 } : sn0, yaw = o.yaw, t = o.t, cx = 4, cy = -4, fl = g.fluff || 0, S = Math.sin(yaw), C = Math.cos(yaw), run = o.run, az = (a, r) => cx + r * Math.sin(yaw + a), cw = (a) => Math.max(0.34, Math.cos(yaw + a)), dir = S >= 0 ? 1 : -1;
-        const mx = cx + S * (9 + sn.out) + S * Math.abs(S) * 2, my = cy + sn.y + o.nod * 3, mrx = sn.rx + Math.abs(S) * sn.out * 0.34, nx = mx + S * mrx * 0.5, ny = my - sn.ry * 0.42 + o.nod, w = 9.4 * (g.snout === 'long' ? 0.95 : 1);
-        const prick = /prick|bat|rose/.test(g.ears || ''), hx = cx - S * 2.5;
+        const tuck = C < -0.2 ? lkS(0.94, 0.5, Math.abs(S)) * (K.jw ? 10 : 6) : 0, mx = cx + S * (9 + sn.out) + S * Math.abs(S) * 2, my = cy + sn.y + o.nod * 3 - tuck,   // tuck: from behind, the muzzle goes up behind the head
+          mrx = sn.rx + Math.abs(S) * sn.out * 0.34, nx = mx + S * mrx * 0.5, ny = my - sn.ry * 0.42 + o.nod, w = 9.4 * (g.snout === 'long' ? 0.95 : 1);
+        const prick = /prick|bat|rose/.test(g.ears || ''), hx = cx - S * 2.5; if (C < -0.2) { const q = 1 - lkS(-0.2, -0.62, C); F = Object.assign({}, F, { op: F.op * q, to: F.to * q }); }
         const curls = !!(g.tuft || K.pom), wo = outfit[curDog], worn = wo && wo.hat && ITEM[wo.hat] ? wo.hat : (!g.elem && !BARE ? DAYHAT : null), tucked = curls && worn && !/^(crown|flowers|antlers|party|bunnyEars|halo|unicorn|headphones|fPlanet)$/.test(worn);
         HAT_CURL = curls; FIT.kit = { hx: cx - 0.4, hy: curls ? (worn === 'party' ? -29.4 : -26) : -24.4 - K.fz * 0.8, hs: curls ? 1.02 : 0.94, hr: 0.07, nx: cx - 5 * dir, ny: 21.5, ns: 1.06, mx: nx - 6 * dir, my: ny + 11 };
         HQC.kit = { coat: g.c1, light: g.c2 || '#f8fafc', ink: K.ink, nose: [nx, ny], dots: K.muzSh, tuft: [[-4, -24], [3, -27], [10, -24]] };
@@ -10798,7 +10802,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-31-quiet';
+      const BUILD = '2026-12-31-back';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return !!window.dcCard || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
