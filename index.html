@@ -355,7 +355,7 @@
     /* the smallest text in menus is 11px */
     .text-\[10px\] { font-size: 11px; } .wr-tag { font-size: 0.69rem; } #rvCard small { font-size: 0.69rem; }
     /* tablets held upright: the game fills the screen (it used to sit in a box with black bars above and below) */
-    @media (orientation: portrait) and (min-width: 640px) { #gameWrapper { max-height: none; border-radius: 0; border: 0; } }
+    @media (orientation: portrait) { #gameWrapper { max-height: none; border-radius: 0; border: 0; } }
     /* a finger needs about 44px: small controls keep their size and get a larger invisible touch area */
     .btn-pop:not(.absolute):not(.fixed):not(.relative) { position: relative; }
     .btn-pop:not(.no-reach)::before, .act[role=button]::before, .reach::before { content: ''; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }
