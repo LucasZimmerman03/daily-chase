@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-29-look" />
+  <meta name="dc-build" content="2026-12-31-polish" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -65,6 +65,7 @@
       -webkit-user-select: none;
     }
     .font-display { font-family: 'Fredoka', 'Inter', sans-serif; }
+    .pf-grid { container-type: inline-size; overflow: hidden; white-space: nowrap; } .pf-grid > span { font-size: min(12px, 8cqw); }
     .dc-logo svg { display: block; width: 190px; height: auto; overflow: hidden; filter: drop-shadow(0 4px 6px rgba(15,23,42,0.18)); }
     @media (min-width: 640px) { .dc-logo svg { width: 270px; } }
     .hidden-ui { display: none !important; pointer-events: none !important; }
@@ -388,7 +389,7 @@
     #titleOverlay button { cursor: pointer; } #titleOverlay .btn-pop:active { transform: scale(0.97); } #titleOverlay button:focus-visible, #dailyInfo [role=button]:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
     #hmTop { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
     #titleOverlay h1.dc-logo { flex: 0 1 270px; min-width: 0; margin: 0; } #titleOverlay h1.dc-logo svg { width: 100%; height: auto; }
-    #titleTools { flex: none; display: flex; align-items: center; padding: 0.2rem; border-radius: 99px; } #titleTools button { position: relative; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; } #titleTools button:hover { background: var(--tile2); } #walletPill { display: flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem 0 0.65rem; font-size: 0.88rem; white-space: nowrap; font-variant-numeric: tabular-nums; } #walletPill b { font-weight: 700; } #titleOverlay #walletPill svg { width: 1.25rem; height: 1.25rem; color: var(--hot); }
+    #titleTools { flex: none; display: flex; align-items: center; padding: 0.2rem; border-radius: 99px; } #titleTools button { position: relative; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; } #titleTools button:hover { background: var(--tile2); } #walletPill { display: flex; align-items: center; min-height: 2.6rem; gap: 0.25rem; padding: 0 0.5rem 0 0.65rem; font-size: 0.88rem; white-space: nowrap; font-variant-numeric: tabular-nums; } #walletPill b { font-weight: 700; } #titleOverlay #walletPill svg { width: 1.25rem; height: 1.25rem; color: var(--hot); }
     #titleTools #helpBtnDot { top: 0.32rem; right: 0.28rem; width: 0.6rem; height: 0.6rem; border: 0; background: var(--hot); } #titleTools #friendsBadge, #partyBadge { top: -0.15rem; right: -0.15rem; min-width: 1.15rem; height: 1.15rem; border: 0; background: var(--hot); color: var(--hotink); font-size: 0.66rem; } #titleOverlay #partyBadge { position: absolute; top: -0.25rem; right: -0.2rem; }
     #infoCard { width: fit-content; max-width: min(100%, 25rem); margin-top: 0.55rem; padding: 0.5rem 0.8rem 0.55rem; border-radius: 1.1rem; font-size: 0.78rem; line-height: 1.32; } #tagline { font-weight: 700; } html:not(.newbie):not(.early):not(.fools) #tagline { display: none; } html.newbie #tagline, html.early #tagline, html.fools #tagline { margin-bottom: 0.25rem; }
     #dailyInfo { display: flex; flex-direction: column; align-items: flex-start; gap: 0.16rem; } #dailyInfo > span { font-weight: 500; color: var(--sub); text-wrap: balance; } #dailyInfo > .hd { font-weight: 700; color: var(--ink); } #dailyInfo > .act { margin-top: 0.15rem; font-weight: 700; color: var(--hot); cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
@@ -1274,7 +1275,7 @@
             <button id="postBtn" type="button" class="hidden-ui btn-pop w-full px-3.5 py-2.5 rounded-2xl font-display text-base font-bold bg-amber-300 hover:bg-amber-200 text-slate-950 shadow-lg cursor-pointer">✉️ Post to leaderboard</button>
             <button id="endGamesBtn" type="button" class="hidden-ui btn-pop w-full px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer flex items-center gap-2.5 text-left"><span class="text-2xl leading-none">🎮</span><span class="flex-1 min-w-0 leading-tight"><span id="endGamesTop" class="block font-display text-base font-bold truncate">Keep playing</span><span id="endGamesSub" class="block text-[11px] font-extrabold opacity-80 truncate">Barkflip, Frisbee, Bop &amp; Agility</span></span><span class="text-lg font-black opacity-70" aria-hidden="true">›</span></button>
             <div class="flex gap-2">
-              <button id="playAgainBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">📅</span>Past chases</button>
+              <button id="playAgainBtn" type="button" class="end-tile btn-pop flex-[1.3] basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">📅</span>Past chases</button>
               <button id="reviewBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🔍</span>Review</button>
               <button id="lbEndBtn" type="button" class="end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🏆</span>Board</button>
               <button id="endShopTile" type="button" class="hidden-ui end-tile btn-pop flex-1 basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">🛍️</span><span id="endShopLb">Shop</span></button>
@@ -1354,7 +1355,8 @@
         return ![...document.querySelectorAll('[id$="Modal"], #endCardOverlay')].some((e) => !e.classList.contains('hidden-ui')); };
       async function check() {
         if (busy || !mine() || !idle()) return; busy = true;
-        try { const r = await fetch('./?build=' + Date.now(), { cache: 'no-store' }); const m = /<meta name="dc-build" content="([^"]+)"/.exec(await r.text());
+        try { const r = await fetch('./?build=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-2047' } });   // the version is in the first few lines: no need for the whole page (servers that don't do parts send all of it, which works too)
+          const m = /<meta name="dc-build" content="([^"]+)"/.exec(await r.text());
           if (m && m[1] !== mine() && idle()) location.reload(); } catch (e) {} finally { busy = false; }
       }
       document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000) check(); });
@@ -4594,7 +4596,7 @@
       const openCrateModal = () => {
         store('dcShopSeen', shopDay()); shopArm = null;
         $('shopGrid').dataset.sig = ''; renderShop(); $('crateModal').classList.remove('hidden-ui');
-        clearInterval(shopTimerT); shopTimerT = setInterval(() => { if ($('crateModal').classList.contains('hidden-ui')) { clearInterval(shopTimerT); return; } if ($('shopGrid').dataset.day !== shopDay()) { $('shopGrid').dataset.day = shopDay(); renderShop(); } else $('shopTimer').textContent = window.dcNextIn ? window.dcNextIn() : ''; }, 20000);
+        clearInterval(shopTimerT); shopTimerT = setInterval(() => { if ($('crateModal').classList.contains('hidden-ui')) { clearInterval(shopTimerT); return; } if ($('shopGrid').dataset.day !== shopDay()) { $('shopGrid').dataset.day = shopDay(); renderShop(); } else $('shopTimer').textContent = window.dcNextIn ? window.dcNextIn() : ''; }, 2000);
         $('shopGrid').dataset.day = shopDay();
       };
       $('cratesBtn').addEventListener('click', openCrateModal);
@@ -4632,6 +4634,13 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 44, date: 'Dec 31', title: 'A big tidy-up', items: [
+          'The yard appears sooner on slow connections, and the picture no longer jumps between questions.',
+          'New “…” button during a chase: sound settings, or leave.',
+          'Your phone’s Back button now closes menus instead of leaving the game.',
+          'Bigger buttons, bigger small print, and GO! and CAUGHT! moments on phones too.',
+          'Tablets held upright use the whole screen.'
+        ] },
         { id: 43, date: 'Dec 31', title: 'Dragon Ride does loops', items: [
           'Dragon Ride now does two loop-the-loops through the northern lights, leaving a trail of light behind her. The clouds are gone.'
         ] },
@@ -9641,7 +9650,7 @@
         Object.keys(YG).sort((a, b) => (ygNew(b) ? 1 : 0) - (ygNew(a) ? 1 : 0)).forEach((g) => {
           const c = YG[g], h = H && H.games && H.games[g], card = ygEl('div', 'rounded-2xl bg-slate-800/80 border border-white/10 p-2 mb-2'), top = ygEl('div', 'yg-card'), pic = ygEl('canvas'); pic.width = 208; pic.height = 162; crisp(pic, 1.5); pic.dataset.thumb = g;
           const got = ydGot(g), n = Math.max(0, got - 1), tx = ygEl('div', 'flex-1 min-w-0 flex flex-col justify-between'), hd = ygEl('div'), mini = ygEl('div', 'text-[11px] font-black leading-tight mt-0.5 whitespace-nowrap'), st = ygEl('span', 'yg-mini text-sm'); st.append(ygEl('em', '', '★'.repeat(n)), '★'.repeat(3 - n));
-          const nm = ygEl('div', 'font-display text-lg font-bold leading-tight', c.name); if (ygNew(g)) nm.append(ygEl('span', 'ml-1.5 align-middle rounded-full bg-amber-300 text-slate-950 px-1.5 py-0.5 text-[10px] font-black font-sans', 'NEW')); hd.append(nm, ygEl('div', 'text-[11px] text-slate-300 leading-snug truncate', c.line)); mini.append(st, ygEl('span', got < YD_MAX ? 'text-amber-300' : 'text-emerald-300', got < YD_MAX ? `  +${(YD_MAX - got) * YD_UNIT} 🦴 today` : '  Done for today ✓')); hd.append(mini); tx.append(hd);
+          const nm = ygEl('div', 'font-display text-lg font-bold leading-tight', c.name); if (ygNew(g)) nm.append(ygEl('span', 'ml-1.5 align-middle rounded-full bg-amber-300 text-slate-950 px-1.5 py-0.5 text-[10px] font-black font-sans', 'NEW')); hd.append(nm, ygEl('div', 'text-[11px] text-slate-300 leading-snug', c.line)); mini.append(st, ygEl('span', got < YD_MAX ? 'text-amber-300' : 'text-emerald-300', got < YD_MAX ? `  +${(YD_MAX - got) * YD_UNIT} 🦴 today` : '  Done for today ✓')); hd.append(mini); tx.append(hd);
           const go = ygEl('button', 'btn-pop mt-1 w-full py-1.5 rounded-xl text-sm font-black bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950', '▶ Play'); go.dataset.play = g; go.addEventListener('click', () => gOpen(g, ygPick)); tx.append(go); top.append(pic, tx); pic.addEventListener('click', () => gOpen(g, ygPick));
           const wk = ygWeekBest(g), ft = ygEl('button', 'btn-pop mt-1.5 w-full flex items-center justify-between gap-2 rounded-xl bg-slate-950/60 px-3 py-2 text-[11px] font-bold text-left'); ft.dataset.board = g;
           ft.append(ygEl('span', 'text-slate-200 whitespace-nowrap', wk == null ? 'Not played this week' : `You: ${ygFmt(g, wk)}` + (h && h.place ? ` · #${h.place} of ${h.players}` : '')), ygEl('span', 'text-amber-200 truncate', h && h.topName ? `👑 ${h.topName} ${ygFmt(g, Number(h.top))} ›` : '🏆 Board ›'));
@@ -10951,7 +10960,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-31-loops';
+      const BUILD = (document.querySelector('meta[name="dc-build"]') || {}).content || '';   // one version name, at the top of the page
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return !!window.dcCard || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -10973,19 +10982,24 @@
           if (internalRun()) row.internal = true;
           const base = { device: devId, day, kind };
           if (kind === 'visit' || kind === 'first_visit' || kind === 'land') { const src = localStorage.getItem('dcSrc') || (document.referrer && !document.referrer.includes(location.host) ? 'ref-' + new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 19) : 'direct'); row.src = src; }
-          setTimeout(() => {                                                // off the game's critical path
-            window.dcSb.from('chase_events').insert(row).then((r) => {
-              if (r && r.error && OLD_KINDS.includes(kind)) window.dcSb.from('chase_events').insert(base).then(() => {}, () => {});   // database not upgraded yet: log the basics only
-            }, () => {});
-          }, 0);
+          setTimeout(() => { evOut.push({ row, base }); if (!/^q_/.test(kind)) evSend(); else if (!evT) evT = setTimeout(evSend, 12000); }, 0);      // off the game's critical path
         } catch (e) {}
       }
+      // the three small notes about each question travel together, every 12 seconds or with the next bigger one, not as ~30 separate requests per chase
+      const evOut = []; let evT = 0;
+      function evSend() {
+        clearTimeout(evT); evT = 0; const B = evOut.splice(0); if (!B.length || !window.dcSb) return;
+        const put = (v) => window.dcSb.from('chase_events').insert(v), one = (b) => put(b.row).then((r) => { if (r && r.error && OLD_KINDS.includes(b.row.kind)) put(b.base).then(() => {}, () => {}); }, () => {});   // database not upgraded yet: log the basics only
+        if (B.length === 1) one(B[0]); else put(B.map((b) => b.row)).then((r) => { if (r && r.error) B.forEach(one); }, () => {});      // one bad note must not lose the others
+      }
+      document.addEventListener('visibilitychange', () => { if (document.hidden) evSend(); }); window.addEventListener('pagehide', evSend);
       window.dcTrack = track;
       window.addEventListener('dc-sb', () => {
         track('visit');
         if (NEW_DEVICE) track('first_visit');                              // this browser had never been here before
         evQueue.splice(0).forEach(([k, x]) => track(k, x));
       });
+      window.dcNewDay = () => { refreshStartBtn(); loadInfo(); if (window.dcRefreshCrates) window.dcRefreshCrates(); };   // the page was left open past midnight
       window.dcSpecial = (day) => { const i = NET.info; return i && i.title && (!day || day === i.day) ? { title: i.title, sub: i.sub } : null; };
       window.dcTrick = (day) => { const i = NET.info; if (i && (!day || day === i.day)) return trickObj(i.trick); return null; };
       function chaseError(e) {
@@ -13590,11 +13604,11 @@
         if (store.get('dcPlaytest')) { pill('🧪 Play-test mode · tap to exit', 'act'); el.lastChild.addEventListener('click', () => { location.href = location.pathname + '?playtest=off'; }); }
         const mine = window.dcTodayResult && window.dcTodayResult(), fresh = document.documentElement.classList.contains('newbie');
         document.documentElement.classList.toggle('dc-done', !!mine);
-        const spc = window.dcSpecial && window.dcSpecial();
+        const spc = window.dcSpecial && window.dcSpecial(today());
         const st = window.dailyStreakInfo && window.dailyStreakInfo();
         pill(`Chase #${window.chaseNo ? window.chaseNo() : 1}` + (window.dailyWxIcon ? ' ' + window.dailyWxIcon().split(' ')[0] : '') + (st && st.count > 0 ? ` · 🔥 ${st.count}‑day streak${st.doneToday ? '' : ', play to keep it'}` : !fresh && !spc && window.dcHoliday ? (window.dcSeason === 'ny' ? ' · Happy New Year! 🎉' : ' · Happy Howlidays! 🎄') : ''), 'hd');
         if (spc) pill(`${spc.title}: ${String(spc.sub).replace(/^A Christmas special: /, '')}`);
-        const tk = window.dcTrick && window.dcTrick();
+        const tk = window.dcTrick && window.dcTrick(today());
         if (tk && tk.name && !mine && !fresh) pill(`${tk.icon} Today's trick: ${{ shortcut: 'under 5s takes 2s off', zoomies: '3 in a row takes 3s off', sleepy: '25s for each question', ice: 'wrong answers mean a 3s skid' }[tk.id] || tk.short}`);
         const vs = window.dcVs && window.dcVs();
         if (vs) pill(mine ? (window.dcVsResult(mine) || '') : `🎯 Beat ${vs.n}: ${vs.c}/10 · ${fmt(window.dcScore({ time: vs.t, correct: vs.c }))}`, 'hd');
@@ -13882,7 +13896,7 @@
         const C = window.dcCollect, co = me && C ? C.mine() : d.coll, ct = C && co ? window.dcCollectTier(co.own, co.gild) : 0;
         if (C && co && (ct || me)) {                                       // the collection crown
           const cr = profEl('div', 'mt-2 pt-2 border-t border-amber-300/20 flex items-center gap-2.5'), cc = profEl('canvas', 'w-11 h-12 shrink-0'); cc.width = 88; cc.height = 96; window.dcDrawCrown(cc, ct === 2, !ct);
-          const tx = profEl('div', 'min-w-0'); tx.append(profEl('div', 'text-sm font-black ' + (ct === 2 ? 'text-yellow-300' : ct ? 'text-violet-200' : 'text-slate-400'), ct ? window.dcCollectTitles[ct] : 'Completionist'),
+          const tx = profEl('div', 'min-w-0'); tx.append(profEl('div', 'text-sm font-black ' + (ct === 2 ? 'text-yellow-300' : ct ? 'text-violet-200' : 'text-slate-300'), ct ? window.dcCollectTitles[ct] : 'Completionist'),
             profEl('div', 'text-[10px] font-bold text-slate-300', `${Math.min(co.own, C.items)}/${C.items} items · ${Math.min(co.gild, C.gild)}/${C.gild} gilded`)); cr.append(cc, tx); tc.appendChild(cr);
         }
         if (!(T.gold || T.silver || T.bronze)) tc.appendChild(profEl('div', 'text-[10px] font-bold text-slate-400 text-center mt-1', 'Finish a day in the top 3 to win a trophy. Days count once they’re over.'));
@@ -13910,7 +13924,7 @@
           d.recent.forEach((x) => {
             const li = profEl('li', 'flex items-center gap-2 rounded-xl bg-slate-800/60 px-2.5 py-1.5 text-xs');
             li.append(profEl('span', 'w-9 font-black text-amber-200', `#${chaseOf(x.day)}`),
-                      profEl('span', 'flex-1 min-w-0 truncate tracking-tighter', String(x.grid || '').split('').map((ch) => EMO[ch] || '⬜').join('')),
+                      (() => { const o = profEl('span', 'pf-grid flex-1 min-w-0'); o.appendChild(profEl('span', 'tracking-tighter', String(x.grid || '').split('').map((ch) => EMO[ch] || '⬜').join(''))); return o; })(),
                       profEl('span', 'font-black tabular-nums ' + (x.caught ? 'text-sky-300' : 'text-rose-300'), `${x.caught ? '🐶' : '🐰'} ${fmt(Number(x.time) + 30 * Math.max(0, 10 - x.correct))}`),
                       profEl('span', 'w-8 text-right font-black', x.place && x.place <= 3 ? ['', '🥇', '🥈', '🥉'][x.place] : x.place ? `#${x.place}` : '·'));
             ol.appendChild(li);
@@ -14308,7 +14322,8 @@
           if (!(window.claude && window.claude.use)) {
             // the real website: Supabase, with an anonymous player account per device
             if (window.DC_SUPABASE && window.supabase) {
-              L.sb = window.supabase.createClient(window.DC_SUPABASE.url, window.DC_SUPABASE.key, { auth: { persistSession: true, autoRefreshToken: true } });
+              L.sb = window.supabase.createClient(window.DC_SUPABASE.url, window.DC_SUPABASE.key, { auth: { persistSession: true, autoRefreshToken: true },
+                global: { fetch: (u, o) => fetch(u, document.hidden && /chase_events/.test(String(u && u.url || u)) ? { ...o, keepalive: true } : o) } });      // notes sent while the page is closing still arrive
               window.dcSb = L.sb; window.dispatchEvent(new Event('dc-sb'));
               render();
               const setUser = (session) => {
@@ -14344,6 +14359,7 @@
       })();
       render(); renderTitleInfo();
       setInterval(renderTitleInfo, 60000);
+      let dayWas = today(); setInterval(() => { const d = today(); if (d === dayWas) return; dayWas = d; if (window.dcNewDay) window.dcNewDay(); renderTitleInfo(); }, 1500);   // left open past midnight: the new chase is there at once, not up to a minute later
     })();
   </script>
   <script>
