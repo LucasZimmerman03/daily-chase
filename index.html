@@ -3135,6 +3135,7 @@
         // on a slow one the garden is there seconds sooner and simply sharpens (it used to show the old hand-drawn yard meanwhile)
         const full = () => get(ART_V).then((L) => { set.full = true; put(L); });
         const again = (n) => { if (n < 4) setTimeout(() => full().catch(() => again(n + 1)), 6000 * n); };
+        const cn = navigator.connection; if (cn && cn.downlink >= 5 && !cn.saveData) { full().catch(() => again(1)); return; }        // a fast connection (where the browser can tell): straight to the full pictures
         get(ART_V + 'lo/').then((L) => { setTimeout(() => { if (!set.full) put(L); }, 450); full().catch(() => again(1)); },
           () => full().catch(() => { if (set.tries < 4) setTimeout(() => { delete ART.sets[season]; }, 6000 * set.tries); }));
       }
