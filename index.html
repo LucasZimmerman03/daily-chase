@@ -377,6 +377,11 @@
     .rv-line { margin-top: 0.7rem; font-size: 0.92rem; font-weight: 800; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; } .rv-facts { margin-top: 0.3rem; font-size: 0.76rem; font-weight: 600; color: #cbd5e1; line-height: 1.5; overflow-wrap: anywhere; } .rv-facts span { display: block; } .rv-go { margin-top: 0.65rem; width: 100%; padding: 0.65rem 0.75rem; border-radius: 1rem; font-family: Fredoka, Inter, sans-serif; font-size: 1.02rem; font-weight: 700; color: #020617; background: linear-gradient(90deg, #fcd34d, #fb923c); cursor: pointer; }
     #endRival { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; width: 100%; margin-top: 0.35rem; padding: 0.35rem 0.65rem; border-radius: 0.9rem; background: rgba(56,189,248,0.13); border: 1px solid rgba(125,211,252,0.4); color: #fff; font-size: 0.74rem; text-align: left; cursor: pointer; } #endRival.hidden-ui { display: none; } #endRival b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; } #endRival span { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
     #btInfo { text-wrap: balance; } #endRival em { font-style: normal; } @media (max-width: 345px) { #endRival em { display: none; } #endCardOverlay #endRival { margin-top: 0.2rem; padding: 0.12rem 0.5rem !important; min-height: 0 !important; line-height: 1.35; } .rv-go { font-size: 0.9rem; padding: 0.6rem 0.4rem; } .rv-mid { min-width: 3.9rem; } .rv-mid strong { font-size: 2rem; } }
+    /* the First Litter */
+    #flBox { position: relative; width: 100%; max-width: 25rem; max-height: 100%; overflow-y: auto; padding: 1.1rem 1rem 1rem; border-radius: 1.6rem; text-align: center; color: #fff; background: radial-gradient(circle at 50% 30%, #4436a3, #221a62 60%, #130f3c); border: 2px solid rgba(130,250,235,0.5); box-shadow: 0 20px 60px rgba(0,0,0,0.5); } #flClose { position: absolute; top: 0.7rem; right: 0.7rem; width: 2.25rem; height: 2.25rem; border-radius: 0.75rem; background: rgba(255,255,255,0.12); font-weight: 900; font-size: 0.9rem; } #flTop { font-family: Fredoka, Inter, sans-serif; font-size: 2rem; font-weight: 700; line-height: 1.1; padding: 0 2.2rem; background: linear-gradient(90deg, #5ffbe0, #3ecbff 35%, #b78bff 65%, #ff8fe0); -webkit-background-clip: text; background-clip: text; color: transparent; } #flSay { margin-top: 0.3rem; font-size: 0.88rem; font-weight: 600; line-height: 1.4; color: #e0dbff; text-wrap: balance; }
+    #flShow { margin: 0.5rem -0.2rem 0; } #flCv { display: block; width: 100%; height: auto; } #flRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; } .fl-it { padding: 0.35rem 0.2rem 0.45rem; border-radius: 0.9rem; background: rgba(255,255,255,0.09); font-size: 0.72rem; font-weight: 700; line-height: 1.2; } .fl-it i { display: block; font-style: normal; font-size: 1.25rem; line-height: 1.35; } #flActs { display: flex; gap: 0.5rem; margin-top: 0.75rem; } #flActs button { flex: 1 1 0; min-width: 0; padding: 0.7rem 0.4rem; border-radius: 1rem; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.05rem; } #flWear { background: linear-gradient(90deg, #5ffbe0, #8fb4ff); color: #0d0a33; } #flLater { flex: 0.6 1 0 !important; background: rgba(255,255,255,0.13); }
+    #authGift { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; padding: 0.55rem 0.7rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 700; line-height: 1.35; text-align: left; background: linear-gradient(90deg, #2b2173, #4a36b0); border: 1px solid rgba(130,250,235,0.5); } #authGift.hidden-ui { display: none; } #authGift i { font-style: normal; font-size: 1.5rem; line-height: 1; }
+    html.short #flBox { max-width: 46rem; display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.9rem; align-items: center; padding: 0.8rem; } html.short #flTop, html.short #flSay { grid-column: 1 / -1; } html.short #flTop { font-size: 1.5rem; } html.short #flShow { grid-row: 3 / span 2; margin: 0; } html.short .fl-it { font-size: 0.66rem; padding: 0.2rem 0.1rem 0.3rem; } html.short .fl-it i { font-size: 1rem; } html.short #flActs { margin-top: 0.4rem; } html.short #flActs button { padding: 0.5rem 0.3rem; font-size: 0.95rem; } @media (max-width: 345px) { #flTop { font-size: 1.7rem; } .fl-it { font-size: 0.66rem; } #flActs button { font-size: 0.95rem; } }
     /* the picture on a challenge link */
     html.card body > * { visibility: hidden !important; } html.card body { overflow: hidden; } #dcCard, #dcCard * { visibility: visible !important; } #dcCard { position: fixed; left: 0; top: 0; z-index: 2147483647; width: 1200px; height: 630px; background: #8cc9fb; }
     #dcCard canvas { position: absolute; inset: 0; width: 1200px; height: 630px; } .cd-sign { position: absolute; left: 350px; top: 10px; width: 500px; text-align: center; } .cd-sign svg { display: block; width: 500px; height: auto; overflow: hidden; filter: drop-shadow(0 6px 8px rgba(15,23,42,0.3)); }
@@ -1028,7 +1033,7 @@
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">🎉</div><b class="text-white">Party Chase</b><div class="text-slate-300">Race a full pack live with Quick Play, or make a private room for friends.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">👥</div><b class="text-white">Friends</b><div class="text-slate-300">Add friends for your own board, a Weekly Cup and a running score with each of them.</div></div>
               <div class="rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">📤</div><b class="text-white">Share &amp; Review</b><div class="text-slate-300">Send a spoiler-free result, then see the answers and how fast everyone was.</div></div>
-              <div class="col-span-2 rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">✉️</div><b class="text-white">Sign in</b><div class="text-slate-300">Just your email and a 6-digit code. Post scores and keep progress on any device.</div></div>
+              <div class="col-span-2 rounded-2xl bg-slate-800/80 border border-white/10 p-2.5"><div class="text-xl">✉️</div><b class="text-white">Sign in</b><div class="text-slate-300">Just your email and a 6-digit code. Post scores and keep progress on any device. Accounts made by January 31, 2027 get the First Litter galaxy set, free.</div></div>
               <div class="col-span-2 rounded-2xl bg-gradient-to-r from-orange-500/20 to-rose-500/20 border border-orange-400/40 p-2.5 flex items-center gap-2"><div class="text-2xl">🔥</div><div><b class="text-white">Streaks.</b> <span class="text-slate-200">Play every day to keep yours going. A 🐕‍🦺 Dog Sitter from the Shop covers a missed day.</span></div></div>
             </div>
           </section>
@@ -1098,6 +1103,18 @@
       </div>
     </div>
 
+    <!-- ==================== THE FIRST LITTER (accounts made by January 31, 2027) ==================== -->
+    <div id="firstModal" role="dialog" aria-modal="true" aria-labelledby="flTop" class="hidden-ui absolute inset-0 z-[57] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+      <div id="flBox">
+        <button id="flClose" type="button" class="btn-pop" aria-label="Close">✕</button>
+        <h2 id="flTop">The First Litter</h2>
+        <p id="flSay"></p>
+        <div id="flShow"><canvas id="flCv" width="720" height="400" aria-hidden="true"></canvas></div>
+        <div id="flRow"></div>
+        <div id="flActs"><button id="flWear" type="button" class="btn-pop"></button><button id="flLater" type="button" class="btn-pop"></button></div>
+      </div>
+    </div>
+
     <!-- ==================== AGE QUESTION (before an email or a phone's notification address) ==================== -->
     <div id="ageModal" role="dialog" aria-modal="true" aria-labelledby="ageTitle" class="hidden-ui absolute inset-0 z-[62] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="w-full max-w-sm max-h-full overflow-y-auto bg-slate-900/95 border border-white/15 rounded-3xl p-5 text-white shadow-2xl">
@@ -1125,6 +1142,7 @@
           <button id="authClose" type="button" class="btn-pop w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-black" title="Not now">✕</button>
         </div>
         <p id="authWhy" class="text-xs text-slate-300 mb-3">Sign in with your email to get on the leaderboard and keep your scores. No password: we email you a 6-digit code.</p>
+        <div id="authGift" class="hidden-ui"><i aria-hidden="true">🌌</i><span>Make your account by January 31 and get six galaxy cosmetics, free. They’re never given out again.</span></div>
         <div id="authStepEmail" class="flex flex-col gap-2">
           <label class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400" for="authName">Name on the leaderboard</label>
           <input id="authName" type="text" maxlength="16" autocomplete="nickname" placeholder="Your name" class="rounded-xl bg-slate-800 border border-slate-700 px-3 py-2.5 text-base text-white placeholder-slate-500" />
@@ -3810,7 +3828,7 @@
         m.friends = Number(net.friends) || 0; m.podium = Number(net.podium) || 0; m.gold = Number(net.gold) || 0; m.yardgold = Number(net.yardgold) || 0; m.duel = sum(tal.duel); m.party = Math.max(sum(tal.party), Number(net.party) || 0);
         m.mine = mkMine().length; m.pups = pups.length + gone.length; m.rare = pups.some((k) => k.shiny || (BREEDS[k.breed] || {}).rar === 'L') ? 1 : 0;
         m.stars = Object.keys(YG).reduce((n, g) => n + Math.max(ygTier(g, (yb[g] || {}).ever), g === 'frisbee' && yb[g] && yb[g].old ? [30, 80, 160].filter((x) => yb[g].old >= x).length : 0), 0); m.agility = typeof (yb.agility || {}).ever === 'number' ? yb.agility.ever : Infinity;
-        m.owned = [...owned].filter((i) => !ITEM[i].free).length; m.gilded = gilded.size; m.deco = decoBought().length; return m;
+        m.owned = [...owned].filter((i) => !ITEM[i].free && !ITEM[i].first).length; m.gilded = gilded.size; m.deco = decoBought().length; return m;
       }
       const badgeMet = (b, m) => (b.low ? m[b.v] < b.n : m[b.v] >= b.n);
       const badgeAt = (b, m) => (m.now[b.v] != null ? m.now[b.v] : m[b.v]);
@@ -3933,7 +3951,8 @@
         C: { name: 'Common', color: '#94a3b8', odds: 55, refund: 25 },
         R: { name: 'Rare', color: '#38bdf8', odds: 30, refund: 50 },
         E: { name: 'Epic', color: '#c084fc', odds: 12, refund: 100 },
-        L: { name: 'Legendary', color: '#fbbf24', odds: 3, refund: 250 }
+        L: { name: 'Legendary', color: '#fbbf24', odds: 3, refund: 250 },
+        F: { name: 'First Litter', color: '#5ffbe0', odds: 0, refund: 0 }
       };
       const ITEMS = [
         { id: 'party', slot: 'hat', icon: '🎉', name: 'Party Hat', rar: 'C' },
@@ -4017,14 +4036,20 @@
         { id: 'mvTrain', slot: 'move', icon: '🚂', name: 'Bone Express', rar: 'E', nu: 1 },
         { id: 'mvCarousel', slot: 'move', icon: '🎠', name: 'Carousel', rar: 'L', nu: 1 },
         { id: 'mvCarpet', slot: 'move', icon: '🧞', name: 'Magic Carpet', rar: 'L', nu: 1 },
-        { id: 'mvMoon', slot: 'move', icon: '🧑‍🚀', name: 'Moon Walkies', rar: 'L', nu: 1 }
+        { id: 'mvMoon', slot: 'move', icon: '🧑‍🚀', name: 'Moon Walkies', rar: 'L', nu: 1 },
+        { id: 'fPlanet', slot: 'hat', icon: '🪐', name: 'Pocket Planet', rar: 'F', first: 1 },
+        { id: 'fCoat', slot: 'neck', icon: '🌌', name: 'Galaxy Coat', rar: 'F', first: 1 },
+        { id: 'fStar', slot: 'toy', icon: '⭐', name: 'Fallen Star', rar: 'F', first: 1 },
+        { id: 'fLights', slot: 'trail', icon: '🌠', name: 'Northern Lights', rar: 'F', first: 1 },
+        { id: 'furGalaxy', slot: 'fur', icon: '🌌', name: 'Galaxy Fur', rar: 'F', first: 1 },
+        { id: 'mvDragon', slot: 'move', icon: '🐉', name: 'Dragon Ride', rar: 'F', first: 1 }
       ];
       const SLOT_NAME = { hat: 'hat', neck: 'collar', toy: 'toy', trail: 'trail', fur: 'fur', cacc: 'accessory', move: 'emote' };
       const ITEM = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
       const COTTON_SET = new Set(['#e0ceba', '#ab947c', '#cbb7a2', '#a8937e', '#b9a38c']);
       const FUR = {
         furSnow: { h: 30, ss: 0.15, lm: 1.12, la: 0.12 }, furChoc: { h: 22, ss: 0.45, lm: 0.62 }, furAsh: { h: 220, ss: 0.06, lm: 0.92 },
-        furMidnight: { h: 230, ss: 0.15, lm: 0.32 }, furPink: { h: 330, ss: 0.65, lm: 1, la: 0.08 }, furMint: { h: 158, ss: 0.42, lm: 1, la: 0.06 }, furLav: { h: 268, ss: 0.55, lm: 1, la: 0.07 }, furGold: { h: 42, ss: 0.85, lm: 1, la: 0.02 }
+        furMidnight: { h: 230, ss: 0.15, lm: 0.32 }, furPink: { h: 330, ss: 0.65, lm: 1, la: 0.08 }, furMint: { h: 158, ss: 0.42, lm: 1, la: 0.06 }, furLav: { h: 268, ss: 0.55, lm: 1, la: 0.07 }, furGold: { h: 42, ss: 0.85, lm: 1, la: 0.02 }, furGalaxy: { h: 254, ss: 0.6, lm: 0.56, la: 0.04 }
       };
       const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
       const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -4039,7 +4064,7 @@
       if (!Array.isArray(bones[BONES_DEV])) bones[BONES_DEV] = [0, 0];
       const bonesTotal = window.dcBonesTotal = (b) => Math.max(0, Object.values(b || {}).reduce((t, v) => t + (Array.isArray(v) ? (Number(v[0]) || 0) - (Number(v[1]) || 0) : 0), 0));
       wallet = bonesTotal(bones); store('dcBones', bones); store('dcWallet', wallet);
-      const owned = new Set([...load('dcOwned', []).filter((id) => ITEM[id]), ...ITEMS.filter((i) => i.free).map((i) => i.id)]);   // (three emotes are everybody's)
+      const owned = new Set([...load('dcOwned', []).filter((id) => ITEM[id]), ...ITEMS.filter((i) => i.free || (i.first && load('dcFirst', 0))).map((i) => i.id)]);   // (three emotes are everybody's)
       const outfit = load('dcOutfit', {});
       function setWallet(n) {
         const d = Math.max(0, Math.round(n)) - wallet, mine = bones[BONES_DEV];
@@ -4048,7 +4073,7 @@
         const w = $('walletPill'); if (w) { w.lastElementChild.textContent = wallet.toLocaleString('en-US'); w.setAttribute('aria-label', wallet + ' bones, open daily rewards'); }
         const c = $('crateWallet'); if (c) c.textContent = wallet;
       }
-      const saveOwned = () => store('dcOwned', [...owned]);
+      const saveOwned = () => store('dcOwned', [...owned].filter((i) => !ITEM[i].first));      // the First Litter isn't part of the collection: it stands on its own flag
       const saveOutfit = () => store('dcOutfit', outfit);
 
       // ---- drawing accessories (head-local coordinates, facing right) ----
@@ -4067,6 +4092,7 @@
           });
           ctx.restore(); return;
         }
+        if (id === 'fLights') { fndLights(x, y, scroll, t); ctx.restore(); return; }
         const gap = 34, off = ((scroll % gap) + gap) % gap;
         for (let k = 0; k < 9; k++) {
           const mx = x - 36 - off - k * gap, a = Math.max(0, 1 - k / 9);
@@ -4226,14 +4252,14 @@
       // ==================== THE SHOP: six items a day (the same for everyone), bought with bones ====================
       // No random rolls: you see the item and its price. Once you own an item, its gilded (gold) version shows up instead.
       const PRICE = { C: 100, R: 200, E: 400, L: 800 }, GILD_X = 2;
-      const canGild = (it) => it && it.slot !== 'fur' && it.slot !== 'move';
+      const canGild = (it) => it && !it.first && it.slot !== 'fur' && it.slot !== 'move';
       const gilded = new Set(load('dcGilded', []).filter((id) => canGild(ITEM[id])));
       const saveGilded = () => store('dcGilded', [...gilded]);
       const GILDABLE = ITEMS.filter(canGild).length;
       function shopFor(day) {                                                // seeded by the date: everyone sees the same shop
         const R = mulberry32(hashStr('dc-shop:' + day)), used = new Set();
         const pick = (pool) => { const p = pool.filter((i) => !used.has(i.id)); if (!p.length) return null; const it = p[Math.floor(R() * p.length)]; used.add(it.id); return it; };
-        const POOL = (day < '2026-12-30' ? ITEMS.filter((i) => !i.nu) : ITEMS).filter((i) => !i.free), WEAR = POOL.filter((i) => i.slot !== 'move'), by = (r) => WEAR.filter((i) => i.rar === r), top = (r) => (day >= '2026-12-30' && day < '2027-01-06' ? by(r).filter((i) => i.nu) : by(r));   // the first week's featured item is always a new one
+        const POOL = (day < '2026-12-30' ? ITEMS.filter((i) => !i.nu) : ITEMS).filter((i) => !i.free && !i.first), WEAR = POOL.filter((i) => i.slot !== 'move'), by = (r) => WEAR.filter((i) => i.rar === r), top = (r) => (day >= '2026-12-30' && day < '2027-01-06' ? by(r).filter((i) => i.nu) : by(r));   // the first week's featured item is always a new one
         const feat = pick(R() < 0.4 ? top('L') : top('E'));
         const daily = ['C', 'C', 'R', 'R', R() < 0.25 ? 'L' : 'E'].map((r) => pick(by(r)) || pick(WEAR));
         const mv = pick(POOL.filter((i) => i.slot === 'move')); if (mv) daily.push(mv);                 // and one emote a day
@@ -4453,7 +4479,7 @@
       function renderShop() {
         const day = shopDay(), S = shopFor(day), grid = $('shopGrid');
         $('crateWallet').textContent = wallet;
-        $('crateCount').textContent = `${owned.size}/${ITEMS.length}`;
+        $('crateCount').textContent = `${[...owned].filter((i) => !ITEM[i].first).length}/${COLLECT.items}`;
         $('shopGold').textContent = gilded.size ? ` · ✨ ${gilded.size}/${GILDABLE} gilded` : '';
         $('shopTimer').textContent = window.dcNextIn ? window.dcNextIn() : 'tomorrow';
         const offers = [S.feat, ...S.daily].map(offerFor);
@@ -4501,7 +4527,7 @@
       setTimeout(refreshCrateBtns, 0);
 
       // ---- Completionist: own every item, then every gilded version ----
-      const COLLECT = window.dcCollect = { items: ITEMS.length, gild: GILDABLE };
+      const COLLECT = window.dcCollect = { items: ITEMS.filter((i) => !i.first).length, gild: GILDABLE };
       function drawCrownTrophy(cv, gold, dim) {
         const c = cv.getContext('2d'), s = Math.min(cv.width / 100, cv.height / 110); c.clearRect(0, 0, cv.width, cv.height); c.save(); c.translate(cv.width / 2, cv.height / 2 + 4 * s); c.scale(s, s); if (dim) c.globalAlpha = 0.22;
         const M = gold ? ['#fff7c2', '#facc15', '#a16207'] : ['#e9d5ff', '#a855f7', '#581c87'], g = c.createLinearGradient(-30, -45, 30, 40); g.addColorStop(0, M[0]); g.addColorStop(0.5, M[1]); g.addColorStop(1, M[2]);
@@ -4516,7 +4542,7 @@
       const collectTier = window.dcCollectTier = (own, gild) => (own >= COLLECT.items ? (gild >= COLLECT.gild ? 2 : 1) : 0);
       const TITLES = window.dcCollectTitles = ['', '👑 Completionist', '✨ Golden Completionist'];
       function checkCollect() {
-        const own = ITEMS.filter((i) => owned.has(i.id)).length, tier = collectTier(own, gilded.size), had = Number(load('dcTitle', 0)) || 0;
+        const own = ITEMS.filter((i) => !i.first && owned.has(i.id)).length, tier = collectTier(own, gilded.size), had = Number(load('dcTitle', 0)) || 0;
         const el = $('shopTitle'); if (el) {
           el.textContent = tier === 2 ? `${TITLES[2]}: you own everything there is!` : tier === 1 ? `${TITLES[1]}! ${COLLECT.gild - gilded.size} gilded to go for Golden.` : '';
           el.classList.toggle('hidden-ui', !tier); }
@@ -4530,6 +4556,12 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 35, date: 'Dec 30', title: 'The First Litter 🌌', items: [
+          'Six galaxy cosmetics, free, for every account made by January 31, 2027. That includes the one you already have.',
+          'Galaxy Coat, Pocket Planet, Fallen Star, Northern Lights, Galaxy Cotton and the Dragon Ride emote.',
+          'After January 31 they’re never given out again.',
+          'Find them under 🐕 Customize. No account yet? Sign in from the home screen.'
+        ] },
         { id: 34, date: 'Dec 30', title: 'Friend rivalries', items: [
           'You now have a running score with every friend. When you both finish the day’s chase, the better run wins the day.',
           'Tap 👥, then a friend, to see who’s winning this week, day by day, and your all-time record.',
@@ -5273,7 +5305,7 @@
 
       // ---- memory: what this character looked like a moment ago, so ears swing and feelings blend. A still picture has none. ----
       function lkMem(who, t) {
-        let by = LKM.get(who); if (!by) LKM.set(who, by = new WeakMap()); let m = by.get(ctx.canvas); if (!m) by.set(ctx.canvas, m = { t: -9 });
+        let by = LKM.get(who); if (!by) LKM.set(who, by = new WeakMap()); const cv = (FNDQ && ctx.__as) || ctx.canvas; let m = by.get(cv); if (!m) by.set(cv, m = { t: -9 });
         const dt = t - m.t; if (dt === 0) return { dt: 0, live: false }; const live = dt > 0 && dt < 0.3; m.dt = live ? dt : 0; m.live = live; m.t = t; if (!live) { m.face = null; m.ear = m.tail = null; m.jy = null; m.vy = 0; m.yaw = null; m.dir = null; } return m;
       }
       // Turning round. c runs from 1 (side-on, facing right) through 0 (facing us) to -1 (facing left). tv: somebody else says how far round they are; otherwise a new direction takes T seconds.
@@ -5424,7 +5456,7 @@
         const sn0 = LK_SN[g.snout] || LK_SN.mid, sn = LKV() === 3 ? { out: sn0.out * 0.72, rx: sn0.rx * 0.9, ry: 8.5, y: 10, n: sn0.n } : K.jw ? { out: 5, rx: 15.4, ry: 10.6, y: 11, n: 1.1 } : LKV() === 2 ? { out: g.snout === 'flat' ? 4 : sn0.out * 1.15, rx: sn0.rx * 1.02, ry: sn0.ry * 0.95, y: 10.6, n: sn0.n * 1.05 } : sn0, yaw = o.yaw, t = o.t, cx = 4, cy = -4, fl = g.fluff || 0, S = Math.sin(yaw), C = Math.cos(yaw), run = o.run, az = (a, r) => cx + r * Math.sin(yaw + a), cw = (a) => Math.max(0.34, Math.cos(yaw + a)), dir = S >= 0 ? 1 : -1;
         const mx = cx + S * (9 + sn.out) + S * Math.abs(S) * 2, my = cy + sn.y + o.nod * 3, mrx = sn.rx + Math.abs(S) * sn.out * 0.34, nx = mx + S * mrx * 0.5, ny = my - sn.ry * 0.42 + o.nod, w = 9.4 * (g.snout === 'long' ? 0.95 : 1);
         const prick = /prick|bat|rose/.test(g.ears || ''), hx = cx - S * 2.5;
-        const curls = !!(g.tuft || K.pom), wo = outfit[curDog], worn = wo && wo.hat && ITEM[wo.hat] ? wo.hat : (!g.elem && !BARE ? DAYHAT : null), tucked = curls && worn && !/^(crown|flowers|antlers|party|bunnyEars|halo|unicorn|headphones)$/.test(worn);
+        const curls = !!(g.tuft || K.pom), wo = outfit[curDog], worn = wo && wo.hat && ITEM[wo.hat] ? wo.hat : (!g.elem && !BARE ? DAYHAT : null), tucked = curls && worn && !/^(crown|flowers|antlers|party|bunnyEars|halo|unicorn|headphones|fPlanet)$/.test(worn);
         HAT_CURL = curls; FIT.kit = { hx: cx - 0.4, hy: curls ? (worn === 'party' ? -29.4 : -26) : -24.4 - K.fz * 0.8, hs: curls ? 1.02 : 0.94, hr: 0.07, nx: cx - 5 * dir, ny: 21.5, ns: 1.06, mx: nx - 6 * dir, my: ny + 11 };
         HQC.kit = { coat: g.c1, light: g.c2 || '#f8fafc', ink: K.ink, nose: [nx, ny], dots: K.muzSh, tuft: [[-4, -24], [3, -27], [10, -24]] };
         ctx.save(); if (dir < 0) { ctx.translate(cx * 2, 0); ctx.scale(-1, 1); } { const o2 = outfit[curDog]; if (!LKV() && o2 && o2.neck && ITEM[o2.neck]) { const f = FIT.kit; ctx.translate(cx - 5, f.ny); ctx.scale(f.ns, f.ns); gildWrap(isGold(curDog, 'neck'), () => drawNeck(o2.neck, 0), 2, 2); } } ctx.restore();
@@ -5518,12 +5550,13 @@
           if (F.q > 0.5) { ctx.save(); ctx.translate(cx + 30 * dir, cy - 23 + Math.sin(t * 4) * 2); ctx.rotate(0.12 + Math.sin(t * 3) * 0.06); if (ctx.getTransform().a < 0) ctx.scale(-1, 1); ctx.font = '900 19px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#7c3a06'; ctx.lineWidth = 4; ctx.strokeText('?', 0, 0); ctx.fillStyle = '#ffc93c'; ctx.fillText('?', 0, 0); ctx.restore(); }
         }
         // toy and hat, exactly where this breed carries them
-        const oo = outfit[curDog], f = FIT.kit, toy = curDog in yardHold ? yardHold[curDog] : (oo && oo.toy);
+        const onTop = () => { const oo = outfit[curDog], f = FIT.kit, toy = curDog in yardHold ? yardHold[curDog] : (oo && oo.toy);
         if (LKF) return;
         if (toy && ITEM[toy] && C > -0.2) { ctx.save(); ctx.translate(f.mx, f.my); if (dir < 0) ctx.scale(-1, 1); gildWrap(toy === (oo && oo.toy) && isGold(curDog, 'toy'), () => drawToy(toy), 4, -6); ctx.restore(); }
         const hat = oo && oo.hat && ITEM[oo.hat] ? oo.hat : (!g.elem && !BARE ? DAYHAT : null); if (!hat) return;
         const put = () => { ctx.save(); ctx.translate(f.hx, f.hy); ctx.rotate(f.hr); ctx.scale(f.hs, f.hs); gildWrap(hat === (oo && oo.hat) && isGold(curDog, 'hat'), () => drawHat(hat, 0), 0, -14); ctx.restore(); };
-        if (o.round < 0.36 && (hat === 'cap' || hat === 'headphones')) { ctx.save(); ctx.globalAlpha *= 1 - o.round / 0.36; ctx.translate(cx * 2, 0); ctx.scale(-1, 1); put(); ctx.restore(); } put();
+        if (o.round < 0.36 && (hat === 'cap' || hat === 'headphones')) { ctx.save(); ctx.globalAlpha *= 1 - o.round / 0.36; ctx.translate(cx * 2, 0); ctx.scale(-1, 1); put(); ctx.restore(); } put(); };
+        if (FNDQ) { const q = ctx.getTransform(); FNDQ.face = [q.e + q.a * 7 + q.c * 2, q.f + q.b * 7 + q.d * 2, Math.hypot(q.a, q.b)]; fndLater(onTop); } else onTop();
       }
 
       // ---- how a paw travels: planted and sliding back under the body, then a quick lift forward ----
@@ -5539,7 +5572,7 @@
       }
 
       function drawPup(d, x, groundY, o) {
-        const g = lkGene(d), was = LKF; lkCount(); LK_PUFF = !!lkLook(g).puffy; LK_SHAG = !(g.ears === 'fluffy' || g.tuft || g.curly || g.tail === 'pom'); LKF = curDog === '__mt' && !!o.noShadow; try { drawPup0(d, g, lkLook(g), x, groundY, o); } finally { LKF = was; }
+        const g = lkGene(d), was = LKF; lkCount(); LK_PUFF = !!lkLook(g).puffy; LK_SHAG = !(g.ears === 'fluffy' || g.tuft || g.curly || g.tail === 'pom'); LKF = curDog === '__mt' && !!o.noShadow; const o2 = outfit[curDog], gx = !!o2 && o2.neck === 'fCoat', K0 = lkLook(g); try { if (gx && !LKF && !FNDQ && !fndLite()) fndDog(d, g, K0, x, groundY, o); else { drawPup0(d, g, gx ? fndK(K0) : K0, x, groundY, o); if (gx && !LKF && !FNDQ) fndDust(x, groundY, o, (o.scale || 1) * (g.size || 1)); } } finally { LKF = was; }
       }
       function drawPup0(d, g, K, x, groundY, o) {
         const { scale = 1, stride = 0, speedRatio = 0.5, tilt = 0, jumpY = 0, eyes = 'normal', tailSpeed = 12, flipX = 1, t = 0, lookUp = false, muddy = 0 } = o;
@@ -5663,6 +5696,63 @@
       const acBloom = (x, y, r, col, ink, eye) => { const p = new Path2D(); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - 0.4, u = x + Math.cos(a) * r * 0.62, v = y + Math.sin(a) * r * 0.62; p.moveTo(u + r * 0.5, v); p.arc(u, v, r * 0.5, 0, TAU); } acS(p, col, ink, 3); ctx.fillStyle = eye || '#fff3b0'; lkEll(x, y, r * 0.36, r * 0.36); ctx.fill(); };
       const acPaw = (x, y, s, c) => { ctx.fillStyle = c; lkEll(x, y + s * 0.35, s * 0.62, s * 0.5); ctx.fill(); [[-0.72, -0.12], [-0.26, -0.55], [0.26, -0.55], [0.72, -0.12]].forEach(([a, b]) => { lkEll(x + a * s, y + b * s, s * 0.24, s * 0.28); ctx.fill(); }); };
 
+      // ---- The First Litter: for players who were here at the start. Night-sky colours nothing else in the game uses. ----
+      const FND = ['#5ffbe0', '#3ecbff', '#6f8bff', '#a86bff', '#ff6fd8'], fndInk = '#2a1a5e';
+      const fndMix = (k) => { const q = ((k % 1) + 1) % 1 * FND.length, i = Math.floor(q); return lkMix(FND[i % FND.length], FND[(i + 1) % FND.length], q - i); };
+      const lkRgba = (c, a) => { const m = /^#(..)(..)(..)$/.exec(c) || null, v = m ? m.slice(1).map((x) => parseInt(x, 16)) : (c.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); return `rgba(${v.join(',')},${a})`; };
+      const fndGlow = (c, n, fn) => { ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = n; fn(); ctx.restore(); };
+      // Pocket Planet: a ringed planet that floats over your dog's head, with its own moon
+      function fndPlanet(P) {
+        const t = game.time, y = -25 + Math.sin(t * 2) * 1.8, R = 15.5, el = (rx, ry, a, b) => { const p = new Path2D(); p.ellipse(0, 0, rx, ry, 0, a, b); return p; };
+        ctx.save(); ctx.translate(1.6, y); ctx.rotate(-0.26 + Math.sin(t * 1.3) * 0.05);
+        ctx.save(); ctx.shadowColor = 'transparent'; const g = ctx.createRadialGradient(0, 0, R * 0.7, 0, 0, R * 2.1); g.addColorStop(0, 'rgba(190,130,255,0.6)'); g.addColorStop(1, 'rgba(120,120,255,0)'); ctx.fillStyle = g; lkEll(0, 0, R * 2.1, R * 2.1); ctx.fill(); ctx.restore();
+        const moon = (front) => { const a = t * 1.5, s = Math.sin(a); if ((s > 0) !== front) return; for (let j = 5; j > 0; j--) { const q = a - j * 0.12; ctx.save(); ctx.shadowColor = 'transparent'; ctx.globalAlpha *= 0.5 - j * 0.08; ctx.fillStyle = '#d8fff8'; lkEll(Math.cos(q) * 38, Math.sin(q) * 13, 2.6 - j * 0.3, 2.6 - j * 0.3); ctx.fill(); ctx.restore(); } acO(Math.cos(a) * 38, s * 13, 4.4, acGr(0, s * 13 - 5, 0, s * 13 + 5, '#ffffff', '#9fd8ff'), fndInk, 3.4); };
+        const ring = (a, b) => { acL(el(28, 7.4, a, b), fndInk, 8.4 * Math.max(0.9, AK)); acL(el(28, 7.4, a, b), acGr(-28, 0, 28, 0, '#5ffbe0', '#fff3b8', '#ff9be6'), 4.6); acL(el(28, 6.6, a, b), '#ffffff', 1.2, 0.8); };
+        moon(false); ring(Math.PI, TAU); const c = new Path2D(); c.arc(0, 0, R, 0, TAU); acS(c, acGr(-8, -R, 8, R, '#ff9be6', '#a86bff', '#4b3fd6'), fndInk, 4.4);
+        acIn(c, () => { const sp = (t * 9) % 44; [[-9.4, 2.6, '#ffd0f3', 0.8], [-3.6, 3.4, '#7b5bff', 0.55], [3.4, 2.6, '#5fd8ff', 0.75], [9.4, 4, '#2f2aa8', 0.5]].forEach(([v, w, col, al], i) => acL(`M-20 ${v}Q-6 ${v + 3 + Math.sin(t + i) * 0.8} 4 ${v + 1}T20 ${v}`, col, w, al)); [0, 1].forEach((i) => { ctx.fillStyle = 'rgba(255,240,255,0.85)'; lkEll(-22 + sp - i * 44 + 14, 4.6, 4.4, 2.5, 0.1); ctx.fill(); }); ctx.fillStyle = 'rgba(20,10,70,0.3)'; ctx.beginPath(); ctx.arc(0, 0, R + 4, 0, TAU); ctx.arc(-5, -5, R + 1, 0, TAU, true); ctx.fill('evenodd'); ctx.fillStyle = 'rgba(255,255,255,0.8)'; lkEll(-6.4, -8, 4, 2.3, -0.6); ctx.fill(); });
+        ring(0, Math.PI); moon(true); ctx.restore();
+        for (let i = 0; i < 4; i++) { const k = 0.5 + 0.5 * Math.sin(t * 3.2 + i * 1.8); acStar([-27, 30, -18, 22][i], y + [-14, -17, 13, 13][i], 1.4 + 2.8 * k, i % 2 ? '#ffffff' : FND[i], 4, 0, 0.32); }
+      }
+      // Fallen Star: caught it before it hit the ground
+      function fndStar(P) {
+        const t = game.time, p = new Path2D(), r = 17; ctx.translate(12, 5); ctx.scale(0.86, 0.86); ctx.rotate(Math.sin(t * 2.2) * 0.07 + 0.1); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5, q = a + TAU / 10, x = Math.cos(a) * r, y = Math.sin(a) * r, u = Math.cos(q) * r * 0.6, v = Math.sin(q) * r * 0.6; if (!i) p.moveTo(Math.cos(a - TAU / 10) * r * 0.6, Math.sin(a - TAU / 10) * r * 0.6); p.quadraticCurveTo(x * 1.06 - Math.sin(a) * -3.4, y * 1.06 + Math.cos(a) * -3.4, x * 1.02, y * 1.02); p.quadraticCurveTo(x * 1.06 + Math.sin(a) * -3.4, y * 1.06 - Math.cos(a) * -3.4, u, v); } p.closePath();
+        ctx.save(); ctx.shadowColor = 'transparent'; const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 29 + Math.sin(t * 3) * 2); g.addColorStop(0, 'rgba(160,255,245,0.8)'); g.addColorStop(0.6, 'rgba(120,170,255,0.32)'); g.addColorStop(1, 'rgba(168,107,255,0)'); ctx.fillStyle = g; lkEll(0, 0, 32, 32); ctx.fill(); ctx.restore();
+        acS(p, acGr(-10, -16, 10, 16, '#ffffff', '#8ffff0', '#5aa8ff', '#b07bff'), fndInk, 4); acIn(p, () => { acL('M-9 -4Q-5 -9 0 -12', '#ffffff', 3, 0.9); });
+        ctx.fillStyle = fndInk; [[-4, 0.6], [4.4, 0.6]].forEach(([x, y]) => { lkEll(x, y, 1.7, 2.3); ctx.fill(); }); ctx.fillStyle = '#ffffff'; [[-3.5, -0.2], [4.9, -0.2]].forEach(([x, y]) => { lkEll(x, y, 0.6, 0.7); ctx.fill(); }); ctx.fillStyle = 'rgba(255,111,216,0.75)'; [[-7.4, 3.4], [7.8, 3.4]].forEach(([x, y]) => { lkEll(x, y, 1.9, 1.2); ctx.fill(); }); acL('M-1.6 3.4Q0.2 5.6 2 3.4', fndInk, 1.5);
+        for (let i = 0; i < 4; i++) { const a = t * 1.5 + i * TAU / 4; acStar(Math.cos(a) * 25, Math.sin(a) * 21, 2.8 + Math.sin(t * 6 + i * 2) * 1.3, i % 2 ? '#ffffff' : '#ff9be6', 4, 0, 0.34); }
+      }
+      // Northern Lights: curtains of light hanging in the air behind a running pup
+      function fndLights(x, y, scroll, t) {
+        [[0, 104, 0.018, 0], [1, 78, 0.025, 2.1], [2, 52, 0.032, 4]].forEach(([n, H, f, ph]) => { const top = (q) => y - 26 - H + Math.sin(q * f + t * 1.6 + ph + scroll * 0.012) * 11 + Math.sin(q * f * 2.7 - t * 1.1) * 4, low = (q) => y - 16 - n * 9 + Math.sin(q * f + t * 1.6 + ph + 0.8 + scroll * 0.012) * 9;
+          for (let k = 0; k < 40; k++) { const x0 = x - 20 - k * 6.4, x1 = x0 - 6.9, c = fndMix(k / 40 * 0.9 + n * 0.17 - t * 0.12), g = ctx.createLinearGradient(0, top(x0), 0, low(x0)), sh = 0.72 + 0.28 * Math.sin(k * 0.9 + t * 3 + n); g.addColorStop(0, lkRgba(c, 0)); g.addColorStop(0.45, lkRgba(c, 0.5 * sh)); g.addColorStop(0.9, lkRgba(c, 0.95 * sh)); g.addColorStop(1, lkRgba('#ffffff', 0.95)); ctx.globalAlpha = Math.min(1, k / 3 + 0.3) * Math.sqrt(Math.max(0, 1 - k / 40)); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, top(x0)); ctx.lineTo(x1, top(x1)); ctx.lineTo(x1, low(x1)); ctx.lineTo(x0, low(x0)); ctx.closePath(); ctx.fill(); } });
+        for (let i = 0; i < 9; i++) { const q = ((i * 61 + scroll) % 240 + 240) % 240, k = 0.5 + 0.5 * Math.sin(t * 5 + i * 1.7); ctx.globalAlpha = (1 - q / 240) * (0.4 + 0.6 * k); acStar(x - 26 - q, y - 34 - (i * 37 % 62), 2.6 + 3.4 * k, i % 3 ? '#ffffff' : FND[i % 5], 4, t * 0.6 + i, 0.32); }
+      }
+      // Galaxy fur, for Cotton and for the pups: their coat is a window into space. They're painted on a scratch canvas first, so space only ever lands on them;
+      // whatever they hold or wear on their head waits (FNDQ) and goes on top afterwards.
+      let fndA = null, fndB = null, fndNeb = null, FNDQ = null; const fndKs = new WeakMap();
+      const fndN = { g: -1, n: 0 }, fndLite = () => { if (NOFX) return false; if (fndN.g !== game.time) { fndN.g = game.time; fndN.n = 0; } return game.lowRes || LKN.slow > 90 || ++fndN.n > 3; };      // slow phone, or a fourth one on screen: night colours and a few stars, no scratch canvas
+      const fndDust = (x, y, o, s) => { const t = o.t || 0; for (let i = 0; i < 7; i++) { const k = 0.5 + 0.5 * Math.sin(t * (2 + i % 3) + i * 1.9), u = ((i * 37 % 60) - 34) * (o.flipX < 0 ? -1 : 1), v = -(24 + (i * 23 % 34)); ctx.save(); ctx.globalAlpha *= 0.4 + 0.6 * k; acStar(x + u * s, y + (o.jumpY || 0) + v * s, (i % 3 ? 2 : 4.4) * s * (0.6 + 0.5 * k), i % 2 ? '#ffffff' : '#aef6ff', 4, 0, 0.32); ctx.restore(); } };
+      const fndLater = (fn) => { const q = FNDQ; q.list.push([q.inv.multiply(ctx.getTransform()), ctx.globalAlpha, fn]); };
+      // night colours that keep a pup's own markings: dark fur goes deepest, white fur glows
+      const fndDusk = (c) => { const l = Math.pow(Math.min(1, lkLum(c)), 0.8), S = [[0, '#170e48'], [0.3, '#331f8e'], [0.66, '#5534c6'], [0.86, '#8762f0'], [1, '#e2d6ff']]; for (let i = 1; i < S.length; i++) if (l <= S[i][0]) return lkMix(S[i - 1][1], S[i][1], (l - S[i - 1][0]) / (S[i][0] - S[i - 1][0])); return S[4][1]; };
+      const fndK = (K) => { let q = fndKs.get(K); if (!q) { q = Object.assign({}, K); ['c1', 'c2', 'c3', 'ear', 'earLt', 'earSh', 'leg', 'legFar', 'lt', 'muz', 'muzSh', 'paw', 'pawFar', 'rim', 'sh', 'sh2', 'tip', 'tk'].forEach((k) => { if (typeof K[k] === 'string' && K[k][0] === '#') q[k] = fndDusk(K[k]); }); q.ink = '#150c3a'; q.dk = true; fndKs.set(K, q); } return q; };
+      function fndSpace(x, y, s, o, W, draw, face) {                         // W: how wide a box they need (at scale 1), feet near the bottom of it
+        const main = ctx, m = main.getTransform(), k = Math.hypot(m.a, m.b) || 1, Z = Math.min(NOFX ? 900 : 480, Math.max(120, Math.ceil(W * s * k * (NOFX ? 1 : 0.85) / 60) * 60)), z = Z / (W * s), cx = Z / 2, gy = Z - W * 0.14 * s * z, S = s * z;
+        if (!fndA) { fndA = document.createElement('canvas'); fndB = document.createElement('canvas'); fndA.width = fndA.height = fndB.width = fndB.height = 0; fndNeb = document.createElement('canvas'); fndNeb.width = fndNeb.height = 256; const n = fndNeb.getContext('2d'); [[60, 60, 80, '255,70,205'], [190, 50, 74, '50,235,255'], [128, 130, 70, '110,110,255'], [200, 190, 84, '255,70,205'], [56, 196, 84, '40,220,255']].forEach(([u, v, r, c]) => { [-256, 0, 256].forEach((dx) => { [-256, 0, 256].forEach((dy) => { const g = n.createRadialGradient(u + dx, v + dy, 0, u + dx, v + dy, r); g.addColorStop(0, `rgba(${c},0.95)`); g.addColorStop(1, `rgba(${c},0)`); n.fillStyle = g; n.fillRect(0, 0, 256, 256); }); }); }); }
+        if (fndA.width < Z) fndA.width = fndA.height = fndB.width = fndB.height = Z; let c = fndA.getContext('2d'); patchCtx(c); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, fndA.width, fndA.width); c.setTransform(z, 0, 0, z, cx - x * z, gy - y * z); c.__as = main.canvas;
+        const was = FNDQ, Q = FNDQ = { inv: c.getTransform().inverse(), list: [], face: null }; ctx = c; try { draw(); } finally { ctx = main; FNDQ = was; }
+        const t = o.t || game.time, d = (v) => ((v % Z) + Z) % Z; c = fndB.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, fndB.width, fndB.width); c.drawImage(fndA, 0, 0); c.globalCompositeOperation = 'overlay'; const nx = d(t * 0.035 * Z), ny = d(t * 0.02 * Z); [[0, 0], [-1, 0], [0, -1], [-1, -1]].forEach(([i, j]) => c.drawImage(fndNeb, nx + i * Z, ny + j * Z, Z, Z)); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.36; [[0, 0], [-1, 0], [0, -1], [-1, -1]].forEach(([i, j]) => c.drawImage(fndNeb, nx + i * Z, ny + j * Z, Z, Z)); c.globalAlpha = 1;
+        c.globalCompositeOperation = 'destination-in'; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(fndA, 0, 0); c.globalCompositeOperation = 'source-atop'; const fc = Q.face ? [Q.face[0], Q.face[1], Q.face[2] * 27] : [cx + face[0] * S, gy + face[1] * S, face[2] * S], hw = W * 0.4, hh = W * 0.68;
+        for (let i = 0; i < 52; i++) { const X = cx + ((i * 47 % 101) / 50 - 1) * hw * S, Y = gy - (i * 71 % 113) / 113 * hh * S, k2 = 0.5 + 0.5 * Math.sin(t * (1.6 + i % 4 * 0.6) + i * 2.3), big = i % 5 === 0; if (Math.hypot(X - fc[0], Y - fc[1]) < fc[2]) continue; c.globalAlpha = 0.45 + 0.55 * k2; c.fillStyle = big && i % 2 ? '#aef6ff' : '#ffffff'; const r = (big ? 5.4 : 1.35) * S * (0.6 + 0.5 * k2); c.beginPath(); if (!big) c.arc(X, Y, r, 0, TAU); else for (let j = 0; j < 8; j++) { const a = j * Math.PI / 4, q = j % 2 ? r * 0.28 : r; c.lineTo(X + Math.cos(a) * q, Y + Math.sin(a) * q); } c.fill(); }
+        c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; main.drawImage(fndB, 0, 0, Z, Z, x - cx / z, y - gy / z, Z / z, Z / z);
+        Q.list.forEach(([rel, al, fn]) => { ctx.save(); ctx.setTransform(m.multiply(rel)); ctx.globalAlpha = al; fn(); ctx.restore(); });
+      }
+      function fndDog(d, g, K, x, y, o) {
+        const s = (o.scale || 1) * (g.size || 1), jy = o.jumpY || 0; if (!o.noShadow) { const k = Math.max(0.45, 1 + jy / 240) * s, L = g.L || 1; ctx.fillStyle = 'rgba(5, 46, 22, 0.28)'; lkEll(x, y, (o.pose === 'lounge' ? 62 : o.pose === 'sit' ? 44 : 51) * (0.35 + L * 0.65) * k, 11 * k); ctx.fill(); }
+        fndSpace(x, y + jy, s, o, 260, () => drawPup0(d, g, fndK(K), x, y, Object.assign({}, o, { noShadow: true })), [24, -78, 27]);
+        if (!NOFX) for (let i = 0; i < 5; i++) { const t = o.t || 0, k = (t * 0.35 + i / 5) % 1; ctx.save(); ctx.globalAlpha *= Math.sin(k * Math.PI); acStar(x - (o.flipX < 0 ? -1 : 1) * ((i * 23 % 60) + 6 + k * 14) * s, y + jy - (20 + (i * 37 % 80) + k * 26) * s, 3.6 * s * (1 - k * 0.4), i % 2 ? '#ffffff' : FND[i], 4, t + i, 0.32); ctx.restore(); }
+      }
+      const fndCotton = (x, y, o, draw) => { const s = o.scale || 1, hop = o.hop || 0; if (!o.noShadow) { const k = Math.max(0.45, 1 + hop / 180) * s; ctx.fillStyle = 'rgba(5, 46, 22, 0.25)'; lkEll(x, y, 25 * k, 7 * k); ctx.fill(); } fndSpace(x, y + hop, s, o, 190, draw, [9 * (o.flipX || 1), -60, 23]); };
       // ---- hats: (0, 0) is the middle of the band across the forehead; the front of the hat is a little to the right ----
       function drawHat(id, hy) {
         ctx.save(); ctx.translate(0, hy - (/^(cowboy|wizard|tophat|flowers)$/.test(id) ? 3.4 : id === 'santa' ? 2.4 : id === 'pirate' ? 2.2 : 0)); const P = (d) => new Path2D(d);
@@ -5722,7 +5812,8 @@
       var HAT_CURL = false;                                                   // is this one of the curly heads (a band has to go round the curls)
       const acBandD = 'M-20 -4Q1 4.4 21.6 -4Q22.8 -1 21.6 1.4Q1 10 -20 1.4Q-21 -1 -20 -4Z';
       function cosHat(id, P) {
-        if (id === 'bunnyEars') {                                             // undercover as Cotton: a headband with one ear flopped over
+        if (id === 'fPlanet') fndPlanet(P);
+        else if (id === 'bunnyEars') {                                             // undercover as Cotton: a headband with one ear flopped over
           const ik = acInk('#a98a68'), sw = Math.sin(game.time * 3) * 0.05, F = '#ecd9c0', I = '#ffa9bd';
           ctx.save(); ctx.translate(-9, 0); ctx.rotate(-0.13 + sw); acS(P('M-6.6 0C-10.6 -13 -10.4 -31 -1.6 -42C8 -32 9 -12 6.4 0Z'), acGr(-9, 0, 9, 0, '#f6e8d5', F, '#cfb594'), ik); ctx.fillStyle = I; ctx.fill(P('M-2.8 -4C-5.8 -14 -5.4 -26 -1 -33.4C4 -26 4.8 -13 2.8 -4Z')); ctx.restore();
           ctx.save(); ctx.translate(11, -0.6); ctx.rotate(0.12 - sw); acS(P('M-6.4 0C-9.4 -11 -9 -24 -3.6 -31.6C2.4 -39.6 17 -37 21 -20.4C14.6 -24 10 -23.6 7.4 -19.4C8.6 -13 8 -6 6.4 0Z'), acGr(-8, 0, 14, 0, '#f6e8d5', F, '#cfb594'), ik); ctx.fillStyle = I; ctx.fill(P('M-2.6 -4C-5 -12 -4.4 -21 -0.8 -26.6C0.8 -20 3.2 -18 4.2 -17C4.6 -12 4 -8 2.8 -4Z')); acL('M7.4 -19.4C5.4 -22.6 1.6 -24.4 -1.6 -23.6', ik, 1.8, 0.6); ctx.restore();
@@ -5768,7 +5859,8 @@
         }
       }
       function cosToy(id, P) {
-        if (id === 'donut') { ctx.translate(2.4, 3.4); ctx.scale(0.84, 0.84); const ik = acInk('#b5702a'), q = new Path2D(); q.ellipse(6, 2, 13.6, 12, 0, 0, TAU); acS(q, acGr(0, -9, 0, 13, '#f3bd74', '#c98237'), ik, 3.8); const f = lkPath([[-6.4, 1], [-4, -6.6], [6, -9.6], [15.6, -7], [18, 1], [15, 6.4], [11, 5.4], [7, 8.4], [2, 5.6], [-3, 7]]); acS(f, acGr(0, -9, 0, 8, '#ff9ed2', '#f062ab'), acInk('#d6317f'), 2.4); [[-2, -2, 0.5, '#fff'], [2, -6.4, -0.6, '#ffe25a'], [9, -6.6, 0.8, '#7dd3fc'], [14, -2.6, -0.4, '#fff'], [13.4, 3, 1, '#ffe25a'], [-1.4, 3.6, -0.8, '#7dd3fc'], [9.6, 5.6, 0.2, '#fff'], [6, -7.6, 1.4, '#a7f3a0']].forEach(([x, y, r, c]) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); acL('M-1.6 0L1.6 0', c, 1.8); ctx.restore(); }); const h = new Path2D(); h.ellipse(6, 0.4, 4.2, 3.4, 0, 0, TAU); acS(h, '#7a3f1c', ik, 3); acL('M-3.6 -4.4Q-1 -7 2 -7.6', '#ffffff', 1.7, 0.7); }
+        if (id === 'fStar') fndStar(P);
+        else if (id === 'donut') { ctx.translate(2.4, 3.4); ctx.scale(0.84, 0.84); const ik = acInk('#b5702a'), q = new Path2D(); q.ellipse(6, 2, 13.6, 12, 0, 0, TAU); acS(q, acGr(0, -9, 0, 13, '#f3bd74', '#c98237'), ik, 3.8); const f = lkPath([[-6.4, 1], [-4, -6.6], [6, -9.6], [15.6, -7], [18, 1], [15, 6.4], [11, 5.4], [7, 8.4], [2, 5.6], [-3, 7]]); acS(f, acGr(0, -9, 0, 8, '#ff9ed2', '#f062ab'), acInk('#d6317f'), 2.4); [[-2, -2, 0.5, '#fff'], [2, -6.4, -0.6, '#ffe25a'], [9, -6.6, 0.8, '#7dd3fc'], [14, -2.6, -0.4, '#fff'], [13.4, 3, 1, '#ffe25a'], [-1.4, 3.6, -0.8, '#7dd3fc'], [9.6, 5.6, 0.2, '#fff'], [6, -7.6, 1.4, '#a7f3a0']].forEach(([x, y, r, c]) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); acL('M-1.6 0L1.6 0', c, 1.8); ctx.restore(); }); const h = new Path2D(); h.ellipse(6, 0.4, 4.2, 3.4, 0, 0, TAU); acS(h, '#7a3f1c', ik, 3); acL('M-3.6 -4.4Q-1 -7 2 -7.6', '#ffffff', 1.7, 0.7); }
         else if (id === 'rope') { ctx.rotate(-0.05); ctx.translate(1, 1); const ik = acInk('#7d8aa3'), b = P('M-14 -3.6Q5 0.6 24 -3.6L24 4Q5 8 -14 4Z'); [[-17, 0, -1], [27, 0, 1]].forEach(([x, y, s]) => { [-0.5, 0, 0.5].forEach((r) => { ctx.save(); ctx.translate(x + s * 3, y); ctx.rotate(r * 0.9 * s); acL(`M0 0L${s * 8} 0`, ik, 5.6); acL(`M0 0L${s * 8} 0`, r ? '#f4f7fb' : '#ff6b6b', 2.8); ctx.restore(); }); }); acS(b, acGr(0, -4, 0, 7, '#ffffff', '#d5deea'), ik, 3.8); acIn(b, () => { for (let i = 0; i < 6; i++) { acL(`M${-15 + i * 7.6} 8L${-9 + i * 7.6} -6`, i % 2 ? '#3b82f6' : '#ff6b6b', 3.2); } }); [[-16, 0.2], [26, 0.2]].forEach(([x, y]) => { const k = new Path2D(); k.ellipse(x, y, 5.6, 6.6, 0, 0, TAU); acS(k, acGr(x, y - 6, x, y + 6, '#ffffff', '#cfd9e6'), ik, 3.6); acL(`M${x - 3} ${y - 3}Q${x + 2} ${y} ${x - 1} ${y + 4.4}`, '#3b82f6', 2); }); }
         else if (id === 'rose') { ctx.rotate(-0.06); const g = '#3f9f4c', ik = acInk('#2f7a3c'), rk = acInk('#b3122e'); acL('M-15 3Q4 5 18 0', ik, 6.4); acL('M-15 3Q4 5 18 0', g, 3); [[-6, 4, 0.7], [6, 2.6, -2.5]].forEach(([x, y, r]) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); acS(P('M0 0Q4 -5 11 -3Q9 4 0 0Z'), acGr(0, -4, 8, 2, '#6cc774', '#3f9f4c'), ik, 2.8); ctx.restore(); }); acS(P('M16 5Q18 9 23 9Q21 4 22 0Q18 0 16 5Z'), g, ik, 2.8); acS(P('M17.6 -1C15.6 -8 19 -13.4 24.6 -14C31 -14 35.6 -9.4 34.8 -3C34 3.4 28.6 6.4 23.4 5C20 4 18.4 2 17.6 -1Z'), acGr(18, -13, 34, 6, '#ff6480', '#e11d48', '#a80f33'), rk, 3.8); acL('M21.4 -5.6C22 -10.4 27.4 -11.6 29.6 -8.4C31.4 -5 28.4 -1.8 25.6 -3C23.8 -4 24.6 -6.6 26.4 -6.4M18.6 0C22 1.6 27 1.6 31.6 -1.6', rk, 1.8, 0.75); acL('M20.6 -9.4Q22 -11.4 24 -11.8', '#ffffff', 1.7, 0.6); }
       }
@@ -5962,7 +6054,7 @@
         try { fn(); } finally { if (had === undefined) delete outfit[k]; else outfit[k] = had; add.forEach((id) => gilded.delete(id)); }
       }
       const wrBuf = document.createElement('canvas'); wrBuf.width = 380; wrBuf.height = 340;
-      const HAT_UP = { bunnyEars: 42, halo: 32, unicorn: 42, grad: 32, detective: 26, headphones: 22, frog: 28, shark: 45, wizard: 58, party: 48, tophat: 38, viking: 40, chef: 38, antlers: 36, propeller: 34, cowboy: 24, crown: 22, pirate: 24, beanie: 28, cap: 18, flowers: 6, santa: 34 };
+      const HAT_UP = { fPlanet: 44, bunnyEars: 42, halo: 32, unicorn: 42, grad: 32, detective: 26, headphones: 22, frog: 28, shark: 45, wizard: 58, party: 48, tophat: 38, viking: 40, chef: 38, antlers: 36, propeller: 34, cowboy: 24, crown: 22, pirate: 24, beanie: 28, cap: 18, flowers: 6, santa: 34 };
       const hatUp = (k, id) => { const o = outfit[k], h = id || (o && o.hat && ITEM[o.hat] ? o.hat : DAYHAT); return (h && HAT_UP[h]) || 0; };
       function wrBounds(k) {                                                 // how big this pup is, sitting, without a hat
         if (WR.B[k]) return WR.B[k]; const c = wrBuf.getContext('2d', { willReadFrequently: true }); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 380, 340);
@@ -5976,7 +6068,7 @@
         const key = [k, slot, id || '-', gold ? 1 : 0].join('|'), c = cv.getContext('2d'), hit = WR.thumbs.get(key); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
         if (hit) { c.drawImage(hit, 0, 0); return; }
         if (slot === 'move') { mvCard(cv, id); const kp = document.createElement('canvas'); kp.width = cv.width; kp.height = cv.height; kp.getContext('2d').drawImage(cv, 0, 0); WR.thumbs.set(key, kp); return; }
-        const B = wrBounds(k), H = B.top, bun = k === 'cotton', g = !bun && DOGS[k].g, tallEars = g && /prick|bat/.test(g.ears || ''), top = -H - (bun ? (id === 'cHalo' ? 36 : 12) : slot === 'hat' ? ({ bunnyEars: 52, halo: 42, unicorn: 52, grad: 44, detective: 40, frog: 40, shark: 55, wizard: 70, party: 60, tophat: 50, viking: 50, chef: 48, antlers: 46, propeller: 44, santa: 48 }[id || DAYHAT] || 36) : slot === 'trail' ? 12 : id === 'mane' ? 20 : 4), bot = { hat: -H * (tallEars ? 0.27 : 0.4), neck: -H * 0.12, toy: -H * 0.2, trail: 12, fur: 8, cacc: -H * 0.34 }[slot] + (id === 'cape' || id === 'medal' ? H * 0.1 : 0), s = cv.height / (bot - top);
+        const B = wrBounds(k), H = B.top, bun = k === 'cotton', g = !bun && DOGS[k].g, tallEars = g && /prick|bat/.test(g.ears || ''), top = -H - (bun ? (id === 'cHalo' ? 36 : 12) : slot === 'hat' ? ({ fPlanet: 62, bunnyEars: 52, halo: 42, unicorn: 52, grad: 44, detective: 40, frog: 40, shark: 55, wizard: 70, party: 60, tophat: 50, viking: 50, chef: 48, antlers: 46, propeller: 44, santa: 48 }[id || DAYHAT] || 36) : slot === 'trail' ? 12 : id === 'mane' ? 20 : 4), bot = { hat: -H * (tallEars ? 0.27 : 0.4), neck: -H * 0.12, toy: -H * 0.2, trail: 12, fur: 8, cacc: -H * 0.34 }[slot] + (id === 'cape' || id === 'medal' ? H * 0.1 : 0), s = cv.height / (bot - top);
         const cx = slot === 'trail' ? -18 : slot === 'fur' ? (B.x0 + B.x1) / 2 : bun ? (B.x0 + B.x1) / 2 + 4 : B.x1 - (slot === 'toy' ? 24 : id === 'cape' ? 56 : id === 'mane' ? 44 : 34);
         wrWith(c, () => { NOFX = true; c.save(); c.translate(cv.width / 2 - cx * s, -top * s); c.scale(s, s);
           wrDressed(k, id ? { [slot]: id, g: { [slot]: gold ? 1 : 0 } } : {}, () => { if (slot === 'trail') { if (id) window.dcDrawTrail(k, -2, 0, 10, 0.4); wrDraw(k, 16, 0, { scale: 0.86, pose: 'run', stride: 1.1, speedRatio: 0.9, t: 0 }); } else wrDraw(k, 0, 0, { scale: 1, pose: 'sit', eyes: 'happy', t: 0 }); }); c.restore(); });
@@ -6065,8 +6157,9 @@
         tagTry.classList.toggle('hidden-ui', !T); if (T) tagTry.textContent = t === 'move' ? '👀 Just a preview' : '👀 Just trying it on';
         if (t === 'pups') { const slot = k === pack.lead ? 'lead' : 'sidekick', i = WR.info; if (i && i.lock) say(`🔒 ${DOGS[i.lock].name}`, `To unlock: ${badgeFor(i.lock).desc}`); else say(`Pick your ${slot === 'lead' ? 'lead dog' : 'sidekick'}`, 'Just for looks. All pups run the same.'); if (DOGS[k].mine) act('✏️ Edit', 'wr-pink', () => { const s = WR.sel; wrClose(); mkOpen({ id: k, back: () => wrOpen([pack.lead, pack.rear, 'cotton'], s, false) }); }).id = 'wrEdit'; else if (DOGS[k].kennel) act(WR.bye === k ? 'Tap again' : '🏡 Rehome', 'wr-soft', () => { const nm = DOGS[k].name; if (WR.bye !== k) { WR.bye = k; setTimeout(() => { if (WR.bye === k) { WR.bye = null; if (WR.on) wrBar(); } }, 3000); wrBar(); return; } WR.bye = null; const s = WR.sel; if (letGo(k)) toast(`🏡 ${nm} went to a loving family.`); wrOpen([pack.lead, pack.rear, 'cotton'], s, false); }).id = 'wrBye'; act('⇄ Swap', 'wr-soft', () => { pack = { lead: pack.rear, rear: pack.lead }; savePack(); WR.who = [pack.lead, pack.rear, 'cotton']; WR.sel = 1 - WR.sel; WR.info = null; wrPoof(['#fde047', '#38bdf8', '#ffffff']); ensureAudio(); sfx.hurdle(); wrAll(); }).id = 'wrSwap'; }
         else {
-          const all = ITEMS.filter((i) => i.slot === t), got = all.filter((i) => owned.has(i.id)).length, cur = wrOn(k, t), off = wrOffers();
-          if (T) { const it = ITEM[T.id], o = off[T.id]; say(`${it.icon} ${T.gold ? 'Gilded ' : ''}${it.name}`, o && o.gold === !!T.gold ? `${RARITY[it.rar].name} · In today’s shop` : `${RARITY[it.rar].name} · Not in the shop today. New items every day.`);
+          const all = ITEMS.filter((i) => i.slot === t && (!i.first || owned.has(i.id))), got = all.filter((i) => owned.has(i.id)).length, cur = wrOn(k, t), off = wrOffers();
+          if (T && ITEM[T.id].first) { const it = ITEM[T.id]; say(`${it.icon} ${it.name}`, 'Free with an account made by January 31. Never again after that.'); act('Get it free', 'wr-gold', () => { wrClose(); window.dcFirstShow(); }).id = 'wrFirst'; }
+          else if (T) { const it = ITEM[T.id], o = off[T.id]; say(`${it.icon} ${T.gold ? 'Gilded ' : ''}${it.name}`, o && o.gold === !!T.gold ? `${RARITY[it.rar].name} · In today’s shop` : `${RARITY[it.rar].name} · Not in the shop today. New items every day.`);
             if (o && o.gold === !!T.gold) { const short = o.price - wallet; act(short > 0 ? `Need ${short} more 🦴` : WR.arm ? `Buy for 🦴 ${o.price}?` : `Get it · 🦴 ${o.price}`, short > 0 ? 'wr-off' : WR.arm ? 'wr-go' : 'wr-gold', () => wrBuy(it), short > 0).id = 'wrBuy'; } else act('🛍️ Shop', 'wr-soft', wrShop); }
           else {
             const it = cur && ITEM[cur.id]; say(it ? `${t === 'move' ? 'On the home screen' : 'Wearing'}: ${it.icon} ${cur.gold ? 'Gilded ' : ''}${it.name}` : WR_NONE(t, k)[1], `${got} of ${all.length} ${t === 'move' ? 'emotes' : t === 'fur' ? 'fur colors' : WR_TAB[t][1].toLowerCase()} collected`);
@@ -6091,9 +6184,9 @@
           if (!mkFull()) { const m = wrEl('button', 'wr-card wr-new wr-make btn-pop'); m.id = 'wrMake'; m.append(wrEl('i', '', '📷'), wrEl('span', 'wr-nm', 'Make your dog'), wrEl('span', 'wr-tag', 'From a photo')); m.addEventListener('click', () => { if (window.dcTrack) window.dcTrack('dog_open'); wrClose(); mkOpen({ back: () => wrOpen([pack.lead, pack.rear, 'cotton'], 0, false) }); }); box.insertBefore(m, box.querySelector('[data-locked]')); }
           const n = wrEl('button', 'wr-card wr-new btn-pop'); n.append(wrEl('i', '', '🍼'), wrEl('span', 'wr-nm', 'Have a puppy'), wrEl('span', 'wr-tag', 'From two pups')); n.addEventListener('click', () => { wrClose(); $('yardBtn').click(); $('yardBreed').click(); }); const firstLock = box.querySelector('[data-locked]'); box.insertBefore(n, firstLock);
         } else {
-          const off = wrOffers(), rank = (i) => (owned.has(i.id) ? 0 : off[i.id] ? 1 : 2), rr = 'CREL', [n, ncv] = card('wr-none', WR_NONE(t, k)[0]); n.dataset.item = ''; n.style.setProperty('--c', '#94a3b8'); wrLater(() => wrThumb(ncv, k, t, null, false)); n.addEventListener('click', () => wrWear(t, null));
-          ITEMS.filter((i) => i.slot === t).map((i, x) => [i, x]).sort((a, b) => rank(a[0]) - rank(b[0]) || rr.indexOf(a[0].rar) - rr.indexOf(b[0].rar) || a[1] - b[1]).forEach(([i]) => {
-            const [b, cv] = card('', i.name.replace(/ Fur$/, '')); b.dataset.item = i.id; b.style.setProperty('--c', RARITY[i.rar].color); const g = owned.has(i.id) && gilded.has(i.id); if (!owned.has(i.id)) b.title = `${RARITY[i.rar].name} item: watch for it in the 🛍️ Shop`;
+          const off = wrOffers(), rank = (i) => (owned.has(i.id) ? 0 : off[i.id] ? 1 : i.first ? 1.5 : 2), rr = 'FCREL', [n, ncv] = card('wr-none', WR_NONE(t, k)[0]); n.dataset.item = ''; n.style.setProperty('--c', '#94a3b8'); wrLater(() => wrThumb(ncv, k, t, null, false)); n.addEventListener('click', () => wrWear(t, null));
+          ITEMS.filter((i) => i.slot === t && (!i.first || owned.has(i.id) || flOpen())).map((i, x) => [i, x]).sort((a, b) => rank(a[0]) - rank(b[0]) || rr.indexOf(a[0].rar) - rr.indexOf(b[0].rar) || a[1] - b[1]).forEach(([i]) => {
+            const [b, cv] = card('', i.name.replace(/ Fur$/, '')); b.dataset.item = i.id; b.style.setProperty('--c', RARITY[i.rar].color); const g = owned.has(i.id) && gilded.has(i.id); if (!owned.has(i.id)) b.title = i.first ? 'Free with an account made by January 31' : `${RARITY[i.rar].name} item: watch for it in the 🛍️ Shop`;
             wrLater(() => wrThumb(cv, k, t, i.id, g)); b.addEventListener('click', () => { if (owned.has(i.id)) { const cur = wrOn(k, t); if (cur && cur.id === i.id && !wrTry()) wrWear(t, null); else wrWear(t, i.id, gilded.has(i.id)); } else { const T = wrTry(); WR.tryOn = T && T.id === i.id ? null : { k, slot: t, id: i.id, gold: false }; WR.arm = false; WR.hop = WR.tryOn ? 0 : 9; ensureAudio(); sfx.plop(); wrMark(); } });
           });
         }
@@ -6105,7 +6198,7 @@
           const tag = b.querySelector('.wr-tag');
           if (b.dataset.dog) { const id = b.dataset.dog, lead = pack.lead === id, rear = pack.rear === id, lock = !!b.dataset.locked; b.classList.toggle('on', k === id); b.classList.toggle('wr-lock', lock); b.classList.toggle('try', !!(WR.info && WR.info.lock === id)); tag.textContent = lock ? '🔒 How to unlock' : lead ? '🥇 Lead' : rear ? '🐾 Sidekick' : DOGS[id].mine ? '❤️ Your dog' : pupGr(kenOf(id)) < PUP_DAYS ? `🍼 ${pupGr(kenOf(id))} of ${PUP_DAYS}` : DOGS[id].kennel ? RARITY[DOGS[id].rar || 'C'].name : window.dcTalents ? window.dcTalents(id).map((x) => `${x.icon} ${x.name}`).join(' ') : ''; }
           else if (b.dataset.item != null) { const id = b.dataset.item, it = ITEM[id], own = !id || owned.has(id), on = !T && (id ? !!cur && cur.id === id : !cur), o = off[id]; b.classList.toggle('on', on); b.classList.toggle('try', !!T && T.id === id); b.classList.toggle('wr-lock', !own); b.classList.toggle('wr-sale', !!o && !o.gold);
-            b.setAttribute('aria-pressed', on ? 'true' : 'false'); tag.textContent = on ? (id && t !== 'move' ? '✓ Wearing' : '✓ Right now') : !id ? WR_NONE(t, k)[2] || 'Take it off' : own ? (gilded.has(id) ? '✨ Gold' : o ? '✨ Gold in shop' : it.free ? 'Free' : RARITY[it.rar].name) : o ? `🛍️ ${innerWidth < 346 ? '' : 'Today · '}${o.price} 🦴` : `🔒 ${RARITY[it.rar].name}`; }
+            b.setAttribute('aria-pressed', on ? 'true' : 'false'); tag.textContent = on ? (id && t !== 'move' ? '✓ Wearing' : '✓ Right now') : !id ? WR_NONE(t, k)[2] || 'Take it off' : own ? (gilded.has(id) ? '✨ Gold' : o ? '✨ Gold in shop' : it.free ? 'Free' : RARITY[it.rar].name) : o ? `🛍️ ${innerWidth < 346 ? '' : 'Today · '}${o.price} 🦴` : it.first ? '🌌 Free offer' : `🔒 ${RARITY[it.rar].name}`; }
         });
         if (!quiet) wrBar();
       }
@@ -7474,7 +7567,7 @@
         DFX.ph = 4.7;
         const prev = curMap, fur = outfit.cotton && outfit.cotton.fur;
         curMap = fur && FUR[fur] ? { set: COTTON_SET, t: FUR[fur] } : null;
-        try { drawCottonBase(x, groundY, opts); } finally { curMap = prev; }
+        try { if (fur === 'furGalaxy' && !OLDLOOK() && !FNDQ && !fndLite()) fndCotton(x, groundY, opts, () => { curMap = { set: COTTON_SET, t: FUR[fur] }; drawCottonBase(x, groundY, Object.assign({}, opts, { noShadow: true })); }); else drawCottonBase(x, groundY, opts); } finally { curMap = prev; }
       }
       // ---- Cotton: bigger eyes, longer ears, real bunny hops (push off, stretch out, swing the back feet through, land soft) ----
       const LK_BUN = { c1: '#d8c2aa', belly: '#fbf3e8' };
@@ -7924,6 +8017,27 @@
         ride.filter((r) => r.sn < 0).sort((a, b) => a.y - b.y).forEach(one); const pole = new Path2D(`M${cx - 20 * k} 340L${cx + 20 * k} 340L${cx + 26 * k} 518Q${cx} 526 ${cx - 26 * k} 518Z`); mvFill(pole, '#fff4e0', 5); ctx.save(); ctx.clip(pole); for (let i = -2; i < 9; i++) { const y = 330 + ((i * 34 + t * 34) % 238); mvLine(`M${cx - 34} ${y + 16}L${cx + 34} ${y - 8}`, '#ff8cc6', 11); } ctx.restore(); ride.filter((r) => r.sn >= 0).sort((a, b) => a.y - b.y).forEach(one);
         const rim = 344, top = 286, W = 244 * k, roof = new Path2D(`M${cx - W} ${rim}Q${cx - W * 0.42} ${rim - 14} ${cx} ${top}Q${cx + W * 0.42} ${rim - 14} ${cx + W} ${rim}Q${cx} ${rim + 32} ${cx - W} ${rim}Z`); mvFill(roof, S[0], 6); ctx.save(); ctx.clip(roof); const N = 12; for (let i = 0; i < N; i += 2) { const a = w + i / N * TAU, c = w + (i + 1) / N * TAU, m = (a + c) / 2; if (Math.sin(m) < -0.2) continue; ctx.fillStyle = S[1]; const p = new Path2D(`M${cx} ${top - 4}L${cx + Math.cos(a) * W * 1.02} ${rim + Math.max(0, Math.sin(a)) * 18}L${cx + Math.cos(c) * W * 1.02} ${rim + Math.max(0, Math.sin(c)) * 18}Z`); ctx.fill(p); } ctx.restore(); mvLine(roof, mvInk, 2.6);
         for (let i = 0; i < 22; i++) { const a = w + i / 22 * TAU; if (Math.sin(a) < 0) continue; const x = cx + Math.cos(a) * W * 0.985, y = rim + Math.sin(a) * 16, q = Math.max(0.3, Math.sin(a)); mvFill(mvEll(x, y + 5, 15 * q * k + 3, 11), S[i % 2], 3); if (i % 2 === 0) { const on = (Math.floor(t * 5) + i) % 4 < 2; mvFill(mvEll(x, y - 4, 4, 4), on ? '#fff3a6' : '#ffb020', 2); } } mvLine(`M${cx} ${top}L${cx} ${top - 26}`, mvInk, 4.4); mvBox(`M${cx + 1} ${top - 27}Q${cx + 16} ${top - 30 + Math.sin(t * 6) * 3} ${cx + 32} ${top - 21 + Math.sin(t * 6 + 1) * 3}Q${cx + 16} ${top - 14} ${cx + 1} ${top - 13}Z`, '#ffd23f', 3.4);
+      };
+      MOVE.mvDragon = (t, B) => {                                             // a night-sky dragon, just big enough for three
+        const cx = B.cx, bob = Math.sin(t * 2.1) * 13, fl = Math.sin(t * 4.2), y0 = 432 + bob, tilt = Math.cos(t * 2.1) * 0.035, G = (x0, y0, x1, y1, ...s) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); s.forEach((c, i) => g.addColorStop(i / (s.length - 1), c)); return g; }, K = Math.min(1, (B.rx + 58) / 246);
+        for (let i = 0; i < 9; i++) { const k = ((t * (0.34 + i % 3 * 0.1) + i * 0.37) % 1.2) / 1.2, x = cx + (B.rx + 90) * (1 - 2 * k), y = 330 + (i * 67 % 190), a = Math.sin(k * Math.PI); if (i % 3 === 0) mvPuff(x, y, 15 + i % 4 * 3, a * 0.75, '#ffffff'); else { ctx.save(); ctx.globalAlpha *= a; mvLine(`M${x} ${y}L${x + 34} ${y}`, '#ffffff', 3); ctx.restore(); } }
+        mvShade(cx, 546, 128 * K * (1 - bob * 0.006), 0.2);
+        ctx.save(); ctx.translate(cx, y0); ctx.rotate(tilt); ctx.scale(K, K);
+        for (let i = 0; i < 9; i++) { const k = (t * 0.55 + i / 9) % 1; ctx.save(); ctx.globalAlpha *= 1 - k; mvStar(-196 - k * 70, -58 + Math.sin(i * 2.4 + t * 2) * 16 + k * 20, 6.5 * (1 - k) + 1.5, FND[i % 5], t * 2 + i); ctx.restore(); }
+        const sway = Math.sin(t * 2.1 - 1) * 9, wingP = (s, far) => { ctx.save(); ctx.translate(far ? 12 : -6, far ? -18 : 6); ctx.rotate(far ? -0.1 - s * 0.24 : 0.12 + s * 0.16); ctx.scale(1, far ? 1 : 0.78 + 0.22 * s); const p = new Path2D(far ? 'M0 0C-6 -50 -26 -92 -74 -122C-72 -100 -80 -88 -98 -84C-90 -70 -98 -56 -116 -48C-92 -38 -60 -20 0 0Z' : 'M0 0C-10 34 -38 66 -92 80C-86 64 -92 54 -106 50C-94 40 -98 28 -112 20C-84 14 -50 6 0 0Z'); mvFill(p, far ? G(0, 0, -100, -100, '#4b3fb0', '#7a4fd0', '#c25ad0') : G(0, 0, -104, 60, '#7b6bff', '#b06bff', '#ff7fdc'), 5); (far ? ['M-4 -6C-30 -44 -50 -80 -72 -118', 'M-4 -4C-40 -36 -70 -62 -96 -82', 'M-6 -2C-46 -18 -80 -34 -112 -48'] : ['M-4 4C-30 34 -58 60 -90 78', 'M-4 3C-40 24 -72 40 -104 50', 'M-6 1C-46 10 -80 16 -110 20']).forEach((d) => mvLine(d, far ? '#2f2580' : '#5a35b8', 3)); ctx.restore(); };
+        wingP(fl, true);
+        [[-52, 40], [52, 42]].forEach(([x, y], i) => { const q = Math.sin(t * 2.1 + i) * 3; mvFill(new Path2D(`M${x - 13} ${y - 14}C${x - 17} ${y + 8} ${x - 15 + q} ${y + 22} ${x - 1 + q} ${y + 23}C${x + 15 + q} ${y + 22} ${x + 17} ${y + 6} ${x + 13} ${y - 14}Z`), '#3b6fd8', 5); [-7, 0, 7].forEach((u) => mvFill(mvEll(x + u + q, y + 22, 2.8, 3.4), '#fff7e6', 2)); });
+        const body = new Path2D(`M-206 ${-66 + sway}C-196 ${-22 + sway * 0.5} -156 -4 -112 -14C-62 -42 38 -44 82 -28C102 -38 108 -64 112 -92L160 -86C160 -38 148 14 108 36C60 60 -40 58 -90 34C-146 32 -204 2 -206 ${-66 + sway}Z`), gr = G(-200, 0, 170, -40, '#ff6fd8', '#a86bff', '#5a7dff', '#2fc6f5', '#4cf0d4');
+        mvFill(new Path2D(`M-207 ${-58 + sway}C-226 ${-62 + sway} -238 ${-84 + sway} -226 ${-104 + sway}C-216 ${-96 + sway} -210 ${-94 + sway} -202 ${-104 + sway}C-188 ${-88 + sway} -192 ${-68 + sway} -207 ${-58 + sway}Z`), '#ff8fe2', 5);
+        [[-160, -16, -0.5], [-132, -16, -0.2], [104, -58, 0.95], [109, -82, 1.1]].forEach(([x, y, r]) => { ctx.save(); ctx.translate(x > 0 ? x : x, y); ctx.rotate(x > 0 ? -r : r); mvFill(new Path2D('M-10 4L0 -17L10 4Z'), '#ffe27a', 4); ctx.restore(); });
+        mvFill(body, gr, 5.4); ctx.save(); ctx.clip(body); ctx.fillStyle = '#e6fff6'; ctx.fill(new Path2D('M-120 66C-80 22 40 24 92 14C124 6 138 -30 142 -90L190 -80L170 70Z')); [[-66, 34], [-30, 36], [6, 36], [42, 34], [76, 28], [106, 14], [124, -10], [134, -38], [140, -64]].forEach(([x, y], i) => mvLine(i < 5 ? `M${x} ${y - 14}L${x + 3} ${y + 26}` : `M${x - 8} ${y}L${x + 30} ${y + 8}`, 'rgba(70,110,190,0.4)', 3)); for (let i = 0; i < 16; i++) { const k = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.9), x = -190 + i * 21, y = -30 + (i * 29 % 44); ctx.save(); ctx.globalAlpha *= 0.35 + 0.6 * k; ctx.fillStyle = '#ffffff'; ctx.fill(mvEll(x, y, 1.6 + k, 1.6 + k)); ctx.restore(); } mvLine('M-150 -6C-90 -30 30 -34 80 -20', 'rgba(255,255,255,0.45)', 5); ctx.restore();
+        // the riders, then her head and the near wing over them
+        const j = (o) => Math.sin(t * 2.1 - 0.5 - o) * 3; mvDog(B, 1, -82, -18 + j(0.6), 0.98, { fit: 1, earX: 0.2 + 0.05 * Math.sin(t * 6) }); mvDog(B, 0, 24, -25 + j(0.3), 0.98, { fit: 1, earX: 0.2 + 0.05 * Math.sin(t * 6 + 1) });
+        ctx.save(); ctx.translate(134, -92); ctx.rotate(Math.sin(t * 2.1 + 0.8) * 0.06); [[-14, -30, -0.62], [8, -36, -0.4]].forEach(([x, y, r], i) => { ctx.save(); ctx.translate(x, y); ctx.rotate(r); mvFill(new Path2D('M-8 4C-10 -14 -5 -28 5 -38C7 -22 10 -10 8 4Z'), i ? '#ffe27a' : '#f0c04a', 4.4); ctx.restore(); }); mvFill(new Path2D('M-30 -14C-48 -26 -58 -22 -66 -10C-54 -8 -58 2 -64 8C-48 12 -36 6 -28 0Z'), '#ff8fe2', 4.6);
+        const hd = new Path2D('M-32 4C-36 -32 -4 -48 26 -40C42 -36 50 -26 60 -22C78 -20 92 -12 90 4C88 20 66 24 44 22C10 26 -28 28 -32 4Z'); mvFill(hd, G(-30, -40, 60, 24, '#53f2da', '#38cdf2', '#4a9bf5'), 5.4); ctx.save(); ctx.clip(hd); ctx.fillStyle = '#e6fff6'; ctx.fill(new Path2D('M-20 30C10 8 60 14 96 4L96 40L-20 40Z')); ctx.restore(); mvLine('M22 10C44 14 66 12 82 2', mvInk, 4); mvFill(mvEll(76, -11, 2.4, 3), mvInk, 1);
+        const bl = (t % 3.4) < 0.13; if (bl) mvLine('M6 -14Q16 -8 26 -14', mvInk, 4.4); else { mvFill(mvEll(16, -15, 11, 13), '#ffffff', 4); ctx.fillStyle = '#2a1a5e'; ctx.fill(mvEll(19, -14, 7, 9)); ctx.fillStyle = '#ffffff'; ctx.fill(mvEll(21.6, -18, 2.8, 3.4)); ctx.fill(mvEll(16.6, -10, 1.5, 1.8)); } ctx.fillStyle = 'rgba(255,111,216,0.6)'; ctx.fill(mvEll(2, 3, 8, 5)); mvFill(new Path2D('M48 11L53 20L58 11Z'), '#ffffff', 2.6); ctx.restore();
+        mvBun(B, 97, -60 + j(0) - 20, 0.72, { tongueOut: Math.sin(t * 0.9) > 0.4 });
+        wingP(-fl, false); ctx.restore();
       };
       MOVE.mvCarpet = (t, B) => {                                             // once round the garden by air
         const L = [], w = t * 0.6, P = (a) => { const x = B.cx + B.rx * 0.84 * Math.sin(a), y = 430 + 44 * Math.sin(2 * a) + 5 * Math.sin(t * 2.3 + a), v = Math.cos(a); return { x, y, v, s: 0.92 + 0.14 * Math.sin(2 * a) }; };
@@ -9887,7 +10001,7 @@
       function devBox(pts) { const m = ctx.getTransform(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
         pts.forEach(([x, y]) => { const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f; x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y); });
         return { x0, y0, x1, y1 }; }
-      function noteHead() { if (NOFX || !HEADS.on) return;                 // the face (eyes, snout, mouth) and, separately, ears/hat above it
+      function noteHead() { if (NOFX || !HEADS.on) return; if (FNDQ) { fndLater(noteHead); return; }                 // the face (eyes, snout, mouth) and, separately, ears/hat above it
         HEADS.now.push(Object.assign(devBox([[-28, -30], [36, -30], [-28, 24], [36, 24]]), { w: 8 }), Object.assign(devBox([[-40, -68], [44, -68], [-40, -30], [44, -30]]), { w: 1 })); }
       function queueBubble(x, y, text, bg = '#ffffff', fg = '#0f172a', tail = 0, alpha = 1) { if (text) BQ.push({ x, y, text, bg, fg, tail, alpha, m: ctx.getTransform() }); }   // keeps the speaker's transform
       const ovl = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
@@ -10423,7 +10537,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-30-rivals';
+      const BUILD = '2026-12-30-first';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return !!window.dcCard || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
@@ -11956,6 +12070,24 @@
         store('dcBeatAsked', (load('dcBeatAsked', 0) || 0) + 1); store('dcRemindAsked', true); setTimeout(() => { if (btClear()) { BT.why = 'beat'; rmOpen(); } }, 700);
       }
       setTimeout(() => { chalOpen(); chalDone(true); beatLoad(); }, 3400);
+      // ==================== THE FIRST LITTER: six things for everyone whose account was made by January 31, 2027. The server says who that is; after that they're never given out again ====================
+      const FL_LAST = '2027-01-31', flOpen = window.dcFirstOpen = () => dayKey() <= FL_LAST, flHave = window.dcFirstHave = () => !!load('dcFirst', 0), FL_ITEMS = ITEMS.filter((i) => i.first);
+      window.dcFirstGrant = () => { if (flHave()) return; store('dcFirst', 1); FL_ITEMS.forEach((i) => owned.add(i.id)); if (WR.on) wrAll(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); flWait(0); };
+      function flWait(n) { if (load('dcFirstSeen', 0)) return; if (document.hidden || !btClear()) { if (n < 400) setTimeout(() => flWait(n + 1), 1500); return; } flShow(true); }      // never on top of something else
+      let flTick = 0;
+      function flShow(mine) {                                                // mine: they're yours. Otherwise: here's what you'd get
+        if (mine) store('dcFirstSeen', 1); const m = $('firstModal'), join = !mine; $('flSay').textContent = mine ? `You were here at the start, so these are yours to keep. After January 31 they’re never given out again.` : 'Make a free account by January 31 and all six are yours. After that they’re never given out again.';
+        const row = $('flRow'); row.textContent = ''; FL_ITEMS.forEach((i) => { const d = document.createElement('div'), e = document.createElement('i'); d.className = 'fl-it'; e.textContent = i.icon; d.append(e, i.name === 'Galaxy Fur' ? 'Galaxy Cotton' : i.name); row.append(d); });
+        const go = $('flWear'), no = $('flLater'); go.disabled = false; go.textContent = join ? 'Get them free' : 'Wear them all'; no.textContent = join ? 'Not now' : 'Nice!';
+        go.onclick = () => { if (join) { hide(m); if (window.dcSignIn) window.dcSignIn(); return; } flWear(); go.textContent = 'You’re wearing them ✓'; go.disabled = true; if (window.dcSyncPush) window.dcSyncPush(); };
+        const cv = $('flCv'), had = pack, still = matchMedia('(prefers-reduced-motion: reduce)').matches, draw = (t) => { const c = cv.getContext('2d'), keep = ['cotton', had.lead, had.rear].map((k) => [k, outfit[k]]); try { outfit.cotton = { fur: 'furGalaxy' }; outfit[had.rear] = { neck: 'fCoat', toy: 'fStar' }; outfit[had.lead] = { neck: 'fCoat', hat: 'fPlanet' }; mvCard(cv, 'mvDragon', t); } catch (e) {} finally { keep.forEach(([k, v]) => { if (v === undefined) delete outfit[k]; else outfit[k] = v; }); } };
+        clearInterval(flTick); show(m); draw(1); if (!still) flTick = setInterval(() => { if (m.classList.contains('hidden-ui')) { clearInterval(flTick); return; } if (!document.hidden) draw(performance.now() / 1000); }, 40);
+        if (mine) { ensureAudio(); sfx.winFanfare(); if (window.gameCelebrate) window.gameCelebrate(); }
+      }
+      window.dcFirstShow = () => flShow(flHave());
+      function flWear() { [['lead', 'neck', 'fCoat'], ['lead', 'hat', 'fPlanet'], ['lead', 'trail', 'fLights'], ['rear', 'neck', 'fCoat'], ['rear', 'toy', 'fStar'], ['rear', 'trail', 'fLights'], ['cotton', 'fur', 'furGalaxy'], ['lead', 'move', 'mvDragon']].forEach(([w, s, id]) => equip(w, s, id, false)); }
+      { const shut = () => hide($('firstModal')); $('flClose').addEventListener('click', shut); $('flLater').addEventListener('click', shut); $('firstModal').addEventListener('click', (e) => { if (e.target === $('firstModal')) shut(); }); window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('firstModal').classList.contains('hidden-ui')) { e.stopImmediatePropagation(); shut(); } }, true); }
+      if (flHave()) setTimeout(() => flWait(0), 2600);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(beatLoad, 700); }); $('endTitleBtn').addEventListener('click', () => setTimeout(beatLoad, 1200));
       window.__bt = BT; window.__beatLoad = () => { BT.at = 0; return beatLoad(); };
       // ==================== SHARE YOUR LINK, EARN BONES: someone finishes a chase from your link, you get bones ====================
@@ -13018,8 +13150,9 @@
         if (rv) { pill(rv.t, 'act'); el.lastChild.setAttribute('role', 'button'); el.lastChild.addEventListener('click', () => openProfile(rv.x.id, rv.x.name)); }
         else if (ch && !fresh && !(RV.busy && !RV.d)) pill(`👑 Yesterday’s best: ${ch.name || 'Player'}, ${fmt(score(ch))}`);
         if (L.sb && !verified()) {
-          pill(fresh ? 'Played before? Sign in' : mine ? 'Sign in to post today’s score' : 'Sign in to save your scores', 'act');
-          const s = el.lastChild; s.setAttribute('role', 'button'); s.addEventListener('click', () => openAuth());
+          const fl = window.dcFirstOpen && window.dcFirstOpen() && !window.dcFirstHave();
+          pill(fl ? '🌌 Sign in or join: free galaxy set' : fresh ? 'Played before? Sign in' : mine ? 'Sign in to post today’s score' : 'Sign in to save your scores', 'act');
+          const s = el.lastChild; s.setAttribute('role', 'button'); s.addEventListener('click', () => (fl ? window.dcFirstShow() : openAuth()));
         }
         const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
         const installed = window.navigator.standalone || (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
@@ -13435,6 +13568,8 @@
         if (pl <= 3 && window.dcToast) window.dcToast(`${['', '🥇', '🥈', '🥉'][pl]} You finished ${PLACE_NAME[pl]} in yesterday’s chase! A trophy was added to your profile.`);
       }
       const tellBadges = (d) => { const T = (d && d.trophies) || {}, y = (d && d.yard) || {}, n = (x) => Number(x) || 0; if (d && window.dcBadgeNet) window.dcBadgeNet({ gold: n(T.gold), podium: n(T.gold) + n(T.silver) + n(T.bronze), yardgold: n(y.gold), party: n((d && d.party || {}).wins) }); };
+      let flAsk = false;
+      async function firstAsk() { if (flAsk || !L.sb || !verified() || !window.dcFirstGrant || window.dcFirstHave() || store.get('dcFirstNo') === L.uid + today()) return; flAsk = true; const who = L.uid; try { const { data, error } = await L.sb.rpc('first_litter'); if (!error && data && who === L.uid) { if (data.ok) window.dcFirstGrant(); else store.set('dcFirstNo', who + today()); } } catch (e) {} flAsk = false; }
       let bdgAsk = false;
       async function badgeAsk() { if (bdgAsk || !L.sb || !verified() || store.get('dcBdgDay') === L.uid + today()) return; bdgAsk = true; if (!L.fr) loadFriends(); try { const { data, error } = await L.sb.rpc('chase_profile', { p_user: L.uid }); if (!error) { store.set('dcBdgDay', L.uid + today()); tellBadges(data); } } catch (e) {} }
       async function sbLoad() {
@@ -13595,7 +13730,7 @@
         if (!(await ageOk('Before you sign in,'))) return;
         $('authTitle').textContent = why && why.startsWith('📱') ? '📲 Bring over your pups' : '✉️ Save your score';
         $('authWhy').textContent = why || 'Sign in with your email to get on the leaderboard and keep your scores. No password: we email you a 6-digit code.';
-        $('authName').value = L.name || ''; if (A.email) $('authEmail').value = A.email;
+        $('authGift').classList.toggle('hidden-ui', !(window.dcFirstOpen && window.dcFirstOpen()) || window.dcFirstHave()); $('authName').value = L.name || ''; if (A.email) $('authEmail').value = A.email;
         amsg(''); authStep('email');
         $('authModal').classList.remove('hidden-ui');
         setTimeout(() => { try { ($('authName').value ? $('authEmail') : $('authName')).focus(); } catch (e) {} }, 50);
@@ -13704,9 +13839,9 @@
               };
               const { data: { session } } = await L.sb.auth.getSession();
               setUser(session);
-              L.sb.auth.onAuthStateChange((_ev, s) => { setUser(s); renderAcct(); renderTitleInfo(); trophyHello(); if (verified()) setTimeout(() => loadFriends(true), 400); else { L.fr = null; L.bl = undefined; maskRows(); frTab(); } if (verified()) { setTimeout(syncPull, 0); if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 300); } L.packs = null; if (L.mode === 'packs' && !$('lbModal').classList.contains('hidden-ui')) render(); });
+              L.sb.auth.onAuthStateChange((_ev, s) => { setUser(s); renderAcct(); renderTitleInfo(); trophyHello(); if (verified()) setTimeout(() => loadFriends(true), 400); else { L.fr = null; L.bl = undefined; maskRows(); frTab(); } if (verified()) { setTimeout(syncPull, 0); setTimeout(firstAsk, 2500); if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 300); } L.packs = null; if (L.mode === 'packs' && !$('lbModal').classList.contains('hidden-ui')) render(); });
               renderAcct(); renderTitleInfo();
-              if (verified()) { syncPull(); loadBlocked(); }
+              if (verified()) { syncPull(); loadBlocked(); setTimeout(firstAsk, 1500); }
               if (store.get('dcPendingPack')) setTimeout(tryPendingPack, 1200);
               await sbLoad();
               setInterval(sbLoad, 20000);
