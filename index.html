@@ -4558,6 +4558,9 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 40, date: 'Dec 31', title: 'Quieter updates', items: [
+          'No more pop-up and red dot every time something changes. New updates still land here.'
+        ] },
         { id: 39, date: 'Dec 31', title: 'Can’t find your sign-in code?', items: [
           'The sign-in screen now reminds you to check your junk or spam folder.'
         ] },
@@ -4743,7 +4746,8 @@
           'Signed-in progress now syncs safely between devices.'] },
       ];
       const NEWS_TOP = NEWS[0].id;
-      const newsUnseen = () => { try { return Number(localStorage.getItem('dcNewsSeen') || 0) < NEWS_TOP; } catch (e) { return false; } };
+      const NEWS_BIG = (NEWS.find((n) => n.big) || { id: 0 }).id;            // everyday updates arrive quietly; mark one big: true and it gets the red dot and the pop-up
+      const newsUnseen = () => { try { return Number(localStorage.getItem('dcNewsSeen') || 0) < NEWS_BIG; } catch (e) { return false; } };
       function markNewsSeen() { try { localStorage.setItem('dcNewsSeen', String(NEWS_TOP)); } catch (e) {} refreshNewsDot(); }
       function refreshNewsDot() {
         const on = newsUnseen(), d = $('helpBtnDot'); if (d) d.classList.toggle('hidden-ui', !on);
@@ -10794,7 +10798,7 @@
           return d;
         } catch (e) { return null; }
       })();
-      const BUILD = '2026-12-31-junk';
+      const BUILD = '2026-12-31-quiet';
       const OLD_KINDS = ['visit', 'start', 'finish', 'share', 'post'];
       const noTrack = () => { try { return !!window.dcCard || navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || ''); } catch (e) { return false; } };
       const internalRun = () => { try { return !!(localStorage.getItem('dcPlaytest') || localStorage.getItem('dcInternal') || /[?&]internal=1/.test(location.search)); } catch (e) { return false; } };
