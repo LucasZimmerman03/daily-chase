@@ -13333,7 +13333,7 @@
       async function loadBlocked(force) {
         if (!L.sb || !verified()) { L.bl = undefined; return null; }
         if (L.bl !== undefined && !force) return L.bl;
-        try { L.bl = (await packRpc('player_blocked')) || []; } catch (e) { if (/function|does not exist|schema cache/i.test(String((e && e.message) || e))) L.bl = null; }
+        try { L.bl = (await packRpc('player_blocked')) || []; } catch (e) { if (/function|does not exist|schema cache/i.test(String((e && e.message) || e))) L.bl = null; else if ((L.blTry = (L.blTry || 0) + 1) <= 6) setTimeout(() => { if (L.bl === undefined) loadBlocked(); }, 4000 * L.blTry); }   // a hiccup: ask again, so a blocked name never stays in view
         maskRows(); if (!$('lbModal').classList.contains('hidden-ui')) render(); return L.bl;
       }
       window.dcBlocked = loadBlocked;
