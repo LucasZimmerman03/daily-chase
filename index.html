@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2027-01-02-movie" />
+  <meta name="dc-build" content="2027-01-02-bluff" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -454,7 +454,7 @@
     #bluffSide { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 32rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: safe center; gap: 0.6rem; padding: 0.7rem max(1rem, env(safe-area-inset-right)) max(0.9rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); } #bluffTopic { font-size: clamp(1.3rem, 6vw, 1.7rem); font-weight: 700; line-height: 1.1; text-wrap: balance; } #bluffHow { font-size: 0.95rem; font-weight: 600; color: #6b4423; margin-top: -0.35rem; }
     #bluffCards { display: grid; gap: 0.55rem; } .bf-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; min-height: 3.7rem; padding: 0.6rem 0.95rem; border-radius: 1.1rem; background: #ffffff; border: 2.5px solid #2b1608; box-shadow: 0 4px 0 #2b1608; text-align: left; color: #2b1608; } .bf-card b { font-size: 1.02rem; font-weight: 700; line-height: 1.25; } .bf-card:disabled { opacity: 1; cursor: default; box-shadow: none; } .bf-tag:empty { display: none; } .bf-tag { flex: none; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1rem; }
     .bf-mine { background: #fff1c2; } .bf-true .bf-tag { color: #166534; } .bf-lie { background: #be123c; border-color: #be123c; color: #ffffff; } .bf-lie .bf-tag { font-size: 1.5rem; transform: rotate(-8deg); } #bluffModal[data-step="won"] .bf-lie .bf-tag, #bluffModal[data-step="lost"] .bf-lie .bf-tag { animation: bfStamp 0.4s cubic-bezier(.2,1.6,.4,1) both; } @keyframes bfStamp { from { transform: scale(2.6) rotate(-24deg); opacity: 0; } } .bf-true.bf-mine { outline: 3px solid #d97706; outline-offset: 1px; } .bf-true.bf-mine .bf-tag::before { content: 'Your pick · '; font-size: 0.78rem; color: #92400e; }
-    #bluffTruth:empty, #bluffStat:empty { display: none; } #bluffTruth { font-size: 0.98rem; font-weight: 600; line-height: 1.4; } #bluffStat { font-size: 0.9rem; font-weight: 800; color: #9a3412; } #bluffActs { display: flex; gap: 0.6rem; } #bluffActs button { flex: 1; min-height: 3rem; border-radius: 1rem; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.1rem; } #bluffShare { background: #2b1608; color: #fffaf0; } #bluffGo { background: #ffd23f; color: #2b1608; } #bluffModal[data-step="ask"] #bluffActs, #bluffModal:not([data-step="ask"]) #bluffHow { display: none; }
+    #bluffTruth:empty, #bluffStat:empty { display: none; } #bluffTruth { font-size: 0.98rem; font-weight: 600; line-height: 1.4; } #bluffStat { font-size: 0.9rem; font-weight: 800; color: #9a3412; } #bluffMine { display: block; min-height: 2.75rem; padding: 0.6rem 0.9rem; border: 2.5px solid #2b1608; border-radius: 1rem; background: #ffe9a3; color: #2b1608; text-align: center; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.05rem; text-decoration: none; } #bluffMine.hidden-ui { display: none; } #bluffActs { display: flex; gap: 0.6rem; } #bluffActs button { flex: 1; min-height: 3rem; border-radius: 1rem; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.1rem; } #bluffShare { background: #2b1608; color: #fffaf0; } #bluffGo { background: #ffd23f; color: #2b1608; } #bluffModal[data-step="ask"] #bluffActs, #bluffModal:not([data-step="ask"]) #bluffHow { display: none; }
     #bluffClose { position: absolute; top: max(0.7rem, env(safe-area-inset-top)); right: max(0.7rem, env(safe-area-inset-right)); width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; background: rgba(43, 22, 8, 0.85); color: #fffaf0; font-weight: 900; }
     html.short #bluffBox, html.wide #bluffBox { flex-direction: row; } html.short #bluffTop, html.wide #bluffTop { flex: 0 0 40%; border-radius: 0 1.8rem 1.8rem 0; } html.short #bluffSide { max-width: none; gap: 0.4rem; padding-top: 0.5rem; padding-right: max(4.2rem, env(safe-area-inset-right)); } html.short .bf-card { min-height: 2.9rem; padding: 0.35rem 0.9rem; } html.short .bf-card b { font-size: 0.92rem; } html.short #bluffTopic { font-size: 1.25rem; } html.short #bluffTruth { font-size: 0.85rem; } html.short #bluffStat { font-size: 0.8rem; } html.short #bluffActs button { min-height: 2.75rem; } html.wide #bluffSide { align-self: center; flex: 0 1 34rem; } @media (max-height: 600px) and (max-aspect-ratio: 11/10) { #bluffTop { flex-basis: 28%; min-height: 8rem; } #bluffSay { font-size: 0.92rem; padding: 0.4rem 0.7rem; } .bf-card { min-height: 3.2rem; padding: 0.4rem 0.8rem; } .bf-card b { font-size: 0.93rem; } #bluffSide { gap: 0.45rem; } #bluffTruth { font-size: 0.88rem; } }
     @media (prefers-reduced-motion: reduce) { .bf-lie .bf-tag { animation: none !important; } }
@@ -936,7 +936,7 @@
           <h2 id="bluffTopic" class="font-display"></h2><p id="bluffHow">One of these is a lie. Tap it.</p>
           <div id="bluffCards"></div>
           <p id="bluffTruth" role="status"></p><p id="bluffStat"></p>
-          <div id="bluffActs"><button id="bluffShare" type="button" class="btn-pop">Ask a friend</button><button id="bluffGo" type="button" class="btn-pop">Done</button></div>
+          <a id="bluffMine" class="hidden-ui" href="./bluff?new=1&amp;src=daily">Now bluff your own friends</a><div id="bluffActs"><button id="bluffShare" type="button" class="btn-pop">Ask a friend</button><button id="bluffGo" type="button" class="btn-pop">Done</button></div>
         </div>
         <button id="bluffClose" type="button" class="btn-pop" aria-label="Close">✕</button>
       </div>
@@ -1471,6 +1471,7 @@
         clip: true,        // My video: today's chase as a clip
         dogfirst: true,   // New visitors meet “your dog” first
         bluff: true,      // Cotton’s Bluff (needs SQL 46)
+        bluffmine: true,  // the link to Bluff Your Friends, its own page at /bluff (needs SQL 47)
         saga: true,       // The weekly cartoon and the tug of war (needs SQL 46)
       };
       const KEY = 'dcPreview';
@@ -4729,6 +4730,9 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 47, date: 'Jan 2', title: 'Bluff your friends 🃏', items: [
+          'Pick two things that are true about you and one lie, then send the link. Cotton deals the cards and your friends guess.',
+          'You’ll see how many of them you fooled. Find it after Cotton’s Bluff, or go to playdailychase.com/bluff.'] },
         { id: 46, date: 'Jan 2', title: 'Your chase, the movie 🎬', items: [
           'Turn today’s chase into a short video starring your own dogs. Tap 🎬 My video on your result, then share it.',
           'Cotton’s Bluff 🤥 Once a day she tells you three things, and one’s a lie. Spot it after your chase.',
@@ -12935,7 +12939,7 @@
       const bfPick1 = (L) => L[Math.floor(u32(dayKey() + L[0]) * L.length)];
       function bfShow() {
         const c = bfReady(); if (!c) { toast('Cotton’s still thinking one up. Try again in a moment.'); bfLoad(); return; } ensureAudio(); BF.on = window.dcBluffOn = true; BF.t = BF.last = 0; BF.parts = []; BF.bg = null; show($('bluffModal')); $('bluffTopic').textContent = `Three things about ${c.topic}`;
-        const box = $('bluffCards'); box.textContent = ''; c.says.forEach((s, i) => { const b = wrEl('button', 'btn-pop bf-card'); b.append(wrEl('b', '', s), wrEl('span', 'bf-tag', '')); b.addEventListener('click', () => bfChoose(i)); box.append(b); }); const m = bfMine(); $('bluffModal').dataset.step = 'ask'; BF.mood = 'smug'; BF.mt = 9; $('bluffSay').textContent = bfPick1(BF_SAY.ask); ['bluffTruth', 'bluffStat'].forEach((k) => { $(k).textContent = ''; }); if (m) bfReveal(m, true); cancelAnimationFrame(BF.raf); BF.raf = requestAnimationFrame(bfFrame);
+        const box = $('bluffCards'); box.textContent = ''; c.says.forEach((s, i) => { const b = wrEl('button', 'btn-pop bf-card'); b.append(wrEl('b', '', s), wrEl('span', 'bf-tag', '')); b.addEventListener('click', () => bfChoose(i)); box.append(b); }); const m = bfMine(); $('bluffModal').dataset.step = 'ask'; hide($('bluffMine')); BF.mood = 'smug'; BF.mt = 9; $('bluffSay').textContent = bfPick1(BF_SAY.ask); ['bluffTruth', 'bluffStat'].forEach((k) => { $(k).textContent = ''; }); if (m) bfReveal(m, true); cancelAnimationFrame(BF.raf); BF.raf = requestAnimationFrame(bfFrame);
       }
       async function bfChoose(i) {
         const c = bfReady(); if (!c || bfMine() || BF.wait) return; BF.wait = true; const cards = [...$('bluffCards').children]; cards.forEach((b, k) => b.classList.toggle('bf-mine', k === i)); sfx.plop();
@@ -12943,7 +12947,7 @@
         catch (e) { cards.forEach((b) => b.classList.remove('bf-mine')); $('bluffSay').textContent = 'No signal out here. Check your connection and tap it again.'; } finally { BF.wait = false; }
       }
       function bfReveal(m, quiet) {
-        $('bluffModal').dataset.step = m.ok ? 'won' : 'lost'; [...$('bluffCards').children].forEach((b, k) => { b.disabled = true; b.classList.toggle('bf-mine', k === m.p); b.classList.add(k === m.l ? 'bf-lie' : 'bf-true'); b.lastChild.textContent = k === m.l ? 'LIE' : 'True'; });
+        $('bluffModal').dataset.step = m.ok ? 'won' : 'lost'; if (window.dcPreviewOn('bluffmine')) show($('bluffMine')); [...$('bluffCards').children].forEach((b, k) => { b.disabled = true; b.classList.toggle('bf-mine', k === m.p); b.classList.add(k === m.l ? 'bf-lie' : 'bf-true'); b.lastChild.textContent = k === m.l ? 'LIE' : 'True'; });
         $('bluffSay').textContent = bfPick1(m.ok ? BF_SAY.won : BF_SAY.lost); $('bluffTruth').textContent = m.x; const S = bfScore(); $('bluffStat').textContent = [m.c != null ? `She fooled ${m.c}% of players today.` : '', S.n > 1 ? `You’ve caught ${S.ok} of ${S.n}${S.run > 1 ? `, ${S.run} in a row` : ''}.` : ''].filter(Boolean).join(' ');
         BF.mood = m.ok ? 'caught' : 'laugh'; BF.mt = quiet ? 5 : 0; if (!quiet) { if (m.ok) { sfx.winFanfare(); if (!calm()) for (let i = 0; i < 26; i++) BF.parts.push({ a: -Math.PI / 2 + (i / 25 - 0.5) * 2.6, v: 170 + (i * 37) % 120, c: ['#ffd23f', '#f472b6', '#38bdf8', '#4ade80'][i % 4], t: 0 }); } else sfx.giggle(); }
       }

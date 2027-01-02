@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Two Truths and a Lie Online: Bluff Your Friends</title>
+  <meta name="description" content="Pick two truths and a lie, send the link, and see which friends you fooled. Free, 20 seconds, no sign-up." />
+  <link rel="canonical" href="https://playdailychase.com/bluff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Daily Chase" />
+  <meta property="og:url" content="https://playdailychase.com/bluff" />
+  <meta property="og:title" content="Two are true. One’s a lie. Which one?" />
+  <meta property="og:description" content="See if you can catch the lie, then send one back." />
+  <meta property="og:image" content="https://playdailychase.com/bluff.jpg?v=1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Cotton the bunny in a green card dealer’s visor, holding three cards, with the words Can you spot the lie?" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://playdailychase.com/bluff.jpg?v=1" />
+  <meta name="theme-color" content="#4a4f9a" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png?v=3" />
+  <link rel="preload" as="font" type="font/woff2" href="fonts/fredoka-latin.woff2" crossorigin />
+  <link rel="preload" as="image" href="art/bluff1/cotton.webp" />
+  <style>
+@font-face { font-family: Fredoka; font-weight: 300 700; font-display: swap; src: url(fonts/fredoka-latin.woff2) format('woff2'); }
+@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin.woff2) format('woff2'); }
+:root { --felt: #17694a; --felt2: #0f4d37; --ink: #2b1608; --card: #fffaf0; --gold: #ffd23f; --red: #c8213f; --wood: #b06a34; --chalk: #e9f6ee; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--felt2); -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; min-height: 100dvh; color: var(--chalk); font: 500 1rem/1.45 Inter, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+button, a { font: inherit; color: inherit; touch-action: manipulation; }
+button { cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.hid { display: none !important; }
+#app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+/* across the table: the yard at dusk, Cotton, and whoever sent the cards */
+#scene { position: relative; flex: none; height: clamp(10.5rem, 30dvh, 17rem); overflow: hidden; background: #6f67b4 url(art/bluff1/yard.webp) 50% 0 / auto 112% repeat-x; }
+#scene > div { position: absolute; bottom: 0.9rem; background-repeat: no-repeat; }
+#cot { --h: clamp(8.4rem, 25.5dvh, 14.4rem); height: var(--h); width: calc(var(--h) * 1.2226); left: 50%; margin-left: calc(var(--h) * -0.22); background-image: url(art/bluff1/cotton.webp); background-size: 700% 200%; transform-origin: 50% 100%; }
+#pal { --h: clamp(6.1rem, 18dvh, 10rem); height: var(--h); width: calc(var(--h) * 1.0526); right: calc(50% + 0.5rem); background-image: url(art/bluff1/pups.webp); background-size: 800% 200%; transform-origin: 40% 100%; }
+#rail { position: absolute; left: -4%; right: -4%; bottom: -0.55rem; height: 1.6rem; border: 3px solid var(--ink); border-radius: 50% 50% 0 0 / 0.7rem 0.7rem 0 0; background: linear-gradient(#d08a4c, var(--wood) 55%, #8a4d22); }
+#say { position: absolute; z-index: 2; left: max(0.8rem, calc(50% - 15rem)); top: max(0.7rem, env(safe-area-inset-top)); max-width: min(12.5rem, 50vw); padding: 0.5rem 0.85rem; border: 2.5px solid var(--ink); border-radius: 1.1rem 1.1rem 0.25rem 1.1rem; background: #fff; color: var(--ink); font: 600 1rem/1.2 Fredoka, Inter, sans-serif; text-wrap: balance; }
+#say:empty { display: none; }
+.bob { animation: bob 2.6s ease-in-out infinite; } @keyframes bob { 50% { transform: scaleY(1.018) scaleX(0.994); } }
+.jolt { animation: jolt 0.5s cubic-bezier(.3, 1.5, .5, 1); } @keyframes jolt { 0% { transform: scale(1.1, 0.86); } 45% { transform: translateY(-14px) scale(0.95, 1.07); } }
+
+/* the table top */
+#table { flex: 1; display: flex; flex-direction: column; background: radial-gradient(120% 90% at 50% 12%, #1f7d59, var(--felt) 52%, var(--felt2)); }
+#in { width: 100%; max-width: 34rem; margin: 0 auto; flex: 1; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.95rem max(1rem, env(safe-area-inset-right)) max(1.1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+h1 { font: 700 clamp(1.55rem, 7.2vw, 2.1rem)/1.06 Fredoka, Inter, sans-serif; color: #fff; text-wrap: balance; }
+#sub { margin-top: 0.3rem; font-weight: 600; color: #d3eadd; text-wrap: pretty; }
+#sub:empty { display: none; }
+#cards { display: grid; gap: 0.6rem; }
+.card { position: relative; display: flex; align-items: center; gap: 0.8rem; width: 100%; min-height: 3.5rem; padding: 0.6rem 0.9rem; text-align: left; color: var(--ink); background: var(--card); border: 2.5px solid var(--ink); border-radius: 0.95rem; box-shadow: 0 4px 0 var(--ink); transition: transform 0.12s, box-shadow 0.12s, background 0.15s; }
+.card b { flex: 1; font-weight: 700; font-size: 1.02rem; line-height: 1.25; text-wrap: pretty; }
+.card:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.card:disabled { cursor: default; color: var(--ink); }
+.guess .card { min-height: clamp(3.8rem, 10.5dvh, 5.2rem); }
+.guess .card > b { font-size: 1.12rem; }
+.card i { flex: none; width: 1.7rem; height: 1.7rem; border: 2.5px solid var(--ink); border-radius: 0.5rem; background: #fff; display: grid; place-items: center; }
+.card[aria-pressed="true"] { background: #ffe9a3; } .card[aria-pressed="true"] i { background: var(--ink); }
+.card i svg { width: 1.1rem; height: 1.1rem; opacity: 0; } .card[aria-pressed="true"] i svg { opacity: 1; }
+.card.lie-pick[aria-pressed="true"] { background: var(--red); color: #fff; }
+.tag { flex: none; font: 700 1rem/1 Fredoka, Inter, sans-serif; text-align: right; }
+.tag small { display: block; margin-bottom: 0.25rem; font-size: 0.78rem; font-weight: 600; }
+.card .tag b { font-size: 1rem; } .true { background: #e9f7ee; box-shadow: none; } .true .tag { color: #166534; }
+.lie { background: var(--red); color: #fff !important; box-shadow: none; } .card.lie .tag b { display: inline-block; font: 700 1.7rem/1 Fredoka, Inter, sans-serif; transform: rotate(-8deg); }
+.pop .card.lie .tag b { animation: stamp 0.42s cubic-bezier(.2, 1.6, .4, 1) both; } @keyframes stamp { from { transform: scale(2.8) rotate(-26deg); opacity: 0; } }
+.deal .card { animation: deal 0.5s cubic-bezier(.2, 1.05, .4, 1) backwards; } .deal .card:nth-child(2) { animation-delay: 0.09s; } .deal .card:nth-child(3) { animation-delay: 0.18s; } .deal .card:nth-child(n+4) { animation-delay: 0.24s; }
+@keyframes deal { from { transform: translate(18%, -11rem) rotate(13deg) scale(0.45); opacity: 0; } }
+#stat { font: 600 1.1rem/1.3 Fredoka, Inter, sans-serif; color: var(--gold); text-wrap: balance; } #stat:empty { display: none; }
+
+#pups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+.pup { min-width: 0; padding: 0.25rem; border: 2.5px solid transparent; border-radius: 0.95rem; background: rgba(255, 255, 255, 0.12); } .pup span { display: block; aspect-ratio: 1.0526; background: url(art/bluff1/pups.webp) 0 0 / 800% 200% no-repeat; }
+.pup[aria-pressed="true"] { background: var(--gold); border-color: var(--ink); }
+
+#acts { display: grid; gap: 0.6rem; margin-top: auto; padding-top: 0.35rem; }
+.go { display: block; width: 100%; min-height: 3.35rem; padding: 0.7rem 1rem; text-align: center; text-decoration: none; border: 2.5px solid var(--ink); border-radius: 1.05rem; background: var(--gold); color: var(--ink); box-shadow: 0 4px 0 var(--ink); font: 700 1.2rem/1.25 Fredoka, Inter, sans-serif; transition: transform 0.12s, box-shadow 0.12s; }
+.go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); } .go:disabled { opacity: 0.55; }
+.go.two { background: var(--card); } .go small { display: block; font: 600 0.85rem/1.3 Inter, sans-serif; }
+.plain { min-height: 2.75rem; padding: 0.4rem 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; color: #fff; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+#more { background: var(--gold); color: #1c1410; } #what { border-top: 1px solid rgba(255, 255, 255, 0.18); padding: 1.6rem max(1rem, env(safe-area-inset-right)) 2.4rem max(1rem, env(safe-area-inset-left)); background: var(--felt2); }
+#what > div { max-width: 34rem; margin: 0 auto; display: grid; gap: 0.7rem; } #what h2 { margin-top: 0.7rem; font: 700 1.3rem/1.2 Fredoka, Inter, sans-serif; color: #fff; } #what p, #what li { color: #d3eadd; } #what ul { padding-left: 1.2rem; display: grid; gap: 0.2rem; } #what a { color: #fff; font-weight: 700; }
+
+/* phones held sideways, and short windows: the scene moves to the side */
+@media (orientation: landscape) and (max-height: 540px) {
+  #app { flex-direction: row; } #scene { position: sticky; top: 0; height: 100vh; height: 100dvh; width: 39%; background-size: auto 106%; } #table { width: 61%; border-left: 3px solid var(--ink); } #in { max-width: none; gap: 0.5rem; padding-top: 0.7rem; }
+  #cot { --h: 47dvh; margin-left: -2.5rem; } #pal { --h: 34dvh; right: 50%; } #say { left: max(0.7rem, env(safe-area-inset-left)); max-width: 90%; }
+  h1 { font-size: 1.45rem; } .card.lie .tag b { font-size: 1.4rem; } .guess .card, .card { min-height: 2.9rem; padding-block: 0.4rem; } .guess .card > b { font-size: 1rem; } #acts { grid-auto-flow: column; grid-auto-columns: 1fr; } .go { min-height: 2.9rem; font-size: 1.05rem; padding-block: 0.4rem; } #pups { grid-template-columns: repeat(8, 1fr); }
+}
+@media (min-width: 700px) and (min-height: 541px) { #scene { background-size: cover; background-position: 50% 45%; } #in { padding-top: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <div id="scene"><p id="say" role="status"></p><div id="pal" class="hid" aria-hidden="true"></div><div id="cot" aria-hidden="true"></div><span id="rail" aria-hidden="true"></span></div>
+    <div id="table"><div id="in">
+      <div><h1 id="title">Two truths and a lie</h1><p id="sub"></p></div>
+      <div id="cards"></div><p id="stat" role="status"></p><div id="pups" class="hid"></div>
+      <div id="acts"><noscript>This game needs JavaScript turned on.</noscript></div>
+    </div></div>
+  </main>
+  <section id="what"><div>
+    <h2>How to play two truths and a lie online</h2>
+    <p>Tap two cards that are true about you and one that isn’t. You get a link. Send it to friends, a group chat or your team, and each person taps the card they think is the lie. Come back to this page to see how many you fooled.</p>
+    <p>There’s nothing to type and no account. We save which cards you picked and how many people tapped each one, never your name, and links stop working after 60 days.</p>
+    <h2>Two truths and a lie ideas</h2>
+    <p>Good cards sound a little unlikely. Here are some from the deck:</p>
+    <ul><li>I’ve been on TV</li><li>I’ve never seen snow in real life</li><li>I’ve ridden a camel</li><li>I’ve been stuck in an elevator</li><li>I’ve been chased by a goose</li><li>I’ve left the house in two different shoes</li><li>A bird has pooped on my head</li><li>I’ve won the claw machine on my first try</li><li>I’ve milked a cow</li><li>I’ve had a pet that wasn’t a cat or a dog</li><li>I’ve been an extra in a movie</li><li>I’ve walked into a glass door</li><li>I can fold a fitted sheet</li><li>My name was spelled wrong on my birthday cake</li><li>I’ve lost a shoe in a lake</li><li>I’ve seen a shooting star</li><li>I’ve baked a cake from scratch and dropped it</li><li>I’ve never been on a roller coaster</li><li>I once had an imaginary friend</li><li>I’ve fixed a car</li></ul>
+    <h2>Who’s the bunny?</h2>
+    <p>That’s Cotton. She’s the one everybody’s chasing in <a href="./?src=bluff">Daily Chase</a>, a free daily trivia game where quick answers help your dogs catch her. There’s a new chase every day.</p>
+    <p><a href="privacy.html">Privacy</a> and <a href="terms.html">terms</a></p>
+  </div></section>
+  <script>
+(function () {
+  'use strict';
+  var CFG = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' }, SITE = 'https://playdailychase.com/', T = ["I’ve been on TV", "I can whistle with two fingers", "I’ve never seen snow in real life", "I’ve met someone famous", "I can juggle three things at once", "I’ve eaten a bug on purpose", "I’ve won a radio contest", "I can solve a Rubik’s Cube", "I’ve ridden a camel", "I’ve been stuck in an elevator", "I still sleep with a stuffed animal", "I can touch my nose with my tongue", "I can wiggle my ears", "I’ve never been on a plane", "I’ve won a spelling bee", "I’ve come dead last in a race", "I don’t like chocolate", "I put the milk in before the cereal", "I’ve sung a solo on stage", "I’ve been chased by a goose", "I’ve petted a stingray", "I’ve locked myself out in my pajamas", "I’ve fallen asleep at the movies", "I’ve cried at a commercial", "I’ve left the house in two different shoes", "I can say the alphabet backward", "I have a twin", "I was named after somebody", "I’ve been in a parade", "I’ve caught a fish as long as my arm", "I’m scared of balloons popping", "I’m scared of butterflies", "I can’t ride a bike", "I’ve run a marathon", "I’ve jumped out of a plane", "A bird has pooped on my head", "I’ve dyed my hair blue", "I’ve cut my own bangs and regretted it", "I’ve won the claw machine on my first try", "I’ve read the same book five times", "I’ve seen one movie more than twenty times", "I can do a backflip", "I’ve slept outside under the stars", "I’ve milked a cow", "I’ve held a snake", "I’ve held a tarantula", "I’ve been up in a hot-air balloon", "I’ve driven a tractor", "I’ve seen a bear in the wild", "I’ve seen a whale up close", "I’ve been pecked by a parrot", "I’ve had a pet that wasn’t a cat or a dog", "I’ve built a snowman taller than me", "I’ve built a treehouse", "I’ve been an extra in a movie", "I have a trophy for something silly", "I can play the ukulele", "I can play the drums", "I can do a cartwheel", "I can do the splits", "I can moonwalk", "I bark so well that dogs answer", "I’ve laughed so hard that milk came out of my nose", "I’ve texted the wrong person something embarrassing", "I’ve walked into a glass door", "I’ve called a teacher “Mom”", "I’ve never seen a superhero movie", "I’ve never tried coffee", "I eat my pizza crust first", "I put pickles on peanut butter", "I’ve eaten snails", "I’ve tasted a dog biscuit", "I don’t like cheese", "I dip my fries in ice cream", "I’ve grown a pumpkin", "I can fold a fitted sheet", "I know how to knit", "I can name every planet in order", "I know twenty digits of pi", "My name was spelled wrong on my birthday cake", "I’ve been in the newspaper", "I share a birthday with someone in my family", "I’ve found a twenty on the ground", "I’ve lost a shoe in a lake", "I’ve been late because of a cow in the road", "I’ve ridden in a helicopter", "I’ve ridden in a limo", "I’ve ridden on a fire truck", "I’ve slept through a fire alarm", "I can hold a handstand for ten seconds", "I’ve won a dance contest", "I’ve never lost a game of checkers", "I’ve been skiing", "I’ve surfed a wave", "I’ve touched an iceberg", "I’ve seen a shooting star", "I’ve seen the northern lights", "I’ve swum in two different oceans", "I can speak three languages", "I know sign language", "I’ve broken a guitar string on stage", "I’ve baked a cake from scratch and dropped it", "I’ve set off a smoke alarm making toast", "I talk to my plants", "I sing in the shower every single day", "I’ve never seen the ocean", "I’ve been mistaken for someone else’s twin", "I can lick my elbow", "I can burp the alphabet", "I’ve eaten a whole lemon", "I’ve waved back at someone who wasn’t waving at me", "I’ve been to a wedding for two dogs", "I’ve ridden a roller coaster five times in a row", "I’ve never been on a roller coaster", "I’ve been on stage with a magician", "I once had an imaginary friend", "I’ve written a song", "I’ve kept a diary for years", "I collect something unusual", "I’ve fixed a car", "I’ve won a pie-eating contest"], PAGE = 7;
+  var $ = function (id) { return document.getElementById(id); }, el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  var load = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, save = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  var q = new URLSearchParams(location.search), code = ((q.get('c') || '').toUpperCase().match(/^[2-9A-HJKMNP-Z]{7}$/) || [''])[0], calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var say = function (id) { return T[id] || 'I have a secret I can’t tell you'; }, pick = function (L) { return L[Math.floor(Math.random() * L.length)]; };
+  var shuf = function (L) { L = L.slice(); for (var i = L.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = L[i]; L[i] = L[j]; L[j] = x; } return L; };
+
+  // ---- the server: four small questions, nothing anyone typed
+  var api = window.__bfApi || function (fn, args) {
+    var ac = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ac) ac.abort(); }, 9000);
+    return fetch(CFG.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CFG.key }, body: JSON.stringify(args), signal: ac ? ac.signal : undefined }).then(function (r) { clearTimeout(tm); return r.json().then(function (d) { if (!r.ok) throw new Error((d && d.message) || 'error'); return d; }); });
+  };
+  // anonymous counts, the same rules as the game: off for anyone who asked not to be counted, and for anyone under 13
+  function track(kind, info) {
+    try {
+      if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true || localStorage.getItem('dcNoTrack') === '1' || /^\d/.test(localStorage.getItem('dcAge') || '')) return;
+      var day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()), k = 'bfEv_' + kind; if (localStorage.getItem(k) === day) return;
+      var d = localStorage.getItem('dcDevice') || localStorage.getItem('bfDevice'); if (!d) { d = crypto.randomUUID ? crypto.randomUUID() : 'bf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 14); localStorage.setItem('bfDevice', d); }   // not dcDevice: the game must still know a first visit when it sees one
+      localStorage.setItem(k, day); var w = Math.min(screen.width, screen.height), touch = matchMedia('(pointer: coarse)').matches, row = { device: d, day: day, kind: kind, dev: touch ? (w < 600 ? 'phone' : 'tablet') : 'desktop', build: 'bluff-1' }; if (info) row.info = info;
+      if (kind === 'fb_open') { var s = (q.get('src') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24); row.src = code ? 'bluff-link' : s || (document.referrer && document.referrer.indexOf(location.host) < 0 ? 'ref-' + new URL(document.referrer).hostname.replace(/^www\./, '').slice(0, 19) : 'direct'); }
+      if (localStorage.getItem('dcInternal') || localStorage.getItem('dcPlaytest')) row.internal = true;
+      if (window.__bfApi) return; fetch(CFG.url + '/rest/v1/chase_events', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: CFG.key, Prefer: 'return=minimal' }, body: JSON.stringify(row) }).catch(function () {});
+    } catch (e) {}
+  }
+
+  // ---- Cotton and the pup: pictures on two sheets, one frame at a time
+  var FR = ['idle', 'blink', 'ear', 'talk1', 'talk2', 'look', 'laugh1', 'laugh2', 'laugh3', 'wow', 'worry1', 'worry2', 'wave', 'wave2'], seq = null, seqT = 0;
+  var LOOP = { idle: [['idle', 1700], ['blink', 130], ['idle', 1300], ['ear', 320], ['idle', 900], ['look', 900], ['blink', 120]], talk: [['talk1', 170], ['idle', 110], ['talk2', 190], ['idle', 120], ['talk1', 200], ['talk2', 160], '>idle'], laugh: [['laugh1', 120], ['laugh2', 120], ['laugh3', 120], ['laugh2', 120]], caught: [['wow', 950], ['worry1', 700], ['worry2', 500], ['worry1', 900], '>worry'], worry: [['worry1', 1500], ['worry2', 420]], wave: [['wave', 200], ['wave2', 200], ['wave', 200], ['wave2', 200], ['wave', 200], ['wave2', 200], '>idle'] };
+  function frame(n) { var i = FR.indexOf(n); $('cot').style.backgroundPosition = (i % 7) / 6 * 100 + '% ' + (i > 6 ? 100 : 0) + '%'; }
+  function act(name) { clearTimeout(seqT); seq = LOOP[name]; var i = 0; frame(seq[0][0]); if (calm) return; (function step() { var s = seq[i % seq.length]; if (typeof s === 'string') { act(s.slice(1)); return; } frame(s[0]); i++; seqT = setTimeout(step, s[1]); })(); }
+  var jolt = function (e) { e.classList.remove('bob', 'jolt'); void e.offsetWidth; e.classList.add('jolt'); setTimeout(function () { e.classList.remove('jolt'); e.classList.add('bob'); }, 520); };
+  function pal(dog, happy) { var p = $('pal'); p.classList.toggle('hid', dog == null); if (dog == null) return; p.style.backgroundPosition = (dog % 8) / 7 * 100 + '% ' + (happy ? 100 : 0) + '%'; }
+  function talk(s, a) { $('say').textContent = s; act(a || 'talk'); }
+
+  // ---- drawing a screen
+  function screen_(view, title, sub) { document.body.className = view; $('title').textContent = title; $('sub').textContent = sub || ''; $('cards').textContent = ''; $('cards').className = ''; $('pups').className = 'hid'; $('pups').textContent = ''; $('acts').textContent = ''; $('stat').textContent = ''; $('what').classList.toggle('hid', !/make|mine/.test(view)); window.scrollTo(0, 0); }
+  function btn(txt, cls, fn, small) { var b = el('button', cls, txt); b.type = 'button'; if (small) b.append(el('small', '', small)); b.addEventListener('click', fn); $('acts').append(b); return b; }
+  function play(txt, cls, small) { var a = el('a', cls, txt); a.href = './?src=bluff'; if (small) a.append(el('small', '', small)); a.addEventListener('click', function () { track('fb_play'); }); $('acts').append(a); return a; }
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7"/></svg>';
+  var fooled = function (g, lie) { var n = g[0] + g[1] + g[2]; return { n: n, f: n - g[lie] }; };
+
+  // ---- a friend opened the link
+  var mine = function () { return load('bfMine', []) || []; }, done = function () { return load('bfDone', {}) || {}; }, B = null, busy = false;
+  function openLink() {
+    var own = mine().filter(function (m) { return m.code === code; })[0]; if (own) { showMine(own); return; }
+    screen_('guess', 'Two truths and a lie', 'Cotton’s finding the cards…'); act('idle'); pal(null);
+    api('fb_see', { p_code: code }).then(function (d) { if (!d || !Array.isArray(d.ids)) { gone(); return; } B = d; var was = done()[code]; if (was) { api('fb_guess', { p_code: code, p_pick: was.p, p_again: true }).then(function (r) { reveal(was.p, r, true); }, function () { reveal(was.p, { lie: was.l, ok: was.p === was.l, g: was.g }, true); }); } else ask(); }, function () { lost(openLink); });
+  }
+  function ask() {
+    screen_('guess', 'Which one’s the lie?', 'Your friend says all three. Two are true.'); pal(B.dog); talk(pick(['One of these is a big fat fib.', 'Well? Which one’s nonsense?', 'I know. I’m not telling.'])); $('cards').className = 'deal';
+    B.ids.forEach(function (id, i) { var c = el('button', 'card'); c.type = 'button'; c.append(el('b', '', say(id))); c.addEventListener('click', function () { guess(i, c); }); $('cards').append(c); });
+  }
+  function guess(i, c) {
+    if (busy) return; busy = true; c.setAttribute('aria-pressed', 'true'); c.style.background = '#ffe9a3';
+    api('fb_guess', { p_code: code, p_pick: i, p_again: false }).then(function (r) { busy = false; var D = done(), K = Object.keys(D); while (K.length > 60) delete D[K.shift()]; D[code] = { p: i, l: r.lie, g: r.g }; save('bfDone', D); track('fb_guess', { ok: r.ok ? 1 : 0 }); reveal(i, r, false); }, function (e) { busy = false; c.style.background = ''; c.removeAttribute('aria-pressed'); if (/no_bluff/.test(e && e.message)) gone(); else talk('No signal out here. Tap it again.'); });
+  }
+  function cardsShown(ids, lie, g, mineAt) {
+    var n = g[0] + g[1] + g[2]; $('cards').textContent = ''; ids.forEach(function (id, i) { var c = el('div', 'card ' + (i === lie ? 'lie' : 'true')), t = el('span', 'tag'); c.append(el('b', '', say(id))); if (i === mineAt) t.append(el('small', '', 'Your pick')); else if (mineAt == null && n) t.append(el('small', '', g[i] + (g[i] === 1 ? ' tap' : ' taps'))); t.append(el('b', '', i === lie ? 'LIE' : 'True')); c.append(t); $('cards').append(c); });
+  }
+  function reveal(p, r, again) {
+    var F = fooled(r.g, r.lie), o = F.n - 1;                                     // everybody but you
+    screen_('guess', r.ok ? 'You caught the lie!' : 'They got you!', ''); pal(B.dog, !r.ok); cardsShown(B.ids, r.lie, r.g, p); if (!again) $('cards').className = 'pop';
+    $('stat').textContent = o < 1 ? 'You’re the first one to guess.' : F.f === F.n ? 'Nobody’s caught it yet.' : F.f === 0 ? 'Everybody’s caught it so far.' : F.f + ' of ' + F.n + ' friends fell for it.';
+    if (r.ok) talk(pick(['Sharp! They owe you one.', 'Told them it was too obvious.', 'Okay. You’re good at this.']), 'caught'); else talk(pick(['Ha! Hook, line and bunny.', 'Gotcha! Works every time.', 'You should see your face.']), 'laugh'); if (!again) { jolt($('cot')); jolt($('pal')); }
+    btn('Get them back', 'go', make, 'Make your own. It takes 20 seconds.'); play('Play today’s chase', 'go two', 'Ten questions. Two dogs. Catch this bunny.');
+  }
+  function gone() { code = ''; screen_('guess', 'These cards are gone', 'Links last 60 days, or this one got cut short. Deal some of your own?'); pal(null); talk('I may have eaten them.', 'caught'); btn('Make my own', 'go', make); play('Play today’s chase', 'go two'); }
+  function lost(again) { screen_('guess', 'No signal', 'The cards couldn’t get through. Check your connection.'); pal(null); talk('Hello? Hello?', 'caught'); btn('Try again', 'go', again); }
+
+  // ---- making one
+  var M = { t: [], l: null, dog: 0, seen: [], show: [] };
+  function deck() { var left = T.map(function (_, i) { return i; }).filter(function (i) { return M.seen.indexOf(i) < 0 && M.t.indexOf(i) < 0; }); if (left.length < PAGE) { M.seen = M.t.slice(); left = T.map(function (_, i) { return i; }).filter(function (i) { return M.t.indexOf(i) < 0; }); } M.show = shuf(left).slice(0, PAGE); M.seen = M.seen.concat(M.show); }
+  function make() { code = ''; try { history.replaceState(null, '', location.pathname); } catch (e) {} M = { t: [], l: null, dog: load('bfDog', Math.floor(Math.random() * 8)) % 8, seen: [], show: [] }; deck(); step1(true); }
+  function list(lie) {
+    $('cards').textContent = ''; var held = lie ? [] : M.t.filter(function (i) { return M.show.indexOf(i) < 0; }); held.concat(M.show).forEach(function (id) { var on = lie ? M.l === id : M.t.indexOf(id) >= 0, c = el('button', 'card' + (lie ? ' lie-pick' : '')), box = el('i'); c.type = 'button'; box.innerHTML = TICK; c.append(box, el('b', '', say(id))); c.setAttribute('aria-pressed', on ? 'true' : 'false'); c.addEventListener('click', function () { if (busy) return; if (lie) { M.l = id; c.setAttribute('aria-pressed', 'true'); next(step3); } else { var k = M.t.indexOf(id); if (k >= 0) M.t.splice(k, 1); else M.t.push(id); c.setAttribute('aria-pressed', k < 0 ? 'true' : 'false'); count(); if (M.t.length === 2) { M.l = null; next(function () { deck(); step2(true); }); } } }); $('cards').append(c); });
+  }
+  var next = function (fn) { busy = true; setTimeout(function () { busy = false; fn(); }, calm ? 120 : 330); }, count = function () { $('sub').textContent = M.t.length === 1 ? 'One down. One more true one.' : 'Your friends will see these, so pick surprising ones.'; };
+  function moreBtn(fn) { var r = el('div', 'row'), b = el('button', 'plain', 'Deal me different ones'); b.type = 'button'; b.addEventListener('click', function () { deck(); fn(true); }); r.append(b); $('acts').append(r); return r; }
+  function backTo(r, fn) { var b = el('button', 'plain', 'Back'); b.type = 'button'; b.addEventListener('click', fn); r.prepend(b); }
+  function step1(d) { screen_('make', 'Tap two that are true about you'); count(); pal(M.dog); if (d) $('cards').className = 'deal'; list(false); talk(M.t.length || M.seen.length > PAGE ? 'Ooh, keep going.' : 'You pick. I’ll deal.'); moreBtn(step1); }
+  function step2(d) { screen_('make', 'Now tap a lie', 'Something that isn’t true about you. Make it sneaky.'); pal(M.dog); if (d) $('cards').className = 'deal'; list(true); talk('My favorite part.'); backTo(moreBtn(step2), function () { M.t.pop(); M.seen = M.t.slice(); deck(); step1(true); }); }
+  function step3() {
+    screen_('make', 'Which pup is you?', 'They’ll sit next to me when your friends open it.'); talk('Good lie. I believed it.'); pal(M.dog); var P = $('pups'); P.className = '';
+    ['Golden retriever', 'Corgi', 'French bulldog', 'Husky', 'Poodle', 'Dachshund', 'Dalmatian', 'Beagle'].forEach(function (n, i) { var b = el('button', 'pup'), s = el('span'); b.type = 'button'; b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', i === M.dog ? 'true' : 'false'); s.style.backgroundPosition = i / 7 * 100 + '% 0%'; b.append(s); b.addEventListener('click', function () { M.dog = i; save('bfDog', i); pal(i, true); jolt($('pal')); [].forEach.call(P.children, function (x, k) { x.setAttribute('aria-pressed', k === i ? 'true' : 'false'); }); }); P.append(b); });
+    var b = btn('Get my link', 'go', function () {
+      if (busy) return; busy = true; b.disabled = true; b.textContent = 'Shuffling…'; var ids = shuf(M.t.concat([M.l])), lie = ids.indexOf(M.l);
+      api('fb_make', { p_ids: ids, p_lie: lie, p_dog: M.dog }).then(function (d) { busy = false; if (!d || !d.code) throw new Error('bad'); var m = { code: d.code, ids: ids, lie: lie, dog: M.dog, at: Date.now(), g: [0, 0, 0] }; save('bfMine', [m].concat(mine()).slice(0, 10)); track('fb_make'); showMine(m, true); }).catch(function (e) { busy = false; b.disabled = false; b.textContent = 'Get my link'; talk(/busy/.test(e && e.message) ? 'I’m out of cards. Try tomorrow.' : 'No signal out here. Tap it again.'); });
+    }); var r = el('div', 'row'); $('acts').append(r); backTo(r, function () { M.l = null; step2(true); });
+  }
+
+  // ---- your own bluff: send it, and see who fell for it
+  var poll = 0, url = function (m) { return SITE + 'bluff?c=' + m.code; };
+  function showMine(m, fresh) {
+    clearInterval(poll); screen_('mine', fresh ? 'Your cards are ready' : 'Your bluff'); pal(m.dog, true); cardsShown(m.ids, m.lie, m.g, null); tally(m); if (fresh) { talk('Send it. I want to watch.', 'wave'); jolt($('cot')); } else talk('Let’s see who fell for it.');
+    var s = btn('Send it to a friend', 'go', function () { send(m, s); }); btn('Copy the link', 'go two', function () { var b = this; copy(url(m)).then(function (ok) { track('fb_share'); b.textContent = ok ? 'Copied' : url(m); setTimeout(function () { b.textContent = 'Copy the link'; }, ok ? 1800 : 12000); }); });
+    play('Play today’s chase', 'go two', 'Ten questions while you wait.'); var r = el('div', 'row'), b = el('button', 'plain', 'Make another'); b.type = 'button'; b.addEventListener('click', function () { clearInterval(poll); make(); }); r.append(b); $('acts').append(r);
+    var look = function () { if (document.hidden || document.body.className !== 'mine') return; api('fb_tally', { p_codes: [m.code] }).then(function (d) { var g = d && d[m.code]; if (!Array.isArray(g) || document.body.className !== 'mine') return; if (g.join() === m.g.join()) return; var was = fooled(m.g, m.lie), now = fooled(g, m.lie); m.g = g; save('bfMine', mine().map(function (x) { return x.code === m.code ? m : x; })); cardsShown(m.ids, m.lie, g, null); tally(m); if (now.n > was.n) { if (now.f > was.f) talk(pick(['Got one!', 'They fell for it!', 'Too easy.']), 'laugh'); else talk('Hmm. That one was sharp.', 'caught'); jolt($('cot')); } }, function () {}); }; look(); poll = setInterval(look, 12000); showMine.look = look;
+  }
+  function tally(m) { var F = fooled(m.g, m.lie); $('sub').textContent = F.n ? '' : 'Nobody’s guessed yet. Come back to this page to see who you fooled.'; $('stat').textContent = !F.n ? '' : F.n === 1 ? (F.f ? '1 guess, and you fooled them.' : '1 guess, and they caught you.') : 'You fooled ' + (F.f === F.n ? 'all ' + F.n : F.f + ' of ' + F.n) + ' friends.'; }
+  function copy(t) { var old = function () { var a = el('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; }; return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(function () { return true; }, old) : Promise.resolve(old()); }
+  function send(m, b) { var t = 'Two of these are true about me and one’s a lie. Bet you can’t tell which: ' + url(m); track('fb_share'); if (navigator.share) navigator.share({ text: t }).catch(function (e) { if (e && e.name !== 'AbortError') plain(); }); else plain(); function plain() { copy(t).then(function (ok) { b.textContent = ok ? 'Copied. Paste it to a friend' : 'Use “Copy the link”'; setTimeout(function () { b.textContent = 'Send it to a friend'; }, 2200); }); } }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && showMine.look) showMine.look(); });
+
+  // ---- go
+  track('fb_open', { v: code ? 'link' : 'home' }); $('cot').classList.add('bob'); $('pal').classList.add('bob');
+  var keep = mine().filter(function (m) { return Date.now() - m.at < 60 * 864e5; }); if (keep.length !== mine().length) save('bfMine', keep);
+  window.__bf = { make: make, open: function (c) { code = c; openLink(); }, M: function () { return M; } };
+  if (code) openLink(); else if (keep.length && !q.has('new')) showMine(keep[0]); else make();
+})();
+  </script>
+</body>
+</html>
