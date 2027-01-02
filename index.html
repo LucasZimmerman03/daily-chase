@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="dc-build" content="2026-12-31-sideways" />
+  <meta name="dc-build" content="2027-01-02-movie" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Daily Chase · A Daily Trivia Game with Dogs</title>
   <meta name="description" content="Daily Chase is a free daily trivia game: answer 10 questions fast to help the pups catch Cotton the bunny. New chase every day, a leaderboard, and dogs to collect." />
@@ -43,7 +43,7 @@
   <script>window.DC_SUPABASE = { url: 'https://xspucxvkjtqpcudtibub.supabase.co', key: 'sb_publishable_48fr4NQErr3xb10ayjqhxw_WiNBaGOB' };</script>
   <link rel="preload" as="script" href="vendor/supabase.js" />
   <meta name="claude:search" content="Daily Chase is a free daily trivia game with dogs: answer 10 questions fast to help the pups catch Cotton the bunny, compare times on the daily leaderboard, make your own dog from a photo, and raise puppies." />
-  <link rel="stylesheet" href="styles.css?v=b19ce998" />
+  <link rel="stylesheet" href="styles.css?v=794e71df" />
   <link rel="preload" as="font" type="font/woff2" href="fonts/fredoka-latin.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="fonts/inter-latin.woff2" crossorigin />
   <style>
@@ -433,6 +433,42 @@
     html.card body > * { visibility: hidden !important; } html.card body { overflow: hidden; } #dcCard, #dcCard * { visibility: visible !important; } #dcCard { position: fixed; left: 0; top: 0; z-index: 2147483647; width: 1200px; height: 630px; background: #8cc9fb; }
     #dcCard canvas { position: absolute; inset: 0; width: 1200px; height: 630px; } .cd-sign { position: absolute; left: 350px; top: 10px; width: 500px; text-align: center; } .cd-sign svg { display: block; width: 500px; height: auto; overflow: hidden; filter: drop-shadow(0 6px 8px rgba(15,23,42,0.3)); }
     .cd-sign p { display: inline-block; margin: 2px 0 0; padding: 6px 26px 9px; border: 4px solid #4a2a10; border-radius: 999px; background: #fffbf0; color: #3b2414; font: 700 33px/normal Fredoka, Inter, sans-serif; white-space: nowrap; box-shadow: 0 6px 12px rgba(15,23,42,0.25); }
+    /* my video */
+    #clipModal { background: #1a0f2e; display: flex; align-items: center; justify-content: center; color: #fffaf0; } #clipModal.hidden-ui { display: none; } #clipBox { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem; padding: max(0.7rem, env(safe-area-inset-top)) max(0.9rem, env(safe-area-inset-right)) max(0.8rem, env(safe-area-inset-bottom)) max(0.9rem, env(safe-area-inset-left)); }
+    #clipFrame { position: relative; flex: 0 1 auto; min-height: 0; aspect-ratio: 9 / 16; height: 74%; max-width: 100%; border-radius: 1.2rem; overflow: hidden; background: #2b1608; box-shadow: 0 0 0 4px #fffaf0, 0 18px 50px rgba(0, 0, 0, 0.5); } #clipFrame canvas, #clipFrame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } #clipModal:not([data-step="done"]) #clipVid, #clipModal[data-step="done"] #clipCv { display: none; } #clipModal[data-step="fail"] #clipFrame { display: none; }
+    #clipSide { width: min(100%, 23rem); display: flex; flex-direction: column; gap: 0.45rem; text-align: center; } #clipSide h2 { display: none; font-size: 1.6rem; font-weight: 700; line-height: 1.1; } #clipSay { font-weight: 700; font-size: 1rem; } #clipSay:empty, #clipNote:empty { display: none; } #clipNote { font-size: 0.85rem; font-weight: 700; color: #ffe27a; }
+    #clipProg { height: 0.7rem; border-radius: 1rem; background: rgba(255, 250, 240, 0.18); overflow: hidden; } #clipBar { display: block; height: 100%; width: 4%; border-radius: 1rem; background: #ffd23f; } #clipModal:not([data-step="make"]) #clipProg { display: none; } #clipModal:not([data-step="done"]) #clipSend, #clipModal:not([data-step="done"]) #clipSave { display: none; }
+    #clipSend { min-height: 3.3rem; border-radius: 1.1rem; background: #ffd23f; color: #2b1608; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.2rem; } #clipSave { min-height: 2.75rem; border-radius: 1rem; color: #fffaf0; font-weight: 800; font-size: 0.95rem; } #clipClose { position: absolute; top: max(0.7rem, env(safe-area-inset-top)); right: max(0.7rem, env(safe-area-inset-right)); width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; background: rgba(20, 10, 36, 0.82); color: #fffaf0; font-weight: 900; }
+    html.short #clipBox, html.wide #clipBox { flex-direction: row; gap: 1.6rem; } html.short #clipFrame, html.wide #clipFrame { height: 100%; max-height: 46rem; } html.short #clipSide, html.wide #clipSide { width: 19rem; text-align: left; } html.short #clipSide h2, html.wide #clipSide h2 { display: block; }
+    /* three things to do with a result, side by side */
+    #endCardOverlay .end-main button > i { display: block; font-style: normal; font-size: 1.35rem; line-height: 1; margin-bottom: 0.15rem; } #endCardOverlay .end-main button { line-height: 1.12; }
+    html.short #endCardOverlay .end-main button { min-height: 2.6rem; } html.short #endCardOverlay .end-main button > i { display: inline; font-size: 1em; margin: 0 0.3rem 0 0; }
+    @media (max-height: 640px) and (max-aspect-ratio: 11/10) { #endCardOverlay .end-main button > i { display: none; } #endCardOverlay .end-main button { min-height: 2.75rem; } }   /* small phones keep the old height */
+    /* your dog first */
+    #mkLogo { display: none; } #makeModal[data-first][data-step=start] { background: #fffaf0; } #makeModal[data-first][data-step=start] #mkBox { background: #fffaf0; border-color: transparent; box-shadow: none; } #makeModal[data-first][data-step=start] #mkPlate, #makeModal[data-first][data-step=start] #mkClose { display: none; } #makeModal[data-first][data-step=start] #mkLogo { display: block; position: absolute; left: 50%; top: 0.5rem; width: min(58%, 15rem); transform: translateX(-50%); } #mkLogo svg { width: 100%; height: auto; filter: drop-shadow(0 5px 7px rgba(15, 23, 42, 0.25)); }
+    #makeModal[data-first] #mkStart { color: #2b1608; } #makeModal[data-first] #mkStart h2 { font-size: clamp(1.6rem, 7.4vw, 2.15rem); line-height: 1.05; margin-bottom: 0.5rem; text-wrap: balance; } #makeModal[data-first] #mkHi { margin: 0 auto 0.9rem; font-size: 0.95rem; color: #5b3a1e; } #makeModal[data-first] #mkCam { background: #ffd23f; color: #2b1608; box-shadow: 0 4px 0 #d99b06; } #makeModal[data-first] #mkScratch { background: #ffffff; border: 2px solid #2b1608; margin-top: 0.75rem; } #makeModal[data-first] #mkScratch b { font-family: Fredoka, Inter, sans-serif; font-size: 1.2rem; line-height: 1.2; } #makeModal[data-first] .mk-tip { color: #7a5a3c; } #makeModal[data-first] #mkLater { min-height: 2.9rem; margin-top: 0.35rem; color: #2b1608; font-size: 0.98rem; text-decoration: underline; text-underline-offset: 3px; } #makeModal[data-first] #mkOops { color: #7f1d1d; }
+    #makeModal[data-first][data-step=start] #mkStage { border-radius: 0 0 1.6rem 1.6rem; flex-basis: 44%; } @media (max-height: 700px) and (max-aspect-ratio: 11/10) { #makeModal[data-first][data-step=start] #mkStage { flex-basis: 36%; } #makeModal[data-first] #mkHi { margin-bottom: 0.6rem; } #makeModal[data-first] #mkCam, #makeModal[data-first] #mkScratch { padding: 0.55rem 0.9rem; } } @media (max-height: 600px) and (max-aspect-ratio: 11/10) { #makeModal[data-first][data-step=start] #mkStage { flex-basis: 32%; } #makeModal[data-first] #mkStart h2 { font-size: 1.45rem; } #makeModal[data-first] #mkHi { font-size: 0.82rem; margin-bottom: 0.55rem; } #makeModal[data-first] #mkScratch { margin-top: 0.6rem; } } @media (min-aspect-ratio: 11/10) { #makeModal[data-first][data-step=start] #mkStage { border-radius: 1.6rem; flex-basis: 46%; } #makeModal[data-first] #mkStart h2 { font-size: clamp(1.3rem, 2.6vw, 2.1rem); } } @media (max-height: 430px) and (min-aspect-ratio: 11/10) { #makeModal[data-first] #mkHi { margin-bottom: 0.5rem; font-size: 0.8rem; } #makeModal[data-first] #mkScratch { margin-top: 0.5rem; } } @media (max-height: 345px) and (min-aspect-ratio: 11/10) { #makeModal[data-first] #mkHi { display: none; } #makeModal[data-first] #mkStart { padding-top: 0.5rem; padding-bottom: 0.3rem; } #makeModal[data-first] #mkCam small, #makeModal[data-first] #mkScratch small { display: none; } #makeModal[data-first] #mkLater { margin-top: 0; min-height: 2.75rem; } }
+    /* Cotton's Bluff */
+    #bluffModal { background: #fffaf0; color: #2b1608; } #bluffModal.hidden-ui { display: none; } #bluffBox { position: relative; height: 100%; display: flex; flex-direction: column; } #bluffTop { position: relative; flex: 0 0 36%; min-height: 9.5rem; overflow: hidden; border-radius: 0 0 1.8rem 1.8rem; } #bluffCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #bluffSay { position: absolute; left: max(0.9rem, env(safe-area-inset-left)); top: max(0.9rem, env(safe-area-inset-top)); max-width: min(66%, 20rem); padding: 0.55rem 0.9rem; border-radius: 1.1rem 1.1rem 0.3rem 1.1rem; background: #ffffff; border: 2.5px solid #2b1608; font-family: Fredoka, Inter, sans-serif; font-weight: 600; font-size: 1.05rem; line-height: 1.2; text-wrap: balance; }
+    #bluffSide { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 32rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: safe center; gap: 0.6rem; padding: 0.7rem max(1rem, env(safe-area-inset-right)) max(0.9rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); } #bluffTopic { font-size: clamp(1.3rem, 6vw, 1.7rem); font-weight: 700; line-height: 1.1; text-wrap: balance; } #bluffHow { font-size: 0.95rem; font-weight: 600; color: #6b4423; margin-top: -0.35rem; }
+    #bluffCards { display: grid; gap: 0.55rem; } .bf-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; min-height: 3.7rem; padding: 0.6rem 0.95rem; border-radius: 1.1rem; background: #ffffff; border: 2.5px solid #2b1608; box-shadow: 0 4px 0 #2b1608; text-align: left; color: #2b1608; } .bf-card b { font-size: 1.02rem; font-weight: 700; line-height: 1.25; } .bf-card:disabled { opacity: 1; cursor: default; box-shadow: none; } .bf-tag:empty { display: none; } .bf-tag { flex: none; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1rem; }
+    .bf-mine { background: #fff1c2; } .bf-true .bf-tag { color: #166534; } .bf-lie { background: #be123c; border-color: #be123c; color: #ffffff; } .bf-lie .bf-tag { font-size: 1.5rem; transform: rotate(-8deg); } #bluffModal[data-step="won"] .bf-lie .bf-tag, #bluffModal[data-step="lost"] .bf-lie .bf-tag { animation: bfStamp 0.4s cubic-bezier(.2,1.6,.4,1) both; } @keyframes bfStamp { from { transform: scale(2.6) rotate(-24deg); opacity: 0; } } .bf-true.bf-mine { outline: 3px solid #d97706; outline-offset: 1px; } .bf-true.bf-mine .bf-tag::before { content: 'Your pick · '; font-size: 0.78rem; color: #92400e; }
+    #bluffTruth:empty, #bluffStat:empty { display: none; } #bluffTruth { font-size: 0.98rem; font-weight: 600; line-height: 1.4; } #bluffStat { font-size: 0.9rem; font-weight: 800; color: #9a3412; } #bluffActs { display: flex; gap: 0.6rem; } #bluffActs button { flex: 1; min-height: 3rem; border-radius: 1rem; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.1rem; } #bluffShare { background: #2b1608; color: #fffaf0; } #bluffGo { background: #ffd23f; color: #2b1608; } #bluffModal[data-step="ask"] #bluffActs, #bluffModal:not([data-step="ask"]) #bluffHow { display: none; }
+    #bluffClose { position: absolute; top: max(0.7rem, env(safe-area-inset-top)); right: max(0.7rem, env(safe-area-inset-right)); width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; background: rgba(43, 22, 8, 0.85); color: #fffaf0; font-weight: 900; }
+    html.short #bluffBox, html.wide #bluffBox { flex-direction: row; } html.short #bluffTop, html.wide #bluffTop { flex: 0 0 40%; border-radius: 0 1.8rem 1.8rem 0; } html.short #bluffSide { max-width: none; gap: 0.4rem; padding-top: 0.5rem; padding-right: max(4.2rem, env(safe-area-inset-right)); } html.short .bf-card { min-height: 2.9rem; padding: 0.35rem 0.9rem; } html.short .bf-card b { font-size: 0.92rem; } html.short #bluffTopic { font-size: 1.25rem; } html.short #bluffTruth { font-size: 0.85rem; } html.short #bluffStat { font-size: 0.8rem; } html.short #bluffActs button { min-height: 2.75rem; } html.wide #bluffSide { align-self: center; flex: 0 1 34rem; } @media (max-height: 600px) and (max-aspect-ratio: 11/10) { #bluffTop { flex-basis: 28%; min-height: 8rem; } #bluffSay { font-size: 0.92rem; padding: 0.4rem 0.7rem; } .bf-card { min-height: 3.2rem; padding: 0.4rem 0.8rem; } .bf-card b { font-size: 0.93rem; } #bluffSide { gap: 0.45rem; } #bluffTruth { font-size: 0.88rem; } }
+    @media (prefers-reduced-motion: reduce) { .bf-lie .bf-tag { animation: none !important; } }
+    #bluffBtn { display: flex; align-items: center; gap: 0.65rem; width: 100%; padding: 0.5rem 0.75rem; border-radius: 1rem; background: #be123c; color: #ffffff; text-align: left; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3); } #bluffBtn.hidden-ui { display: none; } #bluffBtn > i { font-style: normal; font-size: 1.5rem; line-height: 1; } #bluffBtn b { display: block; font-family: Fredoka, Inter, sans-serif; font-size: 1rem; line-height: 1.25; } #bluffBtn small { display: block; font-size: 0.72rem; font-weight: 700; line-height: 1.3; } html.short #bluffBtn { padding: 0.3rem 0.75rem; } html.short #bluffBtn > i { font-size: 1.15rem; } @media (max-width: 340px) and (max-height: 600px) { #bluffBtn { padding: 0.25rem 0.7rem; } #bluffBtn #bluffBtnSub { display: none; } }
+    /* the weekly cartoon */
+    #storyUI.cap #storyCap { width: auto; height: auto; overflow: visible; clip-path: none; left: 5%; right: 5%; bottom: calc(max(10.5%, 3.4rem) + 1rem); text-align: center; font-family: Fredoka, Inter, sans-serif; font-weight: 600; font-size: clamp(1.25rem, 5.4vw, 1.75rem); line-height: 1.2; color: #fff6e0; text-wrap: balance; -webkit-text-stroke: 0.34em #2b1608; paint-order: stroke fill; stroke-linejoin: round; } html.short #storyUI.cap #storyCap { bottom: 3.4rem; font-size: 1.15rem; }
+    #sagaModal { background: #fffaf0; color: #2b1608; } #sagaModal.hidden-ui { display: none; } #sagaBox { position: relative; height: 100%; display: flex; flex-direction: column; } #sagaTop { position: relative; flex: 0 0 33%; min-height: 9rem; overflow: hidden; border-radius: 0 0 1.8rem 1.8rem; } #sagaCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #sagaSide { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 32rem; margin: 0 auto; display: flex; flex-direction: column; justify-content: safe center; gap: 0.5rem; padding: 0.8rem max(1.1rem, env(safe-area-inset-right)) max(0.9rem, env(safe-area-inset-bottom)) max(1.1rem, env(safe-area-inset-left)); } #sagaQ { font-size: clamp(1.5rem, 7vw, 2rem); font-weight: 700; line-height: 1.05; text-wrap: balance; }
+    #sagaNums { display: flex; justify-content: space-between; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.15rem; } #sagaA { color: #075985; } #sagaB { color: #be123c; } #sagaRope { position: relative; height: 1.15rem; margin-top: 0.15rem; border: 2.5px solid #2b1608; border-radius: 1rem; background: #fb7185; overflow: hidden; } #sagaFill { display: block; height: 100%; background: #38bdf8; border-right: 3px solid #2b1608; transition: width 0.8s cubic-bezier(.3,1.2,.5,1); } #sagaRope::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dashed rgba(43, 22, 8, 0.55); }
+    #sagaLead { font-weight: 800; font-size: 1rem; } #sagaPups, #sagaCotton, #sagaYou { font-size: 0.95rem; font-weight: 600; line-height: 1.35; } #sagaPups:empty, #sagaCotton:empty { display: none; } #sagaYou { color: #9a3412; font-weight: 800; } #sagaWhen { font-size: 0.82rem; font-weight: 600; color: #6b4423; line-height: 1.4; } #sagaPlay, #sagaGo { min-height: 3.1rem; border-radius: 1.05rem; font-family: Fredoka, Inter, sans-serif; font-weight: 700; font-size: 1.15rem; } #sagaPlay { margin-top: 0.25rem; background: #2b1608; color: #fffaf0; } #sagaPlay.hidden-ui { display: none; } #sagaGo { background: #ffd23f; color: #2b1608; } #sagaLast { min-height: 2.75rem; font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; } #sagaLast.hidden-ui { display: none; }
+    #sagaClose { position: absolute; top: max(0.7rem, env(safe-area-inset-top)); right: max(0.7rem, env(safe-area-inset-right)); width: 2.75rem; height: 2.75rem; border-radius: 0.9rem; background: rgba(43, 22, 8, 0.85); color: #fffaf0; font-weight: 900; }
+    html.short #sagaBox, html.wide #sagaBox { flex-direction: row; } html.short #sagaTop, html.wide #sagaTop { flex: 0 0 46%; border-radius: 0 1.8rem 1.8rem 0; } html.short #sagaSide { max-width: none; gap: 0.3rem; padding-right: max(4.2rem, env(safe-area-inset-right)); } html.short #sagaQ { font-size: 1.3rem; } html.short #sagaPups, html.short #sagaCotton, html.short #sagaYou { font-size: 0.82rem; } html.short #sagaWhen { font-size: 0.75rem; } html.wide #sagaSide { align-self: center; flex: 0 1 34rem; }
+    @media (max-height: 600px) and (max-aspect-ratio: 11/10) { #sagaTop { flex-basis: 25%; min-height: 7.4rem; } #sagaSide { gap: 0.32rem; padding-top: 0.5rem; } #sagaQ { font-size: 1.35rem; } #sagaPups, #sagaCotton, #sagaYou { font-size: 0.85rem; } #sagaWhen { font-size: 0.76rem; } #sagaPlay, #sagaGo { min-height: 2.75rem; font-size: 1.05rem; } }
+    #dailyInfo:has(.di-sg) .di-yb, #dailyInfo:has(.di-bf) .di-yb { display: none; } @media (max-height: 640px) { #dailyInfo:has(.di-bf):has(.di-sg) .gf-line { display: none; } }
     /* the story */
     html.story #titleOverlay { visibility: hidden; } #storyUI { position: absolute; inset: 0; z-index: 35; overflow: hidden; } #storyUI.hidden-ui { display: none; }
     .st-bar { position: absolute; left: 0; right: 0; height: max(10.5%, 3.4rem); background: #0b0a16; } #storyBarT { top: 0; } #storyBarB { bottom: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 max(0.6rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.6rem, env(safe-area-inset-left)); }
@@ -849,17 +885,17 @@
         <button id="mkClose" type="button" class="btn-pop" title="Close" aria-label="Close">✕</button>
         <div id="mkStage">
           <canvas id="mkCv" aria-hidden="true"></canvas><canvas id="mkShot" class="hidden-ui" aria-hidden="true"></canvas>
-          <div id="mkPlate"><div id="mkTitle"></div><div id="mkWhat"></div></div>
+          <div id="mkLogo" aria-hidden="true"></div><div id="mkPlate"><div id="mkTitle"></div><div id="mkWhat"></div></div>
           <canvas id="mkPip" class="hidden-ui" title="Your photo"></canvas>
           <div id="mkTools"><button id="mkUndo" type="button" class="btn-pop hidden-ui">↩ Undo</button><button id="mkRun" type="button" class="btn-pop hidden-ui">🏃 Run</button></div>
         </div>
         <div id="mkSide">
           <div id="mkStart" data-step="start">
-            <h2 class="font-display">Put your dog in the chase</h2>
+            <h2 id="mkAsk" class="font-display">Put your dog in the chase</h2>
             <p id="mkHi" class="hidden-ui">Daily Chase is a free daily game. You answer 10 questions, and your dog chases a very fast bunny.</p>
             <p id="mkOops" class="hidden-ui" role="status"></p>
             <button id="mkCam" type="button" class="btn-pop"><i>📷</i><span><b>Use a photo of my dog</b><small>We’ll spot the breed and match the fur</small></span></button>
-            <button id="mkScratch" type="button" class="btn-pop"><i>🎨</i><span><b>Build from scratch</b><small>Pick every detail yourself</small></span></button>
+            <button id="mkScratch" type="button" class="btn-pop"><i id="mkScrI">🎨</i><span><b id="mkScrA">Build from scratch</b><small id="mkScrB">Pick every detail yourself</small></span></button>
             <p class="mk-tip">🔒 Your photo never leaves this device. One dog in good light works best.</p>
             <button id="mkLater" type="button" class="btn-pop">Maybe later</button>
           </div>
@@ -874,6 +910,52 @@
         </div>
         <div id="mkSure" class="hidden-ui"><div><b class="font-display">Leave without saving?</b><div><button id="mkStay" type="button" class="btn-pop">Keep going</button><button id="mkGoAway" type="button" class="btn-pop">Leave</button></div></div></div>
         <input id="mkFile" type="file" accept="image/*" hidden>
+      </div>
+    </div>
+
+    <!-- ==================== MY VIDEO ==================== -->
+    <div id="clipModal" role="dialog" aria-label="Your chase as a video" data-step="make" class="hidden-ui absolute inset-0 z-[54]">
+      <div id="clipBox">
+        <div id="clipFrame"><canvas id="clipCv" aria-hidden="true"></canvas><video id="clipVid" playsinline loop controls controlslist="nodownload noplaybackrate" disablepictureinpicture></video></div>
+        <div id="clipSide">
+          <h2 class="font-display">Your chase, the movie</h2>
+          <p id="clipSay" role="status"></p><div id="clipProg" aria-hidden="true"><i id="clipBar"></i></div>
+          <button id="clipSend" type="button" class="btn-pop">📤 Share the video</button>
+          <button id="clipSave" type="button" class="btn-pop">Save it</button>
+          <p id="clipNote" role="status"></p>
+        </div>
+        <button id="clipClose" type="button" class="btn-pop" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <!-- ==================== COTTON'S BLUFF ==================== -->
+    <div id="bluffModal" role="dialog" aria-label="Cotton’s Bluff" data-step="ask" class="hidden-ui absolute inset-0 z-[54]">
+      <div id="bluffBox">
+        <div id="bluffTop"><canvas id="bluffCv" aria-hidden="true"></canvas><p id="bluffSay" role="status"></p></div>
+        <div id="bluffSide">
+          <h2 id="bluffTopic" class="font-display"></h2><p id="bluffHow">One of these is a lie. Tap it.</p>
+          <div id="bluffCards"></div>
+          <p id="bluffTruth" role="status"></p><p id="bluffStat"></p>
+          <div id="bluffActs"><button id="bluffShare" type="button" class="btn-pop">Ask a friend</button><button id="bluffGo" type="button" class="btn-pop">Done</button></div>
+        </div>
+        <button id="bluffClose" type="button" class="btn-pop" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <!-- ==================== THE WEEKLY CARTOON AND ITS TUG OF WAR ==================== -->
+    <div id="sagaModal" role="dialog" aria-label="This week’s tug of war" class="hidden-ui absolute inset-0 z-[34]">
+      <div id="sagaBox">
+        <div id="sagaTop"><canvas id="sagaCv" aria-hidden="true"></canvas></div>
+        <div id="sagaSide">
+          <h2 id="sagaQ" class="font-display"></h2>
+          <div id="sagaBar"><div id="sagaNums"><span id="sagaA"></span><span id="sagaB"></span></div><div id="sagaRope" aria-hidden="true"><i id="sagaFill"></i></div></div>
+          <p id="sagaLead" role="status"></p>
+          <p id="sagaPups"></p><p id="sagaCotton"></p>
+          <p id="sagaYou"></p><p id="sagaWhen"></p>
+          <button id="sagaPlay" type="button" class="btn-pop"></button><button id="sagaGo" type="button" class="btn-pop"></button>
+          <button id="sagaLast" type="button" class="hidden-ui"></button>
+        </div>
+        <button id="sagaClose" type="button" class="btn-pop" aria-label="Close">✕</button>
       </div>
     </div>
 
@@ -1272,12 +1354,14 @@
           <div id="endBtns" class="space-y-2">
             <p id="endPupLine" class="hidden-ui"></p>
             <div class="end-main flex gap-2">
-              <button id="shareBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer" title="Share your result and challenge a friend">👊 Challenge</button>
+              <button id="shareBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-sky-400 hover:bg-sky-300 text-slate-950 shadow-lg cursor-pointer" title="Share your result and challenge a friend"><i>👊</i>Challenge</button>
+              <button id="clipBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-2 py-2 rounded-2xl font-display text-base sm:text-lg font-bold bg-amber-300 hover:bg-amber-200 text-slate-950 shadow-lg cursor-pointer" title="Your chase as a short video"><i>🎬</i>My video</button>
               <button id="endPupBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-2 py-2 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer"></button>
-              <button id="endCrateBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🛍️ Today’s shop</button>
-              <button id="endYardBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer">🐾 Visit your pups</button>
+              <button id="endCrateBtn" type="button" class="hidden-ui btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-amber-300 to-orange-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer"><i>🛍️</i>Shop</button>
+              <button id="endYardBtn" type="button" class="btn-pop flex-1 basis-0 min-w-0 px-3 py-3 rounded-2xl font-display text-base sm:text-lg font-bold bg-gradient-to-r from-pink-400 to-rose-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer"><i>🐾</i>Your pups</button>
             </div>
             <button id="postBtn" type="button" class="hidden-ui btn-pop w-full px-3.5 py-2.5 rounded-2xl font-display text-base font-bold bg-amber-300 hover:bg-amber-200 text-slate-950 shadow-lg cursor-pointer">✉️ Post to leaderboard</button>
+            <button id="bluffBtn" type="button" class="hidden-ui btn-pop"><i>🤥</i><span><b>Cotton’s Bluff</b><small id="bluffBtnSub"></small></span></button>
             <button id="endGamesBtn" type="button" class="hidden-ui btn-pop w-full px-3 py-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 shadow-lg cursor-pointer flex items-center gap-2.5 text-left"><span class="text-2xl leading-none">🎮</span><span class="flex-1 min-w-0 leading-tight"><span id="endGamesTop" class="block font-display text-base font-bold truncate">Keep playing</span><span id="endGamesSub" class="block text-[11px] font-extrabold opacity-80 truncate">Barkflip, Frisbee, Bop &amp; Agility</span></span><span class="text-lg font-black opacity-70" aria-hidden="true">›</span></button>
             <div class="flex gap-2">
               <button id="playAgainBtn" type="button" class="end-tile btn-pop flex-[1.3] basis-0 min-w-0 px-1 py-2 rounded-2xl text-[11px] sm:text-xs font-bold bg-white/10 hover:bg-white/20 text-slate-100 border border-white/15 cursor-pointer"><span class="end-ico block text-lg leading-none mb-1">📅</span>Past chases</button>
@@ -1348,8 +1432,8 @@
     // brand-new players see just the Play button; everything else unlocks after their first chase
     (function () { try { const ks = Object.keys(localStorage); if (!localStorage.getItem('dcPlaytest') && !ks.some((k) => /^dcDaily_/.test(k)) && !localStorage.getItem('catchDailyStreak') && !JSON.parse(localStorage.getItem('dcKennel') || '[]').some((k) => k && !k.mine)) document.documentElement.classList.add('newbie'); } catch (e) {} })();
     (function () { try { const h = document.documentElement, L = localStorage, q = new URLSearchParams(location.search); let ok = location.hash.length < 2 && q.get('src') !== 'mydog';
-      q.forEach((v, k) => { if (!/^(src|i|utm_[a-z]+|fbclid|ttclid|gclid|igshid|holiday|motion|internal|art|story)$/.test(k)) ok = false; });
-      if ((ok && h.classList.contains('newbie') && !L.getItem('dcStory') && !L.getItem('dcSeenHelp') && !L.getItem('dcVs') && !/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) || q.get('story') === '1') { h.classList.add('story'); setTimeout(() => { if (!window.__ST || !window.__ST.on) h.classList.remove('story'); }, 5000); } } catch (e) {} })();
+      q.forEach((v, k) => { if (!/^(src|i|utm_[a-z]+|fbclid|ttclid|gclid|igshid|holiday|motion|internal|art|story|first|saga)$/.test(k)) ok = false; });
+      if ((ok && h.classList.contains('newbie') && !L.getItem('dcStory') && !L.getItem('dcSeenHelp') && !L.getItem('dcVs') && !/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) || q.get('story') === '1' || q.get('first') === '1') { h.classList.add('story'); setTimeout(() => { if (!window.__ST || !window.__ST.on) h.classList.remove('story'); }, 5000); } } catch (e) {} })();
   </script>
   <script>
     // ---- updates for apps left open: reload into a newer release, only when resting on the title screen ----
@@ -1383,7 +1467,11 @@
         packweek: true,    // Weekly Backyard Cup, pack goal, head-to-head
         clues: true,       // Legendary breeding clue journal
         stats: true,       // Personal chase statistics
-        recap: true        // Year recap (December to Jan 15 only)
+        recap: true,       // Year recap (December to Jan 15 only)
+        clip: true,        // My video: today's chase as a clip
+        dogfirst: true,   // New visitors meet “your dog” first
+        bluff: true,      // Cotton’s Bluff (needs SQL 46)
+        saga: true,       // The weekly cartoon and the tug of war (needs SQL 46)
       };
       const KEY = 'dcPreview';
       let on = [];
@@ -4504,7 +4592,7 @@
           b.querySelector('.hm-lb').textContent = fresh ? 'New shop' : 'Shop'; b.classList.toggle('hm-new', fresh);
         }
         if (e) { e.classList.toggle('hidden-ui', !fresh); e.textContent = '🛍️ Today’s shop'; }
-        const y = $('endYardBtn'); if (y) { y.classList.toggle('hidden-ui', fresh); const nw = window.dcPupReady && window.dcPupReady(); y.textContent = nw ? '🍼 Meet your new pup' : '🐾 Visit your pups'; }
+        const y = $('endYardBtn'); if (y) { y.classList.toggle('hidden-ui', fresh); const nw = window.dcPupReady && window.dcPupReady(); y.innerHTML = nw ? '<i>🍼</i>New pup!' : '<i>🐾</i>Your pups'; }
         if (window.dcEndPup) window.dcEndPup(fresh);                       // the puppy offer takes that spot on today's card; the shop moves to a tile
       }
       window.dcRefreshCrates = refreshCrateBtns;
@@ -4641,6 +4729,11 @@
       // ---- How to play (always there on ❓; first-timers learn from the tips under their first questions) + What's new ----
       // WHAT'S NEW: add a new entry at the top after each update goes live (id must go up). Players get a dot on ❓ until they read it.
       const NEWS = [
+        { id: 46, date: 'Jan 2', title: 'Your chase, the movie 🎬', items: [
+          'Turn today’s chase into a short video starring your own dogs. Tap 🎬 My video on your result, then share it.',
+          'Cotton’s Bluff 🤥 Once a day she tells you three things, and one’s a lie. Spot it after your chase.',
+          'Starting Monday: a weekly cartoon you steer together 🪢 Every catch pulls for the pups, every escape pulls for Cotton. First up: who gets the doghouse?',
+          'New players meet their own dog first now, and the opening cartoon stars them.'] },
         { id: 45, date: 'Dec 31', title: 'Better sideways', items: [
           'Hold your phone sideways and the info card stays small, so you can see your pups and their emotes.',
           'The sideways shop shows more at once.'
@@ -5403,7 +5496,7 @@
       // a full party (or a slow phone) gets the same pups with fewer hairs: finer marks are skipped when many are on screen or frames run late
       const LKN = { g: -1, n: 0, last: 0, at: 0, ema: 16, slow: 0 };
       function lkCount() {
-        if (NOFX) { LKLO = false; return; }
+        if (NOFX || window.dcClipOn) { LKLO = false; return; }
         if (LKN.g !== game.time) { const now = performance.now(), dt = now - LKN.at; LKN.at = now; if (dt > 4 && dt < 120) { LKN.ema += (dt - LKN.ema) * 0.05; if (LKN.ema > 27) LKN.slow = Math.min(240, LKN.slow + 1); else if (LKN.slow > 0 && LKN.slow < 240) LKN.slow--; } LKN.g = game.time; LKN.last = LKN.n; LKN.n = 0; }
         LKN.n++; LKLO = LKN.last > 5 || LKN.slow > 90;
       }
@@ -6527,9 +6620,10 @@
           c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(MK.bg, 0, 0, w, h); const lt = c.createRadialGradient(w / 2, fy - h * 0.3, 10, w / 2, fy - h * 0.3, h * 0.8); lt.addColorStop(0, 'rgba(255,255,255,0.34)'); lt.addColorStop(0.55, 'rgba(255,255,255,0)'); lt.addColorStop(1, 'rgba(15,23,42,0.42)'); c.fillStyle = lt; c.fillRect(0, 0, w, h);
           const rx = Math.min(w * 0.3, h * 0.46), ry = rx * 0.2; c.lineWidth = 2; c.fillStyle = 'rgba(15,23,42,0.25)'; c.beginPath(); c.ellipse(w / 2, fy + ry * 0.55, rx * 1.08, ry * 1.08, 0, 0, 7); c.fill(); c.fillStyle = '#0c4a6e'; c.strokeStyle = '#0f172a'; c.beginPath(); c.ellipse(w / 2, fy + ry * 0.32, rx, ry, 0, 0, 7); c.fill(); c.stroke();
           const rg = c.createLinearGradient(0, fy - ry, 0, fy + ry); rg.addColorStop(0, '#7dd3fc'); rg.addColorStop(1, '#0ea5e9'); c.fillStyle = rg; c.beginPath(); c.ellipse(w / 2, fy, rx, ry, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.ellipse(w / 2, fy, rx * 0.86, ry * 0.82, 0, 0, 7); c.stroke();
-          if (DOGS.__mk && MK.step !== 'busy') { BARE = true; const B = wrBounds('__mk'), sz = DOGS.__mk.g.size || 1, S = Math.min((fy - 16) / Math.max(150, B.top + 8), w * 0.62 / Math.max(120, B.x1 - B.x0)) * Math.pow(1 / sz, 0.3), hp = MK.hop < 0.5 ? Math.sin(MK.hop / 0.5 * Math.PI) * (still ? 0.3 : 1) : 0; BARE = true;
+          if (DOGS.__mk && MK.step !== 'busy') { BARE = true; const B = wrBounds('__mk'), sz = DOGS.__mk.g.size || 1, S = Math.min((fy - (MK.first && MK.step === 'start' ? Math.min(h * 0.36, 118) : 16)) / Math.max(150, B.top + (MK.first && MK.step === 'start' ? 30 : 8)), w * 0.62 / Math.max(120, B.x1 - B.x0)) * Math.pow(1 / sz, 0.3), hp = MK.hop < 0.5 ? Math.sin(MK.hop / 0.5 * Math.PI) * (still ? 0.3 : 1) : 0; BARE = true;
             MK.pose = { x: w / 2 - (B.x0 + B.x1) / 2 * S, y: fy, s: S, pose: MK.run ? 'run' : 'sit', stride: MK.run ? t * 11 : 0, t };
             drawDog('__mk', w / 2 - (B.x0 + B.x1) / 2 * S, fy, { scale: S, pose: MK.run ? 'run' : 'sit', stride: MK.run ? t * 11 : 0, speedRatio: MK.run ? 0.8 : 0, t, jumpY: -hp * 26 * S, eyes: MK.hop < 1.4 ? 'happy' : 'normal', idle: !MK.run && !still, tailSpeed: MK.hop < 1.6 ? 22 : 10 }); }
+          if (MK.first && MK.step === 'start') { const k = clamp01(((MK.ct = (MK.ct || 0) + dt) - 0.9) / 0.45), S = Math.min(1.35, h / 250); if (k > 0) drawCotton(w * 0.84 + (1 - stO(k)) * 120, fy + 6, { scale: S, t, flipX: -1, standUp: k >= 1, sprinting: k < 1, hop: -Math.sin(k * Math.PI) * 46, mood: MK.ct % 5 > 3 ? 'happy' : 'smug', tongueOut: MK.ct % 5 > 3, idle: !still }); }
           MK.parts = MK.parts.filter((q) => (q.t += dt) < q.l); MK.parts.forEach((q) => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 260 * dt; const r = q.r * Math.sin(Math.min(1, (1 - q.t / q.l) * 1.6) * Math.PI / 2); c.fillStyle = q.c; c.beginPath(); for (let j = 0; j < 10; j++) { const an = j * Math.PI / 5 + q.t * 4, rr = j % 2 ? r * 0.45 : r; c.lineTo(q.x + Math.cos(an) * rr, q.y + Math.sin(an) * rr); } c.closePath(); c.fill(); });
         }); MK.w = w; MK.h = h; MK.fy = fy;
       }
@@ -6554,10 +6648,12 @@
       function mkOpen(o) {
         o = o || {}; const k = o.id && mkMine().find((x) => x.id === o.id); if (!k && mkFull()) { toast(`You’ve made ${MK_LIMIT} dogs, that’s the most for now. You can edit them any time!`); return; }
         MK.link = !!o.link; Object.assign(MK, { on: true, sub: null, id: k ? k.id : null, base: (k && MK_ALL[k.base] && k.base) || 'mixed', fixed: k ? Object.assign({}, k.mix) : null, over: {}, seed: k ? k.seed : 3 + Math.floor(Math.random() * 90000), name: k ? DOGS[k.id].name : '', tal: (k && k.tal) || 'steady', photo: null, read: null, part: 'c1', run: false, hop: 0, parts: [], q: [], bg: null, now: 0, back: o.back || null, tab: 'breed', shot: null, dirty: false, ex: null, show: 9, hist: [], hTag: '', hAt: 0 }); $('mkUndo').classList.add('hidden-ui');
-        $('mkHi').classList.toggle('hidden-ui', !MK.link || !document.documentElement.classList.contains('newbie')); $('mkLater').textContent = MK.link ? 'Skip, take me to the game' : 'Maybe later';
+        MK.first = !!o.first; $('makeModal').toggleAttribute('data-first', MK.first); const F = MK.first; if (F && !$('mkLogo').firstChild) { const l = document.querySelector('#titleOverlay .dc-logo svg'); if (l) $('mkLogo').innerHTML = l.outerHTML.replace(/dcSign/g, 'dcMkSign'); }
+        $('mkAsk').textContent = F ? 'Got a dog? Put them in the game.' : 'Put your dog in the chase'; $('mkHi').textContent = F ? 'Answer 10 quick questions a day. The faster you are, the closer your dog gets to Cotton.' : 'Daily Chase is a free daily game. You answer 10 questions, and your dog chases a very fast bunny.'; $('mkScrI').textContent = F ? '🐕' : '🎨'; $('mkScrA').textContent = F ? 'Pick my dog’s breed' : 'Build from scratch'; $('mkScrB').textContent = F ? 'Over 100 breeds, any color' : 'Pick every detail yourself';
+        $('mkHi').classList.toggle('hidden-ui', !F && (!MK.link || !document.documentElement.classList.contains('newbie'))); $('mkLater').textContent = F ? 'No dog? Play with Teddy and Annie' : MK.link ? 'Skip, take me to the game' : 'Maybe later';
         window.dcMakeOn = true; show($('makeModal')); mkGo(k ? 'edit' : 'start'); cancelAnimationFrame(MK.raf); MK.raf = requestAnimationFrame(mkFrame);
       }
-      function mkClose(quiet) { MK.on = window.dcMakeOn = false; MK.q.length = 0; MK.gen++; MK.photo = MK.read = MK.shot = null; mkSleep(); cancelAnimationFrame(MK.raf); hide($('makeModal')); hide($('mkSure')); delete DOGS.__mk; mkHome(); const b = MK.back; MK.back = null; if (b && !quiet) b(); }
+      function mkClose(quiet) { if (MK.first && !quiet) { track('pick_skip', { info: { s: MK.step } }); MK.first = false; mkClose(true); storyStart(); return; } MK.first = false; MK.ct = 0; MK.on = window.dcMakeOn = false; MK.q.length = 0; MK.gen++; MK.photo = MK.read = MK.shot = null; mkSleep(); cancelAnimationFrame(MK.raf); hide($('makeModal')); hide($('mkSure')); delete DOGS.__mk; mkHome(); const b = MK.back; MK.back = null; if (b && !quiet) b(); }
       function mkLeave() { if (MK.step === 'edit' && MK.dirty) { show($('mkSure')); return; } mkClose(); }
       function mkGo(step) {
         MK.step = step; const M = $('makeModal'); M.dataset.step = step; $('mkPip').classList.toggle('hidden-ui', step !== 'edit' || !MK.photo); [$('mkStart'), $('mkBusy'), $('mkEdit'), $('mkDone')].forEach((e) => e.classList.toggle('hidden-ui', e.dataset.step !== step)); $('mkShot').classList.toggle('hidden-ui', step !== 'busy'); $('mkRun').classList.toggle('hidden-ui', step !== 'edit');
@@ -6657,9 +6753,9 @@
         const ken = load('dcKennel', []) || [], g = mkPack(MK.g), was = MK.id && ken.find((k) => k && k.id === MK.id); if (!was && mkFull()) return; const k = was || { id: 'k_my' + (Date.now() % 1e9).toString(36) + Math.floor(Math.random() * 1296).toString(36), born: dayKey(), mine: 1, rar: 'C' };
         Object.assign(k, { seed: MK.seed, mix: g, base: MK.base, mixName: MK.base === 'mixed' ? 'Mixed breed' : mkNm(MK.base), mixOf: [], tal: MK.tal, ed: Date.now() }); if (!was) ken.push(k); store('dcKennel', ken); badgeSoon(2500);
         const names = load('dcDogNames', {}) || {}; names[k.id] = nm; store('dcDogNames', names); DOGS[k.id] = { name: nm, orig: k.mixName, base: 'kit', g: kennelGene(k), t: null, kennel: true, rar: 'C', shiny: false, mine: true }; Object.keys(PUPB).forEach((x) => { if (x.startsWith(k.id + '|')) delete PUPB[x]; }); delete WR.B[k.id];
-        const fresh = !was; if (fresh) { if (pack.rear === k.id) pack.rear = pack.lead; pack.lead = k.id; savePack(); const y = load('dcYardDogs', null); if (Array.isArray(y) && y.length && !y.includes(k.id)) { if (y.length >= YARD_MAX) y.pop(); y.unshift(k.id); store('dcYardDogs', y); } if (window.dcTrack) window.dcTrack('dog_made', { info: { k: MK.read ? 'photo' : 'scratch', l: MK.link ? 1 : 0 } }); }
+        const fresh = !was; if (fresh) { if (pack.rear === k.id) pack.rear = pack.lead; pack.lead = k.id; savePack(); const y = load('dcYardDogs', null); if (Array.isArray(y) && y.length && !y.includes(k.id)) { if (y.length >= YARD_MAX) y.pop(); y.unshift(k.id); store('dcYardDogs', y); } if (window.dcTrack) window.dcTrack('dog_made', { info: { k: MK.read ? 'photo' : 'scratch', l: MK.first ? 2 : MK.link ? 1 : 0 } }); }
         store('dcMakeAsked', true); if (window.dcSyncPush) window.dcSyncPush(); MK.id = k.id; MK.name = nm; MK.dirty = false; if (game.mode === 'yard') { const b = MK.back; MK.back = null; enterYard(); MK.back = b; }
-        if (!fresh) { toast(`💾 ${nm} looks great!`); mkClose(); return; } ensureAudio(); sfx.winFanfare(); if (window.gameCelebrate) window.gameCelebrate(); mkReveal();
+        if (window.__spNext) window.__spNext(); if (!fresh) { toast(`💾 ${nm} looks great!`); mkClose(); return; } ensureAudio(); sfx.winFanfare(); if (window.gameCelebrate) window.gameCelebrate(); mkReveal();
       }
 
       // ---- ta-da: a picture worth sharing ----
@@ -6668,7 +6764,7 @@
       }
       function mkReveal() {
         const nm = MK.name; $('mkMeet').textContent = `${nm} is in the chase!`; $('mkMeet2').textContent = `${nm} is your lead dog now, so they’ll be out front chasing Cotton.` + (window.dcVerified && window.dcVerified() ? '' : ' Sign in from the menu to keep them on all your devices.'); $('mkWith').parentElement.classList.toggle('hidden-ui', !MK.photo); $('mkWith').checked = true; mkGo('done');
-        const done = !!(window.dcTodayResult && window.dcTodayResult()); $('mkPlay').textContent = done ? '🎀 Dress them up' : '▶ Play today’s chase'; mkPicture();
+        const done = !!(window.dcTodayResult && window.dcTodayResult()); $('mkPlay').textContent = MK.first ? `▶ See ${nm} meet Cotton` : done ? '🎀 Dress them up' : '▶ Play today’s chase'; $('mkFin').textContent = MK.first ? 'Skip to today’s chase' : 'Done'; mkPicture();
       }
       function mkPicture() {
         const cv = $('mkCard'), W2 = 1080, H2 = 1350, ph = MK.photo && $('mkWith').checked, c = cv.getContext('2d'), fy = 1120; cv.width = W2; cv.height = H2; const bg = wrScene(W2, H2, 2, fy);
@@ -6687,12 +6783,12 @@
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); try { await navigator.clipboard.writeText(text); } catch (e) {} b.textContent = '✅ Picture saved'; setTimeout(() => { b.textContent = '📤 Share the picture'; }, 2200);
       }
-      $('mkClose').addEventListener('click', mkLeave); $('mkLater').addEventListener('click', () => mkClose()); $('mkCam').addEventListener('click', () => { ensureAudio(); $('mkFile').click(); }); $('mkFile').addEventListener('change', mkFile); $('mkScratch').addEventListener('click', () => { hide($('mkOops')); MK.base = 'mixed'; MK.read = null; MK.over = {}; MK.fixed = null; MK.hist = []; MK.tab = 'breed'; mkGo('edit'); mkPoof(14); });
+      $('mkClose').addEventListener('click', mkLeave); $('mkLater').addEventListener('click', () => mkClose()); $('mkCam').addEventListener('click', () => { if (MK.first) track('pick_photo'); ensureAudio(); $('mkFile').click(); }); $('mkFile').addEventListener('change', mkFile); $('mkScratch').addEventListener('click', () => { if (MK.first) track('pick_breed'); hide($('mkOops')); MK.base = 'mixed'; MK.read = null; MK.over = {}; MK.fixed = null; MK.hist = []; MK.tab = 'breed'; mkGo('edit'); mkPoof(14); });
       $('mkNext').addEventListener('click', mkNext); $('mkRun').addEventListener('click', () => { MK.run = !MK.run; $('mkRun').textContent = MK.run ? '🪑 Sit' : '🏃 Run'; }); $('mkUndo').addEventListener('click', mkUndo); $('mkCv').addEventListener('click', (e) => {
         if (MK.step !== 'edit') return; const q = (MK.tab === 'color' || MK.tab === 'marks') && mkHit(e.clientX, e.clientY); if (!q) { mkPoof(10); mkBark(); return; }
         MK.part = q; MK.tab = 'color'; mkAll(); MK.hop = 0.25; ensureAudio(); sfx.plop(); }); $('mkStay').addEventListener('click', () => hide($('mkSure'))); $('mkGoAway').addEventListener('click', () => mkClose());
-      $('mkShare').addEventListener('click', mkShare); $('mkWith').addEventListener('change', mkPicture); $('mkFin').addEventListener('click', () => mkClose()); $('mkPip').addEventListener('click', () => { MK.tab = 'color'; mkAll(); });
-      $('mkPlay').addEventListener('click', () => { if (MK.sub) { mkClose(); if (game.mode === 'title') $('yardBtn').click(); else if (game.mode !== 'yard') $('endYardBtn').click(); return; } const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
+      $('mkShare').addEventListener('click', mkShare); $('mkWith').addEventListener('change', mkPicture); $('mkFin').addEventListener('click', () => { const f = MK.first; mkClose(f); if (f) { try { localStorage.setItem('dcStory', '1'); } catch (e) {} document.documentElement.classList.remove('story'); $('startChaseBtn').click(); } }); $('mkPip').addEventListener('click', () => { MK.tab = 'color'; mkAll(); });
+      $('mkPlay').addEventListener('click', () => { if (MK.first) { mkClose(true); storyStart(); return; } if (MK.sub) { mkClose(); if (game.mode === 'title') $('yardBtn').click(); else if (game.mode !== 'yard') $('endYardBtn').click(); return; } const id = MK.id, done = !!(window.dcTodayResult && window.dcTodayResult()); mkClose(true); if (done) { if (game.mode === 'yard') window.dcDressPup(id, null); else { wrOpen([pack.lead, pack.rear, 'cotton'], 0, false); wrGo('hat'); } } else { if (game.mode === 'yard') leaveYard(); $('startChaseBtn').click(); } });
       window.addEventListener('keydown', (e) => { if (!MK.on || e.key !== 'Escape') return; e.stopImmediatePropagation(); if (!$('mkSure').classList.contains('hidden-ui')) hide($('mkSure')); else mkLeave(); }, true);
       // ---- the picture chat apps show on a challenge link: the usual share picture with that player's own two pups in it (playdailychase.com/?card=1#<looks>) ----
       // Only the link-picture service opens this page. It draws once, counts no visit and saves nothing.
@@ -6734,7 +6830,7 @@
       function spNext(tap) {
         const b = $('splash'); if (!b) return; if (window.dcFools) { hide(b); return; } show(b);
         const fresh = document.documentElement.classList.contains('newbie'), mine = mkMine().length > 0, day = spDay(); let L, ad = false;
-        if (mkFull()) L = SPLASH; else if (fresh && !tap) { L = SPLASH_DOG.slice(0, 1); ad = true; } else if (!SP.dog && !mine && !tap) { L = SPLASH_DOG; ad = true; } else if (Math.random() < (mine ? 0.08 : 0.34)) { L = mine ? ['Got another dog? Add them!', 'Add your friend’s dog!'] : SPLASH_DOG; ad = true; } else if (day.length && Math.random() < 0.4) L = day; else L = SPLASH;
+        if (mkFull()) L = SPLASH; else if (fresh && !tap && !mine) { L = SPLASH_DOG.slice(0, 1); ad = true; } else if (!SP.dog && !mine && !tap) { L = SPLASH_DOG; ad = true; } else if (Math.random() < (mine ? 0.08 : 0.34)) { L = mine ? ['Got another dog? Add them!', 'Add your friend’s dog!'] : SPLASH_DOG; ad = true; } else if (day.length && Math.random() < 0.4) L = day; else L = SPLASH;
         const o = L.filter((x) => x !== SP.last), txt = (o.length ? o : L)[Math.floor(Math.random() * (o.length || L.length))]; SP.last = txt; SP.dog = ad ? 1 : 0; b.dataset.ad = ad ? '1' : ''; { const q = b.firstChild; q.textContent = txt; if (ad) { const e = document.createElement('i'); e.textContent = '📷'; q.append(e); } } b.setAttribute('aria-label', ad ? `${txt} Opens the dog maker.` : txt); b.classList.remove('in'); void b.offsetWidth; b.classList.add('in');
       }
       $('splash').addEventListener('click', () => { ensureAudio(); if ($('splash').dataset.ad) { if (window.dcTrack) window.dcTrack('dog_open'); mkOpen({ link: document.documentElement.classList.contains('newbie') }); return; } sfx.plop(); spNext(true); });
@@ -8312,7 +8408,7 @@
         });
 
         { const M = HS.M = ctx.getTransform(); HS.box = { x0: Math.max(200, -M.e / M.a), x1: Math.min(1000, (canvas.width - M.e) / M.a) }; }
-        if (!window.dcFools) { hsDraw(); return; }
+        if (!window.dcFools) { if (window.dcSagaYard) window.dcSagaYard(HS.box); hsDraw(); return; }
         // The pack and Cotton chasing each other around the yard
         const T = game.tc || { th: 0, vel: 1, bubble: 0, who: '' };
         const speed = Math.abs(T.vel), moving = speed > 0.18;
@@ -10076,7 +10172,7 @@
         line.textContent = !on ? '' : st === 'ready' ? 'Your puppy is here!' : st === 'wait' ? `🍼 Your puppy arrives at midnight (Eastern), in about ${hoursToMidnight()}.` : st === 'pick' ? `You ${E && E.d === day ? `earned ${E.n.toLocaleString('en-US')}` : `have ${wallet.toLocaleString('en-US')}`} bones. Want a puppy tomorrow?`
           : `🍼 ${need} more bones for a puppy. ` + (left >= need ? 'You can earn that in the Backyard games today.' : left ? `Earn up to ${left} in the Backyard games today, and more in tomorrow’s chase.` : 'Tomorrow’s chase will help.');
         line.classList.toggle('hidden-ui', !on); go.classList.toggle('hidden-ui', !btn); $('endShopTile').classList.toggle('hidden-ui', !btn); $('endShopTile').classList.toggle('on', !!shopNew); $('endShopTile').parentElement.classList.toggle('end-five', btn);
-        if (btn) { go.textContent = st === 'ready' ? '🐣 Meet your puppy' : 'Choose parents'; if (st === 'pick') go.append(' ', wrEl('small', '', `${BREED_COST} bones`)); $('endCrateBtn').classList.add('hidden-ui'); $('endYardBtn').classList.add('hidden-ui'); }
+        if (btn) { go.textContent = ''; go.append(wrEl('i', '', st === 'ready' ? '🐣' : '🍼'), st === 'ready' ? 'Meet them' : 'Puppy'); go.setAttribute('aria-label', st === 'ready' ? 'Meet your puppy' : `Choose parents for a puppy, ${BREED_COST} bones`); $('endCrateBtn').classList.add('hidden-ui'); $('endYardBtn').classList.add('hidden-ui'); }
         if (st !== 'off' && window.dcTrack && !(load('dcPupLog', '') === day)) { store('dcPupLog', day); window.dcTrack('pup_prompt', { day, info: { a: arm || 'all', s: st, first: arm ? 1 : 0 } }); }
       };
       $('endPupBtn').addEventListener('click', () => { ensureAudio(); openNursery(); });
@@ -10128,14 +10224,17 @@
       const ST_SAY = { dawn: 'Teddy and Annie, two pups, are fast asleep in their backyard.', face: 'Behind them, two bunny ears pop out of a bush. It’s Cotton.', boop: 'Cotton tiptoes over, boops Teddy on the nose. Tag! She runs.', chase: 'The pups chase her around the yard, but she’s too quick.', fence: 'Cotton sits on the fence and holds up a sign: 2 plus 2 equals what?', think: 'The pups think hard. Four!', zoom: 'With the right answer they zoom after her, faster than ever.', iris: 'Can you catch her?' };   // for screen readers
       const stOnce = (k) => (ST.did[k] ? false : (ST.did[k] = true)), stE = (a, b) => clamp01((ST.t - a) / (b - a)), stO = (p) => 1 - Math.pow(1 - p, 3), stIn = (p) => p * p * p, stI = (p) => p * p * (3 - 2 * p), stB = (p) => { const q = p - 1; return 1 + 2.7 * q * q * q + 1.7 * q * q; }, lerp1 = (a, b, p) => a + (b - a) * p, stMix = (a, b, p) => a.map((v, i) => lerp1(v, b[i], p));
       const ST_BUSH = [566, 436, 0.72], ST_DOGS = [['annie', 498, 1.16], ['teddy', 522, 1.2]];
-      function storyStart() {
-        Object.assign(ST, { on: true, seen: false, kb: false, ph: 'dawn', t: 0, all: 0, wait: 0, did: {}, x: 0, fast: false, cb: null, pk: null }); game.mode = 'story'; game.scrollFar = game.scrollMid = game.scrollLawn = 0; game.runN = (game.runN || 0) + 1; gag.list.length = 0;
-        entities.particles.length = 0; entities.floatTexts.length = 0; hide(ui.titleOverlay); hide($('helpModal')); $('storyIris').className = ''; $('storyEnd').className = ''; show($('storyUI')); $('storyCap').textContent = ST_SAY.dawn;
+      function stCast() { const own = DOGS[pack.lead] && DOGS[pack.lead].mine, two = own && DOGS[pack.rear] && pack.rear !== 'teddy' && pack.rear !== pack.lead; ST.cast = own ? { teddy: pack.lead, annie: two ? pack.rear : 'annie' } : null; ST.names = own ? [DOGS[pack.lead].name, DOGS[ST.cast.annie].name] : ['Teddy', 'Annie']; }
+      const stCap = (ph) => (ST_SAY[ph] || '').replace('Teddy', ST.names[0]).replace('Annie', ST.names[1]);
+      function storyStart(ep) {
+        ST.ep = ep && ep.shots ? ep : null; ST.list = ST.ep ? ep.shots : ST_SHOTS; $('storyUI').classList.toggle('cap', !!ST.ep);
+        Object.assign(ST, { on: true, seen: false, kb: false, ph: ST.list[0][0], t: 0, all: 0, wait: 0, did: {}, x: 0, fast: false, cb: null, pk: null }); game.mode = 'story'; game.scrollFar = game.scrollMid = game.scrollLawn = 0; game.runN = (game.runN || 0) + 1; gag.list.length = 0;
+        entities.particles.length = 0; entities.floatTexts.length = 0; hide(ui.titleOverlay); hide($('helpModal')); $('storyIris').className = ''; $('storyEnd').className = ''; show($('storyUI')); stCast(); $('storyCap').textContent = stCap(ST.ph);
         if (!$('storyEnd').firstChild.firstChild) { const l = document.querySelector('#titleOverlay .dc-logo svg'); if (l) $('storyEnd').firstChild.innerHTML = l.outerHTML.replace(/dcSign/g, 'dcStSign'); }
         ST.first = document.documentElement.classList.contains('story'); if (ST.first) track('story_start');
       }
       function storyEnd(skipped) {
-        if (!ST.on) return; ST.on = false; ST.fast = false; try { localStorage.setItem('dcStory', '1'); } catch (e) {}
+        if (!ST.on) return; ST.on = false; ST.fast = false; if (ST.ep) { const d = ST.ep.done; ST.ep = null; hide($('storyUI')); $('storyUI').classList.remove('cap'); entities.particles.length = 0; entities.floatTexts.length = 0; game.scrollMid = game.scrollLawn = 0; goToTitle(); if (d) d(!!skipped); return; } try { localStorage.setItem('dcStory', '1'); } catch (e) {}
         if (ST.first) track(skipped ? 'story_skip' : 'story_done', { info: { s: Math.round(ST.all) } }); hide($('storyUI')); entities.particles.length = 0; entities.floatTexts.length = 0; game.scrollMid = game.scrollLawn = 0;
         const h = document.documentElement; h.classList.remove('story'); h.classList.add('storyend'); setTimeout(() => h.classList.remove('storyend'), 6000); goToTitle(); if (!skipped) { ST.seen = true; stIrisOpen(); }
         if (ST.kb) try { $('startChaseBtn').focus({ preventScroll: true }); } catch (e) {}
@@ -10145,8 +10244,10 @@
         e.style.background = '#0b0a16'; e.className = 'on'; requestAnimationFrame(go); setTimeout(() => { if (!ST.on && !document.hidden && performance.now() - t0 > 2500) { e.className = ''; e.style.background = ''; } }, 3000);
       }
       function storyGo(ph) {
-        if (!ph) { storyEnd(false); return; } ST.ph = ph; ST.t = 0; const was = ST.fast; ST.fast = ph === 'chase' || ph === 'zoom'; if (was !== ST.fast && mus.gain && audioCtx) try { mus.gain.gain.cancelScheduledValues(audioCtx.currentTime); mus.gain.gain.setValueAtTime(songVol() * 0.3, audioCtx.currentTime); } catch (e) {}   // the next tune fades in $('storyCap').textContent = ST_SAY[ph];
+        if (!ph) { storyEnd(false); return; } ST.ph = ph; ST.t = 0; const was = ST.fast; ST.fast = ph === 'chase' || ph === 'zoom'; if (was !== ST.fast && mus.gain && audioCtx) try { mus.gain.gain.cancelScheduledValues(audioCtx.currentTime); mus.gain.gain.setValueAtTime(songVol() * 0.3, audioCtx.currentTime); } catch (e) {}   // the next tune fades in
+        $('storyCap').textContent = stCap(ph);
         if (ph === 'boop') try { localStorage.setItem('dcStory', '1'); } catch (e) {}
+        if (ST.ep) ST.cb = null;                                             // a new shot is a clean cut
         $('storyEnd').className = '';
       }
       const ST_CUES = {                                                      // [second, sound]
@@ -10168,7 +10269,7 @@
         const v = stFlow(ph, t); if (ph === 'chase' && t >= 2.16 && ST.pk == null) { let r = 0; for (let q = t; q < 2.7; q += 0.01) r += stFlow('chase', q) * 4; ST.pk = Math.round((744 + game.scrollMid + r - 32) / 44) * 44 + 32; }   // the picket she will land on
         ST.v = v; ST.x += dt * (ph === 'chase' && t > 0.26 && t < 0.78 ? 30 : 17 * v); game.scrollFar += dt * (ph === 'chase' ? 330 : 200) * v; game.scrollMid += dt * 400 * v; game.scrollLawn += dt * 640 * v; stAim(dt);
         if (ph === 'iris') $('storyEnd').classList.toggle('in', t > 1.22);
-        if (t >= ST_LEN[ph]) { const i = ST_SHOTS.findIndex((q) => q[0] === ph); storyGo(ST_SHOTS[i + 1] && ST_SHOTS[i + 1][0]); }
+        if (t >= ST_LEN[ph]) { const i = ST.list.findIndex((q) => q[0] === ph); storyGo(ST.list[i + 1] && ST.list[i + 1][0]); }
       }
 
       // ---- the camera: one long take. Each beat says what to look at [middle x, middle y, width, height] on tall and wide screens; the camera is on a spring, so it drifts there and never jumps ----
@@ -10185,7 +10286,7 @@
       };
       function stAim(dt) {
         const cw = canvas.width, ch = canvas.height, k = cw / Math.max(1, canvas.parentElement.clientWidth), bar = ($('storyBarB').offsetHeight || 60) * k, ph = ch - 2 * bar, tall = cw / ph < 1.15; ST.bar = bar; ST.tall = tall;
-        const [b, w] = ST_AIM[ST.ph](tall, calm() ? 9 : ST.t), z = Math.log(Math.max(cw / (W + 90), Math.min(cw / b[2], ph / b[3]))), T = [b[0], b[1], z]; if (!ST.cb || ST.cw !== cw || ST.ch !== ch || calm()) { ST.cb = T.slice(); ST.cv = [0, 0, 0]; ST.cw = cw; ST.ch = ch; }
+        const [b, w] = ST_AIM[ST.ph](tall, calm() ? 9 : ST.t), z = Math.log(Math.max(cw / (W + 90), Math.min(cw / b[2], ph / b[3]))), T = [b[0], b[1] - (ST.ep && tall ? b[2] * 0.07 : 0), z]; if (!ST.cb || ST.cw !== cw || ST.ch !== ch || calm()) { ST.cb = T.slice(); ST.cv = [0, 0, 0]; ST.cw = cw; ST.ch = ch; }
         const e = Math.exp(-w * dt); for (let i = 0; i < 3; i++) { const d = ST.cb[i] - T[i], c = (ST.cv[i] + w * d) * dt; ST.cb[i] = T[i] + (d + c) * e; ST.cv[i] = (ST.cv[i] - w * c) * e; }
       }
       function storyCam() {
@@ -10197,7 +10298,7 @@
       // ---- acting tools ----
       function stPose(x, y, sx, sy, rot, fn) { ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); ctx.scale(sx, sy); ctx.translate(-x, -y); fn(); ctx.restore(); }      // squash, stretch and lean around the feet
       const stShade = (x, y, w, a) => { ctx.fillStyle = `rgba(20, 40, 60, ${a == null ? 0.2 : a})`; ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, w), Math.max(1, w) * 0.17, 0, 0, 7); ctx.fill(); };
-      const stDog = (id, x, y, s, o, q) => { q = q || {}; stShade(x + 4, y + 3, 52 * s * (1 + (o.jumpY || 0) / 160), 0.2); stPose(x, y, q.sx || 1, q.sy || 1, q.rot || 0, () => drawDog(id, x, y, Object.assign({ scale: s, t: game.time + (id === 'annie' ? 0.8 : 0), noShadow: true }, o))); };
+      const stDog = (id0, x, y, s, o, q) => { q = q || {}; const id = (ST.cast && ST.cast[id0]) || id0; if (id !== id0) s *= clSize(id); stShade(x + 4, y + 3, 52 * s * (id !== id0 ? clWide(id) : 1) * (1 + (o.jumpY || 0) / 160), 0.2); stPose(x, y, q.sx || 1, q.sy || 1, q.rot || 0, () => drawDog(id, x, y, Object.assign({ scale: s, t: game.time + (id0 === 'annie' ? 0.8 : 0), noShadow: true }, o))); };
       const stCot = (x, y, s, o, q) => { q = q || {}; if (!q.air) stShade(x, y + 2, 26 * s * (1 + (o.hop || 0) / 140), 0.2); stPose(x, y + (o.hop || 0), q.sx || 1, q.sy || 1, q.rot || 0, () => drawCotton(x, y, Object.assign({ scale: s, t: game.time, noShadow: true }, o))); };
       const stBush = (w) => { const [x0, g, s] = ST_BUSH, x = x0 - game.scrollLawn * 0.86; if (x < -160) return; ctx.save(); ctx.translate(x, g); ctx.rotate(calm() ? 0 : w || 0); ctx.translate(-x, -g); if (!artBush(x, g, s)) drawLushBush(x, g - 24, 74, 56, true); ctx.restore(); };
       function stPuff(x, y, t0, n, dir, size) {                              // a cartoon dust cloud, kicked up at second t0 of the shot
@@ -10315,13 +10416,15 @@
           const r = Math.hypot(tw, th * ph / ch) / 2, v = tx1.createRadialGradient(tw / 2, th / 2, r * 0.5, tw / 2, th / 2, r * 1.02); v.addColorStop(0, 'rgba(14, 10, 36, 0)'); v.addColorStop(1, 'rgba(14, 10, 36, 0.34)'); tx1.fillStyle = v; tx1.fillRect(0, 0, tw, th); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(tc, 0, 0, cw, ch);
           let R = null, X = cw / 2, Y = ch / 2; const far = Math.hypot(cw, ch) * 0.6; if (ST.ph === 'dawn' && t < 0.9) { R = far * (calm() ? 1 : stI(t / 0.9)); } else if (ST.ph === 'iris') { const e = ST.eye || [860, 480]; X = C.ox + e[0] * C.s; Y = C.oy + e[1] * C.s; const small = Math.min(cw, ph) * 0.2; R = t < 0.62 ? lerp1(far * 1.5, small, stO(stE(0.12, 0.6))) : t < 0.95 ? small * (1 + 0.05 * Math.sin(t * 22)) : small * (1 - stIn(stE(0.95, 1.12))); if (calm()) R = t < 0.95 ? far * 2 : 0; }
           if (calm() && ST.ph !== 'dawn' && ST.ph !== 'iris' && t < 0.3) { ctx.fillStyle = `rgba(11, 10, 22, ${0.75 * (1 - t / 0.3)})`; ctx.fillRect(0, 0, cw, ch); }   // reduced motion: soft dips instead of camera moves
+          if (ST.ep) { const i = ST.list.findIndex((q) => q[0] === ST.ph), a = Math.max(i ? 0 : 1 - t / 0.5, i === ST.list.length - 1 ? 1 - (ST_LEN[ST.ph] - t) / 0.5 : 0); if (a > 0) { ctx.fillStyle = `rgba(11, 10, 22, ${Math.min(1, a)})`; ctx.fillRect(0, 0, cw, ch); } }
           if (R != null) { ctx.fillStyle = '#0b0a16'; ctx.beginPath(); ctx.rect(0, 0, cw, ch); if (R > 0.5) ctx.arc(X, Y, R, 0, Math.PI * 2, true); ctx.fill('evenodd'); }
           ctx.restore();
         };
       }
       $('storySkip').addEventListener('click', (e) => { e.stopPropagation(); ensureAudio(e); storyEnd(true); }); $('storyUI').addEventListener('pointerup', (e) => ensureAudio(e)); $('storySound').addEventListener('click', (e) => ensureAudio(e));
       $('helpStory').addEventListener('click', () => { ensureAudio(); storyStart(); }); window.__ST = ST; window.__stGo = storyGo;
-      if (document.documentElement.classList.contains('story')) setTimeout(() => { if (game.mode === 'title' && !window.dcFools) storyStart(); else document.documentElement.classList.remove('story'); }, 0);
+      if (document.documentElement.classList.contains('story')) setTimeout(() => { if (game.mode !== 'title' || window.dcFools) { document.documentElement.classList.remove('story'); return; }
+        const q = /[?&]first=1/.test(location.search); if (window.dcPreviewOn('dogfirst') && !/[?&](story|saga)=/.test(location.search) && (q || (!load('dcPick', 0) && !mkMine().length))) { store('dcPick', 1); document.documentElement.classList.remove('story'); mkOpen({ link: true, first: true }); track('pick_open'); } else storyStart(); }, 0);
 
       // ==================== SCENE 2: PLAYFUL INTRO CUTSCENE ====================
       function updateIntro(dt) {
@@ -12633,9 +12736,386 @@
           if (navigator.share && !window.claude) { await navigator.share({ text }); beatAsk(); return 'shared'; }
         } catch (e) { if (e && e.name === 'AbortError') return; }              // no share sheet here (some in-app browsers): copy it instead
         const copied = await copyText(text); if (copied) { btn.textContent = '✅ Copied!'; beatAsk(); } else btn.textContent = 'Couldn’t copy';
-        setTimeout(() => { btn.textContent = '👊 Challenge'; }, 2000); return copied ? 'copied' : '';
+        setTimeout(() => { btn.innerHTML = '<i>👊</i>Challenge'; }, 2000); return copied ? 'copied' : '';
       }
       $('shareBtn').addEventListener('click', shareResult);
+      // ==================== MY VIDEO: today's chase as an 11-second clip with your own dogs in it, made on this device ====================
+      // The picture is drawn frame by frame, turned into H.264 by the browser and packed into an .mp4 here. Nothing is uploaded, and no question is shown.
+      const CL = { on: false, job: 0, W: 1080, H: 1920, B: 0.54, blob: null, url: '', r: null };
+      const CL_END = 21 * 0.54, clBeat = (b) => b * CL.B, clE = (t, a, b) => clamp01((t - a) / (b - a));
+      const clCan = () => typeof VideoEncoder === 'function' && typeof VideoFrame === 'function', clRec = () => typeof MediaRecorder === 'function' && !!HTMLCanvasElement.prototype.captureStream;
+      const clMime = () => ['video/mp4;codecs=avc1.4D0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+      window.dcClipCan = () => window.dcPreviewOn('clip') && !window.dcFools && (clCan() || (clRec() && !!clMime()));
+
+      // ---------- what happened, on the beat of the music ----------
+      function clPlan(r) {
+        const g = String(r.grid || '').replace(/[^FGYR]/g, '').padEnd(10, 'R').slice(0, 10), s = Array.from({ length: 10 }, (_, i) => Math.max(0.3, Number((r.splits || [])[i]) || 6)), total = dcScore(r), sum = s.reduce((a, b) => a + b, 0), gaps = [CH.start], times = [0]; let acc = 0;
+        for (let i = 0; i < 10; i++) { acc += s[i]; gaps.push(Math.max(0, Math.min(118, chaseGap(g.slice(0, i + 1), s)))); times.push(total * acc / sum); }
+        const lead = DOGS[pack.lead] ? pack.lead : 'teddy', rear = DOGS[pack.rear] && pack.rear !== lead ? pack.rear : lead === 'annie' ? 'teddy' : 'annie';
+        return { g, gaps, times, total, won: !!r.caught, right: r.correct, lead, rear, name: String(DOGS[lead].name || 'My dog').slice(0, 14), n: window.dcChaseOf(r.day) };
+      }
+
+      // ---------- drawing ----------
+      const CL_W = { F: ['ZOOM!', 'FAST!', 'WHOOSH!'], G: ['YES!', 'GOT IT!', 'NICE!'], Y: ['PHEW!', 'CLOSE!', 'OKAY!'], R: ['OOPS!', 'UH-OH!', 'SPLAT!'] }, CL_C = { F: '#ffd23f', G: '#4ade80', Y: '#fb923c', R: '#fb7185' };
+      function clText(s, x, y, size, fill, o) {
+        o = o || {}; let z = size; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const f = (q) => { ctx.font = `700 ${q}px Fredoka, Inter, sans-serif`; }; f(z); const w = ctx.measureText(s).width, max = o.max || CL.W * 0.9; if (w > max) { z *= max / w; f(z); }
+        ctx.globalAlpha = o.a == null ? 1 : clamp01(o.a); ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot); if (o.k != null) ctx.scale(o.k, o.k); ctx.lineJoin = 'round'; ctx.lineWidth = z * (o.w == null ? 0.2 : o.w); ctx.strokeStyle = o.line || '#2b1608'; if (ctx.lineWidth > 0.1) ctx.strokeText(s, 0, z * 0.03); ctx.fillStyle = fill; ctx.fillText(s, 0, 0); ctx.restore(); return z;
+      }
+      // one answer: a rounded tile with a bolt, a tick, a shaky tick or a cross
+      function clTile(c, x, y, z, k) {
+        if (k <= 0) { ctx.fillStyle = 'rgba(20, 12, 40, 0.34)'; ctx.beginPath(); ctx.roundRect(x - z / 2, y - z / 2, z, z, z * 0.26); ctx.fill(); return; }
+        ctx.save(); ctx.translate(x, y); const q = z / 64 * k; ctx.scale(q, q); ctx.fillStyle = '#2b1608'; ctx.beginPath(); ctx.roundRect(-36, -36, 72, 72, 20); ctx.fill(); ctx.fillStyle = CL_C[c]; ctx.beginPath(); ctx.roundRect(-31, -31, 62, 62, 16); ctx.fill(); ctx.strokeStyle = ctx.fillStyle = '#2b1608'; ctx.lineWidth = 9; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath();
+        if (c === 'F') { [[6, -24], [-15, 5], [-2, 5], [-7, 24], [15, -6], [2, -6]].forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.closePath(); ctx.fill(); } else if (c === 'R') { ctx.moveTo(-14, -14); ctx.lineTo(14, 14); ctx.moveTo(14, -14); ctx.lineTo(-14, 14); ctx.stroke(); } else { ctx.moveTo(-16, 1); ctx.lineTo(-5, 13); ctx.lineTo(17, -12); ctx.stroke(); }
+        ctx.restore();
+      }
+      function clRow(P, n, t, y, z, pop) { const gap = z * 1.19, x0 = CL.W / 2 - gap * 4.5; for (let i = 0; i < 10; i++) { const a = pop ? t - clBeat(4 + i) : 9; clTile(P.g[i], x0 + i * gap, y, z, i < n ? (a < 0.3 ? stB(clamp01(a / 0.3)) * 1 : 1) : 0); } }
+      function clPuffs(x, y, a, n, dir, size, v) { if (a < 0 || a > 0.7) return; const p = a / 0.7; for (const [g, c] of [[2.4, snowOn() ? '#a9b6d6' : '#c9b58c'], [0, snowOn() ? '#ffffff' : '#fbf4e2']]) { ctx.fillStyle = c; for (let i = 0; i < n; i++) { const u = (i * 0.618) % 1, d = stO(p) * (10 + 44 * u) * size, r = (8 + 8 * ((i * 0.37) % 1)) * size * (0.55 + 0.45 * stO(Math.min(1, p * 3))) * (1 - stIn(p)); if (r > 0.6) { ctx.beginPath(); ctx.arc(x + (dir || (i % 2 ? 1 : -1)) * d - a * 520 * (v || 0), y - 4 - r * 0.5 - (6 + 22 * ((i * 0.29) % 1)) * p * size, r + g, 0, 7); ctx.fill(); } } } }
+      function clLines(cx, cy, n, a, t, tall) { if (a <= 0) return; ctx.save(); ctx.fillStyle = '#ffffff'; for (let i = 0; i < n; i++) { const u = (i * 0.618) % 1, p = (t * (1.7 + u) + i * 0.29) % 1, L = 90 + 150 * u, y = cy + (((i * 0.381) % 1) - 0.5) * tall, x = cx + 420 - p * 840; ctx.globalAlpha = a * Math.sin(p * Math.PI); ctx.beginPath(); ctx.moveTo(x, y - 1.4 - 1.5 * u); ctx.lineTo(x + L, y); ctx.lineTo(x, y + 1.4 + 1.5 * u); ctx.fill(); } ctx.restore(); }
+      const clWide = (id) => Math.min(1.15, (DOGS[id] && DOGS[id].g && DOGS[id].g.size) || 1), clDog = (id, x, y, s, o, q) => { q = q || {}; stShade(x + 4, y + 3, 52 * s * clWide(id) * Math.max(0.4, 1 + (o.jumpY || 0) / 190), 0.2); stPose(x, y, q.sx || 1, q.sy || 1, q.rot || 0, () => drawDog(id, x, y, Object.assign({ scale: s, noShadow: true }, o))); };
+      const clBun = (x, y, s, o, q) => { q = q || {}; if (!q.air) stShade(x, y + 2, 26 * s * Math.max(0.4, 1 + (o.hop || 0) / 150), 0.2); stPose(x, y + (o.hop || 0), q.sx || 1, q.sy || 1, q.rot || 0, () => drawCotton(x, y, Object.assign({ scale: s, noShadow: true }, o))); };
+      // dogs come in every size: a tiny one is drawn a little bigger, a giant a little smaller, so the star always fills the frame
+      const clSize = (id) => { const g = DOGS[id] && DOGS[id].g; return Math.pow(1 / Math.max(0.55, Math.min(1.35, (g && g.size) || 1)), 0.45); };
+      const clGap = (P, t) => { const b = t / CL.B - 3, k = Math.max(0, Math.min(10, Math.floor(b))), f = clamp01(b - k); if (k >= 10) return P.gaps[10]; const a = P.gaps[k], z = P.gaps[k + 1]; return a + (z - a) * stI(clamp01((f - 0.55) / 0.45)); };
+      const clTime = (P, t) => { const b = t / CL.B - 3, k = Math.max(0, Math.min(10, Math.floor(b))); return k >= 10 ? P.total : P.times[k] + (P.times[k + 1] - P.times[k]) * clamp01(b - k); };
+      const clSay = (v) => (v < 59.95 ? `${v.toFixed(1)}s` : fmtT(v));
+
+      function clDraw(c, P, t) {
+        const w = CL.W, h = CL.H, u = w / 1080, b = t / CL.B, cot = (m) => ({ t, mood: m }), LS = 1.22 * clSize(P.lead), RS = 1.1 * clSize(P.rear); let cam;
+        const world = (cx, cy, vw, sy, fn) => { const s = w / vw; cam = { s, ox: w / 2 - cx * s, oy: h * sy - cy * s }; c.setTransform(s, 0, 0, s, cam.ox, cam.oy); fn(); }, screen = () => c.setTransform(1, 0, 0, 1, 0, 0);
+        wrWith(c, () => {
+          screen(); c.clearRect(0, 0, w, h); game.lawnNow = 0;
+          if (b < 3) {                                                          // 1. your dog, and the problem
+            const q = stI(clamp01(b / 3)), jump = clE(b, 1, 1.45), off = clE(b, 2.55, 3), cheek = clE(b, 1.7, 1.9);
+            world(600 - 8 * q, 522, 410 - 30 * q, 0.735, () => {
+              drawBackyard(t, 40, 70, 40);
+              const look = b > 1.3, hopD = -Math.sin(clE(b, 2.6, 2.95) * Math.PI) * 26;
+              clDog(P.lead, 520, 522, LS * 1.06, { pose: 'sit', t, eyes: b < 1 ? 'happy' : b < 1.7 ? 'wow' : b < 2.5 ? 'confused' : 'wow', tailSpeed: b < 1 ? 20 : 6, headX: look ? 0.06 : 0, jumpY: hopD });
+              if (jump > 0 && off < 1) { const x = (1 - stO(jump)) * 190 + 682 + stIn(off) * 420, hp = -Math.sin(jump * Math.PI) * 92; clBun(x, 524, 1.34, Object.assign(cot(cheek > 0 ? 'happy' : 'smug'), off > 0 ? { sprinting: true, flipX: 1, hop: -14 * Math.sin(off * 9) ** 2 } : { standUp: jump >= 1, sprinting: jump < 1, flipX: -1, hop: hp, tongueOut: cheek > 0, wiggle: cheek }), off > 0 ? { sx: 1 + 0.3 * off, sy: 1 - 0.1 * off } : { sy: 1 + 0.16 * Math.sin(jump * Math.PI) }); }
+              clPuffs(690, 528, t - clBeat(1.45), 8, 0, 0.9); clPuffs(660, 528, t - clBeat(2.58), 12, -1, 1.3);
+            });
+            screen(); const a = stB(clamp01(b / 0.5)), a2 = stB(clE(b, 0.5, 1));
+            const two = clText(`CAN ${P.name.toUpperCase()}`, w / 2, h * 0.13, 156 * u, '#ffe27a', { k: 0.6 + 0.4 * a, max: w * 0.88 }); clText('CATCH THIS BUNNY?', w / 2, h * 0.13 + two * 0.62 + 62 * u, 104 * u, '#ffffff', { k: a2, a: a2 > 0 ? 1 : 0, max: w * 0.9 });
+          } else if (b < 14) {                                                  // 2. ten answers, one a beat, at the distances you really had
+            const k = Math.min(10, Math.floor(b) - 3), run = Math.min(b, 13), leap = clE(b, 13, 14), gp = clGap(P, t), last = k > 0 ? P.g[k - 1] : 'G', since = t - clBeat(3 + k), good = k > 0 && last !== 'R', spd = last === 'F' && since < 0.5 ? 1.5 : 1, bun = 760, st = t * 15, slow = leap > 0 ? 0.35 : 1;
+            const reach = 74 + gp * 2.0, jx = leap > 0 && P.won ? stI(leap) * (reach - 64) : 0, lx = bun - reach + jx, rx = lx - 92 - 8 * Math.sin(t * 3), cx = (bun + Math.max(rx, bun - 330)) / 2 + 8 - 4 * leap, vw = Math.max(385, Math.min(500, bun - rx + 170)) * (1 - 0.1 * stI(leap)), far = t * 640;
+            world(cx, 522, vw, 0.72, () => {
+              const mv = leap > 0 ? clBeat(13) * 640 + (t - clBeat(13)) * 640 * slow : far; drawBackyard(t, mv * 0.3, mv * 0.62, mv);
+              const bob = Math.abs(Math.sin(st * 0.5)), jv = good && since < 0.34 ? -Math.sin(since / 0.34 * Math.PI) * (last === 'F' ? 40 : 22) : 0, tum = last === 'R' && since < 0.46 ? since / 0.46 : 0;
+              clLines(cx, 430, 18, (spd > 1 ? 0.75 : 0.34) * (leap > 0 ? 0.6 : 1), t, 330);
+              const up = P.won ? 0 : stO(leap), wing = Math.sin(st * 0.9);
+              const dog = (id, x, y, s, f, o) => { const sw = Math.sin(st * 0.5 + f); clDog(id, x, y, s, Object.assign({ pose: 'run', stride: st + f, t: t + f, speedRatio: 1, tailSpeed: 24, eyes: tum > 0 ? 'confused' : good && since < 0.3 ? 'wow' : 'happy' }, o), { rot: tum > 0 ? Math.sin(tum * Math.PI) * 0.5 : 0.03, sx: 1.04 + 0.05 * sw, sy: 0.97 }); };
+              const drawB = () => { const cl = gp < 32, hp = P.won ? -bob * 26 * slow : -bob * 26 * (1 - leap); if (!P.won && leap > 0) { const y = lerp1(522, 262, stO(leap)) - Math.sin(leap * Math.PI) * 60; clBun(bun + 30 * leap, y, 1.16, { t, sprinting: leap < 0.9, flipX: leap > 0.72 ? -1 : 1, mood: 'happy' }, { air: true, sy: 1 + 0.18 * Math.sin(leap * Math.PI), rot: -0.35 * (1 - leap) }); return; }
+                clBun(bun + (tum > 0 ? 14 * Math.sin(tum * 3.14) : 0), 522, 1.16, { t, sprinting: true, hop: hp, mood: leap > 0 ? 'wow' : cl ? 'worried' : tum > 0 ? 'happy' : 'normal', earsBack: cl ? 0.85 : 0.1, sweat: cl, tongueOut: tum > 0.1, look: tum > 0.1 ? 1 : 0 }, { sx: 1.05 + 0.08 * (1 - bob), sy: 0.97, rot: (bob - 0.5) * -0.14 }); };
+              const brake = !P.won ? stO(leap) : 0;
+              if (!P.won && leap > 0) drawB();
+              if (window.dcDrawTrail) { c.save(); c.translate(rx - 20, 500); window.dcDrawTrail(P.rear, 0, 0, far, t); c.restore(); }
+              dog(P.rear, rx - 26 * brake, 500, RS, 0.9, { jumpY: jv * 0.6 - 9 * Math.abs(wing) });
+              if (window.dcDrawTrail) { c.save(); c.translate(lx - 20, 526); window.dcDrawTrail(P.lead, 0, 0, far, t); c.restore(); }
+              dog(P.lead, lx, 526, LS, 0, { jumpY: leap > 0 && P.won ? -Math.sin(stI(leap) * Math.PI * 0.78) * 96 : jv - 10 * Math.abs(wing), eyes: leap > 0 ? 'wow' : tum > 0 ? 'confused' : 'happy' });
+              if (P.won || leap <= 0) drawB();
+              if (good && since < 0.6) clPuffs(lx - 30, 530, since, last === 'F' ? 10 : 6, -1, last === 'F' ? 1.2 : 0.85, 0.3); if (last === 'R' && k > 0) clPuffs(lx + 26, 530, since, 9, 0, 1.1, 0.5);
+              if (k > 0 && since < 0.5 && leap <= 0) { const p = since / 0.5, e = stB(clamp01(since / 0.16)); clText(CL_W[last][(k * 7 + P.n) % 3], lx + 2, 338 - 18 * p, 44, CL_C[last], { k: e, a: 1 - stIn(p), rot: -0.09 + 0.05 * (k % 3), max: 220 }); }
+            });
+            screen(); const n = Math.max(0, Math.min(10, Math.floor(b) - 3)); c.globalAlpha = P.won ? 1 : 1 - clamp01(leap * 2.4); if (c.globalAlpha > 0) { clText(clSay(clTime(P, t)), w / 2, h * 0.125, 168 * u, '#ffffff', { max: w * 0.7, a: c.globalAlpha }); clRow(P, n, t, h * 0.215, 78 * u, true); } c.globalAlpha = 1;
+            const ft = Math.round(gp), yy = h * 0.272, lab = leap > 0 ? '' : ft <= 0 ? 'RIGHT BEHIND HER!' : `${ft} ft to go`; if (lab) clText(lab, w / 2, yy, 66 * u, ft < 32 ? '#ffe27a' : '#ffffff', { w: 0.24 });
+          } else {                                                              // 3. caught, or not   4. your turn
+            const a = b - 14, end = clE(b, 17, 17.5), hit = clE(b, 14, 14.35), shake = hit < 1 ? (1 - hit) * 7 : 0, e2 = stI(clE(b, 16.6, 17.4));
+            if (P.won) world(604 + Math.sin(t * 70) * shake, 522 + Math.cos(t * 83) * shake, lerp1(370, 420, stO(hit)) + 30 * e2, lerp1(0.73, 0.655, e2), () => {
+              drawBackyard(t, 40, 70, 40);
+              c.save(); c.beginPath(); c.rect(-100, -3000, 1400, 3366); c.clip(); c.globalCompositeOperation = 'lighter'; c.translate(604, 400); c.rotate(t * 0.3); for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.fillStyle = `rgba(253, 224, 71, ${0.15 * (1 - 0.5 * end)})`; c.beginPath(); c.moveTo(0, 0); c.lineTo(-90, -900); c.lineTo(90, -900); c.closePath(); c.fill(); } c.restore();
+              const hop = (f, z) => -Math.abs(Math.sin((a + f) * Math.PI)) * z * (1 - 0.55 * e2), sq = Math.exp(-a * 5) * Math.sin(a * 22) * 0.16;
+              clDog(P.rear, 458, 502, RS, { pose: 'stand', t: t + 1, eyes: 'happy', tailSpeed: 26, jumpY: hop(0.5, 40) }); clBun(674, 526, 1.28, { t, standUp: true, flipX: -1, mood: a < 1.1 ? 'wow' : a < 3 ? 'normal' : 'happy', alert: a < 1.1, hop: 0, earsBack: a < 0.5 ? 0.5 : 0 }, { sx: 1 + sq, sy: 1 - sq }); clDog(P.lead, 566, 528, LS * 1.04, { pose: 'sit', t, eyes: 'happy', tailSpeed: 26, jumpY: hop(0, 24) }, { sx: 1 - sq * 0.6, sy: 1 + sq * 0.6 });
+              clPuffs(640, 530, t - clBeat(14), 16, 0, 1.7);
+              for (let i = 0; i < 34; i++) { const s0 = (i * 0.618) % 1, s1 = (i * 0.381) % 1, q = a * CL.B - s1 * 0.25; if (q < 0) continue; const ang = -Math.PI / 2 + (s0 - 0.5) * 2.5, v = 330 + 260 * s1, x = 620 + Math.cos(ang) * v * q * Math.exp(-q * 0.5), y = 440 + Math.sin(ang) * v * q + 260 * q * q; if (y > 560) continue; c.save(); c.translate(x, y); c.rotate(q * (4 + 6 * s0) + i); c.fillStyle = ['#ffd23f', '#f472b6', '#38bdf8', '#4ade80', '#ffffff'][i % 5]; c.fillRect(-5, -3 * Math.cos(q * 9 + i), 10, 6 * Math.cos(q * 9 + i)); c.restore(); }
+            }); else world(640 + Math.sin(t * 70) * shake * 0.6, 522, lerp1(440, 460, stO(hit)) + 50 * e2, lerp1(0.73, 0.67, e2), () => {
+              drawBackyard(t, 40, 70, 40); const Y = game.art >= 1 ? 257 : 276, sq = Math.exp(-a * 5) * Math.sin(a * 20) * 0.2, lg = a > 0.9;
+              clBun(724, Y, 1.22, { t, flipX: -1, mood: lg ? 'happy' : 'smug', tongueOut: lg, laugh: lg, idle: true }, { air: true, sx: 1 + sq, sy: 1 - sq });
+              const jump = (f) => -Math.max(0, Math.sin((a * 0.9 + f) * Math.PI)) * 46 * (1 - clE(a, 1.6, 2)); clDog(P.rear, 500, 502, RS, { pose: a > 1.9 ? 'sit' : 'stand', t: t + 1, eyes: 'wow', tailSpeed: 7, headX: -0.24, jumpY: jump(0.5) }); clDog(P.lead, 612, 528, LS * 1.04, { pose: a > 1.7 ? 'sit' : 'stand', t, eyes: a > 1.7 ? 'confused' : 'wow', tailSpeed: 7, headX: -0.26, jumpY: jump(0) }); clPuffs(650, 530, t - clBeat(14), 12, 1, 1.2);
+            });
+            screen(); const fade = 1 - clE(b, 16.55, 16.95), pop = stB(clamp01(a / 0.45));
+            if (fade > 0) clText(P.won ? (P.right === 10 && !/[YR]/.test(P.g) ? 'PERFECT!' : 'CAUGHT!') : 'ESCAPED!', w / 2, h * 0.17, 216 * u, P.won ? '#ffe27a' : '#fda4af', { k: pop, a: fade, rot: -0.04, max: w * 0.9 });
+            if (b > 16.9) {
+              const q = stO(clE(b, 16.9, 17.4)), y0 = h * 0.075 - (1 - q) * 60 * u; clText(P.won ? `${P.name.toUpperCase()} CAUGHT HER` : `SHE GOT AWAY FROM ${P.name.toUpperCase()}`, w / 2, y0 + 20 * u, 74 * u, '#ffffff', { a: q, max: w * 0.88 }); clText(P.won ? clSay(P.total) : `${P.right}/10`, w / 2, y0 + 170 * u, 190 * u, '#ffe27a', { a: q, max: w * 0.8 }); c.globalAlpha = q; clRow(P, 10, t, y0 + 320 * u, 74 * u, false); c.globalAlpha = 1;
+              const q2 = stB(clE(b, 17.5, 18)), by = h * 0.775; if (q2 > 0) { c.save(); c.translate(w / 2, by); c.scale(q2, q2); c.fillStyle = '#2b1608'; c.beginPath(); c.roundRect(-452 * u, -128 * u, 904 * u, 256 * u, 84 * u); c.fill(); c.fillStyle = '#fffaf0'; c.beginPath(); c.roundRect(-440 * u, -116 * u, 880 * u, 232 * u, 74 * u); c.fill(); c.restore(); clText(P.won ? 'Can your dog beat that?' : 'Can your dog catch her?', w / 2, by - 46 * u, 74 * u * q2, '#2b1608', { w: 0, max: 800 * u }); clText('playdailychase.com', w / 2, by + 44 * u, 78 * u * q2, '#d9480f', { w: 0, max: 800 * u }); }
+            }
+          }
+          screen(); if (b < 16.9) clText(`Daily Chase #${P.n}`, w / 2, h * 0.825, 46 * u, '#ffffff', { w: 0.26, a: 0.95 });
+        });
+      }
+
+      // ---------- an .mp4, by hand: one H.264 track and one AAC track ----------
+      function clAdts(buf) {                                                   // the soundtrack is a plain AAC file: split it into its frames
+        const d = new Uint8Array(buf), out = []; let i = 0, asc = null, rate = 44100;
+        while (i + 7 < d.length) { if (d[i] !== 0xff || (d[i + 1] & 0xf0) !== 0xf0) { i++; continue; } const len = ((d[i + 3] & 3) << 11) | (d[i + 4] << 3) | (d[i + 5] >> 5), hd = d[i + 1] & 1 ? 7 : 9; if (len < hd || i + len > d.length) break;
+          if (!asc) { const obj = (d[i + 2] >> 6) + 1, fq = (d[i + 2] >> 2) & 15, ch = ((d[i + 2] & 1) << 2) | (d[i + 3] >> 6); rate = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050][fq] || 44100; asc = new Uint8Array([(obj << 3) | (fq >> 1), ((fq & 1) << 7) | (ch << 3)]); } out.push(d.subarray(i + hd, i + len)); i += len; }
+        return { frames: out, asc, rate };
+      }
+      function clMux(V, A) {                                                   // V: {w, h, fps, avcC, list: [{data, key, ts}] in coding order}, A: {frames, asc, rate}
+        const cat = (L) => { let n = 0; L.forEach((x) => { n += x.length; }); const o = new Uint8Array(n); n = 0; L.forEach((x) => { o.set(x, n); n += x.length; }); return o; };
+        const u32b = (...v) => { const o = new Uint8Array(v.length * 4), q = new DataView(o.buffer); v.forEach((x, i) => q.setUint32(i * 4, x >>> 0)); return o; }, u16 = (...v) => { const o = new Uint8Array(v.length * 2), q = new DataView(o.buffer); v.forEach((x, i) => q.setUint16(i * 2, x & 65535)); return o; }, u8 = (...v) => new Uint8Array(v), str = (s) => new Uint8Array([...s].map((x) => x.charCodeAt(0)));
+        const box = (n, ...p) => { const b = cat(p); return cat([u32b(b.length + 8), str(n), b]); }, full = (n, v, f, ...p) => box(n, u32b((v << 24) | f), ...p), MX = u32b(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+        const TS = 90000, step = Math.round(TS / V.fps), nV = V.list.length, durV = nV * step, pts = V.list.map((x) => Math.round(x.ts * TS / 1e6)), off = pts.map((p, i) => p - i * step), sh = Math.max(0, -Math.min(...off)), cts = off.map((x) => x + sh), re = cts.some((x) => x !== cts[0]);
+        const lead = A && A.frames.length ? 1024 : 0, nA = lead ? Math.min(A.frames.length, Math.floor((durV / TS * A.rate + lead) / 1024)) : 0, durA = nA * 1024, MS = 1000, msV = Math.round(durV / TS * MS), msA = nA ? Math.min(msV, Math.round((durA - lead) / A.rate * MS)) : 0;
+        // half-second chunks, picture and sound taking turns
+        const ch = [], per = Math.round(V.fps / 2); let a0 = 0; for (let i = 0; i < nV; i += per) { ch.push({ t: 'v', a: i, n: Math.min(per, nV - i) }); if (nA) { const to = Math.min(nA, i + per >= nV ? nA : Math.ceil((i + per) / V.fps * A.rate / 1024)); if (to > a0) { ch.push({ t: 'a', a: a0, n: to - a0 }); a0 = to; } } }
+        const size = (c) => { let n = 0; for (let i = c.a; i < c.a + c.n; i++) n += c.t === 'v' ? V.list[i].data.length : A.frames[i].length; return n; }; ch.forEach((c) => { c.z = size(c); });
+        const stsc = (L) => { const r = []; L.forEach((c, i) => { if (!i || c.n !== L[i - 1].n) r.push(i + 1, c.n, 1); }); return full('stsc', 0, 0, u32b(r.length / 3, ...r)); }, dinf = () => box('dinf', full('dref', 0, 0, u32b(1), full('url ', 0, 1)));
+        const moov = (base) => {
+          let p = base; const at = ch.map((c) => { const q = p; p += c.z; return q; }), cv = ch.filter((c) => c.t === 'v'), ca = ch.filter((c) => c.t === 'a'), ov = at.filter((_, i) => ch[i].t === 'v'), oa = at.filter((_, i) => ch[i].t === 'a'), keys = V.list.map((x, i) => (x.key ? i + 1 : 0)).filter(Boolean);
+          const tk = (id, d, vol, w, h) => full('tkhd', 0, 3, u32b(0, 0, id, 0, d, 0, 0), u16(0, 0, vol, 0), MX, u32b(w << 16, h << 16)), ed = (d, m) => box('edts', full('elst', 0, 0, u32b(1, d, m, 0x10000)));
+          const avc1 = box('avc1', u32b(0), u16(0, 1), u32b(0, 0, 0, 0), u16(V.w, V.h), u32b(0x480000, 0x480000, 0), u16(1), new Uint8Array(32), u16(24, 0xffff), box('avcC', V.avcC), box('colr', str('nclx'), u16(1, 1, 1), u8(0)));
+          const v = box('trak', tk(1, msV, 0, V.w, V.h), ed(msV, sh), box('mdia', full('mdhd', 0, 0, u32b(0, 0, TS, durV), u16(0x55c4, 0)), full('hdlr', 0, 0, u32b(0), str('vide'), u32b(0, 0, 0), str('Video\0')), box('minf', full('vmhd', 0, 1, u16(0, 0, 0, 0)), dinf(),
+            box('stbl', full('stsd', 0, 0, u32b(1), avc1), full('stts', 0, 0, u32b(1, nV, step)), ...(re || cts[0] ? [full('ctts', 0, 0, u32b(nV, ...cts.flatMap((x) => [1, x])))] : []), full('stss', 0, 0, u32b(keys.length, ...keys)), stsc(cv), full('stsz', 0, 0, u32b(0, nV, ...V.list.map((x) => x.data.length))), full('stco', 0, 0, u32b(ov.length, ...ov))))));
+          let a = new Uint8Array(0); if (nA) { const ds = (t, ...b) => { const q = cat(b); return cat([u8(t, 0x80, 0x80, 0x80, q.length), q]); }, es = full('esds', 0, 0, ds(3, u16(2), u8(0), ds(4, u8(0x40, 0x15, 0, 0, 0), u32b(160000, 112000), ds(5, A.asc)), ds(6, u8(2))));
+            a = box('trak', tk(2, msA, 0x100, 0, 0), ed(msA, lead), box('mdia', full('mdhd', 0, 0, u32b(0, 0, A.rate, durA), u16(0x55c4, 0)), full('hdlr', 0, 0, u32b(0), str('soun'), u32b(0, 0, 0), str('Sound\0')), box('minf', full('smhd', 0, 0, u32b(0)), dinf(),
+              box('stbl', full('stsd', 0, 0, u32b(1), box('mp4a', u32b(0), u16(0, 1), u32b(0, 0), u16(2, 16, 0, 0), u32b(A.rate << 16), es)), full('stts', 0, 0, u32b(1, nA, 1024)), stsc(ca), full('stsz', 0, 0, u32b(0, nA, ...A.frames.slice(0, nA).map((x) => x.length))), full('stco', 0, 0, u32b(oa.length, ...oa)))))); }
+          return box('moov', full('mvhd', 0, 0, u32b(0, 0, MS, msV, 0x10000), u16(0x100, 0), u32b(0, 0), MX, u32b(0, 0, 0, 0, 0, 0, 3)), v, a);
+        };
+        const ftyp = box('ftyp', str('isom'), u32b(512), str('isomiso2avc1mp41')), m0 = moov(0), m = moov(ftyp.length + m0.length + 8), body = []; ch.forEach((c) => { for (let i = c.a; i < c.a + c.n; i++) body.push(c.t === 'v' ? V.list[i].data : A.frames[i]); });
+        return new Blob([ftyp, m, u32b(ch.reduce((s, c) => s + c.z, 8)), str('mdat'), ...body], { type: 'video/mp4' });
+      }
+
+      // ---------- making it ----------
+      const clSound = (won) => fetch(`art/clip1/${won ? 'caught' : 'escaped'}.aac`).then((r) => { if (!r.ok) throw new Error('no sound'); return r.arrayBuffer(); });
+      async function clPick(w, h) { for (const codec of ['avc1.640028', 'avc1.4D0028', 'avc1.42E028', 'avc1.4D401F', 'avc1.42E01F']) { const c = { codec, width: w, height: h, bitrate: w > 800 ? 5.5e6 : 3.5e6, framerate: 30, avc: { format: 'avc' } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch (e) {} } return null; }
+      async function clEncode(P, cv, live, step) {
+        const fps = 30, N = Math.round(CL_END * fps), c = cv.getContext('2d'), list = []; let avcC = null, bad = null, cfg = await clPick(cv.width, cv.height); if (!cfg && cv.width > 720) { CL.W = cv.width = 720; CL.H = cv.height = 1280; cfg = await clPick(720, 1280); } if (!cfg) throw new Error('no encoder');
+        const enc = new VideoEncoder({ output: (k, m) => { const d = new Uint8Array(k.byteLength); k.copyTo(d); if (m && m.decoderConfig && m.decoderConfig.description) { const q = m.decoderConfig.description; avcC = new Uint8Array(ArrayBuffer.isView(q) ? q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength) : q.slice(0)); } list.push({ data: d, key: k.type === 'key', ts: k.timestamp }); }, error: (e) => { bad = e; } });
+        enc.configure(cfg); const snd = clSound(P.won).then(clAdts, () => null); let t0 = performance.now();
+        for (let i = 0; i < N; i++) {
+          if (!live()) { try { enc.close(); } catch (e) {} return null; } if (bad) throw bad; clDraw(c, P, i / fps);
+          if (i === 8 && cv.width > 720 && performance.now() - t0 > 1500) { try { enc.close(); } catch (e) {} CL.W = cv.width = 720; CL.H = cv.height = 1280; return clEncode(P, cv, live, step); }      // a slow phone: smaller picture, same clip
+          const f = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(f, { keyFrame: i % 30 === 0 }); f.close(); step(i / N); while (enc.encodeQueueSize > 3 && live() && !bad) await new Promise((r) => setTimeout(r, 4)); await new Promise((r) => setTimeout(r, 0));
+        }
+        await enc.flush(); enc.close(); if (bad) throw bad; if (!avcC || !list.length) throw new Error('no header'); return clMux({ w: cv.width, h: cv.height, fps, avcC, list }, await snd);
+      }
+      async function clRecord(P, cv, live, step) {                             // older browsers: play it once and film it
+        CL.W = cv.width = 720; CL.H = cv.height = 1280; const c = cv.getContext('2d'); clDraw(c, P, 0); const S = cv.captureStream(30), mime = clMime(), parts = []; let src = null;
+        try { ensureAudio(); const B = await audioCtx.decodeAudioData(await clSound(P.won)), D = audioCtx.createMediaStreamDestination(); src = audioCtx.createBufferSource(); src.buffer = B; src.connect(D); D.stream.getAudioTracks().forEach((t) => S.addTrack(t)); } catch (e) { src = null; }
+        const R = new MediaRecorder(S, { mimeType: mime, videoBitsPerSecond: 5e6 }), done = new Promise((r) => { R.onstop = r; }); R.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); }; R.start(500); if (src) src.start(); const t0 = performance.now();
+        await new Promise((r) => { const go = () => { const t = (performance.now() - t0) / 1000; if (!live() || t >= CL_END) { r(); return; } clDraw(c, P, t); step(t / CL_END); requestAnimationFrame(go); }; go(); }); R.stop(); if (src) try { src.stop(); } catch (e) {} await done; return live() ? new Blob(parts, { type: mime.split(';')[0] }) : null;
+      }
+      const clFile = () => { const P = clPlan(CL.r), ext = /webm/.test(CL.blob.type) ? 'webm' : 'mp4'; return new File([CL.blob], `daily-chase-${P.n}-${P.name.replace(/[^\w-]+/g, '').toLowerCase() || 'my-dog'}.${ext}`, { type: CL.blob.type }); };
+      async function clOpen() {
+        const r = window.dcTodayResult() || QZ.final; if (!r || CL.on) return; ensureAudio(); const sig = JSON.stringify([r.day, r.grid, pack.lead, pack.rear, outfit[pack.lead], outfit[pack.rear], outfit.cotton, (DOGS[pack.lead] || {}).name]);
+        CL.on = window.dcClipOn = true; CL.r = r; show($('clipModal')); $('clipNote').textContent = ''; $('clipSend').textContent = '📤 Share the video'; if (CL.blob && CL.sig === sig) { clReady(); return; }
+        const job = ++CL.job, live = () => CL.on && CL.job === job, cv = $('clipCv'), step = (p) => { $('clipBar').style.width = `${Math.round(4 + p * 96)}%`; }; CL.W = cv.width = game.lowRes ? 720 : 1080; CL.H = cv.height = game.lowRes ? 1280 : 1920; CL.blob = null; $('clipModal').dataset.step = 'make'; $('clipSay').textContent = `Filming ${DOGS[pack.lead].name}…`; step(0); track('clip_make');
+        try { await Promise.race([document.fonts.load('700 60px Fredoka'), new Promise((q) => setTimeout(q, 1200))]); } catch (e) {} for (let i = 0; i < 25 && artFor(WINTER) < 1 && live(); i++) await new Promise((q) => setTimeout(q, 60));
+        const P = clPlan(r), T0 = performance.now(); let b = null, how = ''; if (clCan()) try { b = await clEncode(P, cv, live, step); how = 'enc'; } catch (e) { console.warn('clip', e); } if (!b && live() && clRec() && clMime()) try { b = await clRecord(P, cv, live, step); how = 'rec'; } catch (e) { console.warn('clip', e); }
+        if (!live()) return; window.__clip = { ms: Math.round(performance.now() - T0), how, size: b && b.size, type: b && b.type, w: cv.width }; if (!b) { $('clipModal').dataset.step = 'fail'; $('clipSay').textContent = 'This browser can’t make videos. Your 👊 Challenge link still works.'; return; } CL.blob = b; CL.sig = sig; clReady();
+      }
+      function clReady() { const v = $('clipVid'); if (CL.url) URL.revokeObjectURL(CL.url); CL.url = URL.createObjectURL(CL.blob); v.src = CL.url; v.muted = !audioState.enabled; $('clipModal').dataset.step = 'done'; $('clipSay').textContent = ''; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); }); linkPrep(CL.r); }
+      function clClose() { if (!CL.on) return; CL.on = window.dcClipOn = false; CL.job++; const v = $('clipVid'); v.pause(); v.removeAttribute('src'); v.load(); hide($('clipModal')); }
+      function clSave() { const a = document.createElement('a'), f = clFile(); a.href = CL.url; a.download = f.name; a.click(); $('clipNote').textContent = 'Saved. Look in your downloads.'; track('clip_share'); }
+      async function clSend() {
+        if (!CL.blob) return; const f = clFile(), r = CL.r, text = shareText(r, linkHave(r)); track('clip_share'); let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) {}
+        if (can) try { await navigator.share({ files: [f], text }); return; } catch (e) { if (e && e.name === 'AbortError') return; try { await navigator.share({ files: [f] }); return; } catch (x) { if (x && x.name === 'AbortError') return; } }
+        clSave(); if (await copyText(text)) $('clipNote').textContent = 'Saved to your downloads, and your link is copied to paste with it.';
+      }
+      $('clipBtn').addEventListener('click', clOpen); $('clipClose').addEventListener('click', clClose); $('clipSend').addEventListener('click', clSend); $('clipSave').addEventListener('click', clSave); window.dcClipOpen = clOpen; window.__cl = { CL, clDraw, clPlan, clMux, clAdts };
+      window.addEventListener('keydown', (e) => { if (CL.on && e.key === 'Escape') { e.stopImmediatePropagation(); clClose(); } }, true);
+
+      // ==================== COTTON'S BLUFF: she tells you three things, and one of them is a lie. Once a day, just for bragging rights ====================
+      // The answer comes from the server after you pick. It never touches the chase, your time or your bones.
+      const BF = { on: false, d: null, raf: 0, t: 0, last: 0, mood: 'smug', mt: 0, busy: false, off: false, parts: [] };
+      const bfAll = () => load('dcBluff', {}) || {}, bfMine = () => bfAll()[dayKey()], bfOpen = () => window.dcPreviewOn('bluff') && !window.dcFools && !BF.off;
+      const bfReady = () => { const c = load('dcBluffQ', null); return bfOpen() && c && c.day === dayKey() && Array.isArray(c.says) && c.says.length === 3 ? c : null; };
+      async function bfLoad() {
+        if (!bfOpen()) return null; const c = bfReady(); if (c) return c; if (BF.busy) return null; BF.busy = true;
+        try { const d = await rpc('bluff_today', {}, 1); if (d && d.day === dayKey() && Array.isArray(d.says)) { store('dcBluffQ', { day: d.day, topic: String(d.topic), says: d.says.map(String) }); bfPaint(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); } }
+        catch (e) { if (/find the function|does not exist|schema cache/i.test(String(e && e.message))) BF.off = true; } finally { BF.busy = false; } return bfReady();
+      }
+      const bfScore = () => { const A = bfAll(), D = Object.keys(A).sort(), ok = D.filter((d) => A[d].ok).length; let run = 0; for (let i = D.length - 1; i >= 0 && A[D[i]].ok; i--) run++; return { n: D.length, ok, run }; };
+      window.dcBluffDue = () => !!(bfReady() && !bfMine());
+      // on the results card it takes the "keep playing" spot until you've had your go
+      function bfPaint() { const b = $('bluffBtn'), g = $('endGamesBtn'), on = BF.card && window.dcBluffDue(); b.classList.toggle('hidden-ui', !on); if (on) { g.classList.add('hidden-ui'); $('bluffBtnSub').textContent = `Three things about ${bfReady().topic}. One’s a lie.`; } else if (BF.card) g.classList.remove('hidden-ui'); }
+      const bfEnd0 = window.dcEndGames; window.dcEndGames = (on) => { bfEnd0(on); BF.card = on; bfPaint(); if (on && !bfReady()) bfLoad(); };
+
+      const BF_SAY = { ask: ['Three things. One’s a big fat fib.', 'Two are true. One I made up. Which?', 'I’m a terrible liar. Or am I?', 'Ears up. One of these is nonsense.'], won: ['Hmph. Lucky guess.', 'Who told you?!', 'My ears gave it away, didn’t they?', 'Fine. You’re good.'], lost: ['Ha! Hook, line and bunny.', 'Gotcha! Works every time.', 'You should see your face!', 'Never trust a rabbit.'] };
+      const bfPick1 = (L) => L[Math.floor(u32(dayKey() + L[0]) * L.length)];
+      function bfShow() {
+        const c = bfReady(); if (!c) { toast('Cotton’s still thinking one up. Try again in a moment.'); bfLoad(); return; } ensureAudio(); BF.on = window.dcBluffOn = true; BF.t = BF.last = 0; BF.parts = []; BF.bg = null; show($('bluffModal')); $('bluffTopic').textContent = `Three things about ${c.topic}`;
+        const box = $('bluffCards'); box.textContent = ''; c.says.forEach((s, i) => { const b = wrEl('button', 'btn-pop bf-card'); b.append(wrEl('b', '', s), wrEl('span', 'bf-tag', '')); b.addEventListener('click', () => bfChoose(i)); box.append(b); }); const m = bfMine(); $('bluffModal').dataset.step = 'ask'; BF.mood = 'smug'; BF.mt = 9; $('bluffSay').textContent = bfPick1(BF_SAY.ask); ['bluffTruth', 'bluffStat'].forEach((k) => { $(k).textContent = ''; }); if (m) bfReveal(m, true); cancelAnimationFrame(BF.raf); BF.raf = requestAnimationFrame(bfFrame);
+      }
+      async function bfChoose(i) {
+        const c = bfReady(); if (!c || bfMine() || BF.wait) return; BF.wait = true; const cards = [...$('bluffCards').children]; cards.forEach((b, k) => b.classList.toggle('bf-mine', k === i)); sfx.plop();
+        try { const d = await rpc('bluff_pick', { p_day: c.day, p_pick: i, p_again: false }, 1); if (!d || typeof d.lie !== 'number') throw new Error('bad'); const A = bfAll(), m = { p: i, l: d.lie, ok: !!d.ok, x: String(d.truth), c: d.pct == null ? null : Number(d.pct) }; A[c.day] = m; const D = Object.keys(A).sort(); D.slice(0, Math.max(0, D.length - 90)).forEach((k) => { delete A[k]; }); store('dcBluff', A); track('bluff', { info: { ok: m.ok ? 1 : 0 } }); bfReveal(m); bfPaint(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); }
+        catch (e) { cards.forEach((b) => b.classList.remove('bf-mine')); $('bluffSay').textContent = 'No signal out here. Check your connection and tap it again.'; } finally { BF.wait = false; }
+      }
+      function bfReveal(m, quiet) {
+        $('bluffModal').dataset.step = m.ok ? 'won' : 'lost'; [...$('bluffCards').children].forEach((b, k) => { b.disabled = true; b.classList.toggle('bf-mine', k === m.p); b.classList.add(k === m.l ? 'bf-lie' : 'bf-true'); b.lastChild.textContent = k === m.l ? 'LIE' : 'True'; });
+        $('bluffSay').textContent = bfPick1(m.ok ? BF_SAY.won : BF_SAY.lost); $('bluffTruth').textContent = m.x; const S = bfScore(); $('bluffStat').textContent = [m.c != null ? `She fooled ${m.c}% of players today.` : '', S.n > 1 ? `You’ve caught ${S.ok} of ${S.n}${S.run > 1 ? `, ${S.run} in a row` : ''}.` : ''].filter(Boolean).join(' ');
+        BF.mood = m.ok ? 'caught' : 'laugh'; BF.mt = quiet ? 5 : 0; if (!quiet) { if (m.ok) { sfx.winFanfare(); if (!calm()) for (let i = 0; i < 26; i++) BF.parts.push({ a: -Math.PI / 2 + (i / 25 - 0.5) * 2.6, v: 170 + (i * 37) % 120, c: ['#ffd23f', '#f472b6', '#38bdf8', '#4ade80'][i % 4], t: 0 }); } else sfx.giggle(); }
+      }
+      function bfFrame(now) {
+        if (!BF.on) return; BF.raf = requestAnimationFrame(bfFrame); if (document.hidden) return; const cv = $('bluffCv'), w = cv.clientWidth, h = cv.clientHeight, dpr = stageDpr(); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); BF.bg = null; }
+        const dt = Math.min(0.05, (now - (BF.last || now)) / 1000), still = calm(), fy = h - Math.max(14, h * 0.1); BF.last = now; BF.t += dt; BF.mt += dt; const t = still ? 0.6 : BF.t, a = BF.mt; if (!BF.bg || (!BF.bg.ready && artFor(WINTER) > 0)) BF.bg = wrScene(w, h, dpr, fy);
+        const c = cv.getContext('2d'); wrWith(c, () => {
+          c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingQuality = 'high'; c.drawImage(BF.bg, 0, 0, w, h); const S = Math.min(2.3, (fy - 58) / 104, w / 210), D = S * 0.82 * clSize(pack.lead), cx = w * 0.56, hop = BF.mood === 'caught' && a < 0.5 ? -Math.sin(a / 0.5 * Math.PI) * 26 * S : BF.mood === 'laugh' ? -Math.abs(Math.sin(a * 9)) * 7 * S * Math.exp(-a * 0.5) : 0;
+          const o = BF.mood === 'caught' ? { mood: a < 1.3 ? 'wow' : 'worried', alert: a < 1.3, sweat: a > 1.3, earsBack: a > 1.3 ? 0.6 : 0 } : BF.mood === 'laugh' ? { mood: 'happy', laugh: true, tongueOut: a > 0.9 } : { mood: 'smug', look: Math.sin(t * 0.9) > 0.6 ? 1 : 0, earsUp: 0.3 };
+          const r = BF.mood === 'caught' ? { eyes: 'happy', jumpY: -Math.abs(Math.sin(a * 6)) * 16 * Math.exp(-a * 0.7) } : BF.mood === 'laugh' ? { eyes: a < 1 ? 'wow' : 'confused' } : { eyes: 'normal', headX: Math.sin(t * 0.8) * 0.06 };
+          drawDog(pack.lead, w * 0.25, fy + 4, Object.assign({ scale: D, pose: 'sit', t, idle: !still, tailSpeed: BF.mood === 'caught' ? 22 : 8 }, r)); drawCotton(cx + w * 0.17, fy + 8, Object.assign({ scale: S, t, flipX: -1, standUp: true, hop: still ? 0 : hop, idle: !still }, o));
+          BF.parts = BF.parts.filter((q) => (q.t += dt) < 1.1); BF.parts.forEach((q, i) => { const x = cx + w * 0.1 + Math.cos(q.a) * q.v * q.t, y = fy - 70 * S + Math.sin(q.a) * q.v * q.t + 190 * q.t * q.t; c.save(); c.translate(x, y); c.rotate(q.t * 7 + i); c.globalAlpha = Math.min(1, (1.1 - q.t) * 3); c.fillStyle = q.c; c.fillRect(-4, -2.5, 8, 5); c.restore(); });
+        });
+      }
+      function bfClose() { if (!BF.on) return; BF.on = window.dcBluffOn = false; cancelAnimationFrame(BF.raf); hide($('bluffModal')); if (BF.link) { BF.link = false; refreshStartBtn(); } }
+      async function bfShare() {
+        const m = bfMine(), c = bfReady(); if (!m || !c) return; const text = `🤥 Cotton’s Bluff: three things about ${c.topic}. ${m.ok ? 'She couldn’t fool me.' : 'She fooled me.'} Can you spot the lie? https://playdailychase.com/?bluff=1`; track('bluff_share');
+        try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } const b = $('bluffShare'); b.textContent = (await copyText(text)) ? '✅ Copied!' : 'Couldn’t copy'; setTimeout(() => { b.textContent = 'Ask a friend'; }, 2000);
+      }
+      $('bluffBtn').addEventListener('click', bfShow); $('bluffClose').addEventListener('click', bfClose); $('bluffShare').addEventListener('click', bfShare); window.dcBluffOpen = bfShow; window.__bf = BF;
+      $('bluffGo').addEventListener('click', () => { bfClose(); if (!window.dcTodayResult() && game.mode === 'title') $('startChaseBtn').click(); });
+      window.addEventListener('keydown', (e) => { if (BF.on && e.key === 'Escape') { e.stopImmediatePropagation(); bfClose(); } }, true);
+      window.addEventListener('dc-sb', () => { const link = /[?&]bluff=1\b/.test(location.search); if (link) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } if (link || window.dcTodayResult()) bfLoad().then((c) => { if (link && c && game.mode === 'title' && !BF.on) { BF.link = true; bfShow(); } }); });
+
+      // ==================== THE WEEKLY CARTOON: all week every chase pulls a rope, and whoever wins the week decides how the cartoon ends ====================
+      // Every catch pulls once for the pups, every escape pulls three times for Cotton. Only the picture changes: no bones, no scores.
+      const SG0 = '2027-01-04', SG = { d: null, at: 0, busy: false, off: false, on: false, raf: 0, t: 0, last: 0 };
+      const SG_EP = [
+        { id: 'house', q: 'Who gets the doghouse?', pups: 'they keep their doghouse, and Cotton gets the weather', cotton: 'she moves in. She has plans for the place', won: ['The pups kept the doghouse', 'Cotton got the doghouse'] }
+      ];
+      const sgZero = () => window.__sg0 || SG0, sgWeekNo = (w) => Math.round((Date.parse(w) - Date.parse(sgZero())) / 6048e5), sgEp = (w) => SG_EP[sgWeekNo(w)] || null, sgOn = () => window.dcPreviewOn('saga') && !window.dcFools && !SG.off && SG.d && sgWeekNo(SG.d.week) >= 0;
+      const sgSeen = () => load('dcSaga', {}) || {}, sgMark = (k) => { const s = sgSeen(); s[k] = 1; store('dcSaga', s); };
+      // what there is to watch: last week's ending first, then this week's opening
+      function sgNext() { if (!sgOn()) return null; const S = sgSeen(), w = SG.d.week, l = SG.d.last; if (l && sgEp(l.week) && !S[l.week + 'z']) return { k: l.week + 'z', shots: SG_SHOTS[sgEp(l.week).id + (l.pups ? 'P' : 'C')], end: true }; if (sgEp(w) && !S[w + 'a']) return { k: w + 'a', shots: SG_SHOTS[sgEp(w).id + 'A'] }; return null; }
+      async function sgLoad(force) {
+        if (!window.dcPreviewOn('saga') || window.dcFools || SG.off || SG.busy || (!force && Date.now() - SG.at < 60000)) return SG.d; SG.busy = true;
+        try { const d = await rpc('team_week', {}, 1); if (d && /^\d{4}-\d\d-\d\d$/.test(d.week)) { const num = (v) => (v == null ? null : clamp01(Number(v))); SG.d = { week: d.week, pull: num(d.pull), last: d.last && /^\d{4}-\d\d-\d\d$/.test(d.last.week) ? { week: d.last.week, pull: num(d.last.pull), pups: !!d.last.pups } : null }; SG.at = Date.now(); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); if (SG.on) sgPaint(); } }
+        catch (e) { if (/find the function|does not exist|schema cache/i.test(String(e && e.message))) SG.off = true; } finally { SG.busy = false; } return SG.d;
+      }
+      window.addEventListener('dc-sb', () => { const q = /[?&]saga=1\b/.test(location.search); setTimeout(() => sgLoad().then(() => { if (q && sgOn() && game.mode === 'title') sgShow(); }), q ? 0 : 900); }); const sgEnd0 = window.dcEndGames; window.dcEndGames = (on) => { sgEnd0(on); if (on) setTimeout(() => sgLoad(true), 2500); };
+      const sgLine = () => { const n = sgNext(), e = sgEp(SG.d.week); if (n && n.end) return `📺 New cartoon: ${sgEp(SG.d.last.week).q.replace('gets', 'got')}`; const q = e ? e.q : 'Who rules the yard?'; return SG.d.pull == null ? `🪢 ${q}` : `🪢 ${q} ${SG.d.pull >= 0.5 ? `Pups ${sgPct()}%` : `Cotton ${100 - sgPct()}%`}`; };
+      const sgPct = () => Math.max(1, Math.min(99, Math.round(SG.d.pull * 100))); window.dcSagaLine = () => (sgOn() && sgLine() ? { t: sgLine(), hot: !!sgNext() } : null);
+
+      // ---------- props ----------
+      const SGH = { x: 600, y: 468, s: 1.3 }, sgOut = '#4a2a10';
+      const sgPath = (L, close) => { ctx.beginPath(); L.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); if (close) ctx.closePath(); };
+      const sgArch = (w, h, b) => { b = b || 2; ctx.moveTo(-w, b); ctx.lineTo(-w, w - h); ctx.arc(0, w - h, w, Math.PI, 0); ctx.lineTo(w, b); ctx.closePath(); };
+      function sgHouse(x, y, s, o) {                                           // o: pink, flag 'bone' | 'carrot', lights, sign, glow, sq (squash)
+        o = o || {}; const t = game.time; ctx.save(); ctx.translate(x, y); stShade(6, 4, 96 * s, 0.2); ctx.scale(s * (1 + (o.sq || 0) * 0.5), s * (1 - (o.sq || 0))); ctx.lineJoin = ctx.lineCap = 'round'; const wall = o.pink ? '#f9a8d4' : '#d9744a', dark = o.pink ? '#ec6fb0' : '#b9552f', roof = o.pink ? '#be185d' : '#7c3a1c';
+        if (o.flag) { ctx.strokeStyle = sgOut; ctx.lineWidth = 7; sgPath([[44, -96], [44, -182]]); ctx.stroke(); ctx.strokeStyle = '#d39a55'; ctx.lineWidth = 3; ctx.stroke(); const w = (u) => Math.sin(t * 4 + u * 4) * 3 * u; ctx.fillStyle = o.flag === 'bone' ? '#38bdf8' : '#fde047'; ctx.strokeStyle = sgOut; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(46, -180); ctx.quadraticCurveTo(68, -186 + w(0.5), 96, -178 + w(1)); ctx.lineTo(96, -140 + w(1)); ctx.quadraticCurveTo(68, -148 + w(0.5), 46, -142); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.save(); ctx.translate(71, -163 + w(0.6)); if (o.flag === 'bone') stBone(0, 0, 0.74, -0.25); else sgCarrot(0, 0, 0.62, 0.7); ctx.restore(); }
+        ctx.fillStyle = wall; ctx.strokeStyle = sgOut; ctx.lineWidth = 5; sgPath([[-70, 2], [-70, -78], [0, -132], [70, -78], [70, 2]], true); ctx.fill(); ctx.stroke(); ctx.save(); ctx.clip(); ctx.strokeStyle = dark; ctx.lineWidth = 2.5; [-58, -38, -18, -98].forEach((v) => { sgPath([[-72, v], [72, v]]); ctx.stroke(); }); ctx.fillStyle = 'rgba(60, 20, 10, 0.14)'; ctx.fillRect(30, -140, 60, 150); ctx.restore();
+        ctx.fillStyle = o.glow ? '#ffcf70' : '#3a1c0d'; ctx.beginPath(); sgArch(34, 72); ctx.fill(); if (o.glow) { const g = ctx.createRadialGradient(0, -26, 4, 0, -26, 54); g.addColorStop(0, 'rgba(255, 246, 200, 0.95)'); g.addColorStop(1, 'rgba(214, 120, 40, 0.25)'); ctx.fillStyle = g; ctx.beginPath(); sgArch(34, 72); ctx.fill(); } ctx.strokeStyle = sgOut; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-34, 2); ctx.lineTo(-34, -38); ctx.arc(0, -38, 34, Math.PI, 0); ctx.lineTo(34, 2); ctx.stroke(); ctx.strokeStyle = o.pink ? '#fbcfe8' : '#f0b077'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = sgOut; ctx.lineWidth = 25; sgPath([[-88, -66], [0, -136], [88, -66]]); ctx.stroke(); ctx.strokeStyle = roof; ctx.lineWidth = 16; ctx.stroke(); if (snowOn()) { ctx.strokeStyle = '#a9b6d6'; ctx.lineWidth = 14; sgPath([[-84, -77], [0, -144], [84, -77]]); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; sgPath([[-84, -79], [0, -146], [84, -79]]); ctx.stroke(); }
+        if (o.lights) for (let i = 0; i < 9; i++) { const u = i / 8, lx = -84 + 168 * u, ly = -62 - 70 * (1 - Math.abs(u - 0.5) * 2) + 8, on = (i + Math.floor(t * 1.6)) % 2; ctx.fillStyle = sgOut; ctx.beginPath(); ctx.arc(lx, ly, 6.4, 0, 7); ctx.fill(); ctx.fillStyle = on ? ['#fde047', '#38bdf8', '#4ade80'][i % 3] : '#9d174d'; ctx.beginPath(); ctx.arc(lx, ly, 4.2, 0, 7); ctx.fill(); }
+        if (o.sign) { ctx.save(); ctx.translate(0, -92); ctx.rotate(-0.05); const k = o.signK == null ? 1 : o.signK; ctx.scale(k, k); ctx.fillStyle = '#fff6e0'; ctx.strokeStyle = sgOut; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(-43, -13, 86, 26, 6); ctx.fill(); ctx.stroke(); ctx.fillStyle = sgOut; ctx.font = '700 17px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.sign, 0, 1.5); ctx.restore(); }
+        ctx.restore();
+      }
+      // somebody lying half out of the door: dir 1 pokes out to the right, -1 to the left, 0 stays in the doorway
+      function sgIn(dir, fn, o) { const { x, y, s } = o || SGH; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); sgArch(33, 71, 16); if (dir > 0) ctx.rect(14, -260, 300, 330); else if (dir < 0) ctx.rect(-314, -260, 300, 330); else ctx.rect(-60, -14, 120, 60); ctx.clip(); ctx.scale(1 / s, 1 / s); ctx.translate(-x, -y); fn(); ctx.restore(); }
+      function sgCarrot(x, y, s, r) { ctx.save(); ctx.translate(x, y); ctx.rotate(r || 0); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.strokeStyle = sgOut; ctx.lineWidth = 4; ctx.fillStyle = '#4ade80'; [-0.5, 0, 0.5].forEach((a) => { ctx.save(); ctx.translate(0, -15); ctx.rotate(a); ctx.beginPath(); ctx.ellipse(0, -9, 4.5, 11, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }); ctx.fillStyle = '#fb8b24'; ctx.beginPath(); ctx.moveTo(-10, -13); ctx.quadraticCurveTo(0, -20, 10, -13); ctx.quadraticCurveTo(9, 8, 0, 24); ctx.quadraticCurveTo(-9, 8, -10, -13); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      function sgCase(x, y, s, r) { ctx.save(); ctx.translate(x, y); ctx.rotate(r || 0); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.strokeStyle = sgOut; ctx.lineWidth = 4.5; ctx.beginPath(); ctx.roundRect(-11, -50, 22, 16, 6); ctx.stroke(); ctx.fillStyle = '#b7743a'; ctx.beginPath(); ctx.roundRect(-32, -40, 64, 40, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#8a5226'; [-22, 14].forEach((a) => ctx.fillRect(a, -38, 8, 36)); sgCarrot(0, -20, 0.5, 0.4); ctx.restore(); }
+      function sgRope(x1, y1, x2, y2, sag, k) {                                 // k: where the ribbon is tied, 0 to 1
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + sag, L = () => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(mx, my, x2, y2); ctx.stroke(); }; ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = sgOut; ctx.lineWidth = 10; L(); ctx.strokeStyle = '#f0cf8e'; ctx.lineWidth = 5.5; L(); ctx.strokeStyle = 'rgba(122, 74, 30, 0.6)'; ctx.lineWidth = 2; ctx.setLineDash([3, 9]); L(); ctx.setLineDash([]);
+        const u = 1 - k, px = u * u * x1 + 2 * u * k * mx + k * k * x2, py = u * u * y1 + 2 * u * k * my + k * k * y2; ctx.fillStyle = '#e11d48'; ctx.strokeStyle = sgOut; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(px - 7, py - 7); ctx.lineTo(px + 7, py - 7); ctx.lineTo(px + 9, py + 30); ctx.lineTo(px, py + 21); ctx.lineTo(px - 9, py + 30); ctx.closePath(); ctx.lineJoin = 'round'; ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+      const sgMouth = (id0, s) => { const id = (ST.cast && ST.cast[id0]) || id0, B = wrBounds(id), k = id !== id0 ? s * clSize(id) : s; return [B.x1 * 0.92 * k, -B.top * 0.5 * k]; };
+      // the tug of war. k: -1 the pups have it, 1 Cotton has it. f: how hard everyone is straining
+      function sgTug(cx, k, t, f, o) {
+        o = o || {}; const X = cx + k * 78, j = Math.sin(t * 9) * 2.2 * f, lean = 0.09 + 0.05 * f + 0.02 * Math.sin(t * 5), m = sgMouth('teddy', 1.2), x1 = X - 186 - j, x2 = X + 104 - j * 0.6;
+        stDog('annie', X - 294 - j, 500, 1.14, { pose: 'stand', stride: 0.6, eyes: o.pe || 'focus', tailSpeed: 14, t }, { rot: -lean * 0.8, sy: 0.96 }); const p = sgMouth('annie', 1.14); sgRope(X - 294 - j + p[0], 500 + p[1], x1 + m[0], 522 + m[1], 6, 9); stDog('teddy', x1, 522, 1.2, { pose: 'stand', stride: 1.4, eyes: o.pe || 'focus', tailSpeed: 16, t }, { rot: -lean, sy: 0.96 });
+        stCot(x2 + 42, 524, 1.34, { standUp: true, flipX: -1, mood: o.ce || (k < -0.35 ? 'worried' : 'smug'), sweat: k < -0.35, t }, { rot: lean * 1.7, sy: 0.98 }); sgRope(x1 + m[0] - 2, 522 + m[1], x2 + 16, 524 - 52, 10 - 6 * f, 0.5); for (let i = 0; i < 2; i++) { const q = (t * 1.3 + i * 0.5) % 1; ctx.globalAlpha = 0.7 * f * (1 - q); ctx.fillStyle = snowOn() ? '#ffffff' : '#f3e6c8'; ctx.beginPath(); ctx.arc(x1 + 40 + q * 26, 520 - q * 9, 5 + 5 * q, 0, 7); ctx.arc(x2 + 20 - q * 24, 522 - q * 9, 4 + 5 * q, 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+      }
+      function sgSnow(t, n, a, near) { ctx.save(); ctx.fillStyle = '#ffffff'; for (let i = 0; i < n; i++) { const u = (i * 0.618) % 1, v = (i * 0.381) % 1, y = ((v * 760 + t * (46 + 40 * u)) % 760) - 180, x = 160 + u * 900 + Math.sin(t * 0.9 + i) * 16; ctx.globalAlpha = a * (0.5 + 0.5 * u); ctx.beginPath(); ctx.arc(x, y, (near ? 2.4 : 1.6) + 2 * v, 0, 7); ctx.fill(); } ctx.restore(); }
+      const sgTone = (c, a) => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = c; ctx.fillRect(-400, -3000, 2200, 7000); ctx.restore(); };
+      const sgGlow = (x, y, r, a) => { const g = ctx.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, `rgba(255, 214, 130, ${a})`); g.addColorStop(1, 'rgba(255, 190, 90, 0)'); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore(); };
+      function sgZzz(x, y, t, n) { ctx.save(); ctx.font = '700 24px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; for (let i = 0; i < (n || 2); i++) { const q = ((t * 0.45 + i / (n || 2)) % 1), z = 0.6 + 0.7 * q; ctx.save(); ctx.globalAlpha = Math.sin(q * Math.PI); ctx.translate(x + 26 * q + Math.sin(q * 6) * 5, y - 58 * q); ctx.scale(z, z); ctx.lineWidth = 5; ctx.strokeStyle = sgOut; ctx.strokeText('z', 0, 0); ctx.fillStyle = '#fff6e0'; ctx.fillText('z', 0, 0); ctx.restore(); } ctx.restore(); }
+      const sgCap = (x, y, w, a) => { if (a <= 0) return; ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.4); ctx.fillStyle = '#a9b6d6'; ctx.beginPath(); ctx.ellipse(x, y, w + 2, (w * 0.34 + 2) * a, 0, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.34 * a, 0, Math.PI, 0); ctx.fill(); ctx.restore(); };   // snow settling on a head
+      const sgNotes = (x, y, t) => { ctx.save(); ctx.fillStyle = '#4a2a10'; ctx.strokeStyle = '#fff6e0'; ctx.lineWidth = 5; ctx.font = '700 34px Fredoka, Inter, sans-serif'; ctx.textAlign = 'center'; for (let i = 0; i < 4; i++) { const q = (t * 0.4 + i * 0.25) % 1; ctx.globalAlpha = Math.sin(q * Math.PI); const X = x + (i % 2 ? 1 : -1) * (30 + 74 * q) + Math.sin(q * 9) * 8, Y = y - 96 * q; ctx.strokeText(i % 2 ? '♪' : '♫', X, Y); ctx.fillText(i % 2 ? '♪' : '♫', X, Y); } ctx.restore(); };
+
+      // ---------- episode 1, "The Doghouse": the bet, and both endings ----------
+      const SG_SHOTS = { houseA: [['a1', 4.4], ['a2', 5.4], ['a3', 3.2], ['a4', 6.6]], houseP: [['p1', 3.6], ['p2', 4.8], ['p3', 4.6], ['p4', 5.6]], houseC: [['c1', 3.6], ['c2', 4.8], ['c3', 4.4], ['c4', 7.4]] };
+      Object.values(SG_SHOTS).forEach((L) => L.forEach(([k, n]) => { ST_LEN[k] = n; }));
+      Object.assign(ST_SAY, { a1: 'This is the doghouse. Best nap spot in the yard.', a2: 'Cotton thinks so too.', a3: 'One house. Three owners.', a4: 'So they’ll pull for it all week. Your catches help the pups. Escapes help Cotton.', p1: 'The pups won the week!', p2: 'They keep the doghouse. Cotton gets the weather.', p3: 'Oh, come on. Look at her.', p4: 'There’s always room for one more.', c1: 'Cotton won the week!', c2: 'She’s made a few changes.', c3: 'The pups get the weather.', c4: 'She says it was too quiet in there.' });
+      const sgHam = [2.75, 3.15, 3.55], sgBang = (t) => sgHam.reduce((a, h) => Math.max(a, t >= h ? Math.exp(-(t - h) * 14) : 0), 0);
+      Object.assign(ST_CUES, {
+        a1: [[2.2, () => tone('sine', 1500, 1900, 0.05, 0.03)]], a2: [...[0.25, 0.6, 0.95, 1.3].map((t) => [t, () => tone('triangle', 420, 560, 0.08, 0.09)]), [1.5, () => sfx.thwump()], [2.0, () => tone('sine', 380, 1250, 0.34, 0.09)], ...sgHam.map((t) => [t, () => { sfx.thwump(); tone('square', 820, 400, 0.05, 0.08); }]), [4.1, () => { tone('triangle', 784, 784, 0.1, 0.1); tone('triangle', 1046, 1046, 0.25, 0.1, 0.1); }]],
+        a3: [[0.1, () => sfx.barkTeddy()], [0.3, () => sfx.barkAnnie()], [1.0, () => tone('sine', 900, 300, 0.3, 0.09)], [1.5, () => sfx.giggle()]], a4: [...[0.4, 1.5, 2.6, 3.7, 4.8].map((t, i) => [t, () => tone('sawtooth', i % 2 ? 130 : 110, i % 2 ? 190 : 160, 0.5, 0.045)]), [5.1, () => [392, 523, 659].forEach((f, i) => tone('triangle', f, f, 0.3, 0.1, i * 0.1))]],
+        p1: [[0.2, () => tone('sawtooth', 120, 200, 0.7, 0.05)], [1.1, () => { sfx.barkTeddy(); tone('sawtooth', 200, 900, 0.3, 0.07); }], [1.3, () => sfx.barkAnnie()], [1.9, () => sfx.thwump()], [2.1, () => sfx.winFanfare()]], p2: [[1.1, () => tone('triangle', 392, 370, 0.3, 0.08)], [1.9, () => tone('triangle', 349, 330, 0.3, 0.08)], [2.7, () => tone('triangle', 311, 262, 0.6, 0.09)], [3.0, () => sfx.plop()]], p3: [[1.0, () => tone('sine', 620, 420, 0.4, 0.05)], [2.5, () => tone('sine', 300, 480, 0.18, 0.09)], [3.0, () => sfx.barkTeddy()], [3.5, () => { tone('triangle', 659, 659, 0.12, 0.1); tone('triangle', 988, 988, 0.3, 0.1, 0.12); }]], p4: [[0.3, () => [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.5, 0.08, i * 0.22))], [3.2, () => tone('sine', 1500, 1900, 0.05, 0.03)]],
+        c1: [[0.2, () => tone('sawtooth', 120, 200, 0.7, 0.05)], [1.1, () => tone('sawtooth', 300, 1100, 0.3, 0.07)], [1.9, () => sfx.thwump()], [2.05, () => sfx.thwump()], [2.3, () => sfx.giggle()]], c2: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [0.2 + i * 0.55, () => { tone('square', [262, 330, 392, 330, 294, 370, 440, 370][i], [262, 330, 392, 330, 294, 370, 440, 370][i], 0.2, 0.05); tone('sine', 110, 60, 0.14, 0.16); }]), c3: [[0.8, () => tone('triangle', 349, 330, 0.3, 0.08)], [1.7, () => tone('triangle', 311, 262, 0.6, 0.09)], [3.0, () => tone('sine', 620, 420, 0.4, 0.05)]], c4: [[0.5, () => sfx.plop()], [0.9, () => tone('sine', 500, 900, 0.25, 0.08)], [1.5, () => sfx.plop()], ...[2.9, 3.25, 3.6].map((t) => [t, () => tone('triangle', 392, 520, 0.08, 0.08)]), [4.5, () => [523, 659, 784].forEach((f, i) => tone('triangle', f, f, 0.5, 0.08, i * 0.25))]]
+      });
+      Object.assign(ST_AIM, {
+        a1: (p, t) => { const q = stI(clamp01(t / 3.4)); return [stMix(p ? [600, 120, 620, 300] : [620, 300, 900, 440], p ? [604, 424, 400, 210] : [604, 414, 560, 280], q), 6]; },
+        a2: (p, t) => (t < 1.7 ? [p ? [690, 420, 470, 240] : [690, 400, 640, 300], 3] : [p ? [612, 374, 400, 280] : [612, 346, 560, 430], 3.4]), a3: (p) => [p ? [530, 400, 520, 260] : [560, 404, 660, 320], 5], a4: (p, t) => [p ? [536, 400, 640 - 20 * clamp01(t / 6), 240] : [550, 400, 760, 330], 5],
+        p1: (p, t) => (t < 1.25 ? [p ? [516, 404, 640, 220] : [540, 410, 760, 320], 5] : [p ? [470, 394, 540, 300] : [520, 390, 800, 360], 3.2]), p2: (p, t) => (t < 1 ? [p ? [620, 420, 440, 230] : [640, 404, 620, 300], 4] : [p ? [700, 424, 500, 230] : [690, 404, 700, 310], 2.2]), p3: (p, t) => (t < 2.2 ? [p ? [868, 440, 250, 180] : [860, 430, 380, 240], 2.4] : [p ? [716, 404, 500, 230] : [730, 410, 640, 300], 2.6]), p4: (p, t) => { const q = stI(clamp01(t / 5)); return [stMix(p ? [604, 434, 330, 170] : [604, 430, 460, 230], p ? [610, 380, 470, 330] : [610, 380, 700, 380], q), 5]; },
+        c1: (p, t) => (t < 1.25 ? [p ? [556, 404, 640, 220] : [580, 410, 760, 320], 5] : [p ? [700, 400, 560, 280] : [680, 390, 800, 360], 3.2]), c2: (p) => [p ? [548, 390, 520, 300] : [570, 384, 660, 350], 3], c3: (p, t) => [p ? [470 + 30 * clamp01(t / 4), 430, 420, 230] : [500, 410, 640, 310], 2.4], c4: (p, t) => (t < 2.8 ? [p ? [540, 420, 480, 260] : [560, 404, 680, 320], 2.6] : [p ? [452, 440, 440, 190] : [452, 430, 560, 260], 2])
+      });
+      const sgPups = (o1, o2, x1, x2) => { sgIn(-1, () => stDog('annie', SGH.x - (x1 == null ? 50 : x1), SGH.y + 9, 0.92, Object.assign({ pose: 'lounge', flipX: -1, eyes: 'closed', tailSpeed: 2 }, o1), { sy: 1 + 0.02 * Math.sin(game.time * 2.2) })); sgIn(1, () => stDog('teddy', SGH.x + (x2 == null ? 52 : x2), SGH.y + 13, 0.95, Object.assign({ pose: 'lounge', eyes: 'closed', tailSpeed: 2 }, o2), { sy: 1 - 0.02 * Math.sin(game.time * 2.2) })); };
+      const sgPeak = () => SGH.y - 150 * SGH.s;
+      Object.assign(ST_DRAW, {
+        a1(t, g) { stYard(); sgHouse(SGH.x, SGH.y, SGH.s, {}); sgPups(); if (t > 1) { sgZzz(SGH.x + 120, SGH.y - 46, g, 2); sgZzz(SGH.x - 150, SGH.y - 42, g + 0.7, 2); } },
+        a2(t, g) {
+          stYard(); const w = stE(0, 1.5), up = stE(1.95, 2.5), sq = sgBang(t) * 0.07, wake = t > sgHam[0], sg = stE(3.55, 3.75); sgHouse(SGH.x, SGH.y, SGH.s, { sq, sign: t > 2.6 ? 'COTTON’S' : '', signK: t < 3.55 ? 0.94 : 1 + 0.12 * Math.sin(sg * Math.PI) }); sgPups({ eyes: wake ? (t > 3.9 ? 'confused' : 'wow') : 'closed', jumpY: -sgBang(t) * 9 }, { eyes: wake ? (t > 4.1 ? 'confused' : 'wow') : 'closed', jumpY: -sgBang(t) * 10, headX: t > 3.8 ? -0.16 : 0 }); if (!wake) sgZzz(SGH.x + 120, SGH.y - 46, g, 2);
+          const hp = Math.abs(Math.sin(w * Math.PI * 4)), x = lerp1(1010, 812, stO(w)); if (up <= 0) { if (t < 1.5) sgCase(x + 40, 520 - hp * 24, 1.05, 0.1 * Math.sin(w * 25)); stCot(x, 524, 1.3, { standUp: t > 1.5, sprinting: t < 1.5, flipX: -1, mood: 'smug', hop: t < 1.5 ? -hp * 26 : 0 }); } if (t >= 1.5) sgCase(852, 522, 1.05, 0);
+          if (up > 0) { const q = Math.min(1, up), y = lerp1(524, sgPeak() + 4, stO(q)) - Math.sin(q * Math.PI) * 52; stCot(lerp1(812, SGH.x + 22, q), y + sq * 130, 1.18, { standUp: q >= 1, sprinting: q < 1, flipX: q < 1 ? -1 : 1, mood: t > 4 ? 'happy' : 'smug', clap: t > 2.6 && t < 3.6, idle: t > 4 }, { air: true, sy: 1 + 0.14 * Math.sin(q * Math.PI) - sq }); } stPuff(852, 524, 1.5, 7, 0, 0.7); sgHam.forEach((h) => stPuff(SGH.x, SGH.y - 120, h, 6, 0, 0.55));
+        },
+        a3(t, g) {
+          stYard(); sgHouse(SGH.x, SGH.y, SGH.s, { sign: 'COTTON’S' }); sgCase(890, 500, 0.95, 0); const out = stO(stE(0, 0.55)), dn = stE(0.5, 1.0), lean = stI(stE(1.3, 1.7));
+          stDog('annie', lerp1(SGH.x - 40, 360, out), 500, 1.12, { pose: t < 0.55 ? 'run' : 'stand', stride: t * 16, eyes: t < 1 ? 'wow' : 'focus', headX: t < 1 ? -0.2 : 0, tailSpeed: 6 }); const y = lerp1(sgPeak() + 4, 524, stIn(dn)) - Math.sin(dn * Math.PI) * 40; stDog('teddy', lerp1(SGH.x - 10, 496, out) + 16 * lean, 522, 1.2, { pose: t < 0.55 ? 'run' : 'stand', stride: t * 16 + 1, eyes: t < 1 ? 'wow' : 'focus', headX: t < 1 ? -0.2 : 0.04 * lean, tailSpeed: 6 }, { rot: 0.05 * lean });
+          stCot(lerp1(SGH.x + 22, 668, dn) - 18 * lean, y, 1.3, { standUp: dn >= 1 || dn <= 0, sprinting: dn > 0 && dn < 1, flipX: -1, mood: 'smug', tongueOut: t > 1.5 && t < 2.6 }, { air: dn < 0.9, rot: -0.07 * lean }); stPuff(668, 528, 1.0, 9, 0, 0.9); if (t > 1.2) { const q = clamp01((t - 1.2) / 0.3); stWord('MINE!', 704, 366, 46, q, 0.1, '#fda4af'); stWord('OURS!', 404, 346, 46, clamp01((t - 1.55) / 0.3), -0.1); }
+        },
+        a4(t, g) { stYard(); sgHouse(SGH.x - 10, 440, 1.02, {}); sgTug(600, 0.62 * Math.sin(t * 1.05) * (1 - 0.6 * stE(5, 6)), g, 0.6 + 0.4 * Math.abs(Math.sin(t * 2.1))); if (t > 5) stWord('WHO GETS IT?', 540, 300, 62, clamp01((t - 5) / 0.35), -0.04, '#ffe27a'); },
+        p1(t, g) {
+          stYard(); sgHouse(SGH.x - 10, 440, 1.02, {}); const h = stIn(stE(0.85, 1.25)), f = stE(1.2, 1.9); if (f <= 0) { sgTug(600, lerp1(0.1, -1.25, h), g, 1, { ce: h > 0.2 ? 'wow' : null }); return; }
+          const hop = (a) => -Math.abs(Math.sin((t - 1.9 + a) * 5.2)) * 34 * (t > 1.9 ? 1 : 0); stDog('annie', 300, 500, 1.14, { pose: 'stand', eyes: 'happy', tailSpeed: 24, jumpY: hop(0.3) }); stDog('teddy', 440, 522, 1.2, { pose: 'stand', eyes: 'happy', tailSpeed: 24, jumpY: hop(0) }); const x = lerp1(640, 590, f), y = lerp1(470, 528, stIn(f)) - Math.sin(f * Math.PI) * 190;
+          if (f < 1) stCot(x, y, 1.3, { sprinting: true, flipX: -1, mood: 'wow', alert: true }, { air: true, rot: -f * 6.283 }); else { const s = Math.exp(-(t - 1.9) * 6) * 0.3; stCot(606, 528, 1.3, { standUp: true, flipX: -1, mood: t > 2.7 ? 'sad' : 'wow', droop: stI(stE(2.5, 3.0)) }, { sy: 1 - s, sx: 1 + s }); sgCap(604, 528 - 92, 24, t > 1.9 ? 1 : 0); } stPuff(600, 530, 1.9, 16, 0, 1.6); stWord('PUPS WIN!', 470, 322, 64, clamp01((t - 2.05) / 0.35), -0.06, '#ffe27a');
+        },
+        p2(t, g) {
+          stYard(); const dusk = 0.25 + 0.4 * stE(0, 3); sgSnow(g, 26, 0.9); sgHouse(SGH.x, SGH.y, SGH.s, { sign: 'PUPS', flag: 'bone', glow: true }); sgPups({ eyes: 'happy', tailSpeed: 9 }, { eyes: t > 3.2 ? 'normal' : 'happy', tailSpeed: 9 }); const w = stE(0.2, 2.6), st = Math.abs(Math.sin(w * Math.PI * 4)), x = lerp1(716, 880, w);
+          if (w < 1) { sgCase(x - 34, 528 - st * 5, 0.95, -0.12); stCot(x, 526, 1.26, { flipX: 1, standUp: true, mood: 'sad', droop: 0.9, hop: -st * 9 }); } else { const sh = calm() ? 0 : Math.sin(t * 42) * 1.3; sgCase(880, 530, 1.05, 0); stCot(880 + sh, 488, 1.22, { flipX: -1, standUp: true, mood: 'sad', droop: 0.8 }, { air: true }); sgCap(878 + sh, 488 - 86, 22, stE(3.2, 4.6)); }
+          sgTone('#7d86c9', dusk); sgGlow(SGH.x, SGH.y - 34, 150, 0.24); sgSnow(g + 9, 16, 0.9, true);
+        },
+        p3(t, g) {
+          stYard(); sgSnow(g, 26, 0.9); sgHouse(SGH.x, SGH.y, SGH.s, { sign: 'PUPS', flag: 'bone', glow: true }); const nod = t > 2.9 ? -Math.sin(stE(2.9, 3.3) * Math.PI) * 14 : 0, mv = stI(stE(3.3, 4.0)) * 16; sgPups({ eyes: t > 3.4 ? 'happy' : 'normal', jumpY: nod * 0.5 }, { eyes: t > 2.9 ? 'happy' : 'worried', jumpY: nod, headX: 0.05 }, 50 + mv, 52 + mv);
+          const ears = stI(stE(3.1, 3.5)), sh = calm() ? 0 : Math.sin(t * 42) * 1.5 * (1 - ears); sgCase(880, 530, 1.05, 0); stCot(880 + sh, 488 - 12 * Math.sin(stE(3.3, 3.7) * Math.PI), 1.22, { flipX: -1, standUp: true, mood: t > 3.2 ? 'wow' : 'sad', droop: 0.8 * (1 - ears), earsUp: ears }, { air: true }); sgCap(878 + sh, 488 - 86, 22, 1 - ears); sgTone('#7d86c9', 0.65); sgGlow(SGH.x, SGH.y - 34, 150, 0.24); sgSnow(g + 9, 16, 0.9, true);
+        },
+        p4(t, g) {
+          stYard(); sgSnow(g, 26, 0.9); sgHouse(SGH.x, SGH.y, SGH.s, { sign: 'PUPS +1', flag: 'bone', glow: true }); sgPups({}, {}, 74, 76); const b = Math.sin(g * 2.2) * 0.02; stCot(SGH.x + 1, SGH.y + 22, 1.06, { flipX: 1, mood: 'closed', droop: 0.45 }, { sy: 1 + b, sx: 1 - b }); sgCase(770, 486, 0.9, 0); sgTone('#5a63b0', 0.62); sgGlow(SGH.x, SGH.y - 34, 150, 0.2); sgZzz(SGH.x + 150, SGH.y - 40, g, 2); sgZzz(SGH.x - 170, SGH.y - 40, g + 0.6, 2); sgZzz(SGH.x + 26, SGH.y - 74, g + 1.1, 1); sgSnow(g + 9, 16, 0.9, true);
+        },
+        c1(t, g) {
+          stYard(); sgHouse(SGH.x - 10, 440, 1.02, {}); const h = stIn(stE(0.85, 1.25)), f = stE(1.2, 1.9); if (f <= 0) { sgTug(600, lerp1(0.1, 1.2, h), g, 1, { ce: 'focus', pe: h > 0.2 ? 'wow' : null }); return; }
+          const cheer = -Math.abs(Math.sin((t - 2.1) * 5.2)) * 30 * (t > 2.1 ? 1 : 0); stCot(560, 524, 1.34, { standUp: true, flipX: 1, mood: t > 2.1 ? 'happy' : 'smug', tongueOut: t > 2.4, hop: cheer, clap: t > 2.1 }); const sl = (d) => stO(clamp01((t - 1.2 - d) / 0.75)); [['annie', 420, 842, 500, 0.12, 1.14], ['teddy', 540, 736, 524, 0, 1.2]].forEach(([id, a, z, y, d, s]) => { const q = sl(d), x = lerp1(a, z, q); stDog(id, x, y - Math.sin(Math.min(1, q * 1.15) * Math.PI) * 46, s, { pose: 'lounge', eyes: t < 2 ? 'wow' : 'confused', tailSpeed: 5 }); }); stPuff(820, 528, 1.9, 16, 0, 1.6); stWord('COTTON WINS!', 640, 322, 60, clamp01((t - 2.05) / 0.35), 0.05, '#fda4af');
+        },
+        c2(t, g) {
+          stYard(); const bt = ((t - 0.2) % 0.55) / 0.55, sq = t > 0.2 ? 0.045 * Math.exp(-bt * 5) : 0; sgHouse(SGH.x, SGH.y, SGH.s, { pink: true, flag: 'carrot', lights: true, sign: 'COTTON’S', glow: true, sq }); sgNotes(SGH.x, SGH.y - 190, g); const s2 = Math.sin((t - 0.2) * Math.PI / 0.55); stCot(SGH.x + 6 + s2 * 16, SGH.y + 46, 1.34, { standUp: true, flipX: s2 > 0 ? 1 : -1, mood: t % 2.2 > 1.1 ? 'happy' : 'smug', hop: -Math.abs(s2) * 13, clap: t % 2.2 > 1.1, t: g });
+          stDog('annie', 350, 506, 1.1, { pose: 'sit', eyes: 'confused', tailSpeed: 3 }); stDog('teddy', 448, 530, 1.16, { pose: 'sit', eyes: 'confused', tailSpeed: 3, headX: -0.06 });
+        },
+        c3(t, g) {
+          stYard(); const dusk = 0.3 + 0.35 * stE(0, 2.6); sgSnow(g, 26, 0.9); sgHouse(640, 452, 1.16, { pink: true, flag: 'carrot', lights: true, sign: 'COTTON’S', glow: true }); const sh = calm() || t < 1.4 ? 0 : Math.sin(t * 40) * 1.1; stDog('annie', 372 + sh, 504, 1.12, { pose: 'lounge', eyes: t > 3.4 ? 'closed' : 'sad', tailSpeed: 1 }); stDog('teddy', 470 - sh, 530, 1.18, { pose: 'lounge', eyes: t > 2 && t < 3.6 ? 'sad' : t > 3.6 ? 'closed' : 'normal', tailSpeed: 1 });
+          sgTone('#7d86c9', dusk); sgGlow(640, 420, 140, 0.24); sgSnow(g + 9, 16, 0.9, true);
+        },
+        c4(t, g) {
+          stYard(); sgSnow(g, 26, 0.9); const gone = t > 4.4, op = stE(0.3, 0.5); sgHouse(640, 452, 1.16, { pink: true, flag: 'carrot', lights: !gone, sign: 'COTTON’S', glow: !gone }); const wake = t > 1.5 && t < 4.3, H2 = { x: 640, y: 452, s: 1.16 };
+          const go = stE(2.7, 3.9), lie = stE(4.1, 4.5), hp = Math.abs(Math.sin(go * Math.PI * 3)); if (op > 0 && go <= 0) sgIn(0, () => stCot(636, 462, 1.12, { standUp: true, flipX: -1, mood: t > 2 ? 'worried' : 'smug', earsUp: 0.2 }, { air: true }), H2);
+          stDog('annie', 350 - 14 * lie, 504, 1.12, { pose: 'lounge', eyes: gone ? 'closed' : wake ? 'wow' : 'closed', tailSpeed: gone ? 2 : 6 }); if (go > 0) stCot(lerp1(600, 452, stI(go)), lerp1(492, 520, go), 1.2, { sprinting: go < 1, flipX: go < 1 ? -1 : 1, mood: gone ? 'closed' : 'normal', hop: -hp * 26, droop: 0.4 * lie }, { sy: 1 - 0.12 * Math.sin(lie * Math.PI) }); stDog('teddy', 508 + 22 * lie, 532, 1.18, { pose: 'lounge', eyes: gone ? 'closed' : wake ? (t > 2.2 ? 'happy' : 'wow') : 'closed', tailSpeed: gone ? 2 : 9 });
+          const fl = stE(0.9, 1.5); if (fl > 0) { const x = lerp1(620, 520 + 22 * lie, fl), y = lerp1(430, 470, fl) - Math.sin(fl * Math.PI) * 76; ctx.save(); ctx.translate(x, y); ctx.rotate((1 - fl) * 3); ctx.fillStyle = '#f9a8d4'; ctx.strokeStyle = sgOut; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-44, 2); ctx.quadraticCurveTo(-30, -16 * (1 - 0.3 * fl), 0, -13); ctx.quadraticCurveTo(32, -14, 44, 4); ctx.lineTo(40, 30); ctx.quadraticCurveTo(0, 20, -42, 30); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#ffffff'; [[-22, 6], [2, 2], [24, 9]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a, b, 4, 0, 7); ctx.fill(); }); ctx.restore(); }
+          sgTone(gone ? '#5a63b0' : '#7d86c9', 0.62); if (!gone) sgGlow(640, 420, 140, 0.24); if (gone) { sgZzz(560, 440, g, 2); sgZzz(330, 436, g + 0.6, 2); sgZzz(462, 430, g + 1.1, 1); } sgSnow(g + 9, 16, 0.9, true);
+        }
+      });
+      // play the next piece; after an ending, this week's opening follows
+      function sgPlay(shots, k, then) { if (SG.on) sgHide(); if (!shots) { sgShow(); return; } ensureAudio(); track('saga', { info: { k: String(k || '').slice(-1) } }); storyStart({ shots, done: () => { if (k) sgMark(k); if (window.dcRenderTitleInfo) window.dcRenderTitleInfo(); if (then) then(); else sgShow(); } }); }
+      const sgWatch = () => { const n = sgNext(); if (n) { sgPlay(n.shots, n.k, n.end ? () => { const m = sgNext(); if (m) sgPlay(m.shots, m.k); else sgShow(); } : null); return; } const e = sgEp(SG.d.week); if (e) sgPlay(SG_SHOTS[e.id + 'A']); };
+
+      // ---------- the sheet: the rope as it stands right now ----------
+      function sgPaint() {
+        const d = SG.d, e = sgEp(d.week), n = sgNext(), r = window.dcTodayResult(), l = d.last, le = l && sgEp(l.week), p = d.pull == null ? null : sgPct();
+        $('sagaQ').textContent = e ? e.q : 'Who rules the yard?'; $('sagaLead').textContent = p == null ? 'The rope’s still slack. The first few chases of the week will move it.' : p === 50 ? 'Dead even.' : p > 50 ? 'The pups are ahead.' : 'Cotton’s ahead.'; $('sagaA').textContent = p == null ? 'Pups' : `Pups ${p}%`; $('sagaB').textContent = p == null ? 'Cotton' : `${100 - p}% Cotton`; $('sagaFill').style.width = `${p == null ? 50 : p}%`;
+        $('sagaPups').textContent = e ? `If the pups win, ${e.pups}.` : ''; $('sagaCotton').textContent = e ? `If Cotton wins, ${e.cotton}.` : ''; $('sagaYou').textContent = r ? (r.caught ? 'You caught her today, so you pulled for the pups.' : 'She got away from you today, so Cotton got a big pull.') : 'Play today’s chase to give the rope a pull.'; $('sagaWhen').textContent = `Every catch pulls for the pups. An escape pulls three times as hard for Cotton, because she’s only one bunny. ${sgLeft()}`;
+        $('sagaLast').classList.toggle('hidden-ui', !le); if (le) $('sagaLast').textContent = `Last week: ${le.won[l.pups ? 0 : 1]}. Watch it again`; $('sagaPlay').textContent = n && n.end ? '▶ See who won' : '▶ Watch the cartoon'; $('sagaPlay').classList.toggle('hidden-ui', !n && !e); $('sagaGo').textContent = r ? 'Done' : 'Play today’s chase';
+      }
+      function sgLeft() { const d = (Date.parse(SG.d.week) + 7 * 864e5 - Date.parse(dayKey())) / 864e5; if (!sgEp(SG.d.week)) return d <= 1 ? 'Last day! A new week starts tomorrow.' : `A new week starts on Monday, in ${d} days.`; return d <= 1 ? 'Last day! The new cartoon is out tomorrow.' : `The cartoon’s ending is out on Monday, in ${d} days.`; }
+      function sgShow() { if (!sgOn()) return; ensureAudio(); stCast(); SG.on = window.dcSagaOn = true; SG.t = SG.last = 0; SG.k = 0; SG.bg = null; sgPaint(); show($('sagaModal')); sgLoad(); cancelAnimationFrame(SG.raf); SG.raf = requestAnimationFrame(sgFrame); }
+      function sgHide() { if (!SG.on) return; SG.on = window.dcSagaOn = false; cancelAnimationFrame(SG.raf); hide($('sagaModal')); }
+      function sgFrame(now) {
+        if (!SG.on) return; SG.raf = requestAnimationFrame(sgFrame); if (document.hidden) return; const cv = $('sagaCv'), w = cv.clientWidth, h = cv.clientHeight, dpr = stageDpr(); if (!w || !h) return; if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); SG.bg = null; }
+        const dt = Math.min(0.05, (now - (SG.last || now)) / 1000); SG.last = now; SG.t += dt; const t = calm() ? 0.5 : SG.t, to = SG.d.pull == null ? 0 : (0.5 - SG.d.pull) * 2.6; SG.k += (Math.max(-1, Math.min(1, to)) - SG.k) * (1 - Math.exp(-dt * 2.4)); const fy = h * 0.9; if (!SG.bg || (!SG.bg.ready && artFor(WINTER) > 0)) SG.bg = wrScene(w, h, dpr, fy);
+        const c = cv.getContext('2d'); wrWith(c, () => { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.imageSmoothingQuality = 'high'; c.drawImage(SG.bg, 0, 0, w, h); const s = Math.min(w / 650, h / 265); c.setTransform(s * dpr, 0, 0, s * dpr, (w / 2 - 540 * s) * dpr, (fy - 528 * s) * dpr); sgHouse(590, 440, 1.0, {}); sgTug(600, SG.k + (calm() ? 0 : 0.07 * Math.sin(t * 1.7)), t, 0.8); });
+      }
+      $('sagaClose').addEventListener('click', sgHide); $('sagaPlay').addEventListener('click', sgWatch); $('sagaGo').addEventListener('click', () => { sgHide(); if (!window.dcTodayResult() && game.mode === 'title') $('startChaseBtn').click(); }); $('sagaLast').addEventListener('click', () => { const l = SG.d.last; sgPlay(SG_SHOTS[sgEp(l.week).id + (l.pups ? 'P' : 'C')]); });
+      window.addEventListener('keydown', (e) => { if (SG.on && e.key === 'Escape') { e.stopImmediatePropagation(); sgHide(); } }, true); window.dcSagaOpen = () => { const n = sgNext(); if (n && n.end) sgWatch(); else sgShow(); }; window.__sg = { SG, SG_SHOTS, sgNext, sgPlay, sgLoad, sgHouse, sgOn };
+      // whoever won last week flies their flag over the doghouse on the home screen
+      window.dcSagaYard = (b) => { if (!sgOn() || !SG.d.last || !sgEp(SG.d.last.week) || !sgSeen()[SG.d.last.week + 'z']) return; const p = SG.d.last.pups; sgHouse(Math.max(262, b.x0 + 82), 440, 0.72, { pink: !p, flag: p ? 'bone' : 'carrot', lights: !p, sign: p ? 'PUPS' : 'COTTON’S' }); };
+
       // ---- share image (preview) ----
       // 1-tap question feedback: a thumbs up, or a flag with a quick reason
       function feedbackRow(day, i) {
@@ -12796,7 +13276,7 @@
         }
         $('postBtn').classList.toggle('hidden-ui', !(QZ.mode !== 'practice' && window.dcNeedsPost && window.dcNeedsPost()));
         window.dcCardDay = QZ.mode === 'practice' ? null : r.day; window.dcCardChase = r.day;
-        $('shareBtn').classList.toggle('hidden-ui', QZ.mode === 'practice');
+        $('shareBtn').classList.toggle('hidden-ui', QZ.mode === 'practice'); $('clipBtn').classList.toggle('hidden-ui', QZ.mode === 'practice' || !window.dcClipCan());
         if (window.dcRenderCard) window.dcRenderCard();                   // placement line + button from one board snapshot
         if (window.dcEndGames) window.dcEndGames(QZ.mode !== 'practice');
         window.dcGiftStrip(); if (window.dcRivalStrip) window.dcRivalStrip(QZ.mode !== 'practice'); if (QZ.mode !== 'practice' && window.dcGiftDue()) setTimeout(() => { if (!ui.endCardOverlay.classList.contains('hidden-ui')) window.dcGiftOpen(); }, 1500);
@@ -13162,7 +13642,7 @@
       function frameBody(now) {
         const rawDt = Math.max(0, (now - lastTime) / 1000), dt = Math.min(rawDt, 0.05);
         lastTime = now;
-        if (game.art >= 1 && !game.lowRes && !document.hidden && rawDt > 0 && rawDt < 0.3) { slowAvg += (rawDt - slowAvg) * 0.012; if (slowAvg > 0.05 && (window.devicePixelRatio || 1) > 1.25) { game.lowRes = true; resizeCanvas(); } }
+        if (game.art >= 1 && !game.lowRes && !window.dcClipOn && !document.hidden && rawDt > 0 && rawDt < 0.3) { slowAvg += (rawDt - slowAvg) * 0.012; if (slowAvg > 0.05 && (window.devicePixelRatio || 1) > 1.25) { game.lowRes = true; resizeCanvas(); } }
         const cov = covered();
         if (SHP.can && !cov) sharpTick(rawDt);
         if (game.mode === 'quiz' && QZ.mode === 'official' && !document.hidden && rawDt < 2) { QZ.fr = (QZ.fr || 0) + 1; if (rawDt > 0.05) QZ.slowFr = (QZ.slowFr || 0) + 1; }
@@ -13181,7 +13661,7 @@
         if (game.mode !== 'paused' && game.mode !== 'story') updateGags(dt * tsc);
         musicMood();
 
-        if (window.dcWardOn || window.dcMakeOn || window.dcNurseOn) return;
+        if (window.dcWardOn || window.dcMakeOn || window.dcNurseOn || window.dcClipOn || window.dcBluffOn || window.dcSagaOn) return;
         if (cov && (covT += rawDt) < 0.048) return; covT = 0;
         ctx.save();
         const scene = game.mode === 'intro_cutscene' || game.mode === 'win_cutscene' || game.mode === 'lose_cutscene';
@@ -13629,9 +14109,11 @@
         const gf = !fresh && !store.get('dcPlaytest') && window.dcGiftInfo && window.dcGiftInfo();
         if (gf) { const g = pill(window.dcGiftDue() ? '🎁 Your legendary is waiting. Open it!' : gf.done ? (gf.k === 7 || !gf.n ? '🎁 7 days to your next legendary' : `🎁 Legendary in ${gf.left}\u0001 more\u0001 day${gf.left === 1 ? '' : 's'}`) : gf.next === 7 ? `🎁 Today: a legendary + ${gf.pay} 🦴` : `🎁 Today: ${gf.pay} 🦴\u0001 · legendary in ${7 - gf.next} day${7 - gf.next === 1 ? '' : 's'}\u0001`, 'act');
           g.classList.add('gf-line'); g.setAttribute('role', 'button'); g.addEventListener('click', () => window.dcGiftOpen()); }
+        const sg = !fresh && window.dcSagaLine && window.dcSagaLine(); if (sg) { const s = pill(sg.t, 'act di-sg'); s.setAttribute('role', 'button'); s.addEventListener('click', () => window.dcSagaOpen()); }
         const rv = !fresh && rvHome(), ch = ranked(yday(today()))[0];
         if (rv) { const r = pill(rv.t, 'act di-rv'); r.setAttribute('role', 'button'); r.addEventListener('click', () => openProfile(rv.x.id, rv.x.name)); }
         else if (ch && !fresh && !(RV.busy && !RV.d)) pill(`👑 Yesterday’s best: ${ch.name || 'Player'}, ${fmt(score(ch))}`, 'di-yb');
+        if (mine && window.dcBluffDue && window.dcBluffDue()) { const s = pill('🤥 Cotton’s Bluff: spot the lie', 'act di-bf'); s.setAttribute('role', 'button'); s.addEventListener('click', () => window.dcBluffOpen()); }
         if (L.sb && !verified()) {
           const fl = window.dcFirstOpen && window.dcFirstOpen() && !window.dcFirstHave();
           const s = pill(fl ? '🌌 Sign in or join: free galaxy set' : fresh ? 'Played before? Sign in' : mine ? 'Sign in to post today’s score' : 'Sign in to save your scores', 'act');
